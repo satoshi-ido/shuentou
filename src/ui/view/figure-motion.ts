@@ -66,7 +66,8 @@ export function poseOfFlags(flags: SysFlags): AssetPose | null {
 // [M-DATA-ASSETMASTER]［構えの選択］ユニットが示す構えと構えの段。発生中は構え（STARTUP）、溜めを持つ構えは進捗に従い溜めの段（CHARGE）、発動した後の硬直は
 // 終わりまで振り抜き（FOLLOW）、スタン中断による硬直は系統によらずやられ（STAGGER）とし、思考中は構えを示さない（Null）。
 // 「スタン中断による硬直の見分け」経過発生ステップ数が必要発生ステップ数の実効値に満たない硬直を中断とみなす。
-// chargeStagesOf は構えが持つ溜めの段の数。n 段なら発生の区間を n＋1 に等分し、進捗 k÷(n＋1) 以上で k 段目を示す。
+// chargeStagesOf は構えが持つ溜めの段の数。溜めは構えへ移る動きから始まるため構えの画に代えて示し、n 段なら発生の区間を n に等分し、
+// 進捗 (k−1)÷n 以上で k 段目を示す（「溜め」）。
 export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => number = () => 0): StancePose | null {
   if (unit.last_act === null || (unit.state !== 'STARTUP' && unit.state !== 'RECOVERY')) {
     return null;
@@ -88,8 +89,8 @@ export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => nu
     return { pose, phase: 'STARTUP' };
   }
   // 割り算の端数で境を外さないよう、整数で段を求める
-  const stage = Math.min(stages, Math.floor((Math.min(unit.elapsed_startup, required) * (stages + 1)) / required));
-  return stage === 0 ? { pose, phase: 'STARTUP' } : { pose, phase: 'CHARGE', frame: stage };
+  const stage = Math.min(stages, Math.floor((Math.min(unit.elapsed_startup, required) * stages) / required) + 1);
+  return { pose, phase: 'CHARGE', frame: stage };
 }
 
 // ステートから定めた構えが発生中のものか（構え、または溜め）。
@@ -100,7 +101,7 @@ export function isStartupPose(pose: StancePose | null): boolean {
 // 「画の最短の表示」発動の後、振り抜きの画を実時間で示す最短の長さと、構えの画が描かれなかったときに先に示す構えの長さ（暫定値）。
 export const FOLLOW_MIN_MS = 300;
 export const STANCE_FLASH_MS = 100;
-export const SWING_FRAME_MS = 60; // 中割りの1コマを示す長さ（暫定値）
+export const SWING_FRAME_MS = 100; // 中割りの1コマを示す長さ（暫定値。振りの GIF の1コマの間に揃える）
 
 // 契機の時点で記録する画の表示。後に起きた契機が先の表示を置き換える。
 // FOLLOW は発動の「画の最短の表示」で、flash は発動の前に構えと溜めのいずれの画も描かれなかったこと、swing は示す中割りのコマの数。

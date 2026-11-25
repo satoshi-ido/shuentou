@@ -11,6 +11,8 @@
 // 溜めの画（<構えの画のID>_CHARGE_<段>）と中割りの画（<構えの画のID>_SWING_<順>）は、取り込み元の <構えの画のID>_SWING.gif から、swings.json
 // （{ "<構えの画のID>": { "charge": [コマの番号…], "frames": [コマの番号…], "follow": コマの番号 } }）が挙げるコマを取り出す。follow を挙げたときは、
 // 振り抜きの画（<構えの画のID>_FOLLOW）も .png の代わりにそのコマから作る。コマの0番は構えの画と同じ姿として、倍率と左右の位置の基準に用いる。
+// "stance": コマの番号 を挙げたときは、GIF を元の立ち絵（思考中の姿）から描いたものとし、構えの画もそのコマから作る（0番は元の立ち絵に重ねる）。
+// 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeGif } from './gif.js';
 import { writeManifest } from './manifest.js';
 import { FIGURE_HEIGHTS } from './heights.js';
-import { crop16x9, fitLike, hasTransparency, opaqueBounds, placeBottomCenter, removeFlatBackground, snapAlpha, targetOf } from './image.js';
+import { crop16x9, fitLike, hasTransparency, opaqueBounds, placeBottomCenter, removeBackground, snapAlpha, targetOf } from './image.js';
 
 const OUT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ui', 'public', 'art');
 // 1ドット = 論理解像度の2画素。立ち絵は戦闘の表示の高さ 192px（96ドット）、背景は 1280×720（640×360 ドット）。
@@ -28,7 +30,8 @@ const BACKGROUND_SIZE = { width: 640, height: 360 };
 // 構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）。得物を伸ばした構え・振りかぶった構えのために、枠をここまで広げてよい。
 // 高さの上限は、盤面のマスの立ち絵の上の余白（style.css の --cell-height）に収まる大きさとする。
 const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND)(_FOLLOW)?|STAGGER|DOWN)$/;
-const POSE_MAX = { width: 96, height: 104 };
+// 幅の上限は、1.12 倍で描くマスターの立ち絵が盤面のマスの幅（320px = 160 ドット）に収まる値（[S-LOOK-PRINCIPLE]【盤面の大きさ】）。
+const POSE_MAX = { width: 142, height: 104 };
 // 倒れの画（DOWN）は横たわる姿のため、幅をここまで広げてよい（盤面のマスは立ち絵の左右に余白を持つ）。
 const DOWN_MAX = { width: 120, height: 104 };
 
@@ -36,7 +39,7 @@ const DOWN_MAX = { width: 120, height: 104 };
 function cutOut(source) {
   const { width, height } = source.getSize();
   const raw = source.toBitmap();
-  const pixels = hasTransparency(raw) ? raw : removeFlatBackground(raw, width, height);
+  const pixels = hasTransparency(raw) ? raw : removeBackground(raw, width, height);
   const bounds = opaqueBounds(pixels, width, height);
   if (bounds === null) {
     throw new Error('不透明な画素が無い');
@@ -135,10 +138,25 @@ function frameWindow(gif, index, window) {
   return nativeImage.createFromBitmap(pixels, { width: window.width, height: window.height });
 }
 
+// spec.stance を挙げた GIF は、元の立ち絵（思考中の姿）から構えを経て振り抜くまでを描いたものとし、構えの画もそのコマから作る。
+// このとき0番のコマは元の立ち絵と同じ姿として、元の立ち絵に重ねて倍率と左右の位置を決める。
 function importSwing(sourceDir, stanceId, spec, scales) {
   const gif = decodeGif(readFileSync(path.join(sourceDir, `${stanceId}_SWING.gif`)));
-  const boundsOf = (index) => {
+  const fromStanding = spec.stance !== undefined;
+  const cleared = new Set();
+  // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
+  const frameOf = (index) => {
     const frame = gif.frames[index];
+    if (frame !== undefined && !cleared.has(index)) {
+      cleared.add(index);
+      if (!hasTransparency(frame.pixels)) {
+        frame.pixels = removeBackground(frame.pixels, gif.width, gif.height);
+      }
+    }
+    return frame;
+  };
+  const boundsOf = (index) => {
+    const frame = frameOf(index);
     if (frame === undefined) {
       throw new Error(`中割りの GIF にコマが無い：${stanceId} の ${index}`);
     }
@@ -149,15 +167,18 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     return bounds;
   };
   const outputs = [
+    ...(fromStanding ? [[stanceId, spec.stance]] : []),
     ...(spec.charge ?? []).map((index, order) => [`${stanceId}_CHARGE_${order + 1}`, index]),
     ...(spec.frames ?? []).map((index, order) => [`${stanceId}_SWING_${order + 1}`, index]),
     ...(spec.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.follow]]),
   ];
-  const source = nativeImage.createFromPath(path.join(sourceDir, `${stanceId}.png`));
+  // 0番のコマを重ねる画。元の立ち絵から描いた GIF は元の立ち絵、構えから描いた GIF は構えの画。
+  const keyId = fromStanding ? poseBaseOf(stanceId) : stanceId;
+  const source = nativeImage.createFromPath(path.join(sourceDir, `${keyId}.png`));
   if (source.isEmpty()) {
-    throw new Error(`中割りの構えの画が取り込み元に無い：${stanceId}`);
+    throw new Error(`中割りの0番のコマを重ねる画が取り込み元に無い：${keyId}`);
   }
-  const stancePng = nativeImage.createFromBuffer(importStanding(source, standingBase(sourceDir, stanceId, scales[stanceId] ?? 1)));
+  const stancePng = nativeImage.createFromBuffer(importStanding(source, standingBase(sourceDir, keyId, fromStanding ? 1 : (scales[stanceId] ?? 1))));
   const stance = { pixels: stancePng.toBitmap(), ...stancePng.getSize() };
   const stanceHeight = opaqueBounds(stance.pixels, stance.width, stance.height).height;
 
@@ -165,23 +186,46 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const keyRatio = stanceHeight / keyBounds.height;
   const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: stanceHeight };
   const key = { pixels: snapAlpha(frameWindow(gif, 0, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
-  const center = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
+  const keyCenter = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
+  // 各コマの左右の中心は足元（範囲の下の側）の中心とし、0番のコマで重ねた位置との差を全コマに足す。生成した GIF では
+  // 人物が踏み出して画面の中を動くことがあるが、盤面は画を左右中央に置き、踏み込みは盤面の動きが担うため、
+  // コマごとに足元を中心へ揃える。得物を伸ばしたコマも、窓をそのコマの範囲だけに取れば枠を越えにくい。
+  const shift = keyCenter - feetCenter(gif, 0, keyBounds);
+  const windows = outputs.map(([, index]) => {
+    const b = boundsOf(index);
+    const center = feetCenter(gif, index, b) + shift;
+    const half = Math.max(center - b.x, b.x + b.width - center);
+    return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: b.height };
+  });
+  // [S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」倍率は元の立ち絵と同じとし、枠を越えるコマだけを単独で縮める。
+  return outputs.map(([id, index], order) => {
+    const w = windows[order];
+    const ratio = Math.min(keyRatio, POSE_MAX.width / w.width, POSE_MAX.height / w.height);
+    if (ratio < keyRatio) {
+      console.log(`枠を越えるため、元の画の ${Math.round((100 * ratio) / keyRatio)}% に縮める：${id}（コマ ${index}）`);
+    }
+    const size = { width: Math.max(1, Math.round(w.width * ratio)), height: Math.max(1, Math.round(w.height * ratio)) };
+    return [id, placeStanding(frameWindow(gif, index, w), size)];
+  });
+}
 
-  const used = outputs.map(([, index]) => boundsOf(index));
-  const half = Math.max(...used.map((b) => Math.max(center - b.x, b.x + b.width - center)));
-  const top = Math.min(...used.map((b) => b.y));
-  const window = {
-    x: Math.round(center - half),
-    y: top,
-    width: Math.round(2 * half),
-    height: Math.max(...used.map((b) => b.y + b.height)) - top,
-  };
-  const ratio = Math.min(keyRatio, POSE_MAX.width / window.width, POSE_MAX.height / window.height);
-  if (ratio < keyRatio) {
-    console.log(`中割りの窓が枠を越えるため、構えの画より小さく縮める：${stanceId}`);
+// コマの足元の左右の中心。範囲の下の側（FEET_SHARE）にある不透明な画素の x の平均とする。得物は上の側へ伸びることが多く、
+// 足元は踏み開いても体の下にあるため、体の位置の目安になる。
+const FEET_SHARE = 0.45;
+function feetCenter(gif, index, bounds) {
+  const pixels = gif.frames[index].pixels;
+  const from = bounds.y + Math.floor(bounds.height * (1 - FEET_SHARE));
+  let sum = 0;
+  let count = 0;
+  for (let y = from; y < bounds.y + bounds.height; y += 1) {
+    for (let x = bounds.x; x < bounds.x + bounds.width; x += 1) {
+      if (pixels[(y * gif.width + x) * 4 + 3] > 16) {
+        sum += x;
+        count += 1;
+      }
+    }
   }
-  const size = { width: Math.max(1, Math.round(window.width * ratio)), height: Math.max(1, Math.round(window.height * ratio)) };
-  return outputs.map(([id, index]) => [id, placeStanding(frameWindow(gif, index, window), size)]);
+  return count === 0 ? bounds.x + bounds.width / 2 : sum / count;
 }
 
 function writeStanding(id, data) {
@@ -227,8 +271,13 @@ function main() {
   const scales = existsSync(scalesFile) ? JSON.parse(readFileSync(scalesFile, 'utf8')) : {};
   const swingsFile = path.join(sourceDir, 'swings.json');
   const swings = existsSync(swingsFile) ? JSON.parse(readFileSync(swingsFile, 'utf8')) : {};
-  // 中割りの GIF から作る振り抜きの画は、.png から作らない
-  const fromSwing = new Set(Object.entries(swings).filter(([, spec]) => spec.follow !== undefined).map(([id]) => `${id}_FOLLOW`));
+  // 中割りの GIF から作る振り抜きの画と構えの画は、.png から作らない
+  const fromSwing = new Set(
+    Object.entries(swings).flatMap(([id, spec]) => [
+      ...(spec.follow === undefined ? [] : [`${id}_FOLLOW`]),
+      ...(spec.stance === undefined ? [] : [id]),
+    ]),
+  );
   const ids = readdirSync(sourceDir)
     .filter((name) => /^ASSET_[A-Z0-9_]+\.(png|mp3)$/.test(name))
     .map((name) => name.replace(/\.(png|mp3)$/, ''))

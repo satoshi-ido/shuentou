@@ -59,6 +59,48 @@ export function removeFlatBackground(pixels, width, height, tolerance = 60) {
   return out;
 }
 
+// 背景の色が鮮やかな無地（マゼンタなど、色成分の最大と最小の差が KEY_CHROMA 以上）なら、画面全体でその色に寄った画素を
+// 透明にする（キーイング）。人物に囲まれた隙間の背景も消え、輪郭ににじんだ背景の色も抜く。鮮やかでなければ、
+// 縁からの塗りつぶし（removeFlatBackground）に任せる。灰色の背景では、影・白い軌跡・刃の銀色が背景と色で見分けられないため。
+const KEY_CHROMA = 120;
+// 画素がキーの色へ寄る度合い（keyness）が、背景の度合いのこの割合以上なら透明、KEY_KEEP 以下なら不透明とし、間は半透明にする。
+const KEY_CLEAR = 0.6;
+const KEY_KEEP = 0.25;
+
+export function removeBackground(pixels, width, height) {
+  const corners = [0, width - 1, (height - 1) * width, height * width - 1];
+  const color = [0, 1, 2].map((c) => Math.round(corners.reduce((sum, p) => sum + pixels[p * 4 + c], 0) / corners.length));
+  if (Math.max(...color) - Math.min(...color) < KEY_CHROMA) {
+    return removeFlatBackground(pixels, width, height);
+  }
+  // キーの色で明るい成分（high）と暗い成分（low）。度合いは、明るい成分の最小から暗い成分の最大を引いた値。
+  const middle = (Math.max(...color) + Math.min(...color)) / 2;
+  const high = [0, 1, 2].filter((c) => color[c] >= middle);
+  const low = [0, 1, 2].filter((c) => color[c] < middle);
+  const keynessOf = (p) => Math.min(...high.map((c) => pixels[p + c])) - Math.max(...low.map((c) => pixels[p + c]));
+  const full = Math.min(...high.map((c) => color[c])) - Math.max(...low.map((c) => color[c]));
+  const clear = full * KEY_CLEAR;
+  const keep = full * KEY_KEEP;
+  const out = Buffer.from(pixels);
+  for (let p = 0; p < width * height * 4; p += 4) {
+    const keyness = keynessOf(p);
+    if (keyness <= 0) {
+      continue;
+    }
+    const alpha = keyness >= clear ? 0 : keyness <= keep ? 255 : Math.round((255 * (clear - keyness)) / (clear - keep));
+    // 残す画素は、明るい成分を暗い成分の最大まで下げて、キーの色のにじみを抜く。
+    const ceiling = Math.max(...low.map((c) => pixels[p + c]));
+    for (const c of high) {
+      out[p + c] = Math.min(out[p + c], ceiling);
+    }
+    for (let c = 0; c < 3; c += 1) {
+      out[p + c] = Math.round((out[p + c] * alpha) / 255);
+    }
+    out[p + 3] = alpha;
+  }
+  return out;
+}
+
 // 不透明な画素（アルファが threshold を超える）を囲む最小の矩形。無ければ null。
 export function opaqueBounds(pixels, width, height, threshold = 16) {
   let left = width;

@@ -41,26 +41,26 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
     expect(startup([])).toBeNull();
   });
 
-  it('溜めを持つ構えは、発生の区間を段の数＋1に等分して段を進め、補正で進捗が戻れば前の段へ戻る', () => {
-    const two = () => 2;
+  it('溜めを持つ構えは、構えの画に代えて進捗0から溜めを示し、発生の区間を段の数に等分して段を進め、補正で進捗が戻れば前の段へ戻る', () => {
+    const three = () => 3;
     const startup = (elapsedStartup: number, required = 20) => {
       const unit = unitIn('STARTUP', ['FLAG_MARTIAL'], { elapsedStartup });
       (unit.acts[0] as { base_params: { step_startup: number } }).base_params.step_startup = required;
       return unit;
     };
-    // 必要発生 21：7 から1段目、14 から2段目
-    expect(stancePoseOf(startup(6, 21), two)).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
-    expect(stancePoseOf(startup(7, 21), two)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
-    expect(stancePoseOf(startup(13, 21), two)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
-    expect(stancePoseOf(startup(14, 21), two)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 2 });
-    expect(stancePoseOf(startup(21, 21), two)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 2 });
-    // 1段なら進捗 1/2 から
-    expect(stancePoseOf(startup(9), () => 1)).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
-    expect(stancePoseOf(startup(10), () => 1)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
+    // 必要発生 21：0 から1段目、7 から2段目、14 から3段目
+    expect(stancePoseOf(startup(0, 21), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
+    expect(stancePoseOf(startup(6, 21), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
+    expect(stancePoseOf(startup(7, 21), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 2 });
+    expect(stancePoseOf(startup(14, 21), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 3 });
+    expect(stancePoseOf(startup(21, 21), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 3 });
+    // 1段なら発生の区間を通して1段目
+    expect(stancePoseOf(startup(0), () => 1)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
+    expect(stancePoseOf(startup(20), () => 1)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
     // 溜めを持たない構えは構えのまま
     expect(stancePoseOf(startup(19))).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
     // 必要発生ステップ数が延びて進捗が戻れば、前の段へ戻る
-    expect(stancePoseOf(startup(14, 40), two)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
+    expect(stancePoseOf(startup(13, 42), three)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 });
   });
 
   it('発動した後の硬直は、終わりまで振り抜きを示す', () => {

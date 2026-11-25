@@ -1,7 +1,7 @@
 // [I-PLAN-ASSETS]【実体の投入】生成した画像の取り込みの画素処理（art/image.js）。
 
 import { describe, expect, it } from 'vitest';
-import { crop16x9, fitInto, fitLike, hasTransparency, opaqueBounds, placeBottomCenter, removeFlatBackground, targetOf } from '../../art/image.js';
+import { crop16x9, fitInto, fitLike, hasTransparency, opaqueBounds, placeBottomCenter, removeBackground, removeFlatBackground, targetOf } from '../../art/image.js';
 
 // 幅 w・高さ h の画像を、内側の矩形だけ色を変えて作る（4バイト1画素）。
 function picture(w: number, h: number, inner: { x: number; y: number; w: number; h: number }): Buffer {
@@ -29,6 +29,43 @@ describe('[I-PLAN-ASSETS] 画像の取り込み', () => {
     pixels.set([200, 200, 200, 255], (4 * 9 + 4) * 4); // 人物の中の、背景と同じ色の1画素
     const cut = removeFlatBackground(pixels, 9, 9);
     expect(cut[(4 * 9 + 4) * 4 + 3]).toBe(255);
+  });
+
+  it('鮮やかな無地の背景は、人物に囲まれた隙間の背景まで画面全体で透明にする', () => {
+    const pixels = picture(9, 9, { x: 2, y: 2, w: 5, h: 5 });
+    for (let p = 0; p < 81; p += 1) {
+      if (pixels[p * 4] === 200) {
+        pixels.set([243, 52, 195, 255], p * 4); // マゼンタの背景
+      }
+    }
+    pixels.set([243, 52, 195, 255], (4 * 9 + 4) * 4); // 人物に囲まれた隙間の背景
+    const cut = removeBackground(pixels, 9, 9);
+    expect(cut[(4 * 9 + 4) * 4 + 3]).toBe(0);
+    expect(cut[(0 * 9 + 0) * 4 + 3]).toBe(0);
+    expect(cut[(2 * 9 + 2) * 4 + 3]).toBe(255);
+    expect(opaqueBounds(cut, 9, 9)).toEqual({ x: 2, y: 2, width: 5, height: 5 });
+  });
+
+  it('キーの色がにじんだ輪郭は、にじみを抜いて残す', () => {
+    const pixels = picture(5, 5, { x: 1, y: 1, w: 3, h: 3 });
+    for (let p = 0; p < 25; p += 1) {
+      if (pixels[p * 4] === 200) {
+        pixels.set([243, 52, 195, 255], p * 4);
+      }
+    }
+    pixels.set([100, 70, 105, 255], (2 * 5 + 2) * 4); // 灰色に背景のマゼンタが少し混じった画素
+    const cut = removeBackground(pixels, 5, 5);
+    const at = (2 * 5 + 2) * 4;
+    expect(cut[at + 3]).toBe(255);
+    expect([cut[at], cut[at + 1], cut[at + 2]]).toEqual([70, 70, 70]);
+  });
+
+  it('灰色の背景は、これまでどおり縁から塗りつぶして透明にする', () => {
+    const pixels = picture(9, 9, { x: 2, y: 2, w: 5, h: 5 });
+    pixels.set([200, 200, 200, 255], (4 * 9 + 4) * 4);
+    const cut = removeBackground(pixels, 9, 9);
+    expect(cut[(4 * 9 + 4) * 4 + 3]).toBe(255);
+    expect(cut[3]).toBe(0);
   });
 
   it('立ち絵は枠に収め、足元を枠の下端に揃える', () => {
