@@ -63,9 +63,10 @@ export function removeFlatBackground(pixels, width, height, tolerance = 60) {
 // 透明にする（キーイング）。人物に囲まれた隙間の背景も消え、輪郭ににじんだ背景の色も抜く。鮮やかでなければ、
 // 縁からの塗りつぶし（removeFlatBackground）に任せる。灰色の背景では、影・白い軌跡・刃の銀色が背景と色で見分けられないため。
 const KEY_CHROMA = 120;
-// 画素がキーの色へ寄る度合い（keyness）が、背景の度合いのこの割合以上なら透明、KEY_KEEP 以下なら不透明とし、間は半透明にする。
-const KEY_CLEAR = 0.6;
-const KEY_KEEP = 0.25;
+// 画素がキーの色へ寄る度合い（keyness）を、画素の最も明るい成分に対する割合で測る。背景の色を暗くしただけの足元の影も、
+// 背景と同じ割合を持つため透明になる。割合が背景の割合のこの比以上なら透明、KEY_KEEP 以下なら不透明とし、間は半透明にする。
+const KEY_CLEAR = 0.75;
+const KEY_KEEP = 0.5;
 
 export function removeBackground(pixels, width, height) {
   const corners = [0, width - 1, (height - 1) * width, height * width - 1];
@@ -77,17 +78,20 @@ export function removeBackground(pixels, width, height) {
   const middle = (Math.max(...color) + Math.min(...color)) / 2;
   const high = [0, 1, 2].filter((c) => color[c] >= middle);
   const low = [0, 1, 2].filter((c) => color[c] < middle);
-  const keynessOf = (p) => Math.min(...high.map((c) => pixels[p + c])) - Math.max(...low.map((c) => pixels[p + c]));
-  const full = Math.min(...high.map((c) => color[c])) - Math.max(...low.map((c) => color[c]));
+  const ratioOf = (values) => {
+    const keyness = Math.min(...high.map((c) => values[c])) - Math.max(...low.map((c) => values[c]));
+    return keyness <= 0 ? 0 : keyness / Math.max(...values);
+  };
+  const full = ratioOf(color);
   const clear = full * KEY_CLEAR;
   const keep = full * KEY_KEEP;
   const out = Buffer.from(pixels);
   for (let p = 0; p < width * height * 4; p += 4) {
-    const keyness = keynessOf(p);
-    if (keyness <= 0) {
+    const ratio = ratioOf([pixels[p], pixels[p + 1], pixels[p + 2]]);
+    if (ratio <= 0) {
       continue;
     }
-    const alpha = keyness >= clear ? 0 : keyness <= keep ? 255 : Math.round((255 * (clear - keyness)) / (clear - keep));
+    const alpha = ratio >= clear ? 0 : ratio <= keep ? 255 : Math.round((255 * (clear - ratio)) / (clear - keep));
     // 残す画素は、明るい成分を暗い成分の最大まで下げて、キーの色のにじみを抜く。
     const ceiling = Math.max(...low.map((c) => pixels[p + c]));
     for (const c of high) {

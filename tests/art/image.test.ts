@@ -60,6 +60,20 @@ describe('[I-PLAN-ASSETS] 画像の取り込み', () => {
     expect([cut[at], cut[at + 1], cut[at + 2]]).toEqual([70, 70, 70]);
   });
 
+  it('背景の色を暗くしただけの足元の影は、背景と同じく透明にする', () => {
+    const pixels = picture(5, 5, { x: 1, y: 1, w: 3, h: 3 });
+    for (let p = 0; p < 25; p += 1) {
+      if (pixels[p * 4] === 200) {
+        pixels.set([207, 65, 197, 255], p * 4);
+      }
+    }
+    pixels.set([70, 28, 63, 255], (4 * 5 + 2) * 4); // マゼンタの背景に落ちた暗い影
+    pixels.set([41, 35, 38, 255], (2 * 5 + 2) * 4); // 人物の暗い服
+    const cut = removeBackground(pixels, 5, 5);
+    expect(cut[(4 * 5 + 2) * 4 + 3]).toBe(0);
+    expect(cut[(2 * 5 + 2) * 4 + 3]).toBe(255);
+  });
+
   it('灰色の背景は、これまでどおり縁から塗りつぶして透明にする', () => {
     const pixels = picture(9, 9, { x: 2, y: 2, w: 5, h: 5 });
     pixels.set([200, 200, 200, 255], (4 * 9 + 4) * 4);
