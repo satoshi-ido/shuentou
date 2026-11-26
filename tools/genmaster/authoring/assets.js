@@ -107,7 +107,7 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 14, swing: 6, ret: 25 },
   ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7 },
-  ASSET_HERO_STANDING_MIND: { charge: 16, swing: 10 },
+  ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 2, swing: 2 },
   ASSET_LEF_STANDING_STANCE: { charge: 2, swing: 2 },
   ASSET_LEF_STANDING_MIND: { charge: 2, swing: 2 },
