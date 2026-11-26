@@ -106,7 +106,7 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 // 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 14, swing: 6, ret: 25 },
-  ASSET_HERO_STANDING_STANCE: { charge: 15, swing: 6 },
+  ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7 },
   ASSET_HERO_STANDING_MIND: { charge: 16, swing: 10 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 2, swing: 2 },
   ASSET_LEF_STANDING_STANCE: { charge: 2, swing: 2 },
