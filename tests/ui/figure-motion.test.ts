@@ -151,7 +151,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('被弾のやられ：思考中・発生中の被弾は、被弾の動きの間だけやられを示して戻る', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, hit: 0, rise: 0 } as const;
+    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, rise: 0 } as const;
     const inStartup = { ...hold, duringStartup: true } as const;
     const stance = { pose: 'STANCE', phase: 'STARTUP' } as const;
     expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'STAGGER', phase: null });
@@ -163,30 +163,28 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('被弾のやられ：硬直中の被弾は、硬直の終わりまでやられを示す', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, hit: 0, rise: 0 } as const;
+    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 0 } as const;
     expect(heldPoseOf({ pose: 'MARTIAL', phase: 'FOLLOW' }, hold, 10_000)).toEqual({ pose: 'STAGGER', phase: null });
     expect(heldPoseOf(null, hold, 10_000)).toBeNull(); // 硬直が明けて思考中
   });
 
   // [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」
-  it('被弾のやられ：短いやられは、打たれるコマ・やられの画・起き上がりのコマを一続きに流して戻る', () => {
-    // 打たれる2コマ・やられ・起き上がり2コマの5つを SHORT_HIT_MS で等分する
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, hit: 2, rise: 2 } as const;
-    const slot = SHORT_HIT_MS / 5;
-    expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'STAGGER', phase: 'HIT', frame: 1 });
-    expect(heldPoseOf(null, hold, slot)).toEqual({ pose: 'STAGGER', phase: 'HIT', frame: 2 });
-    expect(heldPoseOf(null, hold, 2 * slot)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(null, hold, 3 * slot)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
+  it('被弾のやられ：短いやられは、被弾した時点からやられの画を示し、起き上がりのコマへ一続きに流して戻る', () => {
+    // やられ・起き上がり2コマの3つを SHORT_HIT_MS で等分する
+    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, rise: 2 } as const;
+    const slot = SHORT_HIT_MS / 3;
+    expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'STAGGER', phase: null });
+    expect(heldPoseOf(null, hold, slot - 1)).toEqual({ pose: 'STAGGER', phase: null });
+    expect(heldPoseOf(null, hold, slot)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
     expect(heldPoseOf(null, hold, SHORT_HIT_MS - 1)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
     expect(heldPoseOf(null, hold, SHORT_HIT_MS)).toBeNull();
   });
 
-  it('被弾のやられ：硬直の終わりまで示すやられは、被弾の動きの間に打たれるコマ、硬直の後半に起き上がりのコマを示す', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, hit: 2, rise: 4 } as const;
+  it('被弾のやられ：硬直の終わりまで示すやられは、被弾した時点からやられの画を示し、硬直の後半に起き上がりのコマを示す', () => {
+    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 4 } as const;
     const follow = { pose: 'MARTIAL', phase: 'FOLLOW' } as const;
     const rise = (progress: number) => ({ progress, frames: 4 });
-    expect(heldPoseOf(follow, hold, 0, rise(0))).toEqual({ pose: 'STAGGER', phase: 'HIT', frame: 1 });
-    expect(heldPoseOf(follow, hold, HIT_MS / 2, rise(0))).toEqual({ pose: 'STAGGER', phase: 'HIT', frame: 2 });
+    expect(heldPoseOf(follow, hold, 0, rise(0))).toEqual({ pose: 'STAGGER', phase: null });
     expect(heldPoseOf(follow, hold, HIT_MS, rise(0.1))).toEqual({ pose: 'STAGGER', phase: null });
     expect(heldPoseOf(follow, hold, 5000, rise(RISE_FROM - 0.01))).toEqual({ pose: 'STAGGER', phase: null });
     // 進捗 0.5 から 0.125 ごとに1枚ずつ進む
@@ -201,8 +199,8 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heldPoseOf(stagger, null, 0, { progress: 0.3, frames: 2 })).toEqual(stagger);
     expect(heldPoseOf(stagger, null, 0, { progress: 0.75, frames: 2 })).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
     // スタン中断の被弾は、短いやられではなく硬直の終わりまで示すやられとして扱う
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: true, hit: 1, rise: 2 } as const;
-    expect(heldPoseOf(stagger, hold, 0, { progress: 0, frames: 2 })).toEqual({ pose: 'STAGGER', phase: 'HIT', frame: 1 });
+    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: true, rise: 2 } as const;
+    expect(heldPoseOf(stagger, hold, 0, { progress: 0, frames: 2 })).toEqual(stagger);
     expect(heldPoseOf(stagger, hold, SHORT_HIT_MS, { progress: 0.1, frames: 2 })).toEqual(stagger);
   });
 

@@ -126,11 +126,11 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
       if (record.pose === 'DOWN') {
         expect(record.pose_phase ?? null, record.asset_id).toBeNull();
       } else if (record.pose === 'STAGGER') {
-        expect([null, 'HIT', 'RISE'], record.asset_id).toContain(record.pose_phase ?? null);
+        expect([null, 'RISE'], record.asset_id).toContain(record.pose_phase ?? null);
       } else {
         expect(['STARTUP', 'CHARGE', 'SWING', 'FOLLOW'], record.asset_id).toContain(record.pose_phase ?? null);
       }
-      expect(['CHARGE', 'SWING', 'HIT', 'RISE'].includes(record.pose_phase ?? ''), record.asset_id).toBe((record.frame ?? null) !== null);
+      expect(['CHARGE', 'SWING', 'RISE'].includes(record.pose_phase ?? ''), record.asset_id).toBe((record.frame ?? null) !== null);
       const key = `${record.owner_kind}/${record.owner_id}/${record.pose}/${record.pose_phase}/${record.frame ?? ''}/${record.condition ?? ''}`;
       keys[key] = (keys[key] ?? 0) + 1;
     }

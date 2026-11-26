@@ -167,7 +167,7 @@ export class FigureMotion {
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
   // downFigureOf は、消滅猶予状態へ移ったユニットが示す倒れの画（同「倒れの画」）。マスターでない、または実体が無ければ Null。
   // figureUrlOf は、ユニットがその構えで示す立ち絵の参照先（「決着の一打」で、止めた盤面の画を替えるのに用いる）。
-  // staggerFramesOf は、ユニットが示すやられの打たれるコマ・起き上がりのコマの数（同「やられの動き」）。
+  // staggerFramesOf は、ユニットが示すやられの起き上がりのコマの数（同「やられの動き」）。
   constructor(
     private readonly ghostLayer: HTMLElement,
     private readonly simplify: () => boolean,
@@ -176,7 +176,7 @@ export class FigureMotion {
     private readonly swingFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
     private readonly downFigureOf: (unitId: string) => DownedFigure | null = () => null,
     private readonly figureUrlOf: (unitId: string, pose: StancePose) => string | null = () => null,
-    private readonly staggerFramesOf: (unitId: string) => { readonly hit: number; readonly rise: number } = () => ({ hit: 0, rise: 0 }),
+    private readonly riseFramesOf: (unitId: string) => number = () => 0,
   ) {}
 
   // 「静止中」思考中の呼吸を止め、動き始めたら同じ位相から続ける。
@@ -346,22 +346,18 @@ export class FigureMotion {
     const start = this.now();
     const state = this.states[unitId] ?? null;
     // やられの動きは動きであるため、演出の簡略化では示さない
-    const frames = this.simplify() ? { hit: 0, rise: 0 } : this.staggerFramesOf(unitId);
+    const rise = this.simplify() ? 0 : this.riseFramesOf(unitId);
     const hold: PoseHold = {
       kind: 'HIT',
       start,
       untilRecoveryEnds: isRecoveryPose(state),
       duringStartup: isStartupPose(state),
-      hit: frames.hit,
-      rise: frames.rise,
+      rise,
     };
     this.holds[unitId] = hold;
     delete this.reels[unitId];
-    // コマが替わる時刻ごとに描き直す（打たれるコマは被弾の動きの間、短いやられは一続きの間を等分）
-    const steps = [
-      ...Array.from({ length: hold.hit }, (_, index) => ((index + 1) * HIT_MS) / hold.hit),
-      ...Array.from({ length: hold.hit + 1 + hold.rise }, (_, index) => ((index + 1) * SHORT_HIT_MS) / (hold.hit + 1 + hold.rise)),
-    ];
+    // コマが替わる時刻ごとに描き直す（短いやられは一続きの間を等分）
+    const steps = Array.from({ length: rise }, (_, index) => ((index + 1) * SHORT_HIT_MS) / (1 + rise));
     for (const at of steps) {
       setTimeout(this.onPoseChange, at);
     }
@@ -371,7 +367,7 @@ export class FigureMotion {
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
   // recoveryProgress は硬直の進捗（硬直中でなければ Null）。起き上がりのコマを硬直の後半に示すのに用いる。
   figurePose(unitId: string, current: StancePose | null, recoveryProgress: number | null = null): StancePose | null {
-    const rise = this.simplify() || recoveryProgress === null ? 0 : this.staggerFramesOf(unitId).rise;
+    const rise = this.simplify() || recoveryProgress === null ? 0 : this.riseFramesOf(unitId);
     const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.now(), { progress: recoveryProgress, frames: rise });
     this.states[unitId] = current;
     this.shown[unitId] = pose;

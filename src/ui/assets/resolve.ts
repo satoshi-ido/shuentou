@@ -6,7 +6,7 @@ import { ART_FILES } from './art-manifest.js';
 
 export type AssetCondition = (condition: string) => boolean;
 
-// [M-DATA-ASSETMASTER]［構えの選択］示す構えと構えの段（やられの画 STAGGER は段 Null、打たれるコマ HIT・起き上がりのコマ RISE）。
+// [M-DATA-ASSETMASTER]［構えの選択］示す構えと構えの段（やられの画 STAGGER は段 Null、起き上がりのコマ RISE）。
 // frame は溜め（CHARGE）の段・中割り（SWING）・やられの動きのコマの順。
 export interface StancePose {
   readonly pose: AssetPose;
@@ -50,7 +50,7 @@ export function frameCount(
   ownerId: string | null,
   test: AssetCondition | null,
   pose: AssetPose,
-  phase: 'CHARGE' | 'SWING' | 'HIT' | 'RISE',
+  phase: 'CHARGE' | 'SWING' | 'RISE',
 ): number {
   let count = 0;
   for (;;) {

@@ -165,7 +165,7 @@ const figureMotion = new FigureMotion(
   (unitId, pose) => swingFramesOf(unitId, pose),
   (unitId) => downFigureOf(unitId),
   (unitId, pose) => posedFigureOf(unitId, pose),
-  (unitId) => staggerFramesOf(unitId),
+  (unitId) => riseFramesOf(unitId),
 );
 
 // [M-META-COMMIT]【提示】巻き戻しの保留中（アンドゥ・ロールバックの実行から確定まで）は重低音だけをごく小さく残し、
@@ -459,17 +459,14 @@ function swingFramesOf(unitId: string, pose: AssetPose): number {
   return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'SWING');
 }
 
-// [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」ユニットが示すやられの打たれるコマ・起き上がりのコマの数。
-function staggerFramesOf(unitId: string): { hit: number; rise: number } {
+// [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」ユニットが示すやられの起き上がりのコマの数。
+function riseFramesOf(unitId: string): number {
   const unit = session?.data.run.battle_state?.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === unitId);
   if (unit === undefined) {
-    return { hit: 0, rise: 0 };
+    return 0;
   }
   const owner = figureOwnerOf(unit);
-  return {
-    hit: frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'HIT'),
-    rise: frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'RISE'),
-  };
+  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'RISE');
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点のステートで、ユニットがその構えで示す立ち絵。盤面にいなければ Null。

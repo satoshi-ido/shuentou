@@ -13,8 +13,8 @@
 // 振り抜きの画（<構えの画のID>_FOLLOW）も .png の代わりにそのコマから作る。コマの0番は構えの画と同じ姿として、倍率と左右の位置の基準に用いる。
 // "stance": コマの番号 を挙げたときは、GIF を元の立ち絵（思考中の姿）から描いたものとし、構えの画もそのコマから作る（0番は元の立ち絵に重ねる）。
 // やられの画（<立ち絵のID>_STAGGER）は、取り込み元の <立ち絵のID>_STAGGER.gif（元の立ち絵から打たれて崩れ、元の姿に戻るまで）から、
-// swings.json の { "<立ち絵のID>_STAGGER": { "stance": やられの画のコマ, "hit": [打たれるコマ…], "rise": [起き上がりのコマ…] } } で作る
-// （打たれるコマ <ID>_STAGGER_HIT_<順>・起き上がりのコマ <ID>_STAGGER_RISE_<順>）。
+// swings.json の { "<立ち絵のID>_STAGGER": { "stance": やられの画のコマ, "rise": [起き上がりのコマ…] } } で作る
+// （起き上がりのコマ <ID>_STAGGER_RISE_<順>）。最も崩れたコマより前は使わない。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -176,7 +176,6 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     ...(spec.charge ?? []).map((index, order) => [`${stanceId}_CHARGE_${order + 1}`, index]),
     ...(spec.frames ?? []).map((index, order) => [`${stanceId}_SWING_${order + 1}`, index]),
     ...(spec.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.follow]]),
-    ...(spec.hit ?? []).map((index, order) => [`${stanceId}_HIT_${order + 1}`, index]),
     ...(spec.rise ?? []).map((index, order) => [`${stanceId}_RISE_${order + 1}`, index]),
   ];
   // 0番のコマを重ねる画。元の立ち絵から描いた GIF は元の立ち絵、構えから描いた GIF は構えの画。

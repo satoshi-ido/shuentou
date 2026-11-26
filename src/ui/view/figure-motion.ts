@@ -23,7 +23,7 @@ export const LUNGE = 4; // 発動の踏み込みの画素数（暫定値）
 export const LUNGE_MS = 200;
 export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
-export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、打たれるコマ・やられの画・起き上がりのコマを流す長さ（暫定値）
+export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
 export const RISE_FROM = 0.5; // 「被弾のやられ」硬直の終わりまで示すやられで、起き上がりのコマを始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 
@@ -107,12 +107,12 @@ export const SWING_FRAME_MS = 100; // 中割りの1コマを示す長さ（暫�
 
 // 契機の時点で記録する画の表示。後に起きた契機が先の表示を置き換える。
 // FOLLOW は発動の「画の最短の表示」で、flash は発動の前に構えと溜めのいずれの画も描かれなかったこと、swing は示す中割りのコマの数。
-// HIT は「被弾のやられ」で、untilRecoveryEnds は硬直中に被弾したこと（硬直の終わりまでやられを示す）、hit・rise は示す打たれるコマ・
-// 起き上がりのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「やられの動き」。演出の簡略化では0）、duringStartup は発生中に被弾したこと
+// HIT は「被弾のやられ」で、untilRecoveryEnds は硬直中に被弾したこと（硬直の終わりまでやられを示す）、rise は示す起き上がりの
+// コマの数（[M-DATA-ASSETMASTER]［構えの選択］「やられの動き」。演出の簡略化では0）、duringStartup は発生中に被弾したこと
 // （短いやられの間に発生中へ移ったかの判定に用いる）。
 export type PoseHold =
   | { readonly kind: 'FOLLOW'; readonly pose: AssetPose; readonly start: number; readonly flash: boolean; readonly swing: number }
-  | { readonly kind: 'HIT'; readonly start: number; readonly untilRecoveryEnds: boolean; readonly duringStartup: boolean; readonly hit: number; readonly rise: number };
+  | { readonly kind: 'HIT'; readonly start: number; readonly untilRecoveryEnds: boolean; readonly duringStartup: boolean; readonly rise: number };
 
 // 硬直の進捗と、示す起き上がりのコマの数（「硬直の終わりまで示すやられ」）。進捗は硬直中でなければ Null。
 export interface RiseView {
@@ -130,8 +130,8 @@ export function swingStartOf(hold: PoseHold & { kind: 'FOLLOW' }): number {
 // 実時刻で定まる表示の終わり（硬直の終わりまでの分は含まない）。
 export function holdEndOf(hold: PoseHold): number {
   if (hold.kind === 'HIT') {
-    // 短いやられがコマを持つときは、打たれる・やられ・起き上がりを流す長さ
-    return hold.start + (!hold.untilRecoveryEnds && hold.hit + hold.rise > 0 ? SHORT_HIT_MS : HIT_MS);
+    // 短いやられが起き上がりのコマを持つときは、やられ・起き上がりを流す長さ
+    return hold.start + (!hold.untilRecoveryEnds && hold.rise > 0 ? SHORT_HIT_MS : HIT_MS);
   }
   return swingStartOf(hold) + hold.swing * SWING_FRAME_MS + FOLLOW_MIN_MS;
 }
@@ -153,22 +153,19 @@ export function risePoseOf(rise: RiseView): StancePose {
   return { pose: 'STAGGER', phase: 'RISE', frame };
 }
 
-// 「短いやられ」打たれるコマ・やられの画・起き上がりのコマを SHORT_HIT_MS で等分して順に示す。
+// 「短いやられ」やられの画・起き上がりのコマを SHORT_HIT_MS で等分して順に示す。
 function shortHitPoseOf(hold: PoseHold & { kind: 'HIT' }, now: number): StancePose {
-  const total = hold.hit + 1 + hold.rise;
+  const total = 1 + hold.rise;
   const index = Math.min(total - 1, Math.floor(((now - hold.start) * total) / SHORT_HIT_MS));
-  if (index < hold.hit) {
-    return { pose: 'STAGGER', phase: 'HIT', frame: index + 1 };
-  }
-  return index === hold.hit ? STAGGER_POSE : { pose: 'STAGGER', phase: 'RISE', frame: index - hold.hit };
+  return index === 0 ? STAGGER_POSE : { pose: 'STAGGER', phase: 'RISE', frame: index };
 }
 
 // ステートから定めた画（current）に、契機の表示を重ねる。
 // 「画の最短の表示」発生中・やられへ移ったときは直ちに移った先の画とする（ステートより古い姿を示し続けない）。
 // 表示の間は、思考中や硬直中でも、構え（flash のとき）・中割り・振り抜きの順に示す。
 // 「被弾のやられ」被弾の動きの間はステートによらずやられを示し、硬直中の被弾は硬直の終わりまで示す。
-// 硬直の終わりまで示すやられ（スタン中断・硬直中の被弾）は、被弾の動きの間に打たれるコマを、硬直の後半に起き上がりのコマを示す。
-// 短いやられ（それ以外）は、打たれるコマ・やられの画・起き上がりのコマを一続きに流す。
+// やられの画は被弾した時点から示す。硬直の終わりまで示すやられ（スタン中断・硬直中の被弾）は、硬直の後半に起き上がりのコマを示す。
+// 短いやられ（それ以外）は、やられの画・起き上がりのコマを一続きに流す。
 export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, now: number, rise: RiseView = NO_RISE): StancePose | null {
   // スタン中断による硬直のやられは、硬直の後半に起き上がる
   const base = current?.pose === 'STAGGER' ? risePoseOf(rise) : current;
@@ -178,16 +175,13 @@ export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, no
   if (hold.kind === 'HIT') {
     const untilEnd = (hold.untilRecoveryEnds && isRecoveryPose(current)) || current?.pose === 'STAGGER';
     if (untilEnd) {
-      if (hold.hit > 0 && now < hold.start + HIT_MS) {
-        return { pose: 'STAGGER', phase: 'HIT', frame: Math.min(hold.hit, Math.floor(((now - hold.start) * hold.hit) / HIT_MS) + 1) };
-      }
       return risePoseOf(rise);
     }
     // 表示の間に発生中へ移った場合は、移った先の画へ直ちに替える
     if (now >= holdEndOf(hold) || (isStartupPose(current) && !hold.duringStartup)) {
       return base;
     }
-    return hold.hit + hold.rise > 0 ? shortHitPoseOf(hold, now) : STAGGER_POSE;
+    return hold.rise > 0 ? shortHitPoseOf(hold, now) : STAGGER_POSE;
   }
   if (isStartupPose(current) || current?.pose === 'STAGGER' || now >= holdEndOf(hold)) {
     return base;
