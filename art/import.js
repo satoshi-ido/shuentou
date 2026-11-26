@@ -204,11 +204,16 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   // 人物が踏み出して画面の中を動くことがあるが、盤面は画を左右中央に置き、踏み込みは盤面の動きが担うため、
   // コマごとに足元を中心へ揃える。得物を伸ばしたコマも、窓をそのコマの範囲だけに取れば枠を越えにくい。
   const shift = keyCenter - feetCenter(gif, keyIndex, keyBounds);
+  // 元の立ち絵から描いた GIF は、横長の画面に置いた元の立ち絵を添付してカメラを固定するため（asset-brief 5.8）、重ねるコマの
+  // 範囲の下端を地面とし、それより下へ出た部分（地へ向けた剣先など）は切って、足元の高さを元の立ち絵に揃える（5.4「大きさと足元」）。
+  // 窓の下端を各コマの範囲の下端に取ると、足より下へ伸びた得物が下端に来て、足が浮く。
+  const ground = fromStanding ? keyBounds.y + keyBounds.height : Infinity;
   const windows = outputs.map(([, index]) => {
     const b = boundsOf(index);
     const center = feetCenter(gif, index, b) + shift;
     const half = Math.max(center - b.x, b.x + b.width - center);
-    return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: b.height };
+    const bottom = Math.min(b.y + b.height, ground);
+    return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: Math.max(1, bottom - b.y) };
   });
   // [S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」倍率は元の立ち絵と同じとし、枠を越えるコマだけを単独で縮める。
   return outputs.map(([id, index], order) => {
