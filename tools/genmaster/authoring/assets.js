@@ -113,6 +113,10 @@ const MOTIONS = {
   ASSET_DORN_STANDING_MARTIAL: { charge: 2, swing: 2 },
 };
 
+// やられの動き（打たれるコマ HIT・起き上がりのコマ RISE）を持つ元の立ち絵と、それぞれのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
+// asset_id・variant・path はやられの画に _HIT_<順>・_RISE_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_STAGGER.gif から作る）。
+const STAGGER_MOTIONS = {};
+
 function poseRecord(base, pose, phase, name) {
   return {
     ...base,
@@ -135,6 +139,17 @@ function motionRecords(base, pose) {
   ];
 }
 
+function staggerRecords(base) {
+  const motion = STAGGER_MOTIONS[base.asset_id];
+  if (motion === undefined) {
+    return [];
+  }
+  return [
+    ...Array.from({ length: motion.hit }, (_, i) => ({ ...poseRecord(base, 'STAGGER', 'HIT', `STAGGER_HIT_${i + 1}`), frame: i + 1 })),
+    ...Array.from({ length: motion.rise }, (_, i) => ({ ...poseRecord(base, 'STAGGER', 'RISE', `STAGGER_RISE_${i + 1}`), frame: i + 1 })),
+  ];
+}
+
 function poseRecords(base) {
   return [
     ...POSES.flatMap((pose) => [
@@ -142,6 +157,7 @@ function poseRecords(base) {
       ...motionRecords(base, pose),
     ]),
     poseRecord(base, 'STAGGER', null, 'STAGGER'),
+    ...staggerRecords(base),
     ...(DOWN_OWNER_KINDS.includes(base.owner_kind) ? [poseRecord(base, 'DOWN', null, 'DOWN')] : []),
   ];
 }

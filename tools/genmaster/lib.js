@@ -619,12 +619,19 @@ export function buildAssetRecords(assets) {
     if ((entry.pose ?? null) !== null && entry.slot !== 'STANDING') {
       throw new Error(`pose は STANDING に限る: ${entry.asset_id}`);
     }
-    const phased = (entry.pose ?? null) !== null && entry.pose !== 'STAGGER' && entry.pose !== 'DOWN';
-    if (phased !== ((entry.pose_phase ?? null) !== null)) {
+    // 系統の構えは STARTUP・CHARGE・SWING・FOLLOW、やられは Null・HIT・RISE、倒れと構えを持たない画は Null に限る
+    const phase = entry.pose_phase ?? null;
+    const allowed =
+      entry.pose === 'MARTIAL' || entry.pose === 'STANCE' || entry.pose === 'MIND'
+        ? ['STARTUP', 'CHARGE', 'SWING', 'FOLLOW']
+        : entry.pose === 'STAGGER'
+          ? [null, 'HIT', 'RISE']
+          : [null];
+    if (!allowed.includes(phase)) {
       throw new Error(`pose_phase の条件付必須に反する: ${entry.asset_id}`);
     }
     const frame = entry.frame ?? null;
-    if ((entry.pose_phase === 'CHARGE' || entry.pose_phase === 'SWING') !== (frame !== null) || (frame !== null && !(Number.isInteger(frame) && frame >= 1))) {
+    if (['CHARGE', 'SWING', 'HIT', 'RISE'].includes(phase) !== (frame !== null) || (frame !== null && !(Number.isInteger(frame) && frame >= 1))) {
       throw new Error(`frame の条件付必須に反する: ${entry.asset_id}`);
     }
     result[entry.asset_id] = { ...entry };

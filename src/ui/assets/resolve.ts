@@ -6,7 +6,8 @@ import { ART_FILES } from './art-manifest.js';
 
 export type AssetCondition = (condition: string) => boolean;
 
-// [M-DATA-ASSETMASTER]［構えの選択］示す構えと構えの段（やられ STAGGER は段を持たない）。frame は溜め（CHARGE）の段・中割り（SWING）の順。
+// [M-DATA-ASSETMASTER]［構えの選択］示す構えと構えの段（やられの画 STAGGER は段 Null、打たれるコマ HIT・起き上がりのコマ RISE）。
+// frame は溜め（CHARGE）の段・中割り（SWING）・やられの動きのコマの順。
 export interface StancePose {
   readonly pose: AssetPose;
   readonly phase: AssetPosePhase | null;
@@ -41,7 +42,7 @@ export function pickAsset(
   return matched ?? fallback ?? null;
 }
 
-// [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」示す溜めの段・中割りのコマの数。順の1から連なるコマを選び、いずれかに
+// [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」「やられの動き」示す溜めの段・中割り・やられの動きのコマの数。順の1から連なるコマを選び、いずれかに
 // 実体が無ければ0とする（欠けたコマを飛ばさない）。
 export function frameCount(
   records: Readonly<Record<string, AssetMasterRecord>>,
@@ -49,7 +50,7 @@ export function frameCount(
   ownerId: string | null,
   test: AssetCondition | null,
   pose: AssetPose,
-  phase: 'CHARGE' | 'SWING',
+  phase: 'CHARGE' | 'SWING' | 'HIT' | 'RISE',
 ): number {
   let count = 0;
   for (;;) {

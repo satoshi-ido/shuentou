@@ -59,7 +59,7 @@ import { renderBattleScreen, type BattleScreenHandlers } from './dom/battle-scre
 import { renderScriptScreen } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { stancePoseOf } from './view/figure-motion.js';
+import { progressOf, stancePoseOf } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -165,6 +165,7 @@ const figureMotion = new FigureMotion(
   (unitId, pose) => swingFramesOf(unitId, pose),
   (unitId) => downFigureOf(unitId),
   (unitId, pose) => posedFigureOf(unitId, pose),
+  (unitId) => staggerFramesOf(unitId),
 );
 
 // [M-META-COMMIT]【提示】巻き戻しの保留中（アンドゥ・ロールバックの実行から確定まで）は重低音だけをごく小さく残し、
@@ -428,7 +429,9 @@ const naming: UnitNaming = {
   figure: (unit: Unit) => {
     const owner = figureOwnerOf(unit);
     const chargeStagesOf = (pose: AssetPose) => frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'CHARGE');
-    return figureOf(owner.kind, owner.id, figureMotion.figurePose(unit.unit_id, stancePoseOf(unit, chargeStagesOf)));
+    // 「被弾のやられ」起き上がりのコマは硬直の進捗に従う
+    const recovery = unit.state === 'RECOVERY' ? progressOf(unit.elapsed_recovery, unit.applied_recovery) : null;
+    return figureOf(owner.kind, owner.id, figureMotion.figurePose(unit.unit_id, stancePoseOf(unit, chargeStagesOf), recovery));
   },
   // [M-UI-HUD]【立ち絵の動き】「判定プレビューの構え」構えの画が無ければ Null とし、立ち絵を替えない。
   stanceFigure: (unit: Unit, pose: StancePose) => {
@@ -454,6 +457,19 @@ function swingFramesOf(unitId: string, pose: AssetPose): number {
   }
   const owner = figureOwnerOf(unit);
   return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'SWING');
+}
+
+// [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」ユニットが示すやられの打たれるコマ・起き上がりのコマの数。
+function staggerFramesOf(unitId: string): { hit: number; rise: number } {
+  const unit = session?.data.run.battle_state?.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === unitId);
+  if (unit === undefined) {
+    return { hit: 0, rise: 0 };
+  }
+  const owner = figureOwnerOf(unit);
+  return {
+    hit: frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'HIT'),
+    rise: frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'RISE'),
+  };
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点のステートで、ユニットがその構えで示す立ち絵。盤面にいなければ Null。
