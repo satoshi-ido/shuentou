@@ -115,7 +115,9 @@ const MOTIONS = {
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
 // asset_id・variant・path はやられの画に _RISE_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_STAGGER.gif から作る）。
-const STAGGER_MOTIONS = {};
+const STAGGER_MOTIONS = {
+  ASSET_HERO_STANDING: { rise: 18 },
+};
 
 function poseRecord(base, pose, phase, name) {
   return {
