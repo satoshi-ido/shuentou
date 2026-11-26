@@ -50,7 +50,7 @@ export function frameCount(
   ownerId: string | null,
   test: AssetCondition | null,
   pose: AssetPose,
-  phase: 'CHARGE' | 'SWING' | 'RISE',
+  phase: 'CHARGE' | 'SWING' | 'RETURN' | 'RISE',
 ): number {
   let count = 0;
   for (;;) {

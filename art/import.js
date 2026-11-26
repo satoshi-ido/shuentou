@@ -15,6 +15,8 @@
 // やられの画（<立ち絵のID>_STAGGER）は、取り込み元の <立ち絵のID>_STAGGER.gif（元の立ち絵から打たれて崩れ、元の姿に戻るまで）から、
 // swings.json の { "<立ち絵のID>_STAGGER": { "stance": やられの画のコマ, "rise": [起き上がりのコマ…] } } で作る
 // （起き上がりのコマ <ID>_STAGGER_RISE_<順>）。最も崩れたコマより前は使わない。
+// 戻りのコマ（<構えの画のID>_RETURN_<順>）は、取り込み元の <構えの画のID>_RETURN.gif（振り抜きの姿から元の姿に戻るまで）から、
+// swings.json の { "<構えの画のID>_RETURN": { "frames": [戻りのコマ…] } } で作る。GIF の最後のコマ（元の立ち絵と同じ姿）を元の立ち絵に重ねる。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -144,10 +146,13 @@ function frameWindow(gif, index, window) {
 // spec.stance を挙げた GIF は、元の立ち絵（思考中の姿）から構えを経て振り抜くまでを描いたものとし、構えの画もそのコマから作る。
 // このとき0番のコマは元の立ち絵と同じ姿として、元の立ち絵に重ねて倍率と左右の位置を決める。
 function importSwing(sourceDir, stanceId, spec, scales) {
-  // やられの GIF は <ID>_STAGGER.gif、振りの GIF は <構えの画のID>_SWING.gif
-  const gifName = stanceId.endsWith('_STAGGER') ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
+  // やられの GIF は <ID>_STAGGER.gif、戻りの GIF は <構えの画のID>_RETURN.gif、振りの GIF は <構えの画のID>_SWING.gif
+  const isReturn = stanceId.endsWith('_RETURN');
+  const gifName = stanceId.endsWith('_STAGGER') || isReturn ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
   const gif = decodeGif(readFileSync(path.join(sourceDir, gifName)));
-  const fromStanding = spec.stance !== undefined;
+  const fromStanding = spec.stance !== undefined || isReturn;
+  // 元の立ち絵や構えの画に重ねるコマ。戻りの GIF は最後のコマ（元の姿）、それ以外は0番のコマ。
+  const keyIndex = isReturn ? gif.frames.length - 1 : 0;
   const cleared = new Set();
   // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
   const frameOf = (index) => {
@@ -171,15 +176,17 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     }
     return bounds;
   };
-  const outputs = [
-    ...(fromStanding ? [[stanceId, spec.stance]] : []),
-    ...(spec.charge ?? []).map((index, order) => [`${stanceId}_CHARGE_${order + 1}`, index]),
-    ...(spec.frames ?? []).map((index, order) => [`${stanceId}_SWING_${order + 1}`, index]),
-    ...(spec.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.follow]]),
-    ...(spec.rise ?? []).map((index, order) => [`${stanceId}_RISE_${order + 1}`, index]),
-  ];
-  // 0番のコマを重ねる画。元の立ち絵から描いた GIF は元の立ち絵、構えから描いた GIF は構えの画。
-  const keyId = fromStanding ? poseBaseOf(stanceId) : stanceId;
+  const outputs = isReturn
+    ? spec.frames.map((index, order) => [`${stanceId}_${order + 1}`, index])
+    : [
+        ...(spec.stance !== undefined ? [[stanceId, spec.stance]] : []),
+        ...(spec.charge ?? []).map((index, order) => [`${stanceId}_CHARGE_${order + 1}`, index]),
+        ...(spec.frames ?? []).map((index, order) => [`${stanceId}_SWING_${order + 1}`, index]),
+        ...(spec.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.follow]]),
+        ...(spec.rise ?? []).map((index, order) => [`${stanceId}_RISE_${order + 1}`, index]),
+      ];
+  // 重ねる画。元の立ち絵から描いた GIF（やられ・戻りを含む）は元の立ち絵、構えから描いた GIF は構えの画。
+  const keyId = isReturn ? poseBaseOf(stanceId.replace(/_RETURN$/, '')) : fromStanding ? poseBaseOf(stanceId) : stanceId;
   const source = nativeImage.createFromPath(path.join(sourceDir, `${keyId}.png`));
   if (source.isEmpty()) {
     throw new Error(`中割りの0番のコマを重ねる画が取り込み元に無い：${keyId}`);
@@ -188,15 +195,15 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const stance = { pixels: stancePng.toBitmap(), ...stancePng.getSize() };
   const stanceHeight = opaqueBounds(stance.pixels, stance.width, stance.height).height;
 
-  const keyBounds = boundsOf(0);
+  const keyBounds = boundsOf(keyIndex);
   const keyRatio = stanceHeight / keyBounds.height;
   const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: stanceHeight };
-  const key = { pixels: snapAlpha(frameWindow(gif, 0, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
+  const key = { pixels: snapAlpha(frameWindow(gif, keyIndex, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
   const keyCenter = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
   // 各コマの左右の中心は足元（範囲の下の側）の中心とし、0番のコマで重ねた位置との差を全コマに足す。生成した GIF では
   // 人物が踏み出して画面の中を動くことがあるが、盤面は画を左右中央に置き、踏み込みは盤面の動きが担うため、
   // コマごとに足元を中心へ揃える。得物を伸ばしたコマも、窓をそのコマの範囲だけに取れば枠を越えにくい。
-  const shift = keyCenter - feetCenter(gif, 0, keyBounds);
+  const shift = keyCenter - feetCenter(gif, keyIndex, keyBounds);
   const windows = outputs.map(([, index]) => {
     const b = boundsOf(index);
     const center = feetCenter(gif, index, b) + shift;

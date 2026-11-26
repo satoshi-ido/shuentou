@@ -204,6 +204,30 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heldPoseOf(stagger, hold, SHORT_HIT_MS, { progress: 0.1, frames: 2 })).toEqual(stagger);
   });
 
+  // [M-DATA-ASSETMASTER]［構えの選択］「戻り」
+  it('戻りのコマ：硬直中の振り抜きの画は、硬直の後半に戻りのコマを順に経る', () => {
+    const follow = { pose: 'STANCE', phase: 'FOLLOW' } as const;
+    const late = (progress: number | null) => ({ progress, frames: 0, returns: 3 });
+    expect(heldPoseOf(follow, null, 0, late(0.2))).toEqual(follow);
+    expect(heldPoseOf(follow, null, 0, late(RISE_FROM - 0.01))).toEqual(follow);
+    // 進捗 0.5 から 1/6 ごとに1枚ずつ進む
+    expect(heldPoseOf(follow, null, 0, late(0.5))).toEqual({ pose: 'STANCE', phase: 'RETURN', frame: 1 });
+    expect(heldPoseOf(follow, null, 0, late(0.5 + 1 / 6))).toEqual({ pose: 'STANCE', phase: 'RETURN', frame: 2 });
+    expect(heldPoseOf(follow, null, 0, late(0.99))).toEqual({ pose: 'STANCE', phase: 'RETURN', frame: 3 });
+    // 戻りのコマを持たなければ、振り抜きの画のまま
+    expect(heldPoseOf(follow, null, 0, { progress: 0.9, frames: 0 })).toEqual(follow);
+  });
+
+  it('戻りのコマ：画の最短の表示の間は振り抜きの画を示し、硬直中の被弾はやられを示す', () => {
+    const follow = { pose: 'MARTIAL', phase: 'FOLLOW' } as const;
+    const late = { progress: 0.9, frames: 2, returns: 3 };
+    const shot = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: false, swing: 0 } as const;
+    expect(heldPoseOf(follow, shot, FOLLOW_MIN_MS - 1, late)).toEqual(follow);
+    expect(heldPoseOf(follow, shot, FOLLOW_MIN_MS, late)).toEqual({ pose: 'MARTIAL', phase: 'RETURN', frame: 3 });
+    const hit = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 2 } as const;
+    expect(heldPoseOf(follow, hit, 1000, late)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
+  });
+
   it('演出の簡略化では位置を変えず、光と明るさだけで進捗を示す', () => {
     expect(poseOf(running('STARTUP', 170, 170), 'MINE', true)).toEqual({ dx: 0, lift: 0, glow: 1, brightness: 1 });
     expect(poseOf(running('RECOVERY', 0, 40), 'MINE', true)).toEqual({ dx: 0, lift: 0, glow: 0, brightness: RECOVERY_BRIGHTNESS });

@@ -166,6 +166,7 @@ const figureMotion = new FigureMotion(
   (unitId) => downFigureOf(unitId),
   (unitId, pose) => posedFigureOf(unitId, pose),
   (unitId) => riseFramesOf(unitId),
+  (unitId, pose) => returnFramesOf(unitId, pose),
 );
 
 // [M-META-COMMIT]【提示】巻き戻しの保留中（アンドゥ・ロールバックの実行から確定まで）は重低音だけをごく小さく残し、
@@ -467,6 +468,16 @@ function riseFramesOf(unitId: string): number {
   }
   const owner = figureOwnerOf(unit);
   return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), 'STAGGER', 'RISE');
+}
+
+// [M-DATA-ASSETMASTER]［構えの選択］「戻り」ユニットがその構えの振り抜きの画で示す戻りのコマの数。
+function returnFramesOf(unitId: string, pose: AssetPose): number {
+  const unit = session?.data.run.battle_state?.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === unitId);
+  if (unit === undefined) {
+    return 0;
+  }
+  const owner = figureOwnerOf(unit);
+  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'RETURN');
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点のステートで、ユニットがその構えで示す立ち絵。盤面にいなければ Null。

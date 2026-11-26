@@ -167,7 +167,8 @@ export class FigureMotion {
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
   // downFigureOf は、消滅猶予状態へ移ったユニットが示す倒れの画（同「倒れの画」）。マスターでない、または実体が無ければ Null。
   // figureUrlOf は、ユニットがその構えで示す立ち絵の参照先（「決着の一打」で、止めた盤面の画を替えるのに用いる）。
-  // staggerFramesOf は、ユニットが示すやられの起き上がりのコマの数（同「やられの動き」）。
+  // riseFramesOf は、ユニットが示すやられの起き上がりのコマの数（同「やられの動き」）。
+  // returnFramesOf は、ユニットがその構えの振り抜きの画で示す戻りのコマの数（同「戻り」）。
   constructor(
     private readonly ghostLayer: HTMLElement,
     private readonly simplify: () => boolean,
@@ -177,6 +178,7 @@ export class FigureMotion {
     private readonly downFigureOf: (unitId: string) => DownedFigure | null = () => null,
     private readonly figureUrlOf: (unitId: string, pose: StancePose) => string | null = () => null,
     private readonly riseFramesOf: (unitId: string) => number = () => 0,
+    private readonly returnFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
   ) {}
 
   // 「静止中」思考中の呼吸を止め、動き始めたら同じ位相から続ける。
@@ -367,8 +369,11 @@ export class FigureMotion {
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
   // recoveryProgress は硬直の進捗（硬直中でなければ Null）。起き上がりのコマを硬直の後半に示すのに用いる。
   figurePose(unitId: string, current: StancePose | null, recoveryProgress: number | null = null): StancePose | null {
-    const rise = this.simplify() || recoveryProgress === null ? 0 : this.riseFramesOf(unitId);
-    const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.now(), { progress: recoveryProgress, frames: rise });
+    // 起き上がりのコマ・戻りのコマは動きであるため、演出の簡略化では示さない
+    const late = this.simplify() || recoveryProgress === null;
+    const rise = late ? 0 : this.riseFramesOf(unitId);
+    const returns = late || current?.phase !== 'FOLLOW' ? 0 : this.returnFramesOf(unitId, current.pose);
+    const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.now(), { progress: recoveryProgress, frames: rise, returns });
     this.states[unitId] = current;
     this.shown[unitId] = pose;
     return pose;

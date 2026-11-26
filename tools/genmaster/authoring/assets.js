@@ -101,8 +101,9 @@ const POSE_PHASES = [
 ];
 const POSED_OWNER_KINDS = ['HERO', 'ENEMY', 'CREATURE'];
 const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
-// 溜め（CHARGE）と中割り（SWING）を持つ構えの画と、溜めの段の数・中割りのコマの数。どちらも任意であり、ここに挙げた構えだけが持つ。
-// asset_id・variant・path は構えの画に _CHARGE_<段>・_SWING_<順> を添える（art/import.js が取り込み元の GIF から作る）。
+// 溜め（CHARGE）・中割り（SWING）・戻り（RETURN）を持つ構えの画と、溜めの段の数・中割りのコマの数・戻りのコマの数（ret。省略は0）。
+// いずれも任意であり、ここに挙げた構えだけが持つ。asset_id・variant・path は構えの画に _CHARGE_<段>・_SWING_<順>・_RETURN_<順> を
+// 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 22, swing: 4 },
   ASSET_HERO_STANDING_STANCE: { charge: 15, swing: 6 },
@@ -138,6 +139,7 @@ function motionRecords(base, pose) {
   return [
     ...Array.from({ length: motion.charge }, (_, i) => ({ ...poseRecord(base, pose, 'CHARGE', `${pose}_CHARGE_${i + 1}`), frame: i + 1 })),
     ...Array.from({ length: motion.swing }, (_, i) => ({ ...poseRecord(base, pose, 'SWING', `${pose}_SWING_${i + 1}`), frame: i + 1 })),
+    ...Array.from({ length: motion.ret ?? 0 }, (_, i) => ({ ...poseRecord(base, pose, 'RETURN', `${pose}_RETURN_${i + 1}`), frame: i + 1 })),
   ];
 }
 

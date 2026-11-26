@@ -24,7 +24,7 @@ export const LUNGE_MS = 200;
 export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
 export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
-export const RISE_FROM = 0.5; // 「被弾のやられ」硬直の終わりまで示すやられで、起き上がりのコマを始める硬直の進捗（暫定値）
+export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 
 export interface FigurePose {
@@ -114,10 +114,12 @@ export type PoseHold =
   | { readonly kind: 'FOLLOW'; readonly pose: AssetPose; readonly start: number; readonly flash: boolean; readonly swing: number }
   | { readonly kind: 'HIT'; readonly start: number; readonly untilRecoveryEnds: boolean; readonly duringStartup: boolean; readonly rise: number };
 
-// 硬直の進捗と、示す起き上がりのコマの数（「硬直の終わりまで示すやられ」）。進捗は硬直中でなければ Null。
+// 硬直の進捗と、示す起き上がりのコマの数（「硬直の終わりまで示すやられ」）・振り抜きの画の戻りのコマの数（「戻りのコマ」）。
+// 進捗は硬直中でなければ Null。
 export interface RiseView {
   readonly progress: number | null;
   readonly frames: number;
+  readonly returns?: number;
 }
 
 const NO_RISE: RiseView = { progress: null, frames: 0 };
@@ -143,14 +145,25 @@ export function isRecoveryPose(pose: StancePose | null): boolean {
 
 const STAGGER_POSE: StancePose = { pose: 'STAGGER', phase: null };
 
-// 「硬直の終わりまで示すやられ」硬直の進捗が RISE_FROM に達した後は、起き上がりのコマを n 枚として、進捗が
-// RISE_FROM＋(1−RISE_FROM)×(k−1)÷n 以上の間は k 枚目を示す。それより前はやられの画。割り算の端数で境を外さないよう整数で求める。
-export function risePoseOf(rise: RiseView): StancePose {
-  if (rise.frames <= 0 || rise.progress === null || rise.progress < RISE_FROM) {
-    return STAGGER_POSE;
+// 硬直の進捗が RISE_FROM に達した後は、コマを n 枚として、進捗が RISE_FROM＋(1−RISE_FROM)×(k−1)÷n 以上の間は k 枚目を示す。
+// それより前は Null（元の画のまま）。割り算の端数で境を外さないよう、わずかに足して切り捨てる。
+function lateFrameOf(progress: number | null, frames: number): number | null {
+  if (frames <= 0 || progress === null || progress < RISE_FROM) {
+    return null;
   }
-  const frame = Math.min(rise.frames, Math.floor(((rise.progress - RISE_FROM) * rise.frames) / (1 - RISE_FROM) + 1e-9) + 1);
-  return { pose: 'STAGGER', phase: 'RISE', frame };
+  return Math.min(frames, Math.floor(((progress - RISE_FROM) * frames) / (1 - RISE_FROM) + 1e-9) + 1);
+}
+
+// 「硬直の終わりまで示すやられ」硬直の後半に起き上がりのコマを示す。それより前はやられの画。
+export function risePoseOf(rise: RiseView): StancePose {
+  const frame = lateFrameOf(rise.progress, rise.frames);
+  return frame === null ? STAGGER_POSE : { pose: 'STAGGER', phase: 'RISE', frame };
+}
+
+// 「戻りのコマ」硬直中の振り抜きの画は、硬直の後半に戻りのコマを示す。それより前は振り抜きの画。
+function returnPoseOf(follow: StancePose, rise: RiseView): StancePose {
+  const frame = lateFrameOf(rise.progress, rise.returns ?? 0);
+  return frame === null ? follow : { pose: follow.pose, phase: 'RETURN', frame };
 }
 
 // 「短いやられ」やられの画・起き上がりのコマを SHORT_HIT_MS で等分して順に示す。
@@ -167,8 +180,8 @@ function shortHitPoseOf(hold: PoseHold & { kind: 'HIT' }, now: number): StancePo
 // やられの画は被弾した時点から示す。硬直の終わりまで示すやられ（スタン中断・硬直中の被弾）は、硬直の後半に起き上がりのコマを示す。
 // 短いやられ（それ以外）は、やられの画・起き上がりのコマを一続きに流す。
 export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, now: number, rise: RiseView = NO_RISE): StancePose | null {
-  // スタン中断による硬直のやられは、硬直の後半に起き上がる
-  const base = current?.pose === 'STAGGER' ? risePoseOf(rise) : current;
+  // スタン中断による硬直のやられは硬直の後半に起き上がり、振り抜きの画は硬直の後半に元の姿へ戻る
+  const base = current?.pose === 'STAGGER' ? risePoseOf(rise) : current?.phase === 'FOLLOW' ? returnPoseOf(current, rise) : current;
   if (hold === null) {
     return base;
   }
