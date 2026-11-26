@@ -105,7 +105,7 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 // いずれも任意であり、ここに挙げた構えだけが持つ。asset_id・variant・path は構えの画に _CHARGE_<段>・_SWING_<順>・_RETURN_<順> を
 // 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
-  ASSET_HERO_STANDING_MARTIAL: { charge: 22, swing: 4 },
+  ASSET_HERO_STANDING_MARTIAL: { charge: 22, swing: 4, ret: 21 },
   ASSET_HERO_STANDING_STANCE: { charge: 15, swing: 6 },
   ASSET_HERO_STANDING_MIND: { charge: 16, swing: 10 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 2, swing: 2 },
