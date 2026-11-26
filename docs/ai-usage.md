@@ -71,3 +71,4 @@
 | `ASSET_SE_ACTION_SWAP` | 生成AI（同上） | Stable Audio | |
 | `ASSET_HERO_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_22`・`_SWING_1`〜`_SWING_4`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りの GIF。`ASSET_HERO_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_HERO_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_6`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_10`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
