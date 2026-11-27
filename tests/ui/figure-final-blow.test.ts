@@ -46,6 +46,20 @@ describe('決着の一打', () => {
     expect(figures.playFrozen()).toBe(0);
   });
 
+  it('静止に入ったら、最短の表示でステートより遅れて示している画をステートの姿へ進め、明けた後も流さない', () => {
+    const clock = { t: 0 };
+    const figures = motion(clock);
+    figures.cue(trigger('U_HERO'));
+    clock.t = STANCE_FLASH_MS + SWING_FRAME_MS; // 中割りの途中
+    const idle = null; // ステートは思考中へ戻っている
+    expect(figures.figurePose('U_HERO', idle)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
+    figures.setMotionStopped(true);
+    expect(figures.figurePose('U_HERO', idle)).toBeNull();
+    figures.setMotionStopped(false);
+    expect(figures.figurePose('U_HERO', idle)).toBeNull();
+    expect(figures.playFrozen()).toBe(0);
+  });
+
   it('アンドゥ・ロールバック・バトルを離れるとき（clear）は動きを捨てる', () => {
     const clock = { t: 0 };
     const figures = motion(clock);

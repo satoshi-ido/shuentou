@@ -234,6 +234,12 @@ export class FigureMotion {
     if (stopped && this.motionResumedAt !== null) {
       this.motionClock = this.motionNow();
       this.motionResumedAt = null;
+      // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、ステートから定まる姿へ進める
+      for (const [unitId, hold] of Object.entries(this.holds)) {
+        if (hold.kind === 'FOLLOW') {
+          delete this.holds[unitId];
+        }
+      }
       for (const deadline of this.deadlines) {
         if (deadline.timer !== null) {
           clearTimeout(deadline.timer);
