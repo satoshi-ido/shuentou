@@ -33,6 +33,7 @@ import {
   PUSH,
   swingStartOf,
   SWING_FRAME_MS,
+  RETURN_TAIL_MS,
   STRIKE_DIP,
   type Thrust,
   THRUST_LIFT,
@@ -184,6 +185,8 @@ export class FigureMotion {
   private ghosts = new Set<Animation>(); // 薄れている残像（「消滅猶予」）の動き
   private stoppedAt: number | null = null; // 静止に入った実時刻。動いている間は Null
   private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 静止中に最短の表示を追いつかせる描き直しの予約
+  // 「戻りのコマ」硬直の明けた後に続けて示す残りの戻りのコマ（構え・始めた時刻（followNow の時計）・最初のコマ・枚数）
+  private tails: Record<string, { pose: AssetPose; start: number; from: number; count: number }> = {};
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
@@ -249,6 +252,14 @@ export class FigureMotion {
           this.catchUpTimers.push(setTimeout(this.onPoseChange, at - this.motionClock));
         }
       }
+      for (const tail of Object.values(this.tails)) {
+        for (let index = 1; index <= tail.count; index += 1) {
+          const at = tail.start + (index * RETURN_TAIL_MS) / tail.count;
+          if (at > this.motionClock) {
+            this.catchUpTimers.push(setTimeout(this.onPoseChange, at - this.motionClock));
+          }
+        }
+      }
       for (const deadline of this.deadlines) {
         if (deadline.timer !== null) {
           clearTimeout(deadline.timer);
@@ -263,6 +274,9 @@ export class FigureMotion {
         if (hold.kind === 'FOLLOW') {
           this.holds[unitId] = { ...hold, start: hold.start - caughtUp };
         }
+      }
+      for (const tail of Object.values(this.tails)) {
+        tail.start -= caughtUp;
       }
       this.clearCatchUp();
       this.motionResumedAt = this.now();
@@ -481,9 +495,49 @@ export class FigureMotion {
     if (this.stoppedAt !== null && hold?.kind === 'FOLLOW' && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
       delete this.holds[unitId];
     }
+    const shown = this.returnTailPose(unitId, pose);
     this.states[unitId] = current;
-    this.shown[unitId] = pose;
-    return pose;
+    this.shown[unitId] = shown;
+    return shown;
+  }
+
+  // [M-UI-HUD]【立ち絵の動き】「戻りのコマ」硬直の明けた時点（基準の画へ戻る時点）で示していない戻りのコマが残っていれば、
+  // 残りを合わせて RETURN_TAIL_MS で等分して順に示してから基準の画へ戻す。表示の間に基準の画以外の姿へ移れば直ちに替える。
+  private returnTailPose(unitId: string, pose: StancePose | null): StancePose | null {
+    const tail = this.tails[unitId];
+    if (tail !== undefined) {
+      const index = pose === null ? Math.floor(((this.followNow() - tail.start) * tail.count) / RETURN_TAIL_MS) : tail.count;
+      if (index >= tail.count) {
+        delete this.tails[unitId];
+        return pose;
+      }
+      return { pose: tail.pose, phase: 'RETURN', frame: tail.from + index };
+    }
+    const previous = this.shown[unitId] ?? null;
+    if (pose !== null || previous === null || (previous.phase !== 'FOLLOW' && previous.phase !== 'RETURN') || this.simplify()) {
+      return pose;
+    }
+    const total = this.returnFramesOf(unitId, previous.pose);
+    const from = previous.phase === 'RETURN' ? (previous.frame ?? 0) + 1 : 1;
+    if (from > total) {
+      return pose;
+    }
+    const start = this.followNow();
+    const count = total - from + 1;
+    this.tails[unitId] = { pose: previous.pose, start, from, count };
+    for (let index = 1; index <= count; index += 1) {
+      this.scheduleLag(start + (index * RETURN_TAIL_MS) / count);
+    }
+    return { pose: previous.pose, phase: 'RETURN', frame: from };
+  }
+
+  // 最短の表示（ステートより遅れて示す画）の描き直しを、時刻 at（followNow の時計）に予約する。
+  private scheduleLag(at: number): void {
+    if (this.stoppedAt === null) {
+      this.schedule(at, this.onPoseChange);
+    } else {
+      this.catchUpTimers.push(setTimeout(this.onPoseChange, Math.max(0, at - this.followNow())));
+    }
   }
 
   // 「倒れの画」撤去されたマスターのマスに置く倒れの画。無ければ Null。
@@ -526,6 +580,7 @@ export class FigureMotion {
     this.shots = {};
     this.holds = {};
     this.shown = {};
+    this.tails = {};
     this.states = {};
   }
 

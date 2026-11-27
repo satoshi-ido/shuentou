@@ -114,6 +114,7 @@ export function isStartupPose(pose: StancePose | null): boolean {
 export const FOLLOW_MIN_MS = 300;
 export const STANCE_FLASH_MS = 100;
 export const SWING_FRAME_MS = 100; // 中割りの1コマを示す長さ（暫定値。振りの GIF の1コマの間に揃える）
+export const RETURN_TAIL_MS = 600; // 「戻りのコマ」硬直の明けた後に残りの戻りのコマを合わせて流す長さ（暫定値）
 
 // 契機の時点で記録する画の表示。後に起きた契機が先の表示を置き換える。
 // FOLLOW は発動の「画の最短の表示」で、flash は発動の前に構えと溜めのいずれの画も描かれなかったこと、swing は示す中割りのコマの数。

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleCue } from '../../src/engine/cue.js';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { FOLLOW_MIN_MS, STANCE_FLASH_MS, SWING_FRAME_MS } from '../../src/ui/view/figure-motion.js';
+import { FOLLOW_MIN_MS, RETURN_TAIL_MS, STANCE_FLASH_MS, SWING_FRAME_MS } from '../../src/ui/view/figure-motion.js';
 
 const trigger = (unitId: string): BattleCue => ({
   kind: 'ACTION_TRIGGER',
@@ -76,6 +76,37 @@ describe('決着の一打', () => {
     expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
     clock.t += SWING_FRAME_MS;
     expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 3 });
+  });
+
+  it('戻りのコマ：硬直の明けた時点で残った戻りのコマを、合わせて RETURN_TAIL_MS で等分して示してから基準の画へ戻す', () => {
+    const clock = { t: 0 };
+    const figures = new FigureMotion(
+      {} as HTMLElement,
+      () => false,
+      () => undefined,
+      () => clock.t,
+      () => 3,
+      () => null,
+      () => 'art/standing/hero.png',
+      () => 0,
+      () => 4,
+    );
+    figures.cue(trigger('U_HERO'));
+    const end = STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS;
+    clock.t = end - 1;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'FOLLOW' }); // 硬直0（思考中）でも最短の表示
+    clock.t = end;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'RETURN', frame: 1 });
+    clock.t = end + RETURN_TAIL_MS / 2;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'RETURN', frame: 3 });
+    clock.t = end + RETURN_TAIL_MS;
+    expect(figures.figurePose('U_HERO', null)).toBeNull();
+    // 表示の間に発生中へ移れば直ちに替える
+    figures.cue(trigger('U_HERO'));
+    clock.t += end;
+    figures.figurePose('U_HERO', null);
+    const startup = { pose: 'STANCE', phase: 'STARTUP' } as const;
+    expect(figures.figurePose('U_HERO', startup)).toEqual(startup);
   });
 
   it('アンドゥ・ロールバック・バトルを離れるとき（clear）は動きを捨てる', () => {
