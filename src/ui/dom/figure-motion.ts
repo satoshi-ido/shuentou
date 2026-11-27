@@ -1,7 +1,8 @@
 // [M-UI-HUD]［立ち絵の動き］盤面の立ち絵を動かす。画面は歩進のたびに組み直されるため、思考中の呼吸と
 // 一回の動き（発動・被弾・消滅猶予）の進み具合と、マスターの倒れの画をここに持ち、組み直した要素へ同じ時点から掛け直す。
 // 「画の最短の表示」発動の後に示す構え・振り抜きの画も、実時刻とともにここに持つ。
-// 一回の動きは実時間で再生し、ステップの歩進を待たせない。静止中も最後まで再生する。
+// 一回の動きは実時間で再生し、ステップの歩進を待たせない。静止中は止め、静止が明けた後に続きを流す（「静止中」）。
+// そのため一回の動きの時刻は、静止の間だけ止まる動きの時計（motionNow）で測る。
 // 演出は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である（[M-UI-HUD]［更新と決定論］）。
 
 import type { AssetPose } from '../../data/types.js';
@@ -119,12 +120,17 @@ function splitUpper(shot: HTMLElement, seam: number): HTMLElement | null {
 
 // 一回の動きを、その経過の時点から掛ける。前への踏み込みと被弾は立ち絵の器へ、上下の動きは上の側の写しへ掛ける。
 // 武技は両方を同じ拍子で掛け、後ろ上から前下へ打ち込む動きとする。
-function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, simplify: boolean): void {
+// paused は静止中であること（「静止中」）。経過の時点の姿で止めて掛ける。
+function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, simplify: boolean, paused: boolean): void {
   const dy = entry.kind === 'LUNGE' ? thrustDy(entry.thrust) : 0;
   if (dy !== 0) {
     const upper = splitUpper(shot, Math.max(-dy, 1));
     if (upper !== null) {
-      upper.animate(thrustKeyframes(dy), { duration: LUNGE_MS, composite: 'add' }).currentTime = elapsed;
+      const thrust = upper.animate(thrustKeyframes(dy), { duration: LUNGE_MS, composite: 'add' });
+      thrust.currentTime = elapsed;
+      if (paused) {
+        thrust.pause();
+      }
     }
   }
   if (entry.kind === 'LUNGE' && !thrustsForward(entry.thrust)) {
@@ -135,6 +141,9 @@ function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, s
     composite: 'add',
   });
   animation.currentTime = elapsed;
+  if (paused) {
+    animation.pause();
+  }
 }
 
 function shotKeyframes(kind: ShotKind, side: Side, simplify: boolean): Keyframe[] {
@@ -162,12 +171,17 @@ export class FigureMotion {
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
   private states: Record<string, StancePose | null> = {}; // 直前の描画でステートから定めた構え（硬直中の被弾の判定に用いる）
   private downed: Record<number, DownedFigure> = {}; // 配置位置ごとの倒れの画（撤去の後も示す）
-  private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた実時刻（崩れ落ちを流すものに限る）
-  private fallTimers: ReturnType<typeof setTimeout>[] = []; // 崩れ落ちのコマを替える予約
+  private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた動きの時刻（崩れ落ちを流すものに限る）
   private reels: Record<string, ReelFrame[]> = {}; // ユニットごとの最短の表示の各段の画（「決着の一打」）
   private frozenTimers: number[] = []; // 止めた盤面で画を替える予約
   private clock = 0; // 世界が動いていた時間の累計（ms）。思考中の呼吸の位相に用いる
   private resumedAt: number | null = null; // 動き始めた実時刻。静止中は Null
+  // 「静止中」一回の動きの時計。静止の間だけ止まる（決着の後は止めない。勝利の決着の再生と崩れ落ちを流し切るため）。
+  private motionClock = 0;
+  private motionResumedAt: number | null;
+  // 動きの時計の時刻（at）に行う、画の替えの予約。静止に入ったら実時間の予約を解き、明けたら残りの時間で予約し直す。
+  private deadlines: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null }[] = [];
+  private ghosts = new Set<Animation>(); // 薄れている残像（「消滅猶予」）の動き
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
@@ -185,7 +199,54 @@ export class FigureMotion {
     private readonly figureUrlOf: (unitId: string, pose: StancePose) => string | null = () => null,
     private readonly riseFramesOf: (unitId: string) => number = () => 0,
     private readonly returnFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
-  ) {}
+  ) {
+    this.motionResumedAt = this.now();
+  }
+
+  // 「静止中」一回の動きの時計の時刻（ms）。
+  private motionNow(): number {
+    return this.motionClock + (this.motionResumedAt === null ? 0 : this.now() - this.motionResumedAt);
+  }
+
+  // 動きの時計の時刻 at に run を行う。静止中は予約だけ覚え、明けたときに実時間で予約する。
+  private schedule(at: number, run: () => void): void {
+    const deadline: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null } = { at, run, timer: null };
+    this.deadlines.push(deadline);
+    this.arm(deadline);
+  }
+
+  private arm(deadline: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null }): void {
+    if (this.motionResumedAt === null) {
+      return;
+    }
+    deadline.timer = setTimeout(
+      () => {
+        this.deadlines = this.deadlines.filter((candidate) => candidate !== deadline);
+        deadline.run();
+      },
+      Math.max(0, deadline.at - this.motionNow()),
+    );
+  }
+
+  // 「静止中」一回の動きを、静止に入った時点の姿のまま止め、明けたら残りを続けて流す。入口は画面を組み直す前に伝える
+  // （組み直した立ち絵へ、止めた時点の姿で掛ける）。
+  setMotionStopped(stopped: boolean): void {
+    if (stopped && this.motionResumedAt !== null) {
+      this.motionClock = this.motionNow();
+      this.motionResumedAt = null;
+      for (const deadline of this.deadlines) {
+        if (deadline.timer !== null) {
+          clearTimeout(deadline.timer);
+          deadline.timer = null;
+        }
+      }
+      this.ghosts.forEach((ghost) => ghost.pause());
+    } else if (!stopped && this.motionResumedAt === null) {
+      this.motionResumedAt = this.now();
+      this.deadlines.forEach((deadline) => this.arm(deadline));
+      this.ghosts.forEach((ghost) => ghost.play());
+    }
+  }
 
   // 「静止中」思考中の呼吸を止め、動き始めたら同じ位相から続ける。
   setStopped(stopped: boolean): void {
@@ -249,7 +310,7 @@ export class FigureMotion {
       return; // 演出の簡略化では踏み込まない
     }
     const kind: ShotKind = cue.kind === 'ACTION_TRIGGER' ? 'LUNGE' : 'HIT';
-    const now = this.now();
+    const now = this.motionNow();
     const live = (this.shots[cue.unitId] ?? []).filter((shot) => now - shot.start < SHOT_MS[shot.kind]);
     const thrust: Thrust = cue.kind === 'ACTION_TRIGGER' ? thrustOf(poseOfFlags(cue.sysFlags)) : 'FORWARD';
     this.shots[cue.unitId] = [...live, { kind, start: now, thrust }];
@@ -263,19 +324,19 @@ export class FigureMotion {
       delete this.reels[unitId];
       return;
     }
-    const start = this.now();
+    const start = this.motionNow();
     const flash = !isStartupPose(this.shown[unitId] ?? null);
     const swing = this.simplify() ? 0 : this.swingFramesOf(unitId, pose);
     const hold: PoseHold = { kind: 'FOLLOW', pose, start, flash, swing };
     this.holds[unitId] = hold;
     const swingStart = swingStartOf(hold);
     for (let frame = 0; frame <= swing; frame += 1) {
-      const at = swingStart + frame * SWING_FRAME_MS - start;
-      if (at > 0) {
-        setTimeout(this.onPoseChange, at);
+      const at = swingStart + frame * SWING_FRAME_MS;
+      if (at > start) {
+        this.schedule(at, this.onPoseChange);
       }
     }
-    setTimeout(this.onPoseChange, holdEndOf(hold) - start);
+    this.schedule(holdEndOf(hold), this.onPoseChange);
     this.reels[unitId] = this.reelOf(unitId, hold);
   }
 
@@ -299,7 +360,7 @@ export class FigureMotion {
   // 「決着の一打」勝利の決着で止めた盤面（決着の直前に描いた盤面）に、決着のステップの発動の動きを決着の時点から再生する。
   // 立ち絵は発動の時点に定めた画で替え、系統の向きの動きを掛ける。返すのは、動きが終わるまでの残りの実時間（ms）。
   playFrozen(): number {
-    const now = this.now();
+    const now = this.motionNow();
     let remaining = 0;
     for (const [unitId, hold] of Object.entries(this.holds)) {
       const reel = this.reels[unitId];
@@ -341,7 +402,7 @@ export class FigureMotion {
         for (const entry of this.shots[unitId] ?? []) {
           const elapsed = now - entry.start;
           if (entry.kind === 'LUNGE' && elapsed < LUNGE_MS) {
-            playShot(shot, pose.dataset.side === 'MINE' ? 'MINE' : 'FOE', entry, elapsed, false);
+            playShot(shot, pose.dataset.side === 'MINE' ? 'MINE' : 'FOE', entry, elapsed, false, false);
           }
         }
       }
@@ -351,7 +412,7 @@ export class FigureMotion {
 
   // 「被弾のやられ」被弾の時点を記録する。硬直中の被弾は、硬直の終わりまでやられを示す。
   private holdHit(unitId: string): void {
-    const start = this.now();
+    const start = this.motionNow();
     const state = this.states[unitId] ?? null;
     // やられの動きは動きであるため、演出の簡略化では示さない
     const rise = this.simplify() ? 0 : this.riseFramesOf(unitId);
@@ -367,9 +428,9 @@ export class FigureMotion {
     // コマが替わる時刻ごとに描き直す（短いやられは一続きの間を等分）
     const steps = Array.from({ length: rise }, (_, index) => ((index + 1) * SHORT_HIT_MS) / (1 + rise));
     for (const at of steps) {
-      setTimeout(this.onPoseChange, at);
+      this.schedule(start + at, this.onPoseChange);
     }
-    setTimeout(this.onPoseChange, holdEndOf(hold) - start);
+    this.schedule(holdEndOf(hold), this.onPoseChange);
   }
 
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
@@ -379,7 +440,7 @@ export class FigureMotion {
     const late = this.simplify() || recoveryProgress === null;
     const rise = late ? 0 : this.riseFramesOf(unitId);
     const returns = late || current?.phase !== 'FOLLOW' ? 0 : this.returnFramesOf(unitId, current.pose);
-    const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.now(), { progress: recoveryProgress, frames: rise, returns });
+    const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.motionNow(), { progress: recoveryProgress, frames: rise, returns });
     this.states[unitId] = current;
     this.shown[unitId] = pose;
     return pose;
@@ -398,7 +459,7 @@ export class FigureMotion {
     }
     const start = this.fallStarts[posIdx];
     const falls = down.falls ?? [];
-    const frame = start === undefined ? null : fallFrameOf(this.now() - start, falls.length);
+    const frame = start === undefined ? null : fallFrameOf(this.motionNow() - start, falls.length);
     return frame === null ? down.url : (falls[frame] ?? down.url);
   }
 
@@ -411,8 +472,12 @@ export class FigureMotion {
   clear(): void {
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
-    this.fallTimers.forEach((timer) => clearTimeout(timer));
-    this.fallTimers = [];
+    this.deadlines.forEach((deadline) => {
+      if (deadline.timer !== null) {
+        clearTimeout(deadline.timer);
+      }
+    });
+    this.deadlines = [];
     this.fallStarts = {};
     this.reels = {};
     this.downed = {};
@@ -443,11 +508,11 @@ export class FigureMotion {
     if (target.lift !== 0) {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
     }
-    const now = this.now();
+    const now = this.motionNow();
     for (const entry of this.shots[plate.unitId] ?? []) {
       const elapsed = now - entry.start;
       if (elapsed < SHOT_MS[entry.kind]) {
-        playShot(shot, plate.side, entry, elapsed, simplify);
+        playShot(shot, plate.side, entry, elapsed, simplify, this.motionResumedAt === null);
       }
     }
   }
@@ -456,7 +521,7 @@ export class FigureMotion {
   // （battle-screen.ts）。勝利の決着では画面を組み直さずに止めるため、その場の替えがそのまま残る。
   // 「崩れ落ち」崩れ落ちのコマを持てば、移った時点から流し、コマが替わる時刻ごとにそのマスの画をその場で替える
   // （止めた盤面も組み直した盤面も同じく替わる）。崩れ落ちは動きであるため、演出の簡略化では流さない。
-  // 一回の動きとして実時間で流し、静止中も止めない。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
+  // 一回の動きとして実時間で流し、静止中は途中で止める（「静止中」）。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
   private fall(unitId: string, posIdx: number, down: DownedFigure): void {
     this.downed[posIdx] = down;
     delete this.holds[unitId];
@@ -464,9 +529,10 @@ export class FigureMotion {
     delete this.reels[unitId];
     const frames = this.simplify() ? 0 : (down.falls?.length ?? 0);
     if (frames > 0) {
-      this.fallStarts[posIdx] = this.now();
+      const start = this.motionNow();
+      this.fallStarts[posIdx] = start;
       for (let frame = 1; frame <= frames; frame += 1) {
-        this.fallTimers.push(setTimeout(() => this.swapDowned(posIdx), (frame * FALL_MS) / frames));
+        this.schedule(start + (frame * FALL_MS) / frames, () => this.swapDowned(posIdx));
       }
     } else {
       delete this.fallStarts[posIdx];
@@ -520,7 +586,14 @@ export class FigureMotion {
     ghost.style.height = `${rect.height / scale}px`;
     this.ghostLayer.append(ghost);
     const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
-    animation.addEventListener('finish', () => ghost.remove());
+    this.ghosts.add(animation);
+    if (this.motionResumedAt === null) {
+      animation.pause(); // 「静止中」薄れの途中で止める
+    }
+    animation.addEventListener('finish', () => {
+      this.ghosts.delete(animation);
+      ghost.remove();
+    });
   }
 }
 

@@ -1414,6 +1414,8 @@ function syncTimeStop(): void {
   screenRoot.classList.toggle('time-stopped', stopped);
   // 思考中の呼吸は世界が動く間（敵軍の応答待ちを含む）だけ進める。決着後は止める。
   figureMotion.setStopped(stopped || (battleResult !== 'RUNNING' && battleResult !== 'AWAIT_FOE'));
+  // [M-UI-HUD]【立ち絵の動き】「静止中」一回の動きは静止の間だけ止める（決着の後の崩れ落ちと決着の一打は流し切る）。
+  figureMotion.setMotionStopped(stopped);
   if (stopped !== timeStopped) {
     timeStopped = stopped;
     audio.muffleLayers(stopped);

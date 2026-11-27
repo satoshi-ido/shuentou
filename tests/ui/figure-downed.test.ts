@@ -82,6 +82,19 @@ describe('崩れ落ち', () => {
     figures.clear();
   });
 
+  it('静止中は崩れ落ちの途中で止め、静止が明けた後に続きを流す', () => {
+    const { figures, at } = clocked(false);
+    figures.cue({ kind: 'UNIT_DESTROY', unitId: 'U_HERO', posIdx: 1 });
+    at(FALL_MS / 2);
+    figures.setMotionStopped(true);
+    at(FALL_MS * 10); // 静止の間は進まない
+    expect(figures.downedUrlAt(1)).toBe('f2.png');
+    figures.setMotionStopped(false);
+    at(FALL_MS * 10 + FALL_MS / 2); // 明けた後に残りの半分を流し終える
+    expect(figures.downedUrlAt(1)).toBe('art/standing/hero-down.png');
+    figures.clear();
+  });
+
   it('演出の簡略化では崩れ落ちを流さず、倒れの画へ直ちに替える', () => {
     const { figures } = clocked(true);
     figures.cue({ kind: 'UNIT_DESTROY', unitId: 'U_HERO', posIdx: 1 });
