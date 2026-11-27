@@ -525,7 +525,7 @@ function renderColumn(
     // [M-UI-HUD]［立ち絵の動き］「倒れの画」撤去されたマスターの倒れた姿を、空いたマスに置いたまま示す。
     const pose = element('div', 'pose');
     const shot = element('div', 'shot');
-    shot.append(downedNode(downed));
+    shot.append(downedNode(downed, column.posIdx, figureMotion?.downedUrlAt(column.posIdx) ?? downed.url));
     pose.append(shot);
     cell.append(pose);
   } else if (plate === null) {

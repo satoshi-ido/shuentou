@@ -499,15 +499,24 @@ function fallenFoeOf(nextOrder: number): string | null {
   return assetUrl(pickAsset(ASSET_MASTERS, 'ENEMY', cleared.enemy_id, 'STANDING', assetTest(), { pose: 'DOWN', phase: null }));
 }
 
-// [M-DATA-ASSETMASTER]［構えの選択］「倒れの画」消滅猶予状態へ移ったマスターが示す倒れの画。仮身、および実体が無いときは Null。
+// [M-DATA-ASSETMASTER]［構えの選択］「倒れの画」消滅猶予状態へ移ったマスターが示す倒れの画と、その前に流す崩れ落ちのコマ
+// （同「崩れ落ち」。1から連なるコマのいずれかに実体が無ければ持たない）。仮身、および倒れの画の実体が無いときは Null。
 function downFigureOf(unitId: string): DownedFigure | null {
   const unit = session?.data.run.battle_state?.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === unitId);
   if (unit === undefined || unit.unit_kind === 'CREATURE') {
     return null;
   }
   const owner = figureOwnerOf(unit);
-  const url = assetUrl(pickAsset(ASSET_MASTERS, owner.kind, owner.id, 'STANDING', assetTest(), { pose: 'DOWN', phase: null }));
-  return url === null ? null : { url, side: unit.side };
+  const test = assetTest();
+  const url = assetUrl(pickAsset(ASSET_MASTERS, owner.kind, owner.id, 'STANDING', test, { pose: 'DOWN', phase: null }));
+  if (url === null) {
+    return null;
+  }
+  const frames = frameCount(ASSET_MASTERS, owner.kind, owner.id, test, 'DOWN', 'FALL');
+  const falls = Array.from({ length: frames }, (_, index) =>
+    assetUrl(pickAsset(ASSET_MASTERS, owner.kind, owner.id, 'STANDING', test, { pose: 'DOWN', phase: 'FALL', frame: index + 1 })),
+  ).filter((fall): fall is string => fall !== null);
+  return falls.length === 0 ? { url, side: unit.side } : { url, side: unit.side, falls };
 }
 
 // ── [I-PLAN-ASSETS]【実体の投入】表示アセットの実体 ──

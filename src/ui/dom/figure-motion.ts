@@ -14,6 +14,8 @@ import {
   BREATH,
   breathOf,
   FADE_MS,
+  FALL_MS,
+  fallFrameOf,
   FIGURE_PIXEL,
   facingOf,
   heldPoseOf,
@@ -40,9 +42,11 @@ import {
 type ShotKind = 'LUNGE' | 'HIT';
 
 // [M-UI-HUD]【立ち絵の動き】「倒れの画」撤去されたマスターのマスに置く倒れの画。
+// falls は倒れの画の前に流す崩れ落ちのコマ（同「崩れ落ち」）の参照先で、順の1から並べる。持たなければ省く。
 export interface DownedFigure {
   readonly url: string;
   readonly side: Side;
+  readonly falls?: readonly string[];
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点に定めた、最短の表示の各段の画（at は実時刻）。
@@ -158,6 +162,8 @@ export class FigureMotion {
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
   private states: Record<string, StancePose | null> = {}; // 直前の描画でステートから定めた構え（硬直中の被弾の判定に用いる）
   private downed: Record<number, DownedFigure> = {}; // 配置位置ごとの倒れの画（撤去の後も示す）
+  private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた実時刻（崩れ落ちを流すものに限る）
+  private fallTimers: ReturnType<typeof setTimeout>[] = []; // 崩れ落ちのコマを替える予約
   private reels: Record<string, ReelFrame[]> = {}; // ユニットごとの最短の表示の各段の画（「決着の一打」）
   private frozenTimers: number[] = []; // 止めた盤面で画を替える予約
   private clock = 0; // 世界が動いていた時間の累計（ms）。思考中の呼吸の位相に用いる
@@ -384,6 +390,18 @@ export class FigureMotion {
     return this.downed[posIdx] ?? null;
   }
 
+  // 「崩れ落ち」そのマスにいま示す画。崩れ落ちを流している間はそのコマ、流し終えた後は倒れの画。倒れの画が無ければ Null。
+  downedUrlAt(posIdx: number): string | null {
+    const down = this.downed[posIdx];
+    if (down === undefined) {
+      return null;
+    }
+    const start = this.fallStarts[posIdx];
+    const falls = down.falls ?? [];
+    const frame = start === undefined ? null : fallFrameOf(this.now() - start, falls.length);
+    return frame === null ? down.url : (falls[frame] ?? down.url);
+  }
+
   // その陣営に倒れの画を示しているマスターがいるか（勝利の決着で倒れた姿を示す間を置くかに用いる）。
   hasDowned(side: Side): boolean {
     return Object.values(this.downed).some((down) => down.side === side);
@@ -393,6 +411,9 @@ export class FigureMotion {
   clear(): void {
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
+    this.fallTimers.forEach((timer) => clearTimeout(timer));
+    this.fallTimers = [];
+    this.fallStarts = {};
     this.reels = {};
     this.downed = {};
     this.shots = {};
@@ -433,11 +454,23 @@ export class FigureMotion {
 
   // 「倒れの画」倒れの画を覚え、描かれている立ち絵をその場で替える。撤去の後の描画は、空いたマスに覚えた画を置く
   // （battle-screen.ts）。勝利の決着では画面を組み直さずに止めるため、その場の替えがそのまま残る。
+  // 「崩れ落ち」崩れ落ちのコマを持てば、移った時点から流し、コマが替わる時刻ごとにそのマスの画をその場で替える
+  // （止めた盤面も組み直した盤面も同じく替わる）。崩れ落ちは動きであるため、演出の簡略化では流さない。
+  // 一回の動きとして実時間で流し、静止中も止めない。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
   private fall(unitId: string, posIdx: number, down: DownedFigure): void {
     this.downed[posIdx] = down;
     delete this.holds[unitId];
     delete this.shots[unitId];
     delete this.reels[unitId];
+    const frames = this.simplify() ? 0 : (down.falls?.length ?? 0);
+    if (frames > 0) {
+      this.fallStarts[posIdx] = this.now();
+      for (let frame = 1; frame <= frames; frame += 1) {
+        this.fallTimers.push(setTimeout(() => this.swapDowned(posIdx), (frame * FALL_MS) / frames));
+      }
+    } else {
+      delete this.fallStarts[posIdx];
+    }
     if (typeof document === 'undefined') {
       return; // 描画環境を持たない場合（検査環境など）は覚えるだけとする
     }
@@ -453,7 +486,18 @@ export class FigureMotion {
     }
     applyStill(pose);
     shot.classList.remove('breathing', 'previewing');
-    shot.replaceChildren(downedNode(down));
+    shot.replaceChildren(downedNode(down, posIdx, this.downedUrlAt(posIdx) ?? down.url));
+  }
+
+  // 「崩れ落ち」そのマスに描かれている倒れの画を、いま示す画へ替える。
+  private swapDowned(posIdx: number): void {
+    const url = this.downedUrlAt(posIdx);
+    if (url === null || typeof document === 'undefined') {
+      return;
+    }
+    document
+      .querySelectorAll<HTMLImageElement>(`img.figure-downed[data-pos="${posIdx}"]`)
+      .forEach((image) => setFigureSource(image, url));
   }
 
   // 「消滅猶予」盤面からの撤去は同じステップのうちに済むため、撤去前の姿を残像として写し、薄れさせる。
@@ -488,6 +532,9 @@ function applyStill(pose: HTMLElement): void {
 }
 
 // 倒れの画の立ち絵。空いたマスにも置くため、陣営の縁の光と大きさは器によらず画に持たせる（style.css）。
-export function downedNode(down: DownedFigure): HTMLElement {
-  return figureNode(`figure figure-downed ${down.side === 'MINE' ? 'mine' : 'foe'}`, down.url);
+// url は示す画（崩れ落ちの間はそのコマ）。崩れ落ちのコマを替えるため、配置位置を data-pos に持たせる。
+export function downedNode(down: DownedFigure, posIdx: number, url: string = down.url): HTMLElement {
+  const node = figureNode(`figure figure-downed ${down.side === 'MINE' ? 'mine' : 'foe'}`, url);
+  node.dataset.pos = String(posIdx);
+  return node;
 }

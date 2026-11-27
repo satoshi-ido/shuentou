@@ -42,7 +42,7 @@ export function pickAsset(
   return matched ?? fallback ?? null;
 }
 
-// [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」「やられの動き」示す溜めの段・中割り・やられの動きのコマの数。順の1から連なるコマを選び、いずれかに
+// [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」「戻り」「やられの動き」「崩れ落ち」示す溜めの段・中割り・戻り・やられの動き・崩れ落ちのコマの数。順の1から連なるコマを選び、いずれかに
 // 実体が無ければ0とする（欠けたコマを飛ばさない）。
 export function frameCount(
   records: Readonly<Record<string, AssetMasterRecord>>,
@@ -50,7 +50,7 @@ export function frameCount(
   ownerId: string | null,
   test: AssetCondition | null,
   pose: AssetPose,
-  phase: 'CHARGE' | 'SWING' | 'RETURN' | 'RISE',
+  phase: 'CHARGE' | 'SWING' | 'RETURN' | 'RISE' | 'FALL',
 ): number {
   let count = 0;
   for (;;) {

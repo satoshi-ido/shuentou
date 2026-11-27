@@ -17,6 +17,9 @@
 // （起き上がりのコマ <ID>_STAGGER_RISE_<順>）。最も崩れたコマより前は使わない。
 // 戻りのコマ（<構えの画のID>_RETURN_<順>）は、取り込み元の <構えの画のID>_RETURN.gif（振り抜きの姿から元の姿に戻るまで）から、
 // swings.json の { "<構えの画のID>_RETURN": { "frames": [戻りのコマ…] } } で作る。GIF の最後のコマ（元の立ち絵と同じ姿）を元の立ち絵に重ねる。
+// 崩れ落ちのコマ（<立ち絵のID>_DOWN_FALL_<順>）は、取り込み元の <立ち絵のID>_DOWN_FALL.gif（やられの姿から倒れの姿に横たわるまで）から、
+// swings.json の { "<立ち絵のID>_DOWN_FALL": { "frames": [崩れ落ちのコマ…] } } で作る。GIF の最後のコマ（倒れの画と同じ姿）を倒れの画に重ね、
+// すべてのコマを同じ左右の中心と地面に置く（取り込み元に倒れの画 <立ち絵のID>_DOWN.png も置く）。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -146,13 +149,15 @@ function frameWindow(gif, index, window) {
 // spec.stance を挙げた GIF は、元の立ち絵（思考中の姿）から構えを経て振り抜くまでを描いたものとし、構えの画もそのコマから作る。
 // このとき0番のコマは元の立ち絵と同じ姿として、元の立ち絵に重ねて倍率と左右の位置を決める。
 function importSwing(sourceDir, stanceId, spec, scales) {
-  // やられの GIF は <ID>_STAGGER.gif、戻りの GIF は <構えの画のID>_RETURN.gif、振りの GIF は <構えの画のID>_SWING.gif
+  // やられの GIF は <ID>_STAGGER.gif、戻りの GIF は <構えの画のID>_RETURN.gif、崩れ落ちの GIF は <ID>_DOWN_FALL.gif、
+  // 振りの GIF は <構えの画のID>_SWING.gif
   const isReturn = stanceId.endsWith('_RETURN');
-  const gifName = stanceId.endsWith('_STAGGER') || isReturn ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
+  const isFall = stanceId.endsWith('_DOWN_FALL');
+  const gifName = stanceId.endsWith('_STAGGER') || isReturn || isFall ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
   const gif = decodeGif(readFileSync(path.join(sourceDir, gifName)));
-  const fromStanding = spec.stance !== undefined || isReturn;
-  // 元の立ち絵や構えの画に重ねるコマ。戻りの GIF は最後のコマ（元の姿）、それ以外は0番のコマ。
-  const keyIndex = isReturn ? gif.frames.length - 1 : 0;
+  const fromStanding = spec.stance !== undefined || isReturn || isFall;
+  // 元の立ち絵や構えの画に重ねるコマ。戻りの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は0番のコマ。
+  const keyIndex = isReturn || isFall ? gif.frames.length - 1 : 0;
   const cleared = new Set();
   // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
   const frameOf = (index) => {
@@ -176,7 +181,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     }
     return bounds;
   };
-  const outputs = isReturn
+  const outputs = isReturn || isFall
     ? spec.frames.map((index, order) => [`${stanceId}_${order + 1}`, index])
     : [
         ...(spec.stance !== undefined ? [[stanceId, spec.stance]] : []),
@@ -185,19 +190,28 @@ function importSwing(sourceDir, stanceId, spec, scales) {
         ...(spec.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.follow]]),
         ...(spec.rise ?? []).map((index, order) => [`${stanceId}_RISE_${order + 1}`, index]),
       ];
-  // 重ねる画。元の立ち絵から描いた GIF（やられ・戻りを含む）は元の立ち絵、構えから描いた GIF は構えの画。
-  const keyId = isReturn ? poseBaseOf(stanceId.replace(/_RETURN$/, '')) : fromStanding ? poseBaseOf(stanceId) : stanceId;
+  // 重ねる画。元の立ち絵から描いた GIF（やられ・戻りを含む）は元の立ち絵、崩れ落ちの GIF は倒れの画、構えから描いた GIF は構えの画。
+  const keyId = isReturn
+    ? poseBaseOf(stanceId.replace(/_RETURN$/, ''))
+    : isFall
+      ? stanceId.replace(/_FALL$/, '')
+      : fromStanding
+        ? poseBaseOf(stanceId)
+        : stanceId;
   const source = nativeImage.createFromPath(path.join(sourceDir, `${keyId}.png`));
   if (source.isEmpty()) {
     throw new Error(`中割りの0番のコマを重ねる画が取り込み元に無い：${keyId}`);
   }
-  const stancePng = nativeImage.createFromBuffer(importStanding(source, standingBase(sourceDir, keyId, fromStanding ? 1 : (scales[stanceId] ?? 1))));
+  // 倒れの画は、取り込みと同じく scales.json の倍率の補正を掛けて重ねる
+  const keyScale = isFall ? (scales[keyId] ?? 1) : fromStanding ? 1 : (scales[stanceId] ?? 1);
+  const stancePng = nativeImage.createFromBuffer(importStanding(source, standingBase(sourceDir, keyId, keyScale)));
   const stance = { pixels: stancePng.toBitmap(), ...stancePng.getSize() };
-  const stanceHeight = opaqueBounds(stance.pixels, stance.width, stance.height).height;
+  const stanceBounds = opaqueBounds(stance.pixels, stance.width, stance.height);
 
   const keyBounds = boundsOf(keyIndex);
-  const keyRatio = stanceHeight / keyBounds.height;
-  const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: stanceHeight };
+  // 倍率は重ねるコマの範囲の高さを重ねる画に揃える。横たわる姿は低く幅が広いため、幅で揃える。
+  const keyRatio = isFall ? stanceBounds.width / keyBounds.width : stanceBounds.height / keyBounds.height;
+  const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: Math.max(1, Math.round(keyBounds.height * keyRatio)) };
   const key = { pixels: snapAlpha(frameWindow(gif, keyIndex, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
   const keyCenter = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
   // 各コマの左右の中心は足元（範囲の下の側）の中心とし、0番のコマで重ねた位置との差を全コマに足す。生成した GIF では
@@ -210,7 +224,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const ground = fromStanding ? keyBounds.y + keyBounds.height : Infinity;
   const windows = outputs.map(([, index]) => {
     const b = boundsOf(index);
-    const center = feetCenter(gif, index, b) + shift;
+    // 崩れ落ちのコマは、横たわっていく体の足元を中心に揃えられないため、すべてのコマを倒れの画に重ねた中心に置く
+    // （[S-LOOK-PRINCIPLE]【盤面の構え】「崩れ落ち」）。
+    const center = isFall ? keyCenter : feetCenter(gif, index, b) + shift;
     const half = Math.max(center - b.x, b.x + b.width - center);
     const bottom = Math.min(b.y + b.height, ground);
     return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: Math.max(1, bottom - b.y) };

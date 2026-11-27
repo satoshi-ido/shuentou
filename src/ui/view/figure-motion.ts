@@ -26,6 +26,16 @@ export const HIT_MS = 250;
 export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
+export const FALL_MS = 600; // 「倒れの画」「崩れ落ち」崩れ落ちのコマを合わせて流す長さ（暫定値）
+
+// [M-UI-HUD]【立ち絵の動き】「崩れ落ち」消滅猶予状態へ移ってから elapsed（ms）の時点に示す崩れ落ちのコマ（0 始まり）。
+// コマを合わせて FALL_MS で等分して順に示し、流し終えた後（およびコマを持たないとき）は Null（倒れの画を示す）。
+export function fallFrameOf(elapsed: number, frames: number): number | null {
+  if (frames <= 0 || elapsed >= FALL_MS) {
+    return null;
+  }
+  return Math.min(frames - 1, Math.max(0, Math.floor((elapsed * frames) / FALL_MS)));
+}
 
 export interface FigurePose {
   readonly dx: number; // 画素。正は右
