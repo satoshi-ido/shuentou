@@ -46,18 +46,36 @@ describe('決着の一打', () => {
     expect(figures.playFrozen()).toBe(0);
   });
 
-  it('静止に入ったら、最短の表示でステートより遅れて示している画をステートの姿へ進め、明けた後も流さない', () => {
+  it('静止中も、最短の表示でステートより遅れて示している画を順に示し、ステートの姿に達したところで止める', () => {
     const clock = { t: 0 };
     const figures = motion(clock);
     figures.cue(trigger('U_HERO'));
     clock.t = STANCE_FLASH_MS + SWING_FRAME_MS; // 中割りの途中
-    const idle = null; // ステートは思考中へ戻っている
-    expect(figures.figurePose('U_HERO', idle)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
+    const follow = { pose: 'MARTIAL', phase: 'FOLLOW' } as const; // ステートは硬直中（振り抜きの画）
+    expect(figures.figurePose('U_HERO', follow)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
     figures.setMotionStopped(true);
-    expect(figures.figurePose('U_HERO', idle)).toBeNull();
+    expect(figures.figurePose('U_HERO', follow)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
+    clock.t += SWING_FRAME_MS; // 静止中も中割りを進める
+    expect(figures.figurePose('U_HERO', follow)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 3 });
+    clock.t += SWING_FRAME_MS; // 振り抜きの画（ステートの姿）に達したら止める
+    expect(figures.figurePose('U_HERO', follow)).toEqual(follow);
+    clock.t += 10_000;
+    expect(figures.figurePose('U_HERO', follow)).toEqual(follow);
     figures.setMotionStopped(false);
-    expect(figures.figurePose('U_HERO', idle)).toBeNull();
     expect(figures.playFrozen()).toBe(0);
+  });
+
+  it('静止中に追いつく途中で明けたら、最短の表示の続きから流す', () => {
+    const clock = { t: 0 };
+    const figures = motion(clock);
+    figures.cue(trigger('U_HERO'));
+    clock.t = STANCE_FLASH_MS; // 中割りの1コマ目
+    figures.setMotionStopped(true);
+    clock.t += SWING_FRAME_MS; // 静止中に2コマ目へ
+    figures.setMotionStopped(false);
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
+    clock.t += SWING_FRAME_MS;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 3 });
   });
 
   it('アンドゥ・ロールバック・バトルを離れるとき（clear）は動きを捨てる', () => {

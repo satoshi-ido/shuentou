@@ -182,6 +182,8 @@ export class FigureMotion {
   // 動きの時計の時刻（at）に行う、画の替えの予約。静止に入ったら実時間の予約を解き、明けたら残りの時間で予約し直す。
   private deadlines: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null }[] = [];
   private ghosts = new Set<Animation>(); // 薄れている残像（「消滅猶予」）の動き
+  private stoppedAt: number | null = null; // 静止に入った実時刻。動いている間は Null
+  private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 静止中に最短の表示を追いつかせる描き直しの予約
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
@@ -234,10 +236,17 @@ export class FigureMotion {
     if (stopped && this.motionResumedAt !== null) {
       this.motionClock = this.motionNow();
       this.motionResumedAt = null;
-      // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、ステートから定まる姿へ進める
-      for (const [unitId, hold] of Object.entries(this.holds)) {
-        if (hold.kind === 'FOLLOW') {
-          delete this.holds[unitId];
+      this.stoppedAt = this.now();
+      // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、静止中もそのまま順に示し、
+      // ステートから定まる姿に達した時点で止める（figurePose）。コマが替わる時刻ごとに実時間で描き直させる。
+      for (const hold of Object.values(this.holds)) {
+        if (hold.kind !== 'FOLLOW') {
+          continue;
+        }
+        const swingStart = swingStartOf(hold);
+        const changes = [...Array.from({ length: hold.swing + 1 }, (_, frame) => swingStart + frame * SWING_FRAME_MS), holdEndOf(hold)];
+        for (const at of changes.filter((candidate) => candidate > this.motionClock)) {
+          this.catchUpTimers.push(setTimeout(this.onPoseChange, at - this.motionClock));
         }
       }
       for (const deadline of this.deadlines) {
@@ -248,10 +257,29 @@ export class FigureMotion {
       }
       this.ghosts.forEach((ghost) => ghost.pause());
     } else if (!stopped && this.motionResumedAt === null) {
+      // 静止中に追いつく途中だった最短の表示は、静止中に進めた分だけ始まりを早め、続きから流す
+      const caughtUp = this.stoppedAt === null ? 0 : this.now() - this.stoppedAt;
+      for (const [unitId, hold] of Object.entries(this.holds)) {
+        if (hold.kind === 'FOLLOW') {
+          this.holds[unitId] = { ...hold, start: hold.start - caughtUp };
+        }
+      }
+      this.clearCatchUp();
       this.motionResumedAt = this.now();
       this.deadlines.forEach((deadline) => this.arm(deadline));
       this.ghosts.forEach((ghost) => ghost.play());
     }
+  }
+
+  private clearCatchUp(): void {
+    this.catchUpTimers.forEach((timer) => clearTimeout(timer));
+    this.catchUpTimers = [];
+    this.stoppedAt = null;
+  }
+
+  // 「静止中」最短の表示（FOLLOW の表示）を測る時刻。静止中も、ステートの姿に追いつくまで実時間で進める。
+  private followNow(): number {
+    return this.stoppedAt === null ? this.motionNow() : this.motionClock + (this.now() - this.stoppedAt);
   }
 
   // 「静止中」思考中の呼吸を止め、動き始めたら同じ位相から続ける。
@@ -446,7 +474,13 @@ export class FigureMotion {
     const late = this.simplify() || recoveryProgress === null;
     const rise = late ? 0 : this.riseFramesOf(unitId);
     const returns = late || current?.phase !== 'FOLLOW' ? 0 : this.returnFramesOf(unitId, current.pose);
-    const pose = heldPoseOf(current, this.holds[unitId] ?? null, this.motionNow(), { progress: recoveryProgress, frames: rise, returns });
+    const view = { progress: recoveryProgress, frames: rise, returns };
+    const hold = this.holds[unitId] ?? null;
+    const pose = heldPoseOf(current, hold, hold?.kind === 'FOLLOW' ? this.followNow() : this.motionNow(), view);
+    // 「静止中」最短の表示がステートから定まる姿に達したら、そこで止める（以後はステートの姿を示す）
+    if (this.stoppedAt !== null && hold?.kind === 'FOLLOW' && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
+      delete this.holds[unitId];
+    }
     this.states[unitId] = current;
     this.shown[unitId] = pose;
     return pose;
@@ -484,6 +518,8 @@ export class FigureMotion {
       }
     });
     this.deadlines = [];
+    this.catchUpTimers.forEach((timer) => clearTimeout(timer));
+    this.catchUpTimers = [];
     this.fallStarts = {};
     this.reels = {};
     this.downed = {};
@@ -601,6 +637,10 @@ export class FigureMotion {
       ghost.remove();
     });
   }
+}
+
+function samePose(a: StancePose | null, b: StancePose | null): boolean {
+  return a === null || b === null ? a === b : a.pose === b.pose && a.phase === b.phase && (a.frame ?? null) === (b.frame ?? null);
 }
 
 // 「倒れの画」位置・明るさ・輪郭の光を進捗0の姿勢（元の位置、元の明るさ、光なし）とする。
