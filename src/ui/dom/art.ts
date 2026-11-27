@@ -64,6 +64,9 @@ export function setFigureSource(image: HTMLImageElement, url: string): void {
       return; // 解けるのを待つ間に別の画へ替えた
     }
     image.src = url;
+    // [M-UI-HUD]【立ち絵の動き】「中割りのはみ出し」中割りの画（表示アセットマスタの参照先 …-swing-<順>.png）を示す間は、
+    // マスの縁で切らずに隣のマスへはみ出して描く（style.css）
+    image.classList.toggle('figure-swing', /-swing-\d+\.png$/.test(file));
     for (const [name, dots] of [
       ['--figure-dots', STANDING_HEIGHTS[file]],
       ['--figure-body', STANDING_BODIES[file]],

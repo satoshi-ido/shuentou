@@ -401,6 +401,11 @@ button:focus-visible {
   padding-bottom: 4px;
   overflow: hidden;
 }
+/* [M-UI-HUD]［立ち絵の動き］「中割りのはみ出し」中割りの画を示す間は、マスの縁で切らず、隣のマスより手前に描く。 */
+.cell:has(.figure-swing) {
+  overflow: visible;
+  z-index: 3;
+}
 
 /* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。 */
 .stamps {

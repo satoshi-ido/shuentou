@@ -43,6 +43,9 @@ const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND)(_FOLLOW)?|STAGGER|DOWN)$/;
 const POSE_MAX = { width: 142, height: 104 };
 // 倒れの画（DOWN）は横たわる姿のため、幅をここまで広げてよい（盤面のマスは立ち絵の左右に余白を持つ）。
 const DOWN_MAX = { width: 120, height: 104 };
+// 中割りの画（<構えの画のID>_SWING_<順>）は、発動の時点に短く流し、盤面では隣のマスへはみ出して描くため、幅をマスの幅の
+// 1.5 倍まで広げてよい（[S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」）。高さの上限は変えない。
+const SWING_MAX = { width: 214, height: POSE_MAX.height };
 
 // 背景を除いた画素と、不透明な範囲。
 function cutOut(source) {
@@ -236,7 +239,8 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   // [S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」倍率は元の立ち絵と同じとし、枠を越えるコマだけを単独で縮める。
   return outputs.map(([id, index], order) => {
     const w = windows[order];
-    const ratio = Math.min(keyRatio, POSE_MAX.width / w.width, POSE_MAX.height / w.height);
+    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : POSE_MAX;
+    const ratio = Math.min(keyRatio, max.width / w.width, max.height / w.height);
     if (ratio < keyRatio) {
       console.log(`枠を越えるため、元の画の ${Math.round((100 * ratio) / keyRatio)}% に縮める：${id}（コマ ${index}）`);
     }
