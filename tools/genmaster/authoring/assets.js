@@ -109,7 +109,7 @@ const MOTIONS = {
   ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7, ret: 20 },
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 16, swing: 4, ret: 27 },
-  ASSET_LEF_STANDING_STANCE: { charge: 14, swing: 8 },
+  ASSET_LEF_STANDING_STANCE: { charge: 16, swing: 6 },
   ASSET_LEF_STANDING_MIND: { charge: 2, swing: 2 },
   ASSET_DORN_STANDING_MARTIAL: { charge: 2, swing: 2 },
 };
