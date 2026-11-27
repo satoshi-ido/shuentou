@@ -69,8 +69,10 @@
 | `ASSET_SE_ACTION_STANCE` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_ACTION_SUMMON` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_ACTION_SWAP` | 生成AI（同上） | Stable Audio | |
-| `ASSET_HERO_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_22`・`_SWING_1`〜`_SWING_4`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りの GIF。`ASSET_HERO_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
-| `ASSET_HERO_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_6`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
-| `ASSET_HERO_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_10`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
-| `ASSET_HERO_STANDING_STAGGER`・`_RISE_1`〜`_RISE_18` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
-| `ASSET_HERO_STANDING_MARTIAL_RETURN_1`〜`_RETURN_25` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_6`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りの GIF。`ASSET_HERO_STANDING` を `art/stage.js` で横長の画面に置いた画を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_12`・`_SWING_1`〜`_SWING_7`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_9`・`_SWING_1`〜`_SWING_9`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_STAGGER`・`_RISE_1`〜`_RISE_22` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_MARTIAL_RETURN_1`〜`_RETURN_21` | 生成AI（`docs/asset-brief.md` 5.8 の戻りの GIF。振りの GIF の振り抜きのコマと `ASSET_HERO_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_STANCE_RETURN_1`〜`_RETURN_20` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_MIND_RETURN_1`〜`_RETURN_26` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
