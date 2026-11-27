@@ -18,8 +18,9 @@
 // 戻りのコマ（<構えの画のID>_RETURN_<順>）は、取り込み元の <構えの画のID>_RETURN.gif（振り抜きの姿から元の姿に戻るまで）から、
 // swings.json の { "<構えの画のID>_RETURN": { "frames": [戻りのコマ…] } } で作る。GIF の最後のコマ（元の立ち絵と同じ姿）を元の立ち絵に重ねる。
 // 崩れ落ちのコマ（<立ち絵のID>_DOWN_FALL_<順>）は、取り込み元の <立ち絵のID>_DOWN_FALL.gif（やられの姿から倒れの姿に横たわるまで）から、
-// swings.json の { "<立ち絵のID>_DOWN_FALL": { "frames": [崩れ落ちのコマ…] } } で作る。GIF の最後のコマ（倒れの画と同じ姿）を倒れの画に重ね、
-// すべてのコマを同じ左右の中心と地面に置く（取り込み元に倒れの画 <立ち絵のID>_DOWN.png も置く）。
+// swings.json の { "<立ち絵のID>_DOWN_FALL": { "frames": [崩れ落ちのコマ…] } } で作る。GIF の0番のコマ（やられの画と同じ姿）の高さを
+// 取り込み済みのやられの画（src/ui/public/art/ の <立ち絵のID>_STAGGER）に揃えて倍率を定め、最後のコマ（倒れの画に近い寝姿）を
+// 倒れの画に重ねて左右の中心を定め、すべてのコマを同じ左右の中心と地面に置く（取り込み元に倒れの画 <立ち絵のID>_DOWN.png も置く）。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -209,8 +210,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const stanceBounds = opaqueBounds(stance.pixels, stance.width, stance.height);
 
   const keyBounds = boundsOf(keyIndex);
-  // 倍率は重ねるコマの範囲の高さを重ねる画に揃える。横たわる姿は低く幅が広いため、幅で揃える。
-  const keyRatio = isFall ? stanceBounds.width / keyBounds.width : stanceBounds.height / keyBounds.height;
+  // 倍率は重ねるコマの範囲の高さを重ねる画に揃える。崩れ落ちは、最後のコマが倒れの画に近い寝姿というだけで長さが揃わないため、
+  // 0番のコマ（やられの画と同じ姿）の高さを取り込み済みのやられの画に揃える（asset-brief 5.8「崩れ落ちの GIF」）。
+  const keyRatio = isFall ? staggerHeightOf(stanceId.replace(/_DOWN_FALL$/, '_STAGGER')) / boundsOf(0).height : stanceBounds.height / keyBounds.height;
   const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: Math.max(1, Math.round(keyBounds.height * keyRatio)) };
   const key = { pixels: snapAlpha(frameWindow(gif, keyIndex, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
   const keyCenter = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
@@ -260,6 +262,21 @@ function feetCenter(gif, index, bounds) {
     }
   }
   return count === 0 ? bounds.x + bounds.width / 2 : sum / count;
+}
+
+// 取り込み済みのやられの画の、不透明な範囲の高さ（ドット）。崩れ落ちのコマの倍率の基準に用いる。
+function staggerHeightOf(id) {
+  const target = targetOf(id);
+  const image = target === null ? null : nativeImage.createFromPath(path.join(OUT_DIR, target.file));
+  if (image === null || image.isEmpty()) {
+    throw new Error(`崩れ落ちの倍率の基準とするやられの画が取り込まれていない：${id}`);
+  }
+  const { width, height } = image.getSize();
+  const bounds = opaqueBounds(image.toBitmap(), width, height);
+  if (bounds === null) {
+    throw new Error(`やられの画に不透明な画素が無い：${id}`);
+  }
+  return bounds.height;
 }
 
 function writeStanding(id, data) {
