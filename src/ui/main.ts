@@ -49,7 +49,7 @@ import { scriptById, scriptsAt } from '../engine/script/select.js';
 import type { ActionInstance, BattleState, Unit, WatchKind } from '../engine/types.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
-import { setFigureLookup } from './dom/art.js';
+import { preloadFigures, setFigureLookup } from './dom/art.js';
 import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-select.js';
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
@@ -529,6 +529,7 @@ function figureOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | 
   return posed ?? assetUrl(pickAsset(ASSET_MASTERS, ownerKind, ownerId, 'STANDING', assetTest()));
 }
 setFigureLookup(figureOf);
+preloadFigures();
 
 // CSS の url() に渡す参照先。相対のままではスタイルシートの位置から解決されるため、文書の位置を基準に絶対化する。
 function absoluteUrl(url: string | null): string | null {

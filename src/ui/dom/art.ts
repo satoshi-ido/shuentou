@@ -2,7 +2,7 @@
 // 実体の参照先は表示アセットマスタから引く（[M-DATA-ASSETMASTER]【差分の選択】）。引き方は入口（src/ui/main.ts）が与える。
 
 import type { AssetOwnerKind } from '../../data/types.js';
-import { STANDING_BODIES, STANDING_HEIGHTS } from '../assets/art-manifest.js';
+import { ART_FILES, STANDING_BODIES, STANDING_HEIGHTS } from '../assets/art-manifest.js';
 
 export type FigureLookup = (ownerKind: AssetOwnerKind, ownerId: string | null) => string | null;
 
@@ -28,19 +28,58 @@ function placeholderFigure(className: string): HTMLElement {
   return node;
 }
 
-// 立ち絵の画像の参照先と、画の高さ（--figure-dots）・人物の背丈（--figure-body。思考中の呼吸で分ける腰の高さ）を与える。
-export function setFigureSource(image: HTMLImageElement, url: string): void {
-  image.src = url;
-  const file = url.split('#')[0] ?? '';
-  for (const [name, dots] of [
-    ['--figure-dots', STANDING_HEIGHTS[file]],
-    ['--figure-body', STANDING_BODIES[file]],
-  ] as const) {
-    if (dots === undefined) {
-      image.style.removeProperty(name);
-    } else {
-      image.style.setProperty(name, String(dots));
+// 読み込んで解いておいた立ち絵の画（実体の参照先ごと）。参照を持ち続けて、解いた画を手放させない。
+const decodedFigures = new Map<string, HTMLImageElement>();
+
+function figureLoaderOf(file: string): HTMLImageElement {
+  let loader = decodedFigures.get(file);
+  if (loader === undefined) {
+    loader = new Image();
+    loader.src = file;
+    decodedFigures.set(file, loader);
+    if (typeof loader.decode === 'function') {
+      loader.decode().catch(() => undefined); // 読めない画は、描くときに人形へ戻す（figureNode）
     }
+  }
+  return loader;
+}
+
+// 盤面の立ち絵の画（ART_FILES の art/standing/）をすべて先に読み込んで解いておく。立ち絵は溜め・中割り・戻りなどの
+// コマで頻繁に替わり、替えるたびに読み込むと、読み終えるまで画が消えてちらつくためである。
+export function preloadFigures(): void {
+  for (const file of ART_FILES) {
+    if (file.startsWith('art/standing/')) {
+      figureLoaderOf(file);
+    }
+  }
+}
+
+// 立ち絵の画像の参照先と、画の高さ（--figure-dots）・人物の背丈（--figure-body。思考中の呼吸で分ける腰の高さ）を与える。
+// 画がまだ解けていなければ、解けてから替える（それまで前の画を残し、消えてちらつかせない）。続けて替えたときは最後の画を示す。
+export function setFigureSource(image: HTMLImageElement, url: string): void {
+  const file = url.split('#')[0] ?? '';
+  image.dataset.figureWant = url;
+  const apply = (): void => {
+    if (image.dataset.figureWant !== url) {
+      return; // 解けるのを待つ間に別の画へ替えた
+    }
+    image.src = url;
+    for (const [name, dots] of [
+      ['--figure-dots', STANDING_HEIGHTS[file]],
+      ['--figure-body', STANDING_BODIES[file]],
+    ] as const) {
+      if (dots === undefined) {
+        image.style.removeProperty(name);
+      } else {
+        image.style.setProperty(name, String(dots));
+      }
+    }
+  };
+  const loader = figureLoaderOf(file);
+  if ((loader.complete && loader.naturalWidth > 0) || typeof loader.decode !== 'function') {
+    apply();
+  } else {
+    loader.decode().then(apply, apply);
   }
 }
 
