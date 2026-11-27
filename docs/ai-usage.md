@@ -76,7 +76,7 @@
 | `ASSET_HERO_STANDING_MARTIAL_RETURN_1`〜`_RETURN_21` | 生成AI（`docs/asset-brief.md` 5.8 の戻りの GIF。振りの GIF の振り抜きのコマと `ASSET_HERO_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：同上） |
 | `ASSET_HERO_STANDING_STANCE_RETURN_1`〜`_RETURN_20` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
 | `ASSET_HERO_STANDING_MIND_RETURN_1`〜`_RETURN_26` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
-| `ASSET_HERO_STANDING_DOWN_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_HERO_STANDING_STAGGER` に合わせて縮めた） | Gemini（Google） | （要記入：同上） |
+| `ASSET_HERO_STANDING_DOWN`・`_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_HERO_STANDING_STAGGER` に合わせて縮めた。倒れの画は最後のコマから作った） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_4`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りの GIF。`ASSET_LEF_STANDING` を `art/stage.js` で横長の画面に置いた画を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_12`・`_SWING_1`〜`_SWING_10`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_10`・`_FOLLOW` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
@@ -85,4 +85,4 @@
 | `ASSET_LEF_STANDING_MARTIAL_RETURN_1`〜`_RETURN_27` | 生成AI（`docs/asset-brief.md` 5.8 の戻りの GIF。振りの GIF の振り抜きのコマと `ASSET_LEF_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_STANCE_RETURN_1`〜`_RETURN_27` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_MIND_RETURN_1`〜`_RETURN_25` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
-| `ASSET_LEF_STANDING_DOWN_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_LEF_STANDING_STAGGER` に合わせて縮めた） | Gemini（Google） | （要記入：同上） |
+| `ASSET_LEF_STANDING_DOWN`・`_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_LEF_STANDING_STAGGER` に合わせて縮めた。倒れの画は最後のコマから作った） | Gemini（Google） | （要記入：同上） |
