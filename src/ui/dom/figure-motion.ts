@@ -323,7 +323,7 @@ export class FigureMotion {
       }
       shot.querySelectorAll('.breath-upper').forEach((node) => node.remove());
       shot.querySelectorAll('.breath-lower').forEach((node) => node.classList.remove('breath-lower'));
-      shot.classList.remove('breathing', 'previewing');
+      shot.classList.remove('breathing');
       applyStill(pose);
       shot.style.removeProperty('--seam');
       delete shot.dataset.seam;
@@ -485,7 +485,7 @@ export class FigureMotion {
       }
     }
     applyStill(pose);
-    shot.classList.remove('breathing', 'previewing');
+    shot.classList.remove('breathing');
     shot.replaceChildren(downedNode(down, posIdx, this.downedUrlAt(posIdx) ?? down.url));
   }
 

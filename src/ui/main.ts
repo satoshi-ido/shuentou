@@ -434,11 +434,6 @@ const naming: UnitNaming = {
     const recovery = unit.state === 'RECOVERY' ? progressOf(unit.elapsed_recovery, unit.applied_recovery) : null;
     return figureOf(owner.kind, owner.id, figureMotion.figurePose(unit.unit_id, stancePoseOf(unit, chargeStagesOf), recovery));
   },
-  // [M-UI-HUD]【立ち絵の動き】「判定プレビューの構え」構えの画が無ければ Null とし、立ち絵を替えない。
-  stanceFigure: (unit: Unit, pose: StancePose) => {
-    const owner = figureOwnerOf(unit);
-    return assetUrl(pickAsset(ASSET_MASTERS, owner.kind, owner.id, 'STANDING', assetTest(), pose));
-  },
 };
 
 // [S-LOOK-PRINCIPLE]「盤面に置く姿」盤面のユニットの立ち絵の所有者。セインの仮身は元の敵の仮身と同じ画を用いる。
