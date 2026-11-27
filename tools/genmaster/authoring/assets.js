@@ -122,7 +122,7 @@ const STAGGER_MOTIONS = {
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
 // asset_id・variant・path は倒れの画に _FALL_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_DOWN_FALL.gif から作る）。
-const DOWN_MOTIONS = {};
+const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 } };
 
 function poseRecord(base, pose, phase, name) {
   return {

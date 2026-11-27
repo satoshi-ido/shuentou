@@ -115,7 +115,7 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
     }
   });
 
-  it('構えは STANDING に限り、系統の構えは構えの段を必ず持ち、やられは持たず、同じ所有者・構え・段・条件の画は高々1件である', () => {
+  it('構えは STANDING に限り、系統の構えは構えの段を必ず持ち、やられは持たず、倒れは崩れ落ちの他に段を持たず、同じ所有者・構え・段・条件の画は高々1件である', () => {
     const keys: Record<string, number> = {};
     for (const record of Object.values(assets)) {
       if ((record.pose ?? null) === null) {
@@ -124,13 +124,13 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
       }
       expect(record.slot, record.asset_id).toBe('STANDING');
       if (record.pose === 'DOWN') {
-        expect(record.pose_phase ?? null, record.asset_id).toBeNull();
+        expect([null, 'FALL'], record.asset_id).toContain(record.pose_phase ?? null);
       } else if (record.pose === 'STAGGER') {
         expect([null, 'RISE'], record.asset_id).toContain(record.pose_phase ?? null);
       } else {
         expect(['STARTUP', 'CHARGE', 'SWING', 'FOLLOW', 'RETURN'], record.asset_id).toContain(record.pose_phase ?? null);
       }
-      expect(['CHARGE', 'SWING', 'RETURN', 'RISE'].includes(record.pose_phase ?? ''), record.asset_id).toBe((record.frame ?? null) !== null);
+      expect(['CHARGE', 'SWING', 'RETURN', 'RISE', 'FALL'].includes(record.pose_phase ?? ''), record.asset_id).toBe((record.frame ?? null) !== null);
       const key = `${record.owner_kind}/${record.owner_id}/${record.pose}/${record.pose_phase}/${record.frame ?? ''}/${record.condition ?? ''}`;
       keys[key] = (keys[key] ?? 0) + 1;
     }
