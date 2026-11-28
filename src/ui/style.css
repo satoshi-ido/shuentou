@@ -100,12 +100,6 @@ body {
   animation: fx-hit 0.5s ease-out forwards;
 }
 
-.fx-miss {
-  color: var(--miss);
-  font-size: 26px;
-  animation: fx-miss 0.55s ease-out forwards;
-}
-
 @keyframes fx-trigger {
   0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
   35% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
@@ -116,12 +110,6 @@ body {
   0% { transform: translate(-50%, -50%) scale(1.6) rotate(-12deg); opacity: 0; }
   25% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
-}
-
-@keyframes fx-miss {
-  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
-  30% { transform: translate(-50%, -60%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -95%) scale(1); opacity: 0; }
 }
 
 /* 画面を包む器。高さの百分率が途切れると画面下端（下段の帯）が枠外へ押し出されるため、
@@ -582,6 +570,29 @@ button:focus-visible {
   right: var(--shell-at);
   transform: scaleX(-1);
 }
+/* 「受け止めの光」最大の高さの殻の形で、明るく少し外へ膨らんでから消える（0.3秒。BLOCK_FLASH_MS）。
+   描き直した殻では負の animation-delay で続きから流す。簡略化（.simple）では膨らませず明るさだけで示す。 */
+.wall-flash {
+  animation: wall-flash 300ms ease-out forwards;
+}
+.bcol-foe .wall-flash { animation-name: wall-flash-foe; }
+.wall-flash.simple,
+.bcol-foe .wall-flash.simple { animation-name: wall-flash-simple; }
+.wall-flash .wall-shell-body { fill: rgba(var(--wall-rgb), 0.3); }
+.wall-flash .wall-shell-rim { stroke: rgba(var(--wall-rgb), 0.95); stroke-width: 3px; }
+@keyframes wall-flash {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes wall-flash-foe {
+  0% { opacity: 1; transform: scale(-1, 1); }
+  100% { opacity: 0; transform: scale(-1.25, 1.25); }
+}
+@keyframes wall-flash-simple {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.bcol-foe .wall-flash.simple { transform: scaleX(-1); }
 .wall-shell-body { fill: rgba(var(--wall-rgb), 0.14); }
 .wall-shell-rim {
   fill: none;

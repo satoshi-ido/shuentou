@@ -23,6 +23,7 @@ export const LUNGE = 4; // 発動の踏み込みの画素数（暫定値）
 export const LUNGE_MS = 200;
 export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
+export const BLOCK_FLASH_MS = 300; // [M-UI-HUD]「防壁の殻」「受け止めの光」を示す長さ
 export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）

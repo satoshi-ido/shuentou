@@ -16,10 +16,9 @@ describe('[M-DATA-AUDIO-CUE] 演出の選択', () => {
     expect(effectOf(cue('ACTION_TRIGGER', []))).toBeNull(); // 系統を持たないアクション
   });
 
-  it('武技は命中と回避で別の演出を選び、対象のマスに置く', () => {
+  it('武技の命中は対象のマスに演出を置き、回避は印を重ねない（防壁の殻の受け止めの光で示す）', () => {
     const hit = effectOf(cue('HIT', ['FLAG_MARTIAL'], 3));
-    const miss = effectOf(cue('MISS', ['FLAG_MARTIAL'], 1));
     expect(hit).toMatchObject({ className: 'fx fx-hit', posIdx: 3 });
-    expect(miss).toMatchObject({ className: 'fx fx-miss', posIdx: 1 });
+    expect(effectOf(cue('MISS', ['FLAG_MARTIAL'], 1))).toBeNull();
   });
 });

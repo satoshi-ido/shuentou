@@ -1,4 +1,4 @@
-// [M-DATA-AUDIO-CUE] の発火契機に対応する演出層。系統別の発動演出と、武技の命中・回避を短い動きで示す。
+// [M-DATA-AUDIO-CUE] の発火契機に対応する演出層。系統別の発動演出と、武技の命中を短い動きで示す。
 // 画面の再描画では消えないよう、ステージ直下の専用層に置き、再生の完了で自身を取り除く。
 // 演出は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である（[M-UI-HUD]［更新と決定論］）。
 
@@ -48,7 +48,7 @@ export function effectOf(cue: BattleCue): EffectView | null {
     return { className: 'fx fx-hit', glyph: '✹', posIdx: cue.posIdx };
   }
   if (cue.kind === 'MISS') {
-    return { className: 'fx fx-miss', glyph: '✕', posIdx: cue.posIdx };
+    return null; // 回避は防壁の殻の受け止めの光で示す（[M-UI-HUD]「防壁の殻」）。別の印を重ねない
   }
   const system = systemOf(cue);
   if (system === null) {

@@ -18,7 +18,6 @@ import type {
   LockReason,
   PlateDelta,
   PlateView,
-  WallView,
   WatchToggleView,
 } from '../view/battle-view.js';
 import type { ActionPreview } from '../view/preview.js';
@@ -493,13 +492,13 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
 // [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。輪郭の線を持たない光の層として描く（style.css）。
 // 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。示すのは現在APの厚さだけとする（「示す値」）。
 const SVG_NS = 'http://www.w3.org/2000/svg';
-function renderWallShell(wall: WallView): SVGSVGElement {
+function renderWallShell(height: number, className = 'wall-shell'): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'wall-shell');
+  svg.setAttribute('class', className);
   svg.setAttribute('viewBox', '0 0 10 100');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.setProperty('--wall-h', String(wall.height));
+  svg.style.setProperty('--wall-h', String(height));
   const body = document.createElementNS(SVG_NS, 'path');
   body.setAttribute('class', 'wall-shell-body');
   body.setAttribute('d', 'M0 100 Q20 50 0 0 Q8 50 0 100 Z');
@@ -559,19 +558,31 @@ function renderColumn(
     figureMotion?.attach(pose, plate);
     cell.append(pose);
   }
-  if (plate?.wall != null) {
+  // [M-UI-HUD]「防壁の殻」「受け止めの光」回避の後、最大の高さの殻の形の光を一瞬重ねる。描き直しでは続きから光らせる。
+  const flash = plate === null ? null : (figureMotion?.blockFlashOf(plate.unitId) ?? null);
+  if (plate !== null && (plate.wall !== null || flash !== null)) {
     // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
     // 上下の中心は人物の背丈の中央とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
-    const shell = renderWallShell(plate.wall);
+    const shells: SVGSVGElement[] = [];
+    if (plate.wall !== null) {
+      shells.push(renderWallShell(plate.wall.height));
+    }
+    if (flash !== null) {
+      const glow = renderWallShell(1, `wall-shell wall-flash${flash.simplify ? ' simple' : ''}`);
+      glow.style.animationDelay = `${-Math.round(flash.elapsedMs)}ms`;
+      shells.push(glow);
+    }
     const reach = figureReachOf(plate.standing, plate.side, plate.isCreature && plate.side === 'MINE');
-    if (reach !== null) {
-      shell.style.setProperty('--figure-reach', String(reach));
-    }
     const figureBody = figureBodyOf(plate.standing);
-    if (figureBody !== null) {
-      shell.style.setProperty('--shell-body', String(figureBody));
+    for (const shell of shells) {
+      if (reach !== null) {
+        shell.style.setProperty('--figure-reach', String(reach));
+      }
+      if (figureBody !== null) {
+        shell.style.setProperty('--shell-body', String(figureBody));
+      }
     }
-    cell.querySelector('.pose, .figure')?.after(shell);
+    cell.querySelector('.pose, .figure')?.after(...shells);
   }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);

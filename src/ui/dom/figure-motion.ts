@@ -20,6 +20,7 @@ import {
   FIGURE_PIXEL,
   facingOf,
   heldPoseOf,
+  BLOCK_FLASH_MS,
   HIT_MS,
   SHORT_HIT_MS,
   holdEndOf,
@@ -168,6 +169,7 @@ function shotKeyframes(kind: ShotKind, side: Side, simplify: boolean): Keyframe[
 
 export class FigureMotion {
   private shots: Record<string, Shot[]> = {};
+  private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
   private holds: Record<string, PoseHold> = {};
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
   private states: Record<string, StancePose | null> = {}; // 直前の描画でステートから定めた構え（硬直中の被弾の判定に用いる）
@@ -346,6 +348,7 @@ export class FigureMotion {
       return;
     }
     if (cue.kind === 'MISS') {
+      this.blocks[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「受け止めの光」
       return;
     }
     // 構え・やられの画への替えは系統と被弾の提示であり、簡略化でも行う
@@ -563,7 +566,22 @@ export class FigureMotion {
   }
 
   // バトルを離れるとき、およびアンドゥ・ロールバックで、残った動きと倒れの画を捨てる。
+  // [M-UI-HUD]「防壁の殻」「受け止めの光」示している最中なら、始めてからの経過（ミリ秒）と簡略化の有無。描き直した殻で続きから光らせる。
+  blockFlashOf(unitId: string): { readonly elapsedMs: number; readonly simplify: boolean } | null {
+    const start = this.blocks[unitId];
+    if (start === undefined) {
+      return null;
+    }
+    const elapsedMs = this.now() - start;
+    if (elapsedMs >= BLOCK_FLASH_MS) {
+      delete this.blocks[unitId];
+      return null;
+    }
+    return { elapsedMs, simplify: this.simplify() };
+  }
+
   clear(): void {
+    this.blocks = {};
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
     this.deadlines.forEach((deadline) => {
