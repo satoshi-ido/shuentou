@@ -172,7 +172,8 @@ export function decisionLimit(expectedLength: number | null): number {
 }
 
 // ステップ境界ごとの観測点。[V-TEST-NONFUNC] D-09 の命中機会窓はここで採る。
-export type StepObserver = (state: BattleState) => void;
+// 'REWOUND' を返すと、観測の中で局面を巻き戻したものとして、戻った時間停止から操作を選び直す。
+export type StepObserver = (state: BattleState) => void | 'REWOUND';
 
 // 時間停止中の1手。参照プレイヤーAI（[V-TEST-REFAI] depth 3 / node 10,000 / best_reply）が決める。
 function playOneOperation(
@@ -251,8 +252,10 @@ export function driveBattle(
   let steps = session.data.run.battle_state?.step ?? 0;
   while (result === 'PAUSED' || result === 'RUNNING') {
     const state = session.data.run.battle_state;
-    if (state !== null && observe !== undefined) {
-      observe(state);
+    if (state !== null && observe !== undefined && observe(state) === 'REWOUND') {
+      result = 'PAUSED';
+      steps = session.data.run.battle_state?.step ?? steps;
+      continue;
     }
     steps = state?.step ?? steps;
     if (steps > abortStep) {

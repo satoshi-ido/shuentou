@@ -1,8 +1,10 @@
 // [V-TEST-REFAI]［供犠の誘いの検証］代理ごとに 1-01 を戦い、1-01 後のインターミッションで供犠する・しないの
-// 2通りから 1-02 を戦う。
+// 2通りから 1-02 を戦う。代理3は代理1の打ち方にアンドゥによる選び直しを加える。
 
 import type { DecisionProvider } from '../../src/engine/decision.js';
 import { confirmInherit, confirmSacrifice, settleIntermission } from '../../src/engine/game/intermission.js';
+import { canUndo, undo } from '../../src/engine/game/rewind.js';
+import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import { inheritPool, type InheritTarget } from '../../src/engine/progress/inherit.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createRun, MASTERS, playerDecisionOverride, playScene } from './runner.js';
@@ -19,6 +21,7 @@ export interface LureBattle {
   readonly maxHp: number;
   readonly rootLoss: boolean; // 敗北が敵マスターの根源武技の着弾による
   readonly foeHp: number; // 決着時（または打ち切り時）の敵マスターのHP
+  readonly reselections: number; // 代理3がアンドゥで選び直した回数（代理1・代理2は0）
 }
 
 export interface LureOutcome {
@@ -37,8 +40,89 @@ function master(state: BattleState, side: 'MINE' | 'FOE'): Unit | undefined {
   return state.units.find((unit): unit is Unit => unit !== null && unit.side === side && unit.unit_kind === 'MASTER');
 }
 
-function battle(session: ReturnType<typeof createRun>['session'], ctx: ReturnType<typeof createRun>['ctx']): LureBattle {
+// 代理3の選び直しの上限。超えれば代理の規則の誤りとして止める。
+const RESELECT_LIMIT = 200;
+
+// [V-TEST-REFAI]［供犠の誘いの検証］代理3：主人公マスターが発生中にスタンを受けて発生を外れたとき、当該の着手の
+// 決定点に戻るまでアンドゥを重ね、スタンを受けたステップまでは当該のアクションを候補から除いて選び直す。
+// 相手陣営のマスターの同じ思考の間に同じアクションが再び断たれたときは、アンドゥせずに受け入れる。
+interface Reselector {
+  readonly provider: DecisionProvider;
+  // 巻き戻したときは戻った時点の最低HPを返す。巻き戻さなければ null。
+  observe(state: BattleState, minHp: number): number | null;
+  readonly count: () => number;
+}
+
+function reselector(standIn: DecisionProvider, session: GameSession, ctx: GameContext): Reselector {
+  // 相手陣営のマスターが思考を始めたステップ。思考中でなければ -1。
+  const thoughtStart = (state: BattleState): number => {
+    const foe = master(state, 'FOE');
+    return foe !== undefined && foe.state === 'THOUGHT' ? state.step - foe.elapsed_thought : -1;
+  };
+  let move: { step: number; instance: string; minHp: number; thought: number } | null = null;
+  let exclude: { instance: string; until: number } | null = null;
+  const reselected = new Set<string>(); // 選び直した「アクション@相手の思考の開始」
+  const cutSteps = new Set<number>(); // 選び直したスタンのステップ（選び直しても同じステップに断たれれば受け入れる）
+  let previous: { hp: number; state: Unit['state'] } | null = null;
+  let count = 0;
+  const provider: DecisionProvider = (state, unit) => {
+    const hero = unit.side === 'MINE' && unit.unit_kind === 'MASTER';
+    const excluded = hero && exclude !== null && state.step < exclude.until ? exclude.instance : null;
+    const view = excluded === null ? unit : { ...unit, acts: unit.acts.filter((act) => act.instance_id !== excluded) };
+    const decision = standIn(state, view);
+    if (hero && decision.kind === 'ACT') {
+      move = { step: state.step, instance: decision.instanceId, minHp: -1, thought: thoughtStart(state) };
+    }
+    return decision;
+  };
+  const observe = (state: BattleState, minHp: number): number | null => {
+    const hero = master(state, 'MINE');
+    if (hero === undefined) {
+      return null;
+    }
+    if (move !== null && move.minHp < 0) {
+      move = { ...move, minHp };
+    }
+    const cut = previous !== null && previous.state === 'STARTUP' && hero.state !== 'STARTUP' && hero.hp < previous.hp;
+    previous = { hp: hero.hp, state: hero.state };
+    if (!cut || move === null || cutSteps.has(state.step) || !canUndo(session)) {
+      return null;
+    }
+    const key = `${move.instance}@${move.thought}`;
+    if (move.thought >= 0 && reselected.has(key)) {
+      return null; // 同じ思考の間に再び断たれた：手詰まりの初見は撃ち直す
+    }
+    if (count >= RESELECT_LIMIT) {
+      throw new Error(`代理3の選び直しが ${RESELECT_LIMIT} 回を超えた`);
+    }
+    const target = move;
+    cutSteps.add(state.step);
+    if (target.thought >= 0) {
+      reselected.add(key);
+    }
+    exclude = { instance: target.instance, until: state.step };
+    do {
+      undo(session, ctx);
+    } while (canUndo(session) && (session.data.run.battle_state?.step ?? 0) > target.step);
+    move = null;
+    const restored = session.data.run.battle_state;
+    const restoredHero = restored === null ? undefined : master(restored, 'MINE');
+    previous = restoredHero === undefined ? null : { hp: restoredHero.hp, state: restoredHero.state };
+    count += 1;
+    return target.minHp;
+  };
+  return { provider, observe, count: () => count };
+}
+
+function battle(
+  session: ReturnType<typeof createRun>['session'],
+  ctx: ReturnType<typeof createRun>['ctx'],
+  standIn: DecisionProvider,
+  reselect: boolean,
+): LureBattle {
   const run = session.data.run;
+  const chooser = reselect ? reselector(standIn, session, ctx) : null;
+  playerDecisionOverride.provider = chooser === null ? standIn : chooser.provider;
   const startHp = run.hero_hp;
   const maxHp = run.hero_max_hp;
   let minHp = startHp;
@@ -49,10 +133,16 @@ function battle(session: ReturnType<typeof createRun>['session'], ctx: ReturnTyp
     'BALANCE',
     (state) => {
       last = state;
+      const restoredMinHp = chooser === null ? null : chooser.observe(state, minHp);
+      if (restoredMinHp !== null) {
+        minHp = restoredMinHp;
+        return 'REWOUND';
+      }
       const hero = master(state, 'MINE');
       if (hero !== undefined) {
         minHp = Math.min(minHp, hero.hp);
       }
+      return undefined;
     },
     undefined,
     20000,
@@ -71,15 +161,16 @@ function battle(session: ReturnType<typeof createRun>['session'], ctx: ReturnTyp
     startHp,
     maxHp,
     foeHp: outcome.result === 'WIN' ? 0 : (foe?.hp ?? 0),
+    reselections: chooser === null ? 0 : chooser.count(),
     rootLoss: outcome.result === 'LOSS' && foe?.last_act?.class_id === 'ACT_ROOT_MARTIAL' && (hero?.hp ?? 0) <= 0,
   };
 }
 
-export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean): LureOutcome {
-  playerDecisionOverride.provider = standIn;
+// reselect：代理3として、アンドゥによる選び直しを加える。
+export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean, reselect = false): LureOutcome {
   try {
     const { session, ctx } = createRun();
-    const scene101 = battle(session, ctx);
+    const scene101 = battle(session, ctx, standIn, reselect);
     if (scene101.result !== 'WIN') {
       return { scene101, kept: {}, sacrificed: {} };
     }
@@ -90,7 +181,7 @@ export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean): Lu
       const branch = createRun(structuredClone(afterClear));
       confirmInherit(branch.session, branch.ctx, LURE_VICTIM, target);
       settleIntermission(branch.session, branch.ctx);
-      kept[labelOf(target)] = battle(branch.session, branch.ctx);
+      kept[labelOf(target)] = battle(branch.session, branch.ctx, standIn, reselect);
     }
     // 供犠する条件も、継承の後に供犠する（供犠を先にすると継承枠を失う）。継承プールの各項目について行う。
     const sacrificed: Record<string, LureBattle> = {};
@@ -100,7 +191,7 @@ export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean): Lu
         confirmInherit(branch.session, branch.ctx, LURE_VICTIM, target);
         confirmSacrifice(branch.session, branch.ctx, LURE_VICTIM);
         settleIntermission(branch.session, branch.ctx);
-        sacrificed[labelOf(target)] = battle(branch.session, branch.ctx);
+        sacrificed[labelOf(target)] = battle(branch.session, branch.ctx, standIn, reselect);
       }
     }
     return { scene101, kept, sacrificed };
