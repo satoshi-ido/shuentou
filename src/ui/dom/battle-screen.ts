@@ -453,8 +453,8 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
   const box = element('div', classes.join(' '));
   box.dataset.instanceId = card.instanceId;
 
-  // 思考蓄積の充足率を背景で示す（発動を待つ自軍アクションに限る）。
-  if (card.side === 'MINE' && !card.running && !card.sealed && card.rank <= 1) {
+  // 思考蓄積の充足率を背景で示す（発動を待つアクション。敵軍も同じく示し、敵の次の手の時機を読めるようにする）。
+  if (!card.running && !card.sealed && card.rank <= 1) {
     const progress = element('div', `thought-progress-bg${card.thoughtProgress >= 100 ? ' full' : ''}`);
     progress.style.width = `${card.thoughtProgress}%`;
     box.append(progress);
