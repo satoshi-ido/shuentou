@@ -44,6 +44,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_1_02_HEARTH', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'HEARTH', path: 'art/bg/1-02-hearth.png' },
   { asset_id: 'ASSET_BG_1_02_GATE', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'GATE', path: 'art/bg/1-02-gate.png' },
   { asset_id: 'ASSET_BG_1_02_AFTER', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'AFTER', path: 'art/bg/1-02-after.png' },
+  { asset_id: 'ASSET_BG_1_02_PILGRIM', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'PILGRIM', path: 'art/bg/1-02-pilgrim.png' },
   { asset_id: 'ASSET_BG_2_01', owner_kind: 'SCENE', owner_id: 'SCENE_2_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/2-01.png' },
   { asset_id: 'ASSET_BG_2_01_INN', owner_kind: 'SCENE', owner_id: 'SCENE_2_01', slot: 'BACKGROUND', cue: null, variant: 'INN', path: 'art/bg/2-01-inn.png' },
   { asset_id: 'ASSET_BG_2_02', owner_kind: 'SCENE', owner_id: 'SCENE_2_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/2-02.png' },

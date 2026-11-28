@@ -29,6 +29,7 @@ export const ART_FILES: readonly string[] = [
   "art/bg/1-02-after.png",
   "art/bg/1-02-gate.png",
   "art/bg/1-02-hearth.png",
+  "art/bg/1-02-pilgrim.png",
   "art/bg/1-02.png",
   "art/bg/2-01-inn.png",
   "art/bg/2-01.png",
