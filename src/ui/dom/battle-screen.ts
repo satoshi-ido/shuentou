@@ -548,6 +548,9 @@ function renderColumn(
   box.append(dock);
 
   const list = element('div', 'blist');
+  const pos = String(column.posIdx);
+  list.dataset.pos = pos;
+  list.addEventListener('scroll', () => listScroll.set(pos, list.scrollTop), { passive: true });
   if (column.cards.length === 0) {
     list.append(element('div', 'blist-empty', plate === null ? '' : '（アクションなし）'));
   }
@@ -859,6 +862,12 @@ export interface BattleScreenState {
 }
 
 
+// [M-UI-SCROLL] 描き直しのたびに画面ごとアクション一覧が作り直されるため、列ごとのスクロール位置を
+// スクロールのたびに覚え、差し込んだ後に戻す。中央自動スクロール補正は、選択が変わったときに限って行う
+// （描き直しのたびに行うと、プレイヤーのスクロールを戻してしまう）。いずれも画面へ差し込まれた後でなければ効かない。
+const listScroll = new Map<string, number>();
+let lastScrolledSelection: string | null = null;
+
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
   const { view } = screen;
   stage.replaceChildren();
@@ -1052,9 +1061,20 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   }
   stage.append(root);
 
-  // [M-UI-SCROLL] フォーカス時の中央自動スクロール補正。
-  if (screen.selectedInstanceId !== null) {
-    const selected = board.querySelector(`[data-instance-id="${screen.selectedInstanceId}"]`);
-    selected?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
+  // 呼び出し側は描き終えた画面を同じ処理の中で差し込むため、マイクロタスクで差し込まれた後に適用する。
+  const selectionChanged = lastScrolledSelection !== screen.selectedInstanceId;
+  lastScrolledSelection = screen.selectedInstanceId;
+  queueMicrotask(() => {
+    for (const list of board.querySelectorAll<HTMLElement>('.blist[data-pos]')) {
+      const top = listScroll.get(list.dataset.pos ?? '');
+      if (top !== undefined) {
+        list.scrollTop = top;
+      }
+    }
+    // [M-UI-SCROLL] フォーカス時の中央自動スクロール補正。
+    if (screen.selectedInstanceId !== null && selectionChanged) {
+      const selected = board.querySelector(`[data-instance-id="${screen.selectedInstanceId}"]`);
+      selected?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  });
 }
