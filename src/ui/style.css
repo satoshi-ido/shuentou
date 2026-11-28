@@ -537,8 +537,10 @@ button:focus-visible {
    相手へ膨らむ三日月の殻。
    「高さ」最大の高さ（--shell-max）は、中心からプレートの上端（--wall-base）までの距離の2倍とし、立ち絵の表示枠の上端
    （足元 20px ＋ 104 ドット）を越えない。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
-   「位置」内側の端を、元の立ち絵の相手側の端（--figure-reach ドット）から --wall-gap 離して固定し、
-   マスに収まらなければマスの端に寄せる。1ドットの大きさ（--dot）はマスターの立ち絵の倍率に合わせる。
+   「位置」最も膨らんだ点（頂点。図形の右端）を、最大の高さの殻（幅 --shell-w-max）の内側の端が元の立ち絵の相手側の端
+   （--figure-reach ドット）から --wall-gap 離れる位置（--shell-apex）に固定し、高さが変わっても動かさない。頂点がマスに
+   収まらなければマスの端に寄せる。受け止めの光（最大の高さの形）も同じ頂点に揃う。
+   1ドットの大きさ（--dot）はマスターの立ち絵の倍率に合わせる。
    「重なり」立ち絵と同じ層（z-index 1）で立ち絵より後に置き、立ち絵の手前・プレートの文字（z-index 2）の奥に描く。 */
 .wall-shell {
   --dot: 2px;
@@ -550,7 +552,9 @@ button:focus-visible {
   --shell-max: calc(2 * max(0px, min(var(--shell-c) - var(--wall-base), var(--wall-foot) + 104 * var(--dot) - var(--shell-c))));
   --shell-h: calc(var(--wall-h) * var(--shell-max));
   --shell-w: clamp(6px, calc(var(--shell-h) * 0.16), 30px);
-  --shell-at: min(calc(50% + var(--figure-reach, 13) * var(--dot) + var(--wall-gap)), calc(100% - var(--shell-w) - 2px));
+  --shell-w-max: clamp(6px, calc(var(--shell-max) * 0.16), 30px);
+  --shell-apex: min(calc(50% + var(--figure-reach, 13) * var(--dot) + var(--wall-gap) + var(--shell-w-max)), calc(100% - 2px));
+  --shell-at: calc(var(--shell-apex) - var(--shell-w));
   position: absolute;
   z-index: 1;
   bottom: calc(var(--shell-c) - var(--shell-h) / 2);
