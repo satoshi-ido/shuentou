@@ -121,6 +121,7 @@ const MOTIONS = {
 const STAGGER_MOTIONS = {
   ASSET_HERO_STANDING: { rise: 22 },
   ASSET_LEF_STANDING: { rise: 20 },
+  ASSET_DORN_STANDING: { rise: 27 },
 };
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
