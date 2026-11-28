@@ -566,9 +566,10 @@ button:focus-visible {
   height: calc(var(--wall-h) * var(--wall-max));
   overflow: visible;
   pointer-events: none;
-  shape-rendering: crispEdges;
   transition: left 120ms linear, right 120ms linear;
-  filter: drop-shadow(0 0 4px rgba(var(--wall-rgb), 0.55));
+  /* 輪郭の線を持たない光の層。相手の側の縁（外側の弧）を最も明るくし、ぼかしと光の滲みで内と外へ薄れさせる。
+     最も明るい所でも背景が透ける濃さに留める。 */
+  filter: blur(1.2px) drop-shadow(0 0 5px rgba(var(--wall-rgb), 0.5)) drop-shadow(0 0 12px rgba(var(--wall-rgb), 0.25));
 }
 .bcol-foe .wall-shell {
   --wall-rgb: 160, 128, 220;
@@ -576,10 +577,10 @@ button:focus-visible {
   right: var(--shell-at);
   transform: scaleX(-1);
 }
-.wall-shell-body { fill: rgba(var(--wall-rgb), 0.26); }
+.wall-shell-body { fill: rgba(var(--wall-rgb), 0.14); }
 .wall-shell-rim {
   fill: none;
-  stroke: rgba(var(--wall-rgb), 0.9);
+  stroke: rgba(var(--wall-rgb), 0.5);
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }

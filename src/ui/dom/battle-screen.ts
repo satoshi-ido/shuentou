@@ -490,7 +490,7 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
   return box;
 }
 
-// [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。縁を濃く、内側を薄く塗る。
+// [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。輪郭の線を持たない光の層として描く（style.css）。
 // 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。示すのは現在APの厚さだけとする（「示す値」）。
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function renderWallShell(wall: WallView): Element {
