@@ -34,6 +34,7 @@ const handlers = {
   onUndo: () => undefined,
   onRollbackBattle: () => undefined,
   onRollbackIntermission: () => undefined,
+  onOpenRollback: () => undefined,
 };
 
 // 第1バトルを制した直後の継承の段（実データ）。
@@ -66,6 +67,18 @@ function intermission(): IntermissionView {
     noticeText: '',
   };
 }
+
+describe('[M-REWIND-ROLLBACK] インターミッション画面の入口', () => {
+  it('「再走：編成」を常置し、押すと過去インターミッションへのロールバックの選択を開く', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    let opened = 0;
+    const root = renderIntermission(intermission(), (id) => id, actionName, { ...handlers, onOpenRollback: () => (opened += 1) }) as unknown as FakeElement;
+    const entry = root.findAll('rbtn').find((node) => node.text().trim() === '再走：編成');
+    expect(entry).toBeDefined();
+    entry?.dispatch('click', {});
+    expect(opened).toBe(1);
+  });
+});
 
 describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
   it('継承を終える前は左欄が資質一覧であり、供犠は現れない', async () => {

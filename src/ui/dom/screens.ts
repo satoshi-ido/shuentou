@@ -39,6 +39,8 @@ export interface ScreenHandlers {
   readonly onUndo: () => void;
   readonly onRollbackBattle: () => void;
   readonly onRollbackIntermission: (order: number) => void;
+  // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択を開く。
+  readonly onOpenRollback: () => void;
   readonly onOpenSceneSelect?: () => void; // 開発用のシーン選択（[M-UI-SCREENS]［開発用のシーン選択］）
 }
 
@@ -48,6 +50,13 @@ function element(tag: string, className: string, text?: string): HTMLElement {
   if (text !== undefined) {
     node.textContent = text;
   }
+  return node;
+}
+
+// [M-REWIND-ROLLBACK]「入口」インターミッション画面・従者補充画面の「再走：編成」。バトル画面と同じ名と説明とする。
+function rollbackButton(handlers: ScreenHandlers): HTMLButtonElement {
+  const node = button('rbtn', '再走：編成', handlers.onOpenRollback);
+  node.title = '再走（編成・継承）：過去のインターミッションへ戻る';
   return node;
 }
 
@@ -341,6 +350,7 @@ export function renderIntermission(
   head.append(button('rbtn util', '辞典', handlers.onOpenDictionary));
   head.append(button('rbtn util', '設定', handlers.onOpenConfig));
   head.append(button('rbtn btn-undo', '⟲ 取消', handlers.onUndo));
+  head.append(rollbackButton(handlers)); // [M-REWIND-ROLLBACK]「入口」
   head.append(button('primary', '確定して進む', handlers.onSettleIntermission, !view.canSettle));
   root.append(head);
 
@@ -529,6 +539,7 @@ export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern
   head.append(button('rbtn util', '辞典', handlers.onOpenDictionary));
   head.append(button('rbtn util', '設定', handlers.onOpenConfig));
   head.append(button('rbtn btn-undo', '⟲ 取消', handlers.onUndo));
+  head.append(rollbackButton(handlers)); // [M-REWIND-ROLLBACK]「入口」
   head.append(button('primary', '補充を確定して進む', handlers.onSettleIntermission, !view.canSettle));
   root.append(head);
 

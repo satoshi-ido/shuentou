@@ -998,6 +998,11 @@ const screenHandlers: ScreenHandlers = {
     battleResult = 'PAUSED';
     render();
   },
+  // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択。バトル画面・インターミッション画面・従者補充画面から開く。
+  onOpenRollback: () => {
+    overlay = 'ROLLBACK';
+    render();
+  },
   onRollbackBattle: () => {
     openConfirm('STR_CONFIRM_ROLLBACK_BATTLE', [], () => {
       client?.invalidate();
@@ -1191,10 +1196,7 @@ const battleHandlers: BattleScreenHandlers = {
   // バトル画面からも共通の導線（取消・再走・中断・辞典・設定）を開く（[M-UI-SCREENS]［重畳する要素］）。
   onUndo: () => screenHandlers.onUndo(),
   onRollbackBattle: () => screenHandlers.onRollbackBattle(),
-  onOpenRollback: () => {
-    overlay = 'ROLLBACK';
-    render();
-  },
+  onOpenRollback: () => screenHandlers.onOpenRollback(),
   // [M-META-SAVEDATA]［バトル中の保存を行わない］中断はタイトルへ戻るのみ。再開は直近の
   // バトル開始時セーブからのロードとなる。
   onQuitBattle: () => {

@@ -35,6 +35,7 @@ const handlers = {
   onUndo: () => undefined,
   onRollbackBattle: () => undefined,
   onRollbackIntermission: () => undefined,
+  onOpenRollback: () => undefined,
 };
 
 // アクト1最終シーンを制し、アクト移行の段へ進んだ局面。
@@ -93,6 +94,8 @@ describe('[M-PROG-REFILL] アクト移行の提示', () => {
     expect(before.findAll('cand')).toHaveLength(2);
     expect(before.findAll('cand').every((card) => card.disabled)).toBe(false);
     expect(before.find('refill-side')?.text()).toContain('残り 1 / 1');
+    // [M-REWIND-ROLLBACK]「入口」従者補充画面にも「再走：編成」を常置する
+    expect(before.findAll('rbtn').map((node) => node.text().trim())).toContain('再走：編成');
 
     confirmRefill(session, ctx, 'ATTENDANT_02');
     const after = renderRefill(viewOf(session.data.run), handlers, lanternView(session.data.run, MASTERS, 0)) as unknown as FakeElement;
