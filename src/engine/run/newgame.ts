@@ -7,7 +7,7 @@ import type { MetaCounters, RewindPending, SaveData } from '../meta/types.js';
 import { sceneByOrder, type GameMasters } from './masters.js';
 import type { RunState } from './state.js';
 
-export const SAVE_VERSION = 8; // [M-META-SAVEDATA]［データバージョン］監視条件の『実行可能』を廃し、『回避』を前列・後列に分ける
+export const SAVE_VERSION = 9; // [M-META-SAVEDATA]［データバージョン］メタに 5-10決裂の既聴（close_5_10_heard）を加える
 const HERO_INIT_MAX_HP = 60; // [M-DATA-HERO-INIT]
 
 function allFalse(keys: readonly string[]): Record<string, boolean> {
@@ -63,6 +63,7 @@ export function createInitialMeta(masters: GameMasters): MetaCounters {
     enshrine_anchor: enshrineAnchor,
     furthest_order: 0,
     furthest_cleared_order: 0,
+    close_5_10_heard: false,
   };
 }
 

@@ -106,7 +106,8 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本�
     // 1-02：巻き戻しのない道行きでは初見版。戦闘中の契機（HPの半分）が成立している。
     expect(trace.intro.SCENE_1_02).toEqual([['SCRIPT_SCENE_1_02_DECLARE', 'SCRIPT_SCENE_1_02_MEET_UNKNOWN', 'SCRIPT_SCENE_1_02_INTRO']]);
     expect(trace.cues.SCENE_1_02).toEqual(['SCENE_1_02:ENEMY_HP_HALF']);
-    expect(trace.clear.SCENE_1_02).toEqual([['SCRIPT_SCENE_1_02_CLEAR']]);
+    // 1-02 の撃破後は砦を出る情景と巡礼小屋。縁の話を聞いていない道行きでは燈を持ち替えない。
+    expect(trace.clear.SCENE_1_02).toEqual([['SCRIPT_SCENE_1_02_CLEAR', 'SCRIPT_SCENE_1_02_CLEAR_PILGRIM']]);
     // アクト1→2 の移行で表題を示す。
     expect(trace.transition).toEqual([['SCRIPT_ACT_TITLE_2']]);
     // アクト2 の各シーン。2-02 のクリア後にガルドの残響が発火する。

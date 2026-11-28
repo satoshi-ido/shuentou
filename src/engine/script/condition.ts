@@ -38,6 +38,8 @@ export function conditionReader(session: GameSession, masters: GameMasters): (na
         return run.enshrined_count;
       case 'ObsoleteNameRevealed':
         return meta.obsolete_name_revealed;
+      case 'Close510Heard':
+        return meta.close_5_10_heard;
       case 'EchoUnlocked':
         return meta.echo_unlocked[requireKey()] === true;
       case 'AttendantPresent':
@@ -69,7 +71,7 @@ export function conditionReader(session: GameSession, masters: GameMasters): (na
       case 'ForeknownDeathScenes':
         return DEATH_SCENES.filter((sceneId) => run.forecleared_scenes.includes(sceneId)).length;
       default:
-        // Marks08・Close510Heard は審査範囲の外の記録であり、未実装。
+        // Marks08 は審査範囲の外の記録であり、未実装。
         throw new Error(`評価できない条件式の変数: ${name}`);
     }
   };
