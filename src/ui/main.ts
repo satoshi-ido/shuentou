@@ -999,6 +999,7 @@ const screenHandlers: ScreenHandlers = {
       client?.invalidate();
       // 再開は再生速度に従う（1回の呼び出しで時間停止まで進めきらない）。
       cueTracker.reset(); // ステップ0へ巻き戻す
+      resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」再挑戦でも先頭へ戻す
       resultText = ''; // 決着の提示は、やり直したバトルには残さない
       runAdvance(() => rollbackBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
       render();
