@@ -896,6 +896,10 @@ button:focus-visible {
   border-right-color: rgba(144, 112, 200, 0.35);
 }
 
+.bcol-foe .thought-progress-bg.full {
+  background: rgba(144, 112, 200, 0.22);
+}
+
 .action-card:hover { border-color: var(--ember-dim); }
 .bcol-foe .action-card:hover { border-color: var(--miasma-dim); }
 .action-card.sel { border-color: var(--ember); box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.22) inset; }
