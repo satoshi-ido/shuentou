@@ -446,5 +446,6 @@ export function watchMetReason(edge: WatchEdge): PauseReason {
     instance_id: edge.instanceId,
     watch_kind: edge.kind,
     remaining_steps: edge.remainingSteps,
+    watch_also: [],
   };
 }

@@ -77,7 +77,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     setStartup(enemy, 'FOE_STUN', 0);
     const text = pauseReasonText(
       state,
-      { code: 'ENEMY_START', unit_id: enemy.unit_id, instance_id: enemy.acts[0].instance_id, watch_kind: null, remaining_steps: 20 },
+      { code: 'ENEMY_START', unit_id: enemy.unit_id, instance_id: enemy.acts[0].instance_id, watch_kind: null, remaining_steps: 20, watch_also: [] },
       sources,
     );
     // UNIT・ACTION・PAUSE の各束の値が本文へ差し込まれる。
@@ -88,7 +88,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     const { state, hero } = duel();
     const text = pauseReasonText(
       state,
-      { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind: 'HIT_FRONT', remaining_steps: 0 },
+      { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind: 'HIT_FRONT', remaining_steps: 0, watch_also: [] },
       sources,
     );
     expect(text).toContain(strings.resolve(WATCH_LABEL_STRING_ID.HIT_FRONT));
@@ -98,7 +98,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     const { state, hero } = duel();
     const text = pauseReasonText(
       state,
-      { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind: 'STUN', remaining_steps: 0 },
+      { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind: 'STUN', remaining_steps: 0, watch_also: [] },
       sources,
     );
     expect(text).toMatch(/^.+は.+を中断されずに放てる。$/);
@@ -108,7 +108,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
   it('STEP0_READY・MANUAL_PAUSE は束を供給しない', () => {
     const { state } = duel();
     for (const code of ['STEP0_READY', 'MANUAL_PAUSE'] as const) {
-      const text = pauseReasonText(state, { code, unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null }, sources);
+      const text = pauseReasonText(state, { code, unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] }, sources);
       expect(text).toBe(strings.resolve(PAUSE_REASON_STRING_ID[code]));
     }
   });

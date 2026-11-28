@@ -51,7 +51,24 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
       instance_id: actionOf(hero, 'ACT_MIND_AR3').instance_id,
       watch_kind: 'STUN',
       remaining_steps: 0,
+      watch_also: [],
     });
+  });
+
+  it('[M-DATA-PAUSE-REASON]「停止の焦点」敵の行動開始と同じステップで立ち上がった監視は、事由に添えて示す', () => {
+    // 1-01 のステップ147：主人公の心気（基本）AR3 の『スタン』が立ち上がると同時に、レフが同じ心気を始める。
+    const { session, ctx } = sessionWith();
+    startBattle(session, ctx, { maxSteps: 1 });
+    const state = battle(session);
+    const hero = findUnit(state, 'MINE');
+    const mind = actionOf(hero, 'ACT_MIND_AR3').instance_id;
+    while (state.step < 147) {
+      resumeBattle(session, ctx, { maxSteps: 1 });
+    }
+    expect(resumeBattle(session, ctx)).toBe('PAUSED');
+    expect(state.step).toBe(147);
+    expect(state.pause_reason?.code).toBe('ENEMY_START');
+    expect(state.pause_reason?.watch_also).toEqual([mind]);
   });
 
   it('既に充足している条件は次ステップ以降で停止を起こさず、ONへ切り替えても停止しない', () => {

@@ -206,20 +206,37 @@ function pauseReasonOf(
   edges: readonly WatchEdge[],
   options: AdvanceOptions,
 ): PauseReason | null {
+  const reason = presentedReasonOf(state, sceneId, firstExecuted, edges, options);
+  if (reason === null) {
+    return null;
+  }
+  // [M-DATA-PAUSE-REASON]「停止の焦点」同じステップで成り立った監視を、提示する事由に添える。
+  const also = [...new Set(edges.map((edge) => edge.instanceId))].filter((id) => id !== reason.instance_id);
+  return { ...reason, watch_also: also };
+}
+
+function presentedReasonOf(
+  state: BattleState,
+  sceneId: string,
+  firstExecuted: ExecutedAction | null,
+  edges: readonly WatchEdge[],
+  options: AdvanceOptions,
+): PauseReason | null {
   // #1 はステップ0の判定そのものが「自軍に即時実行可能なアクションの存在」である（呼び出し側で判定）。
   if (state.step === 0) {
-    return { code: 'STEP0_READY', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
+    return { code: 'STEP0_READY', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
   }
   // #2 シーン5-11に限り無効化する。
   if (firstExecuted !== null && sceneId !== SCENE_5_11) {
     return firstExecuted.instant
-      ? { code: 'ENEMY_IMMEDIATE', unit_id: firstExecuted.unitId, instance_id: firstExecuted.instanceId, watch_kind: null, remaining_steps: null }
+      ? { code: 'ENEMY_IMMEDIATE', unit_id: firstExecuted.unitId, instance_id: firstExecuted.instanceId, watch_kind: null, remaining_steps: null, watch_also: [] }
       : {
           code: 'ENEMY_START',
           unit_id: firstExecuted.unitId,
           instance_id: firstExecuted.instanceId,
           watch_kind: null,
           remaining_steps: firstExecuted.remainingSteps,
+          watch_also: [],
         };
   }
   const edge = edges[0];
@@ -227,7 +244,7 @@ function pauseReasonOf(
     return watchMetReason(edge);
   }
   if (options.stopAtStep !== undefined && state.step >= options.stopAtStep) {
-    return { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
+    return { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
   }
   return null;
 }

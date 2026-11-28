@@ -20,7 +20,7 @@ describe('[A-SEARCH-REUSE]［盤面ハッシュ］', () => {
     state.step += 1;
     state.watching[enemy.acts[0].instance_id] = allWatchFlags(true);
     state.watch_prev_met[enemy.acts[0].instance_id] = allWatchFlags(true);
-    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
+    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
     state.ai_reuse[enemy.unit_id] = { hash: 1 };
     expect(boardHash(state)).toBe(before);
   });

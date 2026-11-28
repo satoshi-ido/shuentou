@@ -103,7 +103,7 @@ describe('[I-STATE-JSON] BattleState 専用の複製', () => {
       counter: { instance_id_seq: 500 },
     });
     findUnit(state, 'MINE').buff.atk = 20;
-    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
+    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
     state.ai_reuse = { U0001: { hash: 1 } };
     state.instant_used = { U0000: ['ACT_SLASH'] };
     state.mirror_tally.counts[0] = 3;

@@ -201,7 +201,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
       actionMasters: ACTION_MASTERS,
     });
     syncWatchKeys(state);
-    state.pause_reason = { code: 'STEP0_READY', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
+    state.pause_reason = { code: 'STEP0_READY', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
     const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
     expect(view.timeline.start).toBe(0);
     expect(view.timeline.lanes).toHaveLength(2);

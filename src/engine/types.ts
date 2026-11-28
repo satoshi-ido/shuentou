@@ -84,6 +84,8 @@ export interface PauseReason {
   readonly instance_id: string | null;
   readonly watch_kind: WatchKind | null;
   readonly remaining_steps: number | null;
+  // 同じステップで、ONの監視条件の立ち上がりエッジを生じた自軍アクション（instance_id を除く）。UI は停止の焦点として強調する。
+  readonly watch_also: readonly string[];
 }
 
 // [A-SEARCH-REUSE]［記録と適用］再探索抑制の記録。

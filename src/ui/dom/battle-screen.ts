@@ -431,14 +431,14 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
   return metrics;
 }
 
-function renderCard(card: ActionCardView, selected: boolean, pausedInstanceId: string | null, handlers: BattleScreenHandlers): HTMLElement {
+function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonly string[], handlers: BattleScreenHandlers): HTMLElement {
   const dim = card.rank >= 2 || card.sealed;
   const classes = ['action-card', `card-rank${card.rank}`];
   if (selected) {
     classes.push('sel');
   }
-  // [M-DATA-PAUSE-REASON] 時間停止の事由が指すアクション（敵軍の発生・即時解決など）を強調する。
-  if (card.instanceId === pausedInstanceId) {
+  // [M-DATA-PAUSE-REASON]「停止の焦点」事由が指すアクションと、同じステップで成り立った監視のアクションを強調する。
+  if (pauseFocus.includes(card.instanceId)) {
     classes.push('pause-focus');
   }
   if (card.running) {
@@ -500,6 +500,7 @@ function renderColumn(
   column: BoardColumnView,
   selectedInstanceId: string | null,
   pausedInstanceId: string | null,
+  pauseFocus: readonly string[],
   handlers: BattleScreenHandlers,
   figureMotion: FigureMotion | undefined,
 ): ColumnNodes {
@@ -551,7 +552,7 @@ function renderColumn(
     list.append(element('div', 'blist-empty', plate === null ? '' : '（アクションなし）'));
   }
   for (const card of column.cards) {
-    list.append(renderCard(card, card.instanceId === selectedInstanceId, pausedInstanceId, handlers));
+    list.append(renderCard(card, card.instanceId === selectedInstanceId, pauseFocus, handlers));
   }
   box.append(list);
   return { root: box, dock, stamps, plate: plate === null ? null : plateNode };
@@ -873,6 +874,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const stampBoxes: (HTMLElement | null)[] = [null, null, null, null];
   const plateNodes: (HTMLElement | null)[] = [null, null, null, null];
   const pausedInstanceId = view.pauseReason?.instance_id ?? null;
+  const pauseFocus = view.pauseReason === null ? [] : [...(pausedInstanceId === null ? [] : [pausedInstanceId]), ...view.pauseReason.watch_also];
   const selectedCard = view.columns.flatMap((column) => column.cards).find((card) => card.instanceId === screen.selectedInstanceId);
   const selectedFocus = selectedCard === undefined ? null : screen.focusFor(selectedCard.instanceId);
 
@@ -995,7 +997,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   boardWrap.append(background);
   const board = element('div', 'board');
   for (const column of view.columns) {
-    const nodes = renderColumn(column, screen.selectedInstanceId, pausedInstanceId, handlers, screen.figureMotion);
+    const nodes = renderColumn(column, screen.selectedInstanceId, pausedInstanceId, pauseFocus, handlers, screen.figureMotion);
     docks[column.posIdx] = nodes.dock;
     stampBoxes[column.posIdx] = nodes.stamps;
     plateNodes[column.posIdx] = nodes.plate;
