@@ -549,18 +549,15 @@ button:focus-visible {
    高さはプレートの上端から立ち絵の表示枠の上端（足元 20px ＋ 104 ドットを 2px で描く高さ）まで（--wall-max）に対する割合
    --wall-h。膨らみ（幅）は高さに比例させる。
    「位置」内側の端を、示している画の相手側の端（--figure-reach ドット。art.ts がマスへ与える）から --wall-gap 離し、
-   マスに収まらなければマスの端に寄せる。重ねた2枚の殻が同じ所から立つよう、寄せる幅は現在APの殻（--wall-full）で決める。
-   画が替わるたびに滑らかに寄せる。
-   「重なり」立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く。
-   「着地で消える分」現在APの殻（.fading）を、マスクで途切れ途切れにし、--wall-fade-opacity の濃さで描く。 */
+   マスに収まらなければマスの端に寄せる。画が替わるたびに滑らかに寄せる。
+   「重なり」立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く。 */
 .wall-shell {
   --wall-base: 48px;
   --wall-max: calc(228px - var(--wall-base));
   --wall-gap: 6px;
   --wall-rgb: 255, 138, 43;
   --shell-w: clamp(6px, calc(var(--wall-h) * var(--wall-max) * 0.16), 30px);
-  --shell-w-full: clamp(6px, calc(var(--wall-full) * var(--wall-max) * 0.16), 30px);
-  --shell-at: min(calc(50% + var(--figure-reach, 13) * 2px + var(--wall-gap)), calc(100% - var(--shell-w-full) - 2px));
+  --shell-at: min(calc(50% + var(--figure-reach, 13) * 2px + var(--wall-gap)), calc(100% - var(--shell-w) - 2px));
   position: absolute;
   z-index: 1;
   bottom: var(--wall-base);
@@ -572,9 +569,6 @@ button:focus-visible {
   shape-rendering: crispEdges;
   transition: left 120ms linear, right 120ms linear;
   filter: drop-shadow(0 0 4px rgba(var(--wall-rgb), 0.55));
-}
-.wall-shell.fading {
-  -webkit-mask-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, var(--wall-fade-opacity)) 0 2px, transparent 2px 4px);
 }
 .bcol-foe .wall-shell {
   --wall-rgb: 160, 128, 220;

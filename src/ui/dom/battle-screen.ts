@@ -491,21 +491,15 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
 }
 
 // [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。縁を濃く、内側を薄く塗る。
-// 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。
-// 「着地で消える分」着地で AP が減るときは、現在APの殻をほどけかけた殻（.fading。途切れ途切れで、着地が近づくほど薄い）とし、
-// その内側に着地後のAPの殻を重ねる。どちらも三日月の形を保つ。位置は高い方（現在AP）の殻の幅で揃える。
+// 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。示すのは現在APの厚さだけとする（「示す値」）。
 const SVG_NS = 'http://www.w3.org/2000/svg';
-function shellSvg(height: number, full: number, fadeOpacity: number | null): Element {
+function renderWallShell(wall: WallView): Element {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', fadeOpacity === null ? 'wall-shell' : 'wall-shell fading');
+  svg.setAttribute('class', 'wall-shell');
   svg.setAttribute('viewBox', '0 0 10 100');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.setProperty('--wall-h', String(height));
-  svg.style.setProperty('--wall-full', String(full));
-  if (fadeOpacity !== null) {
-    svg.style.setProperty('--wall-fade-opacity', String(fadeOpacity));
-  }
+  svg.style.setProperty('--wall-h', String(wall.height));
   const body = document.createElementNS(SVG_NS, 'path');
   body.setAttribute('class', 'wall-shell-body');
   body.setAttribute('d', 'M0 100 Q20 50 0 0 Q8 50 0 100 Z');
@@ -514,17 +508,6 @@ function shellSvg(height: number, full: number, fadeOpacity: number | null): Ele
   rim.setAttribute('d', 'M0 100 Q20 50 0 0');
   svg.append(body, rim);
   return svg;
-}
-function renderWallShell(wall: WallView): DocumentFragment {
-  const nodes = document.createDocumentFragment();
-  const keep = wall.height - wall.fading;
-  if (wall.fading > 0) {
-    nodes.append(shellSvg(wall.height, wall.height, wall.fadeOpacity));
-  }
-  if (keep > 0) {
-    nodes.append(shellSvg(keep, wall.height, null));
-  }
-  return nodes;
 }
 
 interface ColumnNodes {

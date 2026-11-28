@@ -6,7 +6,6 @@ import { isInstant } from '../../engine/decision.js';
 import { partnerOf } from '../../engine/resolve/partner.js';
 import {
   effectiveAtk,
-  effectiveDecayApRateCenti,
   effectiveCostAp,
   effectiveCostHp,
   effectiveCostPp,
@@ -20,7 +19,7 @@ import {
   effectiveStepStartup,
   effectiveStepThought,
 } from '../../engine/effective.js';
-import { decayAp, levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
+import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
 import { hasFlag } from '../../engine/flags.js';
 import { PARAM_IDS, type ParamId } from '../../engine/params.js';
 import type { StepDeps } from '../../engine/pipeline/step.js';
@@ -76,11 +75,10 @@ export interface PlateView {
   readonly wall: WallView | null; // [M-UI-HUD]「防壁の殻」。現在APが0なら Null
 }
 
-// [M-UI-HUD]「防壁の殻」。比はいずれも立ち絵の表示枠の高さに対する割合（0〜1）。
+// [M-UI-HUD]「防壁の殻」「高さ」。プレートの上端から立ち絵の表示枠の上端までの高さに対する割合（0〜1）。
+// 示すのは現在APの厚さだけとする（「示す値」）。
 export interface WallView {
-  readonly height: number; // 帯全体の高さ
-  readonly fading: number; // 帯の上側の、着地で消える分の高さ（0 なら消えない）
-  readonly fadeOpacity: number; // 消える分の不透明度（着地までの残りの割合）
+  readonly height: number;
 }
 
 // ［実効消費コスト］払えないリソースは short で示し、一覧上で見分けられるようにする。
@@ -226,26 +224,7 @@ function wallOf(state: BattleState, unit: Unit): WallView | null {
       }
     }
   }
-  const height = reference <= 0 ? 1 : Math.min(unit.ap / reference, 1);
-  let fading = 0;
-  let fadeOpacity = 0;
-  if (unit.state === 'STARTUP' || unit.state === 'RECOVERY') {
-    const action = unit.acts.find((candidate) => candidate.instance_id === unit.last_act?.instance_id);
-    if (action !== undefined) {
-      const lost = unit.ap - decayAp(unit.ap, effectiveDecayApRateCenti(unit, action));
-      if (lost > 0) {
-        fading = (height * lost) / unit.ap;
-        // 発生中は硬直が未適用のため、必要硬直ステップ数の実効値で見積もる。
-        const startup = effectiveStepStartup(unit, action);
-        const recovery = unit.state === 'STARTUP' ? effectiveStepRecovery(unit, action) : unit.applied_recovery;
-        const total = startup + recovery;
-        const remaining =
-          unit.state === 'STARTUP' ? startup - unit.elapsed_startup + recovery : recovery - unit.elapsed_recovery;
-        fadeOpacity = total <= 0 ? 1 : Math.min(Math.max(remaining / total, 0), 1);
-      }
-    }
-  }
-  return { height, fading, fadeOpacity };
+  return { height: reference <= 0 ? 1 : Math.min(unit.ap / reference, 1) };
 }
 
 function plateOf(unit: Unit, naming: UnitNaming, state: BattleState): PlateView {
