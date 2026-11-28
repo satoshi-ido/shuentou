@@ -7,7 +7,7 @@ import type { MetaCounters, RewindPending, SaveData } from '../meta/types.js';
 import { sceneByOrder, type GameMasters } from './masters.js';
 import type { RunState } from './state.js';
 
-export const SAVE_VERSION = 10; // [M-META-SAVEDATA]［データバージョン］停止事由に同時に成り立った監視（watch_also）を加える
+export const SAVE_VERSION = 11; // [M-META-SAVEDATA]［データバージョン］ユニットに直近の展開AP（deployed_ap）を加える
 const HERO_INIT_MAX_HP = 60; // [M-DATA-HERO-INIT]
 
 function allFalse(keys: readonly string[]): Record<string, boolean> {

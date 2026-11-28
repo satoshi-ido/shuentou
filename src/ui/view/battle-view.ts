@@ -209,28 +209,15 @@ export interface UnitNaming {
   readonly standing?: (unit: Unit) => string | null;
 }
 
-// [M-UI-HUD]「防壁の殻」
-const ROOT_COUNTER = 'ACT_ROOT_COUNTER';
-function wallOf(state: BattleState, unit: Unit): WallView | null {
+// [M-UI-HUD]「防壁の殻」「高さ」張った防壁の残りの割合（現在AP ÷ 直近の展開AP）。直近の展開APが 0 のときは 1。
+function wallOf(unit: Unit): WallView | null {
   if (unit.ap <= 0) {
     return null;
   }
-  // 基準攻撃力：相手陣営のユニットが所持する武技（拍止め・マスター根源武技を除く）の実効攻撃力の最大値。
-  let reference = 0;
-  for (const rival of state.units) {
-    if (rival === null || rival.side === unit.side) {
-      continue;
-    }
-    for (const action of rival.acts) {
-      if (hasFlag(action.sys_flags, 'FLAG_MARTIAL') && action.master_ref !== ROOT_COUNTER && action.master_ref !== 'ACT_ROOT_MARTIAL') {
-        reference = Math.max(reference, effectiveAtk(rival, action));
-      }
-    }
-  }
-  return { height: reference <= 0 ? 1 : Math.min(unit.ap / reference, 1) };
+  return { height: unit.deployed_ap <= 0 ? 1 : Math.min(unit.ap / unit.deployed_ap, 1) };
 }
 
-function plateOf(unit: Unit, naming: UnitNaming, state: BattleState): PlateView {
+function plateOf(unit: Unit, naming: UnitNaming): PlateView {
   return {
     unitId: unit.unit_id,
     side: unit.side,
@@ -250,7 +237,7 @@ function plateOf(unit: Unit, naming: UnitNaming, state: BattleState): PlateView 
     figure: naming.figure?.(unit) ?? null,
     standing: (naming.standing ?? naming.figure)?.(unit) ?? null,
     isCreature: unit.unit_kind === 'CREATURE',
-    wall: wallOf(state, unit),
+    wall: wallOf(unit),
   };
 }
 
@@ -683,7 +670,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
     const unit = units.find((candidate) => candidate.pos_idx === posIdx);
     return {
       posIdx,
-      plate: unit === undefined ? null : plateOf(unit, naming, state),
+      plate: unit === undefined ? null : plateOf(unit, naming),
       cards: unit === undefined ? [] : sortedActions(state, unit).map((action) => cardOf(state, unit, action, deps, naming)),
     };
   });

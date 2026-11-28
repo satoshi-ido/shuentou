@@ -13,6 +13,7 @@ export function resolveStance(units: (Unit | null)[], actor: Unit, action: Actio
   }
   const deployAp = effectiveDeployAp(actor, action);
   actor.ap = deployAp;
+  actor.deployed_ap = deployAp;
 
   if (action.base_params.target_scope !== 'PARTY') {
     return;
@@ -22,4 +23,5 @@ export function resolveStance(units: (Unit | null)[], actor: Unit, action: Actio
     return;
   }
   partner.ap = deployAp;
+  partner.deployed_ap = deployAp;
 }

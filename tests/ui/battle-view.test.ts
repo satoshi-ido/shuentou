@@ -154,18 +154,21 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(plate.running).toMatchObject({ stateLabel: '硬直中', steps: '5 / 20（残15）', defense: 60 });
   });
 
-  it('防壁の殻：高さは現在APを相手陣営の武技の最大実効攻撃力で割った比とし、着地で減る分の見込みは持たない', () => {
+  it('防壁の殻：高さは現在APを直近の展開APで割った比とし、着地で減る分の見込みは持たない', () => {
     const decaying = makeAction('GUARD_DECAY', { deploy_ap: 30, decay_ap: 50, step_startup: 10, step_recovery: 20 });
     const state = createDuel({ heroMaxHp: 60, heroActs: [decaying], enemyMaxHp: 40, enemyActs: [HIT] });
     syncWatchKeys(state);
     const hero = findUnit(state, 'MINE');
     const enemy = findUnit(state, 'FOE');
-    hero.ap = 10;
+    hero.ap = 15;
+    hero.deployed_ap = 30;
     setRecovery(hero, 'GUARD_DECAY', 20, 5);
     const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
-    // 基準攻撃力は敵の HIT の20。AP10 は半分の高さ。硬直中で着地に AP が半減するが、殻は現在APだけを示す。
+    // 展開AP30 のうち15 が残り、半分の高さ。硬直中で着地に AP が半減するが、殻は現在APだけを示す。
     expect(view.plates.find((plate) => plate.side === 'MINE')!.wall).toEqual({ height: 0.5 });
     expect(view.plates.find((plate) => plate.unitId === enemy.unit_id)!.wall).toBeNull(); // AP0 は描かない
+    hero.deployed_ap = 0; // 展開の記録が無い AP は満ちた殻とする
+    expect(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).plates.find((plate) => plate.side === 'MINE')!.wall).toEqual({ height: 1 });
   });
 
   it('アクションカードは実効値・監視トグルの状態を持ち、既定値のコストを描画しない', () => {
