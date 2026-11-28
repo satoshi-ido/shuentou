@@ -3,7 +3,7 @@
 // 配置は 予兆線（上段）／戦域・行動統合盤（中段）／判定プレビューと再生操作（下段）の3段構成とする。
 
 import type { SystemIcon } from '../assets/placeholder.js';
-import { figureNode } from './art.js';
+import { figureNode, figureReachOf, syncFigureReach } from './art.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
 import { systemIconNode } from './icons.js';
 import type { PlaybackSpeed } from '../config.js';
@@ -18,6 +18,7 @@ import type {
   LockReason,
   PlateDelta,
   PlateView,
+  WallView,
   WatchToggleView,
 } from '../view/battle-view.js';
 import type { ActionPreview } from '../view/preview.js';
@@ -489,6 +490,43 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
   return box;
 }
 
+// [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。縁を濃く、内側を薄く塗る。
+// 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。
+// 「着地で消える分」着地で AP が減るときは、現在APの殻をほどけかけた殻（.fading。途切れ途切れで、着地が近づくほど薄い）とし、
+// その内側に着地後のAPの殻を重ねる。どちらも三日月の形を保つ。位置は高い方（現在AP）の殻の幅で揃える。
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function shellSvg(height: number, full: number, fadeOpacity: number | null): Element {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', fadeOpacity === null ? 'wall-shell' : 'wall-shell fading');
+  svg.setAttribute('viewBox', '0 0 10 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.setProperty('--wall-h', String(height));
+  svg.style.setProperty('--wall-full', String(full));
+  if (fadeOpacity !== null) {
+    svg.style.setProperty('--wall-fade-opacity', String(fadeOpacity));
+  }
+  const body = document.createElementNS(SVG_NS, 'path');
+  body.setAttribute('class', 'wall-shell-body');
+  body.setAttribute('d', 'M0 100 Q20 50 0 0 Q8 50 0 100 Z');
+  const rim = document.createElementNS(SVG_NS, 'path');
+  rim.setAttribute('class', 'wall-shell-rim');
+  rim.setAttribute('d', 'M0 100 Q20 50 0 0');
+  svg.append(body, rim);
+  return svg;
+}
+function renderWallShell(wall: WallView): DocumentFragment {
+  const nodes = document.createDocumentFragment();
+  const keep = wall.height - wall.fading;
+  if (wall.fading > 0) {
+    nodes.append(shellSvg(wall.height, wall.height, wall.fadeOpacity));
+  }
+  if (keep > 0) {
+    nodes.append(shellSvg(keep, wall.height, null));
+  }
+  return nodes;
+}
+
 interface ColumnNodes {
   readonly root: HTMLElement;
   readonly dock: HTMLElement;
@@ -509,6 +547,9 @@ function renderColumn(
   const box = element('div', `bcol bcol-${side}${plate?.isMaster === true ? ' master' : ''}`);
 
   const cell = element('div', 'cell');
+  if (plate !== null) {
+    cell.dataset.side = plate.side; // [M-UI-HUD]「防壁の殻」「位置」画の向きから相手側の端を選ぶ（art.ts）
+  }
   const stamps = element('div', 'stamps');
   cell.append(stamps);
   const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);
@@ -535,21 +576,23 @@ function renderColumn(
     const shot = element('div', 'shot');
     shot.append(body);
     pose.append(shot);
+    cell.append(pose); // 立ち絵の画が殻の位置をマスへ与えるため、動きを掛ける前にマスへ入れる
     figureMotion?.attach(pose, plate);
-    cell.append(pose);
+  }
+  if (plate !== null) {
+    // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の端を既定とし、示している画があればその端に替える。
+    const reach = figureReachOf(plate.figure, plate.side, plate.isCreature && plate.side === 'MINE');
+    if (reach !== null) {
+      cell.style.setProperty('--figure-reach', String(reach));
+    }
+    const image = cell.querySelector<HTMLImageElement>('img.figure-img');
+    if (image !== null) {
+      syncFigureReach(image);
+    }
   }
   if (plate?.wall != null) {
-    // [M-UI-HUD]「壁の帯」立ち絵の相手陣営の側の縁に、APの壁を縦の帯で示す。上側の消える分は着地が近づくほど薄くする。
-    const wall = element('div', 'wall-band');
-    wall.style.setProperty('--wall-h', String(plate.wall.height));
-    const keep = element('i', 'wall-keep');
-    keep.style.setProperty('--wall-part', String(plate.wall.height === 0 ? 0 : (plate.wall.height - plate.wall.fading) / plate.wall.height));
-    const fade = element('i', 'wall-fade');
-    fade.style.setProperty('--wall-part', String(plate.wall.height === 0 ? 0 : plate.wall.fading / plate.wall.height));
-    fade.style.opacity = String(plate.wall.fadeOpacity);
-    wall.append(fade, keep);
     // 立ち絵より前に置き、同じ重なりの層で立ち絵の奥に、プレートの地より手前に描く。
-    cell.insertBefore(wall, cell.querySelector('.pose, .figure'));
+    cell.insertBefore(renderWallShell(plate.wall), cell.querySelector('.pose, .figure'));
   }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);

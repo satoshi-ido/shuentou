@@ -545,36 +545,49 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
-/* [M-UI-HUD]「壁の帯」APの壁。マスの相手陣営の側の端に、足元の高さから上へ伸ばす。立ち絵より奥に描く。
-   立ち絵の幅は姿勢ごとに変わり、縁に沿わせると立ち絵に隠れるため、マスの端に立てる。
-   高さは立ち絵の表示枠（104 ドットを 2px で描く高さ、--wall-max）に対する割合 --wall-h。上側の .wall-fade が着地で消える分。
-   立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く（足元の側がプレートの地に沈まない）。 */
-.wall-band {
-  --wall-max: 208px;
+/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、プレートの上端（--wall-base）から立ち、相手へ膨らむ三日月の殻。
+   高さはプレートの上端から立ち絵の表示枠の上端（足元 20px ＋ 104 ドットを 2px で描く高さ）まで（--wall-max）に対する割合
+   --wall-h。膨らみ（幅）は高さに比例させる。
+   「位置」内側の端を、示している画の相手側の端（--figure-reach ドット。art.ts がマスへ与える）から --wall-gap 離し、
+   マスに収まらなければマスの端に寄せる。重ねた2枚の殻が同じ所から立つよう、寄せる幅は現在APの殻（--wall-full）で決める。
+   画が替わるたびに滑らかに寄せる。
+   「重なり」立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く。
+   「着地で消える分」現在APの殻（.fading）を、マスクで途切れ途切れにし、--wall-fade-opacity の濃さで描く。 */
+.wall-shell {
+  --wall-base: 48px;
+  --wall-max: calc(228px - var(--wall-base));
+  --wall-gap: 6px;
   --wall-rgb: 255, 138, 43;
+  --shell-w: clamp(6px, calc(var(--wall-h) * var(--wall-max) * 0.16), 30px);
+  --shell-w-full: clamp(6px, calc(var(--wall-full) * var(--wall-max) * 0.16), 30px);
+  --shell-at: min(calc(50% + var(--figure-reach, 13) * 2px + var(--wall-gap)), calc(100% - var(--shell-w-full) - 2px));
   position: absolute;
   z-index: 1;
-  bottom: 20px;
-  right: 6px;
-  width: 8px;
+  bottom: var(--wall-base);
+  left: var(--shell-at);
+  width: var(--shell-w);
   height: calc(var(--wall-h) * var(--wall-max));
-  display: flex;
-  flex-direction: column;
+  overflow: visible;
   pointer-events: none;
+  shape-rendering: crispEdges;
+  transition: left 120ms linear, right 120ms linear;
+  filter: drop-shadow(0 0 4px rgba(var(--wall-rgb), 0.55));
 }
-.bcol-foe .wall-band {
+.wall-shell.fading {
+  -webkit-mask-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, var(--wall-fade-opacity)) 0 2px, transparent 2px 4px);
+}
+.bcol-foe .wall-shell {
   --wall-rgb: 160, 128, 220;
-  right: auto;
-  left: 6px;
+  left: auto;
+  right: var(--shell-at);
+  transform: scaleX(-1);
 }
-.wall-band > i {
-  display: block;
-  flex: 0 0 calc(var(--wall-part) * 100%);
-  background: rgba(var(--wall-rgb), 0.45);
-  box-shadow: 0 0 6px rgba(var(--wall-rgb), 0.5);
-}
-.wall-band > .wall-fade {
-  background: repeating-linear-gradient(180deg, rgba(var(--wall-rgb), 0.55) 0 2px, transparent 2px 4px);
+.wall-shell-body { fill: rgba(var(--wall-rgb), 0.26); }
+.wall-shell-rim {
+  fill: none;
+  stroke: rgba(var(--wall-rgb), 0.9);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
 }
 
 /* [M-UI-HUD]［立ち絵の動き］発生中・硬直中の進捗を写した姿勢（左右の位置・明るさ・輪郭の光）。値は入口が画素に揃えて与える。

@@ -154,7 +154,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(plate.running).toMatchObject({ stateLabel: '硬直中', steps: '5 / 20（残15）', defense: 60 });
   });
 
-  it('壁の帯：高さは現在APを相手陣営の武技の最大実効攻撃力で割った比、上側に着地で消える分を残りの割合の濃さで持つ', () => {
+  it('防壁の殻：高さは現在APを相手陣営の武技の最大実効攻撃力で割った比、上側に着地で消える分を残りの割合の濃さで持つ', () => {
     const decaying = makeAction('GUARD_DECAY', { deploy_ap: 30, decay_ap: 50, step_startup: 10, step_recovery: 20 });
     const state = createDuel({ heroMaxHp: 60, heroActs: [decaying], enemyMaxHp: 40, enemyActs: [HIT] });
     syncWatchKeys(state);

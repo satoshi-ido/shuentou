@@ -73,10 +73,10 @@ export interface PlateView {
   readonly running: RunningCardView | null;
   readonly figure: string | null; // 立ち絵の実体のURL。Null はプレースホルダ
   readonly isCreature: boolean;
-  readonly wall: WallView | null; // [M-UI-HUD]「壁の帯」。現在APが0なら Null
+  readonly wall: WallView | null; // [M-UI-HUD]「防壁の殻」。現在APが0なら Null
 }
 
-// [M-UI-HUD]「壁の帯」。比はいずれも立ち絵の表示枠の高さに対する割合（0〜1）。
+// [M-UI-HUD]「防壁の殻」。比はいずれも立ち絵の表示枠の高さに対する割合（0〜1）。
 export interface WallView {
   readonly height: number; // 帯全体の高さ
   readonly fading: number; // 帯の上側の、着地で消える分の高さ（0 なら消えない）
@@ -208,7 +208,7 @@ export interface UnitNaming {
   readonly figure?: (unit: Unit) => string | null;
 }
 
-// [M-UI-HUD]「壁の帯」
+// [M-UI-HUD]「防壁の殻」
 const ROOT_COUNTER = 'ACT_ROOT_COUNTER';
 function wallOf(state: BattleState, unit: Unit): WallView | null {
   if (unit.ap <= 0) {
