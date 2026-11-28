@@ -545,6 +545,36 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
+/* [M-UI-HUD]「壁の帯」APの壁。立ち絵の相手陣営の側の縁に、足元から上へ伸ばす。立ち絵より奥に描く。
+   高さは立ち絵の表示枠（--wall-max）に対する割合 --wall-h。上側の .wall-fade が着地で消える分。 */
+.wall-band {
+  --wall-max: 104px;
+  --wall-rgb: 255, 138, 43;
+  position: absolute;
+  z-index: 0;
+  bottom: 22px;
+  left: calc(50% + 30px);
+  width: 6px;
+  height: calc(var(--wall-h) * var(--wall-max));
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.bcol-foe .wall-band {
+  --wall-rgb: 160, 128, 220;
+  left: auto;
+  right: calc(50% + 30px);
+}
+.wall-band > i {
+  display: block;
+  flex: 0 0 calc(var(--wall-part) * 100%);
+  background: rgba(var(--wall-rgb), 0.45);
+  box-shadow: 0 0 6px rgba(var(--wall-rgb), 0.5);
+}
+.wall-band > .wall-fade {
+  background: repeating-linear-gradient(180deg, rgba(var(--wall-rgb), 0.55) 0 2px, transparent 2px 4px);
+}
+
 /* [M-UI-HUD]［立ち絵の動き］発生中・硬直中の進捗を写した姿勢（左右の位置・明るさ・輪郭の光）。値は入口が画素に揃えて与える。
    足元を地面から離さないため、上下には動かさない。一回の動き（.shot）は Web Animations で掛け、ここでは器の並びだけを定める。 */
 .pose,

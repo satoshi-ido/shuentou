@@ -6,6 +6,7 @@ import { isInstant } from '../../engine/decision.js';
 import { partnerOf } from '../../engine/resolve/partner.js';
 import {
   effectiveAtk,
+  effectiveDecayApRateCenti,
   effectiveCostAp,
   effectiveCostHp,
   effectiveCostPp,
@@ -19,7 +20,7 @@ import {
   effectiveStepStartup,
   effectiveStepThought,
 } from '../../engine/effective.js';
-import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
+import { decayAp, levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
 import { hasFlag } from '../../engine/flags.js';
 import { PARAM_IDS, type ParamId } from '../../engine/params.js';
 import type { StepDeps } from '../../engine/pipeline/step.js';
@@ -72,6 +73,14 @@ export interface PlateView {
   readonly running: RunningCardView | null;
   readonly figure: string | null; // 立ち絵の実体のURL。Null はプレースホルダ
   readonly isCreature: boolean;
+  readonly wall: WallView | null; // [M-UI-HUD]「壁の帯」。現在APが0なら Null
+}
+
+// [M-UI-HUD]「壁の帯」。比はいずれも立ち絵の表示枠の高さに対する割合（0〜1）。
+export interface WallView {
+  readonly height: number; // 帯全体の高さ
+  readonly fading: number; // 帯の上側の、着地で消える分の高さ（0 なら消えない）
+  readonly fadeOpacity: number; // 消える分の不透明度（着地までの残りの割合）
 }
 
 // ［実効消費コスト］払えないリソースは short で示し、一覧上で見分けられるようにする。
@@ -199,7 +208,47 @@ export interface UnitNaming {
   readonly figure?: (unit: Unit) => string | null;
 }
 
-function plateOf(unit: Unit, naming: UnitNaming): PlateView {
+// [M-UI-HUD]「壁の帯」
+const ROOT_COUNTER = 'ACT_ROOT_COUNTER';
+function wallOf(state: BattleState, unit: Unit): WallView | null {
+  if (unit.ap <= 0) {
+    return null;
+  }
+  // 基準攻撃力：相手陣営のユニットが所持する武技（拍止め・マスター根源武技を除く）の実効攻撃力の最大値。
+  let reference = 0;
+  for (const rival of state.units) {
+    if (rival === null || rival.side === unit.side) {
+      continue;
+    }
+    for (const action of rival.acts) {
+      if (hasFlag(action.sys_flags, 'FLAG_MARTIAL') && action.master_ref !== ROOT_COUNTER && action.master_ref !== 'ACT_ROOT_MARTIAL') {
+        reference = Math.max(reference, effectiveAtk(rival, action));
+      }
+    }
+  }
+  const height = reference <= 0 ? 1 : Math.min(unit.ap / reference, 1);
+  let fading = 0;
+  let fadeOpacity = 0;
+  if (unit.state === 'STARTUP' || unit.state === 'RECOVERY') {
+    const action = unit.acts.find((candidate) => candidate.instance_id === unit.last_act?.instance_id);
+    if (action !== undefined) {
+      const lost = unit.ap - decayAp(unit.ap, effectiveDecayApRateCenti(unit, action));
+      if (lost > 0) {
+        fading = (height * lost) / unit.ap;
+        // 発生中は硬直が未適用のため、必要硬直ステップ数の実効値で見積もる。
+        const startup = effectiveStepStartup(unit, action);
+        const recovery = unit.state === 'STARTUP' ? effectiveStepRecovery(unit, action) : unit.applied_recovery;
+        const total = startup + recovery;
+        const remaining =
+          unit.state === 'STARTUP' ? startup - unit.elapsed_startup + recovery : recovery - unit.elapsed_recovery;
+        fadeOpacity = total <= 0 ? 1 : Math.min(Math.max(remaining / total, 0), 1);
+      }
+    }
+  }
+  return { height, fading, fadeOpacity };
+}
+
+function plateOf(unit: Unit, naming: UnitNaming, state: BattleState): PlateView {
   return {
     unitId: unit.unit_id,
     side: unit.side,
@@ -218,6 +267,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     running: runningOf(unit, naming.actionName),
     figure: naming.figure?.(unit) ?? null,
     isCreature: unit.unit_kind === 'CREATURE',
+    wall: wallOf(state, unit),
   };
 }
 
@@ -650,7 +700,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
     const unit = units.find((candidate) => candidate.pos_idx === posIdx);
     return {
       posIdx,
-      plate: unit === undefined ? null : plateOf(unit, naming),
+      plate: unit === undefined ? null : plateOf(unit, naming, state),
       cards: unit === undefined ? [] : sortedActions(state, unit).map((action) => cardOf(state, unit, action, deps, naming)),
     };
   });

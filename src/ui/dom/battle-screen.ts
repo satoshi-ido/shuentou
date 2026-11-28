@@ -538,6 +538,18 @@ function renderColumn(
     figureMotion?.attach(pose, plate);
     cell.append(pose);
   }
+  if (plate?.wall != null) {
+    // [M-UI-HUD]「壁の帯」立ち絵の相手陣営の側の縁に、APの壁を縦の帯で示す。上側の消える分は着地が近づくほど薄くする。
+    const wall = element('div', 'wall-band');
+    wall.style.setProperty('--wall-h', String(plate.wall.height));
+    const keep = element('i', 'wall-keep');
+    keep.style.setProperty('--wall-part', String(plate.wall.height === 0 ? 0 : (plate.wall.height - plate.wall.fading) / plate.wall.height));
+    const fade = element('i', 'wall-fade');
+    fade.style.setProperty('--wall-part', String(plate.wall.height === 0 ? 0 : plate.wall.fading / plate.wall.height));
+    fade.style.opacity = String(plate.wall.fadeOpacity);
+    wall.append(fade, keep);
+    cell.append(wall);
+  }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);
   cell.append(plateNode);
