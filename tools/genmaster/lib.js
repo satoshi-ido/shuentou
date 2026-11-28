@@ -189,6 +189,7 @@ export function rootMartialRecord() {
   params.atk = 999;
   params.dmg_hp = 99900;
   params.def_efficiency = 100;
+  params.decay_ap = 50; // 武技の基準式に揃える（[M-BASE-AR-SYSTEM]）
   params.stun = true;
   return {
     class_id: 'ACT_ROOT_MARTIAL',
@@ -212,6 +213,7 @@ export function rootCounterRecord() {
   params.range = 2;
   params.atk = 999;
   params.def_efficiency = 100;
+  params.decay_ap = 50; // 武技の基準式に揃え、壁を保ったまま撃ち続けることを許さない（[M-BASE-AR-SYSTEM]）
   params.stun = true;
   return {
     class_id: 'ACT_ROOT_COUNTER',
