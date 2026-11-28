@@ -96,12 +96,16 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の脚本', () => {
     }
   });
 
-  it('[S-SCENE-1-01] 1周目の開幕は表題・前段・点火・開幕の順に並ぶ', () => {
+  it('[S-SCENE-1-01] 開幕は表題・前段または着地・開幕の順に並び、前段と着地は巻き戻しの有無で切り替わる', () => {
     expect(requireRecord('SCRIPT_ACT_TITLE_1').order).toBe(1);
-    expect(requireRecord('SCRIPT_SCENE_1_01_PRE').order).toBe(2);
-    expect(requireRecord('SCRIPT_SCENE_1_01_IGNITE').order).toBe(3);
-    expect(requireRecord('SCRIPT_SCENE_1_01_INTRO').order).toBe(4);
-    expect(requireRecord('SCRIPT_SCENE_1_01_PRE').condition).toBe('PlaythroughCount == 1');
+    const pre = requireRecord('SCRIPT_SCENE_1_01_PRE');
+    const landing = requireRecord('SCRIPT_SCENE_1_01_LANDING');
+    expect([pre.order, landing.order]).toEqual([2, 2]);
+    expect(pre.branch_group).toBe('SCENE_1_01_OPEN');
+    expect(landing.branch_group).toBe('SCENE_1_01_OPEN');
+    expect(pre.condition).toBe('TotalRewindCount == 0');
+    expect(landing.condition).toBe('TotalRewindCount >= 1 && PlaythroughCount == 1');
+    expect(requireRecord('SCRIPT_SCENE_1_01_INTRO').order).toBe(3);
     expect(requireRecord('SCRIPT_SCENE_1_01_CLEAR').trigger).toBe('SCENE_CLEAR');
   });
 
@@ -197,7 +201,7 @@ describe('[S-SCRIPT-RECORDS] 要求集合との対応', () => {
     const authored = Object.keys(scripts);
     const missing = Object.keys(required).filter((scriptId) => !authored.includes(scriptId));
     const extra = authored.filter((scriptId) => required[scriptId] === undefined);
-    expect(missing).toHaveLength(90);
+    expect(missing).toHaveLength(96);
     expect(extra.sort()).toEqual([
       'SCRIPT_CROSS_03_05',
       'SCRIPT_CROSS_07_15',

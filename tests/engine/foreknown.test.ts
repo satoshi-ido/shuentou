@@ -86,12 +86,11 @@ describe('[M-STATE-RUNSTATE] 既知シーンの記録', () => {
 });
 
 describe('[S-SCRIPT-SCHEMA] 発火点ごとのレコードの選択', () => {
-  it('1周目の 1-01 は表題・前段・点火・開幕の順に再生する', () => {
+  it('1周目の 1-01 は、巻き戻していなければ表題・前段・開幕の順に再生する', () => {
     const { session } = setup();
     expect(introIds(session)).toEqual([
       'SCRIPT_ACT_TITLE_1',
       'SCRIPT_SCENE_1_01_PRE',
-      'SCRIPT_SCENE_1_01_IGNITE',
       'SCRIPT_SCENE_1_01_INTRO',
     ]);
   });

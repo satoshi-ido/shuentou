@@ -98,9 +98,9 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本�
     recordIntro(trace, session);
     playAndRecord(trace, session, ctx);
 
-    // 1-01：1周目は表題・前段・点火・開幕の順。
+    // 1-01：巻き戻していない1周目は表題・前段・開幕の順。
     expect(trace.intro.SCENE_1_01).toEqual([
-      ['SCRIPT_ACT_TITLE_1', 'SCRIPT_SCENE_1_01_PRE', 'SCRIPT_SCENE_1_01_IGNITE', 'SCRIPT_SCENE_1_01_INTRO'],
+      ['SCRIPT_ACT_TITLE_1', 'SCRIPT_SCENE_1_01_PRE', 'SCRIPT_SCENE_1_01_INTRO'],
     ]);
     expect(trace.clear.SCENE_1_01).toEqual([['SCRIPT_SCENE_1_01_CLEAR']]);
     // 1-02：巻き戻しのない道行きでは初見版。戦闘中の契機（HPの半分）が成立している。

@@ -46,22 +46,28 @@ const SCENE_1_01 = [
       narrate('男は、そのまま立ち去る。'),
       narrate('腕の中の身体から、もう体温が引き始めている。セインは、消えた祠の炉のほうへ目をやる。'),
       narrate('リナを地に横たえ、その手を胸の上で組ませる。'),
-    ],
-    { condition: 'PlaythroughCount == 1' },
-  ),
-  record(
-    'SCRIPT_SCENE_1_01_IGNITE',
-    'SCENE_INTRO',
-    'SCENE_1_01',
-    3,
-    [
       at('ASSET_BG_1_01_IGNITE', narrate('それから、震える手でランタンを拾い上げる。')),
       narrate('こらえていた息が、震えたまま火皿へかかる。'),
       narrate('火皿の赤が膨らみ、燈火が立つ。'),
     ],
-    { condition: 'PlaythroughCount == 1' },
+    { branchGroup: 'SCENE_1_01_OPEN', condition: 'TotalRewindCount == 0' },
   ),
-  record('SCRIPT_SCENE_1_01_INTRO', 'SCENE_INTRO', 'SCENE_1_01', 4, [
+  // 着地（1周目の巻き戻し）。情景だけを示し、回帰には触れない（[S-SCENE-1-01]［設計注記］）。
+  // 画は燈火が立つ画で、枠にリナを入れない（[S-BG-SCENE-1-01]）。横たえられたリナは地の文だけが示す。
+  record(
+    'SCRIPT_SCENE_1_01_LANDING',
+    'SCENE_INTRO',
+    'SCENE_1_01',
+    2,
+    [
+      at('ASSET_BG_1_01_IGNITE', narrate('赤黒い炎が、くすぶっている。グレンフィルの村の、焼け跡。')),
+      narrate('祠の前に、胸の上で手を組んだリナが横たえられている。'),
+      narrate('セインの手の中で、立ったばかりの燈火が揺れている。'),
+      narrate('吐いた息は、まだ震えている。'),
+    ],
+    { branchGroup: 'SCENE_1_01_OPEN', condition: 'TotalRewindCount >= 1 && PlaythroughCount == 1' },
+  ),
+  record('SCRIPT_SCENE_1_01_INTRO', 'SCENE_INTRO', 'SCENE_1_01', 3, [
     narrate('セインは立ち上がる。'),
     narrate('立ち上がった彼へ、瘴気に冒され異形の怪物と化したレフが襲い来る。'),
   ]),
