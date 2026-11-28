@@ -5,7 +5,7 @@
 import type { DecisionProvider } from './decision.js';
 import { effectiveStepRecovery, effectiveStepStartup } from './effective.js';
 import { executeAction } from './pipeline/p8-decision.js';
-import { runStepBody, type StepDeps } from './pipeline/step.js';
+import { runStepBody, silentDeps, type StepDeps } from './pipeline/step.js';
 import { runStepEnd } from './pipeline/stepend.js';
 import type { ActionInstance, BattleState, Side, Unit } from './types.js';
 import { roundDiv } from '../num/helpers.js';
@@ -128,7 +128,8 @@ export interface TimelinePlan {
 
 // [M-UI-TIMELINE] state は変更しない。plan を与えた場合は、当該アクションの指示確定を仮定して展開する。
 
-export function simulateTimeline(state: BattleState, span: number, deps: StepDeps, plan: TimelinePlan | null = null): Timeline {
+export function simulateTimeline(state: BattleState, span: number, rawDeps: StepDeps, plan: TimelinePlan | null = null): Timeline {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
   const sim = structuredClone(state);
   if (plan !== null) {
     // [M-PIPE-P8-ORDER]#3 当該ユニットが当該アクションを指示確定したものとして適用する。

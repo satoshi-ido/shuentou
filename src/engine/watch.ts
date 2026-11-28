@@ -6,7 +6,7 @@ import { currentDefense } from './defense.js';
 import { effectiveAtk, effectiveRange, effectiveStepStartup } from './effective.js';
 import { hasFlag } from './flags.js';
 import { executeAction } from './pipeline/p8-decision.js';
-import { advanceStep, type StepDeps } from './pipeline/step.js';
+import { advanceStep, silentDeps, type StepDeps } from './pipeline/step.js';
 import { runStepEnd } from './pipeline/stepend.js';
 import {
   WATCH_KINDS,
@@ -159,7 +159,8 @@ export function martialHitAt(fired: BattleState, unitId: string, instanceId: str
 
 // 確定仮定展開（実行中アクションについては現ステートからの展開）を、a が発動するステップの開始時点まで進めた状態。
 // 即時型は現ステートをそのまま返す（展開を要さない）。発動前に中断される場合、および決着する場合は Null。
-export function firingState(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): BattleState | null {
+export function firingState(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): BattleState | null {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
   if (isInstant(action)) {
     return state;
   }
@@ -278,7 +279,8 @@ function interruptedBeforeFiring(state: BattleState, unit: Unit, action: ActionI
 }
 
 // [M-UI-HUD]［判定プレビュー］中断が予測される場合の成立ステップ数。中断されない場合は Null。
-export function stunInterruptSteps(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): number | null {
+export function stunInterruptSteps(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): number | null {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
   const threat = stunThreatRemaining(state);
   if (threat === null || isInstant(action)) {
     return null; // 中断が起こり得ない
@@ -387,7 +389,8 @@ function evadeStatus(
   return { status: 'MET', remainingSteps };
 }
 
-export function evaluateActionWatch(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): ActionWatchEvaluation {
+export function evaluateActionWatch(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): ActionWatchEvaluation {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
   const executable = executableActions(state, unit).includes(action);
   // 『前列命中』『後列命中』は同じ展開を共有する（展開は要るときに1回だけ行う）。
   let fired: BattleState | null | undefined;
