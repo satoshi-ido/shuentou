@@ -211,7 +211,9 @@ function pauseReasonOf(
     return null;
   }
   // [M-DATA-PAUSE-REASON]「停止の焦点」同じステップで成り立った監視を、提示する事由に添える。
-  const also = [...new Set(edges.map((edge) => edge.instanceId))].filter((id) => id !== reason.instance_id);
+  const also = edges
+    .map((edge) => edge.instanceId)
+    .filter((id, index, ids) => id !== reason.instance_id && ids.indexOf(id) === index); // 重複を除く（[I-STATE-JSON] Set を用いない）
   return { ...reason, watch_also: also };
 }
 
