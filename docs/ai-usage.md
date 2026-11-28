@@ -89,4 +89,5 @@
 | `ASSET_LEF_STANDING_MIND_RETURN_1`〜`_RETURN_25` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
 | `ASSET_DORN_STANDING_MARTIAL_RETURN_1`〜`_RETURN_28` | 生成AI（`docs/asset-brief.md` 5.8 の戻りの GIF。振りの GIF の振り抜きのコマと `ASSET_DORN_STANDING` を添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：同上） |
 | `ASSET_DORN_STANDING_STANCE_RETURN_1`〜`_RETURN_28` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
+| `ASSET_DORN_STANDING_MIND_RETURN_1`〜`_RETURN_28` | 生成AI（同上） | Gemini（Google） | （要記入：同上） |
 | `ASSET_LEF_STANDING_DOWN`・`_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_LEF_STANDING_STAGGER` に合わせて縮めた。倒れの画は最後のコマから作った） | Gemini（Google） | （要記入：同上） |
