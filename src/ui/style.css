@@ -545,16 +545,18 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
-/* [M-UI-HUD]「壁の帯」APの壁。立ち絵の相手陣営の側の縁に、足元から上へ伸ばす。立ち絵より奥に描く。
-   高さは立ち絵の表示枠（--wall-max）に対する割合 --wall-h。上側の .wall-fade が着地で消える分。 */
+/* [M-UI-HUD]「壁の帯」APの壁。マスの相手陣営の側の端に、足元の高さから上へ伸ばす。立ち絵より奥に描く。
+   立ち絵の幅は姿勢ごとに変わり、縁に沿わせると立ち絵に隠れるため、マスの端に立てる。
+   高さは立ち絵の表示枠（104 ドットを 2px で描く高さ、--wall-max）に対する割合 --wall-h。上側の .wall-fade が着地で消える分。
+   立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く（足元の側がプレートの地に沈まない）。 */
 .wall-band {
-  --wall-max: 104px;
+  --wall-max: 208px;
   --wall-rgb: 255, 138, 43;
   position: absolute;
-  z-index: 0;
-  bottom: 22px;
-  left: calc(50% + 30px);
-  width: 6px;
+  z-index: 1;
+  bottom: 20px;
+  right: 6px;
+  width: 8px;
   height: calc(var(--wall-h) * var(--wall-max));
   display: flex;
   flex-direction: column;
@@ -562,8 +564,8 @@ button:focus-visible {
 }
 .bcol-foe .wall-band {
   --wall-rgb: 160, 128, 220;
-  left: auto;
-  right: calc(50% + 30px);
+  right: auto;
+  left: 6px;
 }
 .wall-band > i {
   display: block;

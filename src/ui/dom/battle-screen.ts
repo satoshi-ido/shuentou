@@ -548,7 +548,8 @@ function renderColumn(
     fade.style.setProperty('--wall-part', String(plate.wall.height === 0 ? 0 : plate.wall.fading / plate.wall.height));
     fade.style.opacity = String(plate.wall.fadeOpacity);
     wall.append(fade, keep);
-    cell.append(wall);
+    // 立ち絵より前に置き、同じ重なりの層で立ち絵の奥に、プレートの地より手前に描く。
+    cell.insertBefore(wall, cell.querySelector('.pose, .figure'));
   }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);
