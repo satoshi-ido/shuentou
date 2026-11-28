@@ -545,32 +545,37 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
-/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、プレートの上端（--wall-base）から立ち、相手へ膨らむ三日月の殻。
-   高さはプレートの上端から立ち絵の表示枠の上端（足元 20px ＋ 104 ドットを 2px で描く高さ）まで（--wall-max）に対する割合
-   --wall-h。膨らみ（幅）は高さに比例させる。
-   「位置」内側の端を、示している画の相手側の端（--figure-reach ドット。art.ts がマスへ与える）から --wall-gap 離し、
-   マスに収まらなければマスの端に寄せる。画が替わるたびに滑らかに寄せる。
+/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、人物の背丈の中央（--shell-c）を上下の中心として立ち、
+   相手へ膨らむ三日月の殻。
+   「高さ」最大の高さ（--shell-max）は、中心からプレートの上端（--wall-base）までの距離の2倍とし、立ち絵の表示枠の上端
+   （足元 20px ＋ 104 ドット）を越えない。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
+   「位置」内側の端を、元の立ち絵の相手側の端（--figure-reach ドット）から --wall-gap 離して固定し、
+   マスに収まらなければマスの端に寄せる。1ドットの大きさ（--dot）はマスターの立ち絵の倍率に合わせる。
    「重なり」立ち絵と同じ層（z-index 1）で立ち絵より前に置き、立ち絵の奥・プレートの地の手前に描く。 */
 .wall-shell {
+  --dot: 2px;
+  --wall-foot: 20px;
   --wall-base: 48px;
-  --wall-max: calc(228px - var(--wall-base));
   --wall-gap: 6px;
   --wall-rgb: 255, 138, 43;
-  --shell-w: clamp(6px, calc(var(--wall-h) * var(--wall-max) * 0.16), 30px);
-  --shell-at: min(calc(50% + var(--figure-reach, 13) * 2px + var(--wall-gap)), calc(100% - var(--shell-w) - 2px));
+  --shell-c: calc(var(--wall-foot) + var(--shell-body, 46) * var(--dot) / 2);
+  --shell-max: calc(2 * max(0px, min(var(--shell-c) - var(--wall-base), var(--wall-foot) + 104 * var(--dot) - var(--shell-c))));
+  --shell-h: calc(var(--wall-h) * var(--shell-max));
+  --shell-w: clamp(6px, calc(var(--shell-h) * 0.16), 30px);
+  --shell-at: min(calc(50% + var(--figure-reach, 13) * var(--dot) + var(--wall-gap)), calc(100% - var(--shell-w) - 2px));
   position: absolute;
   z-index: 1;
-  bottom: var(--wall-base);
+  bottom: calc(var(--shell-c) - var(--shell-h) / 2);
   left: var(--shell-at);
   width: var(--shell-w);
-  height: calc(var(--wall-h) * var(--wall-max));
+  height: var(--shell-h);
   overflow: visible;
   pointer-events: none;
-  transition: left 120ms linear, right 120ms linear;
   /* 輪郭の線を持たない光の層。相手の側の縁（外側の弧）を最も明るくし、ぼかしと光の滲みで内と外へ薄れさせる。
      最も明るい所でも背景が透ける濃さに留める。 */
   filter: blur(1.2px) drop-shadow(0 0 5px rgba(var(--wall-rgb), 0.5)) drop-shadow(0 0 12px rgba(var(--wall-rgb), 0.25));
 }
+.bcol.master .wall-shell { --dot: calc(198px / 96); } /* マスターの立ち絵の倍率（.bcol.master .figure-img） */
 .bcol-foe .wall-shell {
   --wall-rgb: 160, 128, 220;
   left: auto;

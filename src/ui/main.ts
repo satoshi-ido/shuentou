@@ -434,6 +434,10 @@ const naming: UnitNaming = {
     const recovery = unit.state === 'RECOVERY' ? progressOf(unit.elapsed_recovery, unit.applied_recovery) : null;
     return figureOf(owner.kind, owner.id, figureMotion.figurePose(unit.unit_id, stancePoseOf(unit, chargeStagesOf), recovery));
   },
+  standing: (unit: Unit) => {
+    const owner = figureOwnerOf(unit);
+    return figureOf(owner.kind, owner.id);
+  },
 };
 
 // [S-LOOK-PRINCIPLE]「盤面に置く姿」盤面のユニットの立ち絵の所有者。セインの仮身は元の敵の仮身と同じ画を用いる。

@@ -3,7 +3,7 @@
 // 配置は 予兆線（上段）／戦域・行動統合盤（中段）／判定プレビューと再生操作（下段）の3段構成とする。
 
 import type { SystemIcon } from '../assets/placeholder.js';
-import { figureNode, figureReachOf, syncFigureReach } from './art.js';
+import { figureBodyOf, figureNode, figureReachOf } from './art.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
 import { systemIconNode } from './icons.js';
 import type { PlaybackSpeed } from '../config.js';
@@ -493,7 +493,7 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
 // [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。輪郭の線を持たない光の層として描く（style.css）。
 // 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。示すのは現在APの厚さだけとする（「示す値」）。
 const SVG_NS = 'http://www.w3.org/2000/svg';
-function renderWallShell(wall: WallView): Element {
+function renderWallShell(wall: WallView): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'wall-shell');
   svg.setAttribute('viewBox', '0 0 10 100');
@@ -530,9 +530,6 @@ function renderColumn(
   const box = element('div', `bcol bcol-${side}${plate?.isMaster === true ? ' master' : ''}`);
 
   const cell = element('div', 'cell');
-  if (plate !== null) {
-    cell.dataset.side = plate.side; // [M-UI-HUD]「防壁の殻」「位置」画の向きから相手側の端を選ぶ（art.ts）
-  }
   const stamps = element('div', 'stamps');
   cell.append(stamps);
   const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);
@@ -559,23 +556,22 @@ function renderColumn(
     const shot = element('div', 'shot');
     shot.append(body);
     pose.append(shot);
-    cell.append(pose); // 立ち絵の画が殻の位置をマスへ与えるため、動きを掛ける前にマスへ入れる
     figureMotion?.attach(pose, plate);
-  }
-  if (plate !== null) {
-    // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の端を既定とし、示している画があればその端に替える。
-    const reach = figureReachOf(plate.figure, plate.side, plate.isCreature && plate.side === 'MINE');
-    if (reach !== null) {
-      cell.style.setProperty('--figure-reach', String(reach));
-    }
-    const image = cell.querySelector<HTMLImageElement>('img.figure-img');
-    if (image !== null) {
-      syncFigureReach(image);
-    }
+    cell.append(pose);
   }
   if (plate?.wall != null) {
-    // 立ち絵より前に置き、同じ重なりの層で立ち絵の奥に、プレートの地より手前に描く。
-    cell.insertBefore(renderWallShell(plate.wall), cell.querySelector('.pose, .figure'));
+    // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
+    // 上下の中心は人物の背丈の中央とする。立ち絵より前に置き、同じ重なりの層で立ち絵の奥に、プレートの地より手前に描く。
+    const shell = renderWallShell(plate.wall);
+    const reach = figureReachOf(plate.standing, plate.side, plate.isCreature && plate.side === 'MINE');
+    if (reach !== null) {
+      shell.style.setProperty('--figure-reach', String(reach));
+    }
+    const figureBody = figureBodyOf(plate.standing);
+    if (figureBody !== null) {
+      shell.style.setProperty('--shell-body', String(figureBody));
+    }
+    cell.insertBefore(shell, cell.querySelector('.pose, .figure'));
   }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);

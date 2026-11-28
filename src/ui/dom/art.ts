@@ -54,7 +54,7 @@ export function preloadFigures(): void {
   }
 }
 
-// [M-UI-HUD]「防壁の殻」「位置」画の不透明な範囲の、相手陣営の側の端までの左右中央からの距離（ドット）。
+// [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の画の不透明な範囲の、相手陣営の側の端までの左右中央からの距離（ドット）。
 // 画は自軍が右（敵軍の側）を、敵軍が左を向いて描かれる。反転して描く画（セインの仮身）は反対の端を測る。
 // 目録に無い画（プレースホルダの人形を含む）は Null。
 export function figureReachOf(url: string | null, side: 'MINE' | 'FOE', mirrored: boolean): number | null {
@@ -68,17 +68,13 @@ export function figureReachOf(url: string | null, side: 'MINE' | 'FOE', mirrored
   return (side === 'MINE') !== mirrored ? reach[1] : reach[0];
 }
 
-// 示している立ち絵の画から殻の位置（マスの --figure-reach）を定める。中割りの画を示す間は直前の位置を保つ。
-export function syncFigureReach(image: HTMLImageElement): void {
-  const cell = image.closest<HTMLElement>('.cell');
-  if (cell === null || image.classList.contains('figure-swing')) {
-    return;
+// [M-UI-HUD]「防壁の殻」殻の上下の中心とする人物の背丈（ドット）。背丈の表に無い画は画の高さとする。目録に無い画は Null。
+export function figureBodyOf(url: string | null): number | null {
+  if (url === null) {
+    return null;
   }
-  const side = cell.dataset.side === 'FOE' ? 'FOE' : 'MINE'; // マスはまだ列に入っていないことがある
-  const reach = figureReachOf(image.getAttribute('src'), side, image.closest('.mine-creature') !== null);
-  if (reach !== null) {
-    cell.style.setProperty('--figure-reach', String(reach));
-  }
+  const file = url.split('#')[0] ?? '';
+  return STANDING_BODIES[file] ?? STANDING_HEIGHTS[file] ?? null;
 }
 
 // 立ち絵の画像の参照先と、画の高さ（--figure-dots）・人物の背丈（--figure-body。思考中の呼吸で分ける腰の高さ）を与える。
@@ -104,7 +100,6 @@ export function setFigureSource(image: HTMLImageElement, url: string): void {
         image.style.setProperty(name, String(dots));
       }
     }
-    syncFigureReach(image);
   };
   const loader = figureLoaderOf(file);
   if ((loader.complete && loader.naturalWidth > 0) || typeof loader.decode !== 'function') {

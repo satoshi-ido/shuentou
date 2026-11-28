@@ -71,6 +71,7 @@ export interface PlateView {
   readonly chips: readonly ChipView[];
   readonly running: RunningCardView | null;
   readonly figure: string | null; // 立ち絵の実体のURL。Null はプレースホルダ
+  readonly standing: string | null; // 構えを持たない元の立ち絵の実体のURL（[M-UI-HUD]「防壁の殻」「位置」）
   readonly isCreature: boolean;
   readonly wall: WallView | null; // [M-UI-HUD]「防壁の殻」。現在APが0なら Null
 }
@@ -204,6 +205,8 @@ export interface UnitNaming {
   readonly actionDescription?: (action: ActionInstance) => string | null;
   // [I-PLAN-ASSETS] 盤面の立ち絵の実体（表示アセットマスタの STANDING）。Null はプレースホルダの人形。
   readonly figure?: (unit: Unit) => string | null;
+  // [M-UI-HUD]「防壁の殻」「位置」構えを持たない元の立ち絵の実体。無ければ figure を用いる。
+  readonly standing?: (unit: Unit) => string | null;
 }
 
 // [M-UI-HUD]「防壁の殻」
@@ -245,6 +248,7 @@ function plateOf(unit: Unit, naming: UnitNaming, state: BattleState): PlateView 
     chips: chipsOf(unit),
     running: runningOf(unit, naming.actionName),
     figure: naming.figure?.(unit) ?? null,
+    standing: (naming.standing ?? naming.figure)?.(unit) ?? null,
     isCreature: unit.unit_kind === 'CREATURE',
     wall: wallOf(state, unit),
   };
