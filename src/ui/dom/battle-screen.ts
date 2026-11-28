@@ -561,7 +561,7 @@ function renderColumn(
   }
   if (plate?.wall != null) {
     // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
-    // 上下の中心は人物の背丈の中央とする。立ち絵より前に置き、同じ重なりの層で立ち絵の奥に、プレートの地より手前に描く。
+    // 上下の中心は人物の背丈の中央とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
     const shell = renderWallShell(plate.wall);
     const reach = figureReachOf(plate.standing, plate.side, plate.isCreature && plate.side === 'MINE');
     if (reach !== null) {
@@ -571,7 +571,7 @@ function renderColumn(
     if (figureBody !== null) {
       shell.style.setProperty('--shell-body', String(figureBody));
     }
-    cell.insertBefore(shell, cell.querySelector('.pose, .figure'));
+    cell.querySelector('.pose, .figure')?.after(shell);
   }
   cell.append(element('div', 'ground'));
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);
