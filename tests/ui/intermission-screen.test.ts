@@ -94,7 +94,7 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
   it('統合の資質に注目すると、右欄の統合先が受け継いだ後の使用回数へ変わる', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');
     const view = intermission();
-    const index = view.pool.findIndex((option) => option.kind === 'MERGE' && option.label === '心気（基本）');
+    const index = view.pool.findIndex((option) => option.kind === 'MERGE' && option.label === '息吹・一');
     expect(index).toBeGreaterThanOrEqual(0);
     const merge = view.pool[index];
     expect(merge?.improved).toContain('uses');
@@ -102,11 +102,11 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
 
     const root = renderIntermission(view, (id) => id, actionName, handlers) as unknown as FakeElement;
     const heroCard = (): FakeElement | undefined =>
-      root.find('hero-body')?.findAll('hero-act').find((card) => card.text().includes('心気（基本）'));
+      root.find('hero-body')?.findAll('hero-act').find((card) => card.text().includes('息吹・一'));
     expect(heroCard()?.text()).toContain('10 / 10');
 
     const card = root.findAll('inherit-card')[index];
-    expect(card?.text()).toContain('心気（基本）');
+    expect(card?.text()).toContain('息吹・一');
     root.find('pool')?.dispatch('mousemove', { target: card });
 
     expect(heroCard()?.text()).toContain('45 / 45');

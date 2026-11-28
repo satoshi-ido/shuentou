@@ -454,11 +454,11 @@ export function generateHeroInitActions() {
   const heavyAr7 = classId('HEAVY', 70);
 
   const records = [
-    buildRecord(mindAr3, '心気（基本）', USES_BASIC, true, mind('basic', 30)),
-    buildRecord(slashAr3, '武技（基本）', USES_BASIC, true, martial('basic', 30)),
-    buildRecord(slashAr6, '武技（基本）', USES_BASIC, true, martial('basic', 60)),
+    buildRecord(mindAr3, tieredName(VARIANT_DISPLAY['MIND/BASIC'], 30), USES_BASIC, true, mind('basic', 30)),
+    buildRecord(slashAr3, tieredName(VARIANT_DISPLAY['MARTIAL/BASIC'], 30), USES_BASIC, true, martial('basic', 30)),
+    buildRecord(slashAr6, tieredName(VARIANT_DISPLAY['MARTIAL/BASIC'], 60), USES_BASIC, true, martial('basic', 60)),
     // base_uses は [M-DATA-HERO-INIT] の個別上書き（[M-BASE-PRINCIPLE]）により 10 回とする。
-    buildRecord(heavyAr7, '武技（重撃）', USES_BASIC, true, martial('heavy', 70)),
+    buildRecord(heavyAr7, tieredName(VARIANT_DISPLAY['MARTIAL/HEAVY'], 70), USES_BASIC, true, martial('heavy', 70)),
     rootCounterRecord(),
     rootMartialRecord(),
   ];
@@ -554,6 +554,32 @@ const BUNDLE_KEYS = {
 };
 
 // [I-PLAN-TEXT]［プレースホルダの書式］レコードIDを角括弧で囲み、用いる補間キーを列挙する。
+// [M-STATE-ACTIONMASTER]［表示名の付け方］段 = 1 + floor(log2(AR ÷ 3))（下限 1）を漢数字で書く。AR は 1/10 単位。
+const KANJI_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+export function tierOf(arTenths) {
+  let tier = 1;
+  while (arTenths >= 30 * 2 ** tier) {
+    tier += 1;
+  }
+  return tier;
+}
+export function tieredName(name, arTenths) {
+  const tier = tierOf(arTenths);
+  if (tier >= KANJI_DIGITS.length) {
+    throw new Error(`段が九を超える：${name} AR${arTenths / 10}`);
+  }
+  return `${name}・${KANJI_DIGITS[tier]}`;
+}
+// [M-STATE-ACTIONMASTER]［表示名の付け方］共有のレコードの変種ごとの名。
+export const VARIANT_DISPLAY = {
+  'MIND/BASIC': '息吹',
+  'MIND/MUSOU': '無想',
+  'MARTIAL/BASIC': '斬撃',
+  'MARTIAL/RUSH': '踏み込み',
+  'MARTIAL/HEAVY': '大振り',
+  'STANCE/BASIC': '受け構え',
+};
+
 export function placeholderText(recordId, keys) {
   const interpolations = keys.map((key) => `{${key}}`);
   return [`[${recordId}]`, ...interpolations].join(' ');

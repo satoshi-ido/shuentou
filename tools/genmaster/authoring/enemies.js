@@ -61,6 +61,8 @@ export const ENEMIES = [
     // [M-TMPL-ENEMY-1-02]【崩れる壁】体勢（基本）の AP減衰率を 0.70 とし、硬直明けの残りAPを主人公初期キットの
     // 武技（基本）AR6 の攻撃力8以下とする（硬直中の防御力は変えない）。
     stance_override: { decay_ap: 70 },
+    // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
+    owned_display_names: { 'STANCE/BASIC': '崩れ構え', 'MARTIAL/RUSH': '号令突撃' },
     // [M-TMPL-ENEMY-1-02]【急襲の圧力】武技（急襲）の APコストを1・PPコストを0とし、崩れる壁の残りAPで体勢1回につき
     // 急襲を2回撃てるようにする。APコストを0にしないことで、APを持たないバトル開始時には撃てない。
     rush_override: { cost_ap: 1, cost_pp: 0, base_uses: 1000 },
@@ -82,6 +84,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_VOLG',
+    owned_display_names: { 'SUMMON/BASIC': '死骸縫い' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'ヴォルグ',
     role_name: '腑分け師',
     scene_id: 'SCENE_2_01',
@@ -111,6 +114,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ISH',
+    owned_display_names: { 'SUMMON/BASIC': '影の呼び声' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
@@ -133,6 +137,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_CALVA',
+    owned_display_names: { 'SUMMON/BASIC': '使い魔の召し出し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
@@ -155,6 +160,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ASHAL',
+    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',

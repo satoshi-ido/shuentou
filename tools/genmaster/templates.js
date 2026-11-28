@@ -14,12 +14,15 @@ import {
   dmgApBase,
   formatArSuffix,
   martialExtra,
+  placeholderText,
   rootCounterRecord,
   rootMartialRecord,
   swapSingleRecord,
+  tieredName,
   USES_BASIC,
   USES_HEAVY,
   USES_SPECIAL,
+  VARIANT_DISPLAY,
 } from './lib.js';
 
 // [M-TMPL-ENEMY-PRINCIPLE]［敵マスターの基本型所持構成］各テンプレートに共通する基底。
@@ -100,15 +103,8 @@ const VARIANT_NAME = {
   'SUMMON/BASIC': 'SUMMON',
 };
 
-const DISPLAY_NAME = {
-  'MIND/BASIC': '心気（基本）',
-  'MIND/MUSOU': '心気（無想）',
-  'MARTIAL/BASIC': '武技（基本）',
-  'MARTIAL/RUSH': '武技（急襲）',
-  'MARTIAL/HEAVY': '武技（重撃）',
-  'STANCE/BASIC': '体勢（基本）',
-  'SUMMON/BASIC': '召喚（基本）',
-};
+// [M-STATE-ACTIONMASTER]［表示名の付け方］共有のレコードは変種ごとの名に段を添える。
+const sharedDisplayName = (key, arTenths) => tieredName(VARIANT_DISPLAY[key], arTenths);
 
 // [M-BASE-USES] 基礎使用回数。10回＝単一効果の基本型、3回＝重撃・急襲・無想・召喚（基本）。
 const BASE_USES = {
@@ -176,7 +172,7 @@ function applyOverride(params, override) {
 }
 
 // 基本型の1行を展開する。summonIdOf は SUMMON 行の summon_id を解決する。
-function expandBasicRow(row, level, ownerKey, summonIdOf) {
+function expandBasicRow(row, level, ownerKey, summonIdOf, ownedNames = {}) {
   const [component, variant, arMultCenti, options = {}] = row;
   const key = variantKey(component, variant);
   const arTenths = arTenthsOf(level, arMultCenti);
@@ -193,7 +189,17 @@ function expandBasicRow(row, level, ownerKey, summonIdOf) {
     arMultCenti,
     arTenths,
     classId: classIdValue,
-    record: buildRecord(classIdValue, options.display_name ?? DISPLAY_NAME[key], baseUses, true, params),
+    key,
+    owned: classIdValue !== baseName,
+    // 持ち主ごとのレコードは人が付けた名（段は後で、同じ持ち主の同じ変種が複数あるときに添える）。未命名は未執筆の書式。
+    record: buildRecord(
+      classIdValue,
+      options.display_name ??
+        (classIdValue !== baseName ? (ownedNames[key] ?? placeholderText(classIdValue, [])) : sharedDisplayName(key, arTenths)),
+      baseUses,
+      true,
+      params,
+    ),
   };
 }
 
@@ -308,8 +314,15 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
   const basic = sortBasicRows(
     [...BASE_KIT, ...slots, ...(entry.overrides ?? [])]
       .map(withVariantOverride)
-      .map((row) => expandBasicRow(row, level, ownerKey, summonIdOf)),
+      .map((row) => expandBasicRow(row, level, ownerKey, summonIdOf, entry.owned_display_names)),
   );
+  // [M-STATE-ACTIONMASTER]［表示名の付け方］同じ持ち主が同じ変種の持ち主ごとのレコードを複数持つときは段を添える。
+  for (const row of basic) {
+    const named = entry.owned_display_names?.[row.key];
+    if (row.owned && named !== undefined && basic.filter((other) => other.owned && other.key === row.key).length > 1) {
+      row.record.display_name = tieredName(named, row.arTenths);
+    }
+  }
   const specials = (entry.specials ?? []).map((row) => expandSpecialRow(row, level, summonIdOf));
   const rows = [...basic, ...specials];
   // [M-TMPL-ENEMY-PRINCIPLE] 拍止めは審査範囲の敵マスターに限り、マスター根源武技の直前に置く（[M-GUARD-ROOTWAIT]）。
@@ -343,7 +356,7 @@ export function expandCreature(creatureId, displayName, arSummonTenths) {
     const classIdValue = classId(VARIANT_NAME[key], arTenths);
     return {
       classId: classIdValue,
-      record: buildRecord(classIdValue, DISPLAY_NAME[key], BASE_USES[key], true, params),
+      record: buildRecord(classIdValue, sharedDisplayName(key, arTenths), BASE_USES[key], true, params),
     };
   });
 
