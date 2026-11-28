@@ -55,7 +55,7 @@ import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { renderBattleScreen, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
@@ -773,6 +773,7 @@ function openConfirm(
 // [I-ENV-WORKER] 当該シーンの探索ワーカーを繋ぐ。バトルの進行より先に行う必要がある。
 // 決定主体が不在のまま進行させると、敵軍が常にパスとなり時間停止事由が成立しない。
 function attachClient(sceneId: string): void {
+  resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で先頭へ戻す
   client?.dispose();
   client = new AiDecisionClient(createAiWorkerPort(), sceneId, () => {
     // 応答後の再開も再生速度に従う（停止中は1ステップのみ進めて静止させる）。

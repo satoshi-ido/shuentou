@@ -881,6 +881,12 @@ export interface BattleScreenState {
 const listScroll = new Map<string, number>();
 let lastScrolledSelection: string | null = null;
 
+// [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で全列のスクロール位置を先頭へ戻す。
+export function resetActionListScroll(): void {
+  listScroll.clear();
+  lastScrolledSelection = null;
+}
+
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
   const { view } = screen;
   stage.replaceChildren();
