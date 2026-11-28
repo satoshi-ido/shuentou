@@ -8,7 +8,8 @@
       "Bash(pnpm id *)",
       "Bash(git add *)",
       "Bash(git commit -m *)",
-      "Bash(git push origin HEAD)"
+      "Bash(git push origin HEAD)",
+      "Bash(gh pr merge *)"
     ],
     "deny": [
       "Bash(git push origin main)",
@@ -17,6 +18,18 @@
       "Bash(git rebase *)",
       "ReadFile(docs/終焉燈.md)",
       "Bash(*docs/終焉燈.md*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Owner/.claude/hooks/ntfy-notify.ps1"
+          }
+        ]
+      }
     ]
   }
 }
