@@ -1958,5 +1958,5 @@ export const STANDING_REACHES: Readonly<Record<string, readonly [number, number]
   "art/standing/volg-martial-swing-4.png": [59, 36],
   "art/standing/volg-martial-swing-5.png": [59, 36],
   "art/standing/volg-martial.png": [39, 49],
-  "art/standing/volg.png": [15, 14],
+  "art/standing/volg.png": [14, 13],
 };
