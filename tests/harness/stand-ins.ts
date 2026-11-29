@@ -49,6 +49,25 @@ function counterToFire(state: BattleState, unit: Unit): ActionInstance | null {
   return only !== undefined && only.kind === 'ACT' && only.action.master_ref === ROOT_COUNTER_ID ? only.action : null;
 }
 
+// 代理4の例外の判定：所持する武技（実行可能でないものを含む。拍止め・マスター根源武技を除き、使用回数の残るもの）のうち、
+// 攻撃力実効値が相手陣営のマスターの現在の防御力以上で、射程実効値の内にあるもの。待てば撃てる武技を含む。
+export function ownedReachingAttacks(state: BattleState, unit: Unit): ActionInstance[] {
+  const rival = opposingMaster(state, unit);
+  if (rival === null) {
+    return [];
+  }
+  const defense = currentDefense(rival);
+  const distance = Math.abs(rival.pos_idx - unit.pos_idx);
+  return unit.acts.filter(
+    (action) =>
+      isAttack(unit, action) &&
+      !isRootAction(action) &&
+      action.uses_left !== 0 &&
+      effectiveAtk(unit, action) >= defense &&
+      distance <= effectiveRange(unit, action),
+  );
+}
+
 // 代理1（直情型）：拍止めの発射 → 相手の攻撃の発生中なら体勢 → 実効HPダメージ最大の武技（体勢の分の PP を残す）→ 心気 → パス。
 export const impulsiveStandIn: DecisionProvider = (state, unit) => {
   const counter = counterToFire(state, unit);

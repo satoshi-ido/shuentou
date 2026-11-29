@@ -1,5 +1,6 @@
 // [V-TEST-REFAI]［供犠の誘いの検証］代理ごとに 1-01 を戦い、1-01 後のインターミッションで供犠する・しないの
-// 2通りから 1-02 を戦う。代理3は代理1の打ち方にアンドゥによる選び直しを加える。
+// 2通りから 1-02 を戦う。代理3は代理1の打ち方にアンドゥによる選び直しを加える。代理4（測定用）は、断たれた手を
+// アンドゥで取り消し、以後のバトルを通じて避ける。
 
 import type { DecisionProvider } from '../../src/engine/decision.js';
 import { confirmInherit, confirmSacrifice, settleIntermission } from '../../src/engine/game/intermission.js';
@@ -8,6 +9,7 @@ import type { GameContext, GameSession } from '../../src/engine/game/session.js'
 import { inheritPool, type InheritTarget } from '../../src/engine/progress/inherit.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createRun, MASTERS, playerDecisionOverride, playScene } from './runner.js';
+import { ownedReachingAttacks } from './stand-ins.js';
 
 // 1-01 後の供犠の対象（アクト1の同行従者はリナのみ：[M-TMPL-ENEMY-1-02]【供犠の誘い】）。
 export const LURE_VICTIM = 'ATTENDANT_01';
@@ -114,14 +116,73 @@ function reselector(standIn: DecisionProvider, session: GameSession, ctx: GameCo
   return { provider, observe, count: () => count };
 }
 
-function battle(
+// [V-TEST-REFAI]［供犠の誘いの検証］代理4：主人公マスターが発生中にスタンを受けて発生を外れたとき、当該の着手の決定点に
+// 戻るまでアンドゥを重ね、断たれたアクションを以後のバトルを通じて候補から除く。除いた結果、待てば撃てる武技を含めて
+// 相手の防御力に届く武技が残らない決定点では除かずに選び、その例外で選んだアクションが再び断たれたときはアンドゥせずに受け入れる。
+function learner(standIn: DecisionProvider, session: GameSession, ctx: GameContext): Reselector {
+  const banned: string[] = [];
+  let move: { step: number; instance: string; minHp: number; fallback: boolean } | null = null;
+  let previous: { hp: number; state: Unit['state'] } | null = null;
+  let count = 0;
+  const provider: DecisionProvider = (state, unit) => {
+    const hero = unit.side === 'MINE' && unit.unit_kind === 'MASTER';
+    if (!hero || banned.length === 0) {
+      const decision = standIn(state, unit);
+      if (hero && decision.kind === 'ACT') {
+        move = { step: state.step, instance: decision.instanceId, minHp: -1, fallback: false };
+      }
+      return decision;
+    }
+    const learned = { ...unit, acts: unit.acts.filter((act) => !banned.includes(act.instance_id)) };
+    const view = ownedReachingAttacks(state, learned).length > 0 ? learned : unit; // 壁を割る手が他に無ければ撃ち直す
+    const decision = standIn(state, view);
+    if (decision.kind === 'ACT') {
+      move = { step: state.step, instance: decision.instanceId, minHp: -1, fallback: banned.includes(decision.instanceId) };
+    }
+    return decision;
+  };
+  const observe = (state: BattleState, minHp: number): number | null => {
+    const hero = master(state, 'MINE');
+    if (hero === undefined) {
+      return null;
+    }
+    if (move !== null && move.minHp < 0) {
+      move = { ...move, minHp };
+    }
+    const cut = previous !== null && previous.state === 'STARTUP' && hero.state !== 'STARTUP' && hero.hp < previous.hp;
+    previous = { hp: hero.hp, state: hero.state };
+    if (!cut || move === null || move.fallback || !canUndo(session)) {
+      return null;
+    }
+    if (count >= RESELECT_LIMIT) {
+      throw new Error(`代理4の選び直しが ${RESELECT_LIMIT} 回を超えた`);
+    }
+    const target = move;
+    banned.push(target.instance);
+    do {
+      undo(session, ctx);
+    } while (canUndo(session) && (session.data.run.battle_state?.step ?? 0) > target.step);
+    move = null;
+    const restored = session.data.run.battle_state;
+    const restoredHero = restored === null ? undefined : master(restored, 'MINE');
+    previous = restoredHero === undefined ? null : { hp: restoredHero.hp, state: restoredHero.state };
+    count += 1;
+    return target.minHp;
+  };
+  return { provider, observe, count: () => count };
+}
+
+export type ReselectMode = 'NONE' | 'UNTIL_CUT' | 'LEARN';
+
+export function battle(
   session: ReturnType<typeof createRun>['session'],
   ctx: ReturnType<typeof createRun>['ctx'],
   standIn: DecisionProvider,
-  reselect: boolean,
+  reselect: boolean | ReselectMode,
 ): LureBattle {
   const run = session.data.run;
-  const chooser = reselect ? reselector(standIn, session, ctx) : null;
+  const mode: ReselectMode = reselect === true ? 'UNTIL_CUT' : reselect === false ? 'NONE' : reselect;
+  const chooser = mode === 'UNTIL_CUT' ? reselector(standIn, session, ctx) : mode === 'LEARN' ? learner(standIn, session, ctx) : null;
   playerDecisionOverride.provider = chooser === null ? standIn : chooser.provider;
   const startHp = run.hero_hp;
   const maxHp = run.hero_max_hp;
@@ -167,7 +228,7 @@ function battle(
 }
 
 // reselect：代理3として、アンドゥによる選び直しを加える。
-export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean, reselect = false): LureOutcome {
+export function lureTrial(standIn: DecisionProvider, withSacrifice: boolean, reselect: boolean | ReselectMode = false): LureOutcome {
   try {
     const { session, ctx } = createRun();
     const scene101 = battle(session, ctx, standIn, reselect);
