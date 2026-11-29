@@ -160,8 +160,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const gifName = stanceId.endsWith('_STAGGER') || isReturn || isFall ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
   const gif = decodeGif(readFileSync(path.join(sourceDir, gifName)));
   const fromStanding = spec.stance !== undefined || isReturn || isFall;
-  // 元の立ち絵や構えの画に重ねるコマ。戻りの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は0番のコマ。
-  const keyIndex = isReturn || isFall ? gif.frames.length - 1 : 0;
+  // 元の立ち絵や構えの画に重ねるコマ。戻りとやられの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は
+  // 0番のコマ。やられの GIF は最初のコマからよろめいた姿で始まる（asset-brief 5.8「やられの GIF」）ため、0番では大きさを揃えられない。
+  const keyIndex = isReturn || isFall || stanceId.endsWith('_STAGGER') ? gif.frames.length - 1 : 0;
   const cleared = new Set();
   // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
   const frameOf = (index) => {
