@@ -23,4 +23,5 @@ export const FIGURE_HEIGHTS = {
   ASSET_LISTENER_STANDING: { height: 56, body: 50 }, // 座った姿。輪郭の煙
   ASSET_ROTTED_FAMILIAR_STANDING: { height: 32 },
   ASSET_SHARD_ARM_STANDING: { height: 60 },
+  ASSET_SHARD_ARM_3_STANDING: { height: 84 },
 };
