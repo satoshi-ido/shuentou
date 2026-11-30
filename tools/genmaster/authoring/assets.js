@@ -122,7 +122,7 @@ const MOTIONS = {
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
   ASSET_ISH_STANDING_MARTIAL: { charge: 16, swing: 11, ret: 27 },
-  ASSET_ISH_STANDING_STANCE: { charge: 17, swing: 10 },
+  ASSET_ISH_STANDING_STANCE: { charge: 17, swing: 10, ret: 22 },
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
