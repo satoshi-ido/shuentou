@@ -20,7 +20,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_CALVA_STANDING: { height: 91, body: 86 }, // 指先の煙
   ASSET_ASHAL_STANDING: { height: 96, body: 74 }, // 結晶の腕
   ASSET_STITCHED_STANDING: { height: 91, body: 88 }, // 輪郭の煙
-  ASSET_LISTENER_STANDING: { height: 58, body: 50 }, // 座った姿。輪郭の煙
+  ASSET_LISTENER_STANDING: { height: 56, body: 50 }, // 座った姿。輪郭の煙
   ASSET_ROTTED_FAMILIAR_STANDING: { height: 32 },
   ASSET_SHARD_ARM_STANDING: { height: 60 },
 };
