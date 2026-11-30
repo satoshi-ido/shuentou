@@ -19,8 +19,8 @@ describe('[M-CALC-LEVEL] 実効HPダメージ（[V-NUM-PARAMS] 祠守レフ L=3�
     expect(levelHpDamage(93, 3)).toBe(3);
   });
 
-  it('武技（重撃）AR3: dmg_hp 133 centi -> 4', () => {
-    expect(levelHpDamage(133, 3)).toBe(4);
+  it('武技（重撃）AR3（個別定義）: dmg_hp 900 centi -> 27', () => {
+    expect(levelHpDamage(900, 3)).toBe(27);
   });
 });
 

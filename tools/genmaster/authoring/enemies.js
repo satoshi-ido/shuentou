@@ -34,6 +34,11 @@ export const ENEMIES = [
     template: 'E1_01',
     ai_profile_id: 'PROFILE_FRENZY',
     book_id: 'B-01',
+    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00 とする。PP を残した主人公は
+    // 溜めを見てから断て、使い切った主人公は心気で補ってからでは間に合わない。
+    heavy_override: { step_startup: 180, dmg_hp: 900 },
+    // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
+    owned_display_names: { 'MARTIAL/HEAVY': '爪落とし' },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {

@@ -15,6 +15,9 @@ export const BONUS_DEFAULT_PASS = -400; // [A-PROFILE-BONUS]
 export const BONUS_REFAI_STANCE = -1000;
 // [V-TEST-REFAI]「パスへの減点」参照プレイヤーAIのパス・待機手の減点（既定 −400 の上書き）。
 export const BONUS_REFAI_PASS = -1200;
+// [V-TEST-REFAI]「着手の無い区間の減点」着手できたのに着手しなかった決定点の連続数の上限と、上限に達した後の PASS。
+export const REFAI_IDLE_LIMIT = 300;
+export const BONUS_REFAI_PASS_IDLE = -3000;
 
 // [A-EVAL-REFIMPL]「系統フラグのビット割当」。[M-STATE-FLAGS] のフラグ名で直接扱うため
 // 本実装ではビット値そのものは使用しないが、参照用に残す。

@@ -160,9 +160,7 @@ function evaluateLeaf(
   // [A-SEARCH-QUIESCE]［応手の確認］根から葉までの手をすべて一方の陣営が指した葉は、相手陣営の最初の決定点まで
   // 進め、その決定点1つ分だけ探索を延長した結果で評価する。相手陣営の決定点より先に手を指した陣営の決定点が
   // 現れる場合は確認しない。応手の確認と［決着の確認］は1本の読み筋につきそれぞれ1回に限り、互いの延長の内側でも行う。
-  const zzRef = ctx.prof.actionBonus.STANCE === -1000;
-  const zzOff = (zzRef && process.env.ZZ_OFF_REF) || (!zzRef && process.env.ZZ_OFF_FOE);
-  if (!zzOff && extendable && ctx.replied !== true && ctx.lastMover !== undefined) {
+  if (extendable && ctx.replied !== true && ctx.lastMover !== undefined) {
     const replier: Side = ctx.lastMover === 'FOE' ? 'MINE' : 'FOE';
     if (!(ctx.movedSides ?? []).includes(replier)) {
       const replied = searchStep(cloneBattleState(state), { ...ctx, replied: true, confirmSide: replier, replyProbe: true }, 1, ply, passed, waits);

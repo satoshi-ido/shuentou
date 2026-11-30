@@ -193,7 +193,30 @@ function fastestAnswer(state: BattleState, rival: Unit): { cost: number; damage:
 }
 
 // 代理2（応手型）。[V-TEST-REFAI]［供犠の誘いの検証］の1.〜8.。
+// [V-TEST-REFAI] 代理2 の 2.「攻撃の留保」：3.〜6.で選んだ武技を撃った後の PP が、所持する武技（拍止め・マスター根源武技を
+// 除き、使用回数の残るもの）の最小のPPコストに満たないときは、その武技を撃たず、実行可能な心気（所持アクション配列の順で
+// 最初のもの）を撃つ。実行可能な心気がなければパスする（[M-TMPL-ENEMY-1-01]【温存を問う大振り】）。
 export const responsiveStandIn: DecisionProvider = (state, unit) => {
+  const decision = responsiveChoice(state, unit);
+  if (decision.kind !== 'ACT') {
+    return decision;
+  }
+  const chosen = unit.acts.find((action) => action.instance_id === decision.instanceId);
+  if (chosen === undefined || !isAttack(unit, chosen) || isRootAction(chosen)) {
+    return decision;
+  }
+  const costs = unit.acts
+    .filter((action) => isAttack(unit, action) && !isRootAction(action) && usable(action))
+    .map((action) => effectiveCostPp(unit, action));
+  const reserve = costs.length === 0 ? 0 : Math.min(...costs);
+  if (unit.pp - effectiveCostPp(unit, chosen) >= reserve) {
+    return decision;
+  }
+  const mind = executableActions(state, unit).find((action) => hasFlag(action.sys_flags, 'FLAG_MIND'));
+  return mind === undefined ? PASS : act(mind);
+};
+
+const responsiveChoice: DecisionProvider = (state, unit) => {
   const counter = counterToFire(state, unit);
   if (counter !== null) {
     return act(counter);

@@ -1,8 +1,8 @@
 // [V-TEST-REFAI]［供犠の実行］対象の選択と判定。
 import { describe, expect, it } from 'vitest';
-import { BONUS_REFAI_PASS, BONUS_REFAI_STANCE } from '../../src/ai/constants.js';
+import { BONUS_REFAI_PASS, BONUS_REFAI_PASS_IDLE, BONUS_REFAI_STANCE, REFAI_IDLE_LIMIT } from '../../src/ai/constants.js';
 import { referenceProfile } from '../../src/ai/profile.js';
-import { needsBossSacrifice, needsSacrifice, sacrificeTarget } from './runner.js';
+import { createRun, idleProfileFor, needsBossSacrifice, needsSacrifice, playScene, sacrificeTarget } from './runner.js';
 
 const party = (...ids: readonly string[]) => ({ party: ids.map((attendant_id) => ({ attendant_id })) });
 
@@ -62,5 +62,20 @@ describe('[V-TEST-REFAI]「パスへの減点」', () => {
   it('参照プレイヤーAIのアクション種別ボーナスで PASS を −1200 へ、WAIT を 0 へ上書きする', () => {
     expect(BONUS_REFAI_PASS).toBe(-1200);
     expect(referenceProfile().actionBonus).toEqual({ STANCE: BONUS_REFAI_STANCE, PASS: BONUS_REFAI_PASS, WAIT: 0 });
+  });
+
+  it('「着手の無い区間の減点」着手しない決定点が300回続くと PASS のみを −3000 とする', () => {
+    expect(REFAI_IDLE_LIMIT).toBe(300);
+    expect(BONUS_REFAI_PASS_IDLE).toBe(-3000);
+    const base = referenceProfile();
+    expect(idleProfileFor({ run: 299 }, base)).toBe(base);
+    expect(idleProfileFor({ run: 300 }, base).actionBonus).toEqual({ ...base.actionBonus, PASS: -3000 });
+    expect(base.actionBonus.PASS).toBe(BONUS_REFAI_PASS);
+  });
+
+  it('「着手の無い区間の減点」1-01 で膠着せずに勝利する', { timeout: 600_000 }, () => {
+    const { session, ctx } = createRun();
+    const outcome = playScene(session, ctx, 'BALANCE');
+    expect(outcome).toMatchObject({ scene_id: 'SCENE_1_01', result: 'WIN', steps: 1308, within: true });
   });
 });

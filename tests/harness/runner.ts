@@ -40,6 +40,7 @@ import type { StepDeps } from '../../src/engine/pipeline/step.js';
 import type { ActionParams } from '../../src/data/types.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createAiDecisionProvider } from '../../src/ai/decision.js';
+import { BONUS_REFAI_PASS_IDLE, REFAI_IDLE_LIMIT } from '../../src/ai/constants.js';
 import { buildEffectiveProfile, referenceProfile, type EffectiveProfile } from '../../src/ai/profile.js';
 import { ROLE_HP_STALE_INTERMISSIONS } from '../../src/ai/refai.js';
 import { roundDiv } from '../../src/num/helpers.js';
@@ -175,6 +176,17 @@ export function decisionLimit(expectedLength: number | null): number {
 // 'REWOUND' を返すと、観測の中で局面を巻き戻したものとして、戻った時間停止から操作を選び直す。
 export type StepObserver = (state: BattleState) => void | 'REWOUND';
 
+// [V-TEST-REFAI]「着手の無い区間の減点」着手できたのに着手しなかった決定点の連続数。バトルの開始・巻き戻しで0から数える。
+export interface IdleCounter {
+  run: number;
+}
+
+export function idleProfileFor(idle: IdleCounter, profile: EffectiveProfile): EffectiveProfile {
+  return idle.run >= REFAI_IDLE_LIMIT
+    ? { ...profile, actionBonus: { ...profile.actionBonus, PASS: BONUS_REFAI_PASS_IDLE } }
+    : profile;
+}
+
 // 時間停止中の1手。参照プレイヤーAI（[V-TEST-REFAI] depth 3 / node 10,000 / best_reply）が決める。
 function playOneOperation(
   session: GameSession,
@@ -182,6 +194,7 @@ function playOneOperation(
   policy: RefPolicy,
   options: AdvanceOptions,
   playerProfile: EffectiveProfile,
+  idle: IdleCounter,
 ): BattleResult {
   const state = session.data.run.battle_state;
   if (state === null) {
@@ -193,16 +206,22 @@ function playOneOperation(
   // [V-TEST-REFAI]［決定点］参照プレイヤーAIは敵軍AIと同じく、行動を確定できるステップごとに決定する。
   // 次のステップに手動停止（[M-PIPE-PAUSE-TRIGGER]#4）を要求し、停止条件の成立を待たずに決定点を得る。
   const next: AdvanceOptions = { ...options, stopAtStep: state.step + 1 };
-  const provider = playerDecisionOverride.provider ?? createAiDecisionProvider(playerProfile, STEP_DEPS);
+  const provider = playerDecisionOverride.provider ?? createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS);
+  let couldAct = false;
   for (const unit of instructableMine(state)) {
     // 実行可能なアクションが無い間はパスしか選べないため、探索を行わない。
     if (executableActions(state, unit).length === 0) {
       continue;
     }
+    couldAct = true;
     const decision = provider(state, unit);
     if (decision.kind === 'ACT') {
+      idle.run = 0;
       return instruct(session, ctx, unit.unit_id, decision.instanceId, next);
     }
+  }
+  if (couldAct) {
+    idle.run += 1;
   }
   return resumeTime(session, ctx, next);
 }
@@ -244,6 +263,7 @@ export function driveBattle(
   const battleProfile = battleProfileFor(policy, playerProfile);
   const profile: EffectiveProfile = scene.deferred_decision ? { ...battleProfile, deferredDecision: true } : battleProfile;
 
+  const idle: IdleCounter = { run: 0 };
   let result = initial;
   // [V-TEST-NONFUNC]［測定の打ち切り］シーンごとに計数を始める。
   resetEvalCallCount();
@@ -253,6 +273,7 @@ export function driveBattle(
   while (result === 'PAUSED' || result === 'RUNNING') {
     const state = session.data.run.battle_state;
     if (state !== null && observe !== undefined && observe(state) === 'REWOUND') {
+      idle.run = 0;
       result = 'PAUSED';
       steps = session.data.run.battle_state?.step ?? steps;
       continue;
@@ -269,7 +290,7 @@ export function driveBattle(
       result === 'RUNNING'
         ? // 観測時の1歩進行（maxSteps）から再開する場合も、同じステップの手動停止要求を引き継ぐ。
           resumeBattle(session, ctx, policy === 'PASSIVE' || state === null ? options : { ...options, stopAtStep: state.step })
-        : playOneOperation(session, ctx, policy, options, profile);
+        : playOneOperation(session, ctx, policy, options, profile, idle);
     // 勝利時はバトルクリア共通決済（[M-PROG-CLEAR]）が run.battle_state を破棄する。進行は同じ
     // BattleState を更新し続けるため、呼び出し前に保持した参照から決着ステップを読む（破棄後の
     // run.battle_state を引くと、時間停止を挟まず決着した区間が数えられず、最後の停止位置になる）。

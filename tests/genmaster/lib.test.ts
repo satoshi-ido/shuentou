@@ -55,10 +55,11 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.cost_pp).toBe(2);
   });
 
+  // [M-TMPL-ENEMY-1-01]【温存を問う大振り】の個別定義。
   it('武技（重撃）AR3', () => {
-    const action = findAction(actions, 'ACT_HEAVY_AR3');
+    const action = findAction(actions, 'ACT_HEAVY_AR3_LEF');
     expect(action.params.step_thought).toBe(0);
-    expect(action.params.step_startup).toBe(236);
+    expect(action.params.step_startup).toBe(180);
     expect(action.params.step_recovery).toBe(0);
     expect(action.params.atk).toBe(24);
     expect(action.params.cost_pp).toBe(1);
