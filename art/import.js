@@ -152,6 +152,7 @@ function frameWindow(gif, index, window) {
 
 // spec.stance を挙げた GIF は、元の立ち絵（思考中の姿）から構えを経て振り抜くまでを描いたものとし、構えの画もそのコマから作る。
 // このとき0番のコマは元の立ち絵と同じ姿として、元の立ち絵に重ねて倍率と左右の位置を決める。
+const KEY_HEIGHT_TOLERANCE = 0.95; // 縮めて残る高さがこの割合を下回るとき、倍率を直す
 function importSwing(sourceDir, stanceId, spec, scales) {
   // やられの GIF は <ID>_STAGGER.gif、戻りの GIF は <構えの画のID>_RETURN.gif、崩れ落ちの GIF は <ID>_DOWN_FALL.gif、
   // 振りの GIF は <構えの画のID>_SWING.gif
@@ -220,8 +221,18 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     const stanceBounds = opaqueBounds(stance.pixels, stance.width, stance.height);
     // 倍率は重ねるコマの範囲の高さを重ねる画に揃える
     keyRatio = stanceBounds.height / keyBounds.height;
-    const keySize = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: Math.max(1, Math.round(keyBounds.height * keyRatio)) };
-    const key = { pixels: snapAlpha(frameWindow(gif, keyIndex, keyBounds).resize({ ...keySize, quality: 'best' }).toBitmap()), ...keySize };
+    const shrinkKey = () => {
+      const size = { width: Math.max(1, Math.round(keyBounds.width * keyRatio)), height: Math.max(1, Math.round(keyBounds.height * keyRatio)) };
+      return { pixels: snapAlpha(frameWindow(gif, keyIndex, keyBounds).resize({ ...size, quality: 'best' }).toBitmap()), ...size };
+    };
+    let key = shrinkKey();
+    // 細い煙は縮めると消えるため、元の立ち絵の高さには含まれず、重ねるコマの範囲には含まれる（聴き手の影）。縮めて残る高さの差が
+    // 大きいときだけ、縮めて残る高さどうしを揃える。
+    const left = opaqueBounds(key.pixels, key.width, key.height);
+    if (left !== null && left.height < stanceBounds.height * KEY_HEIGHT_TOLERANCE) {
+      keyRatio *= stanceBounds.height / left.height;
+      key = shrinkKey();
+    }
     keyCenter = keyBounds.x + keyBounds.width / 2 - alignOffset(stance, key) / keyRatio;
   }
   // 各コマの左右の中心は足元（範囲の下の側）の中心とし、0番のコマで重ねた位置との差を全コマに足す。生成した GIF では

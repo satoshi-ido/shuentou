@@ -67,6 +67,7 @@ const KEY_CHROMA = 120;
 // 背景と同じ割合を持つため透明になる。割合が背景の割合のこの比以上なら透明、KEY_KEEP 以下なら不透明とし、間は半透明にする。
 const KEY_CLEAR = 0.75;
 const KEY_KEEP = 0.5;
+const KEY_FAINT = 0.15; // 度合い（キーの色との比ではなく、画素そのものの割合）
 
 export function removeBackground(pixels, width, height) {
   const corners = [0, width - 1, (height - 1) * width, height * width - 1];
@@ -92,10 +93,13 @@ export function removeBackground(pixels, width, height) {
       continue;
     }
     const alpha = ratio >= clear ? 0 : ratio <= keep ? 255 : Math.round((255 * (clear - ratio)) / (clear - keep));
-    // 残す画素は、明るい成分を暗い成分の最大まで下げて、キーの色のにじみを抜く。
+    // 残す画素は、明るい成分を暗い成分の最大まで下げて、キーの色のにじみを抜く。ただし、度合いが KEY_FAINT 未満の画素は、にじみ
+    // ではなく元の色がわずかに寄っているだけのことがあり（聴き手の影の赤みのある灰色の外套）、暗い成分の最大まで下げると
+    // 赤みまで失われて元の立ち絵より暗くなるため、明るい成分から寄った分（keyness）だけを等しく引く。
     const ceiling = Math.max(...low.map((c) => pixels[p + c]));
+    const keyness = Math.min(...high.map((c) => pixels[p + c])) - ceiling;
     for (const c of high) {
-      out[p + c] = Math.min(out[p + c], ceiling);
+      out[p + c] = ratio < KEY_FAINT ? out[p + c] - keyness : Math.min(out[p + c], ceiling);
     }
     for (let c = 0; c < 3; c += 1) {
       out[p + c] = Math.round((out[p + c] * alpha) / 255);

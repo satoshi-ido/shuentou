@@ -60,6 +60,20 @@ describe('[I-PLAN-ASSETS] 画像の取り込み', () => {
     expect([cut[at], cut[at + 1], cut[at + 2]]).toEqual([70, 70, 70]);
   });
 
+  it('元の色がキーの色へわずかに寄っているだけの画素は、寄った分だけを引いて色みを残す', () => {
+    const pixels = picture(5, 5, { x: 1, y: 1, w: 3, h: 3 });
+    for (let p = 0; p < 25; p += 1) {
+      if (pixels[p * 4] === 200) {
+        pixels.set([243, 52, 195, 255], p * 4);
+      }
+    }
+    pixels.set([60, 50, 53, 255], (2 * 5 + 2) * 4); // 赤みのある灰色の布
+    const cut = removeBackground(pixels, 5, 5);
+    const at = (2 * 5 + 2) * 4;
+    expect(cut[at + 3]).toBe(255);
+    expect([cut[at], cut[at + 1], cut[at + 2]]).toEqual([57, 50, 50]);
+  });
+
   it('背景の色を暗くしただけの足元の影は、背景と同じく透明にする', () => {
     const pixels = picture(5, 5, { x: 1, y: 1, w: 3, h: 3 });
     for (let p = 0; p < 25; p += 1) {
