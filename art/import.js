@@ -230,8 +230,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     let key = shrinkKey();
     // 細い煙は縮めると消えるため、元の立ち絵の高さには含まれず、重ねるコマの範囲には含まれる（聴き手の影）。縮めて残る高さの差が
     // 大きいときだけ、縮めて残る高さどうしを揃える。
+    // spec.smoke を挙げた GIF は、元の立ち絵の高さにも煙が残っているものとして、この直しをしない（結晶の小腕）。
     const left = opaqueBounds(key.pixels, key.width, key.height);
-    if (left !== null && left.height < stanceBounds.height * KEY_HEIGHT_TOLERANCE) {
+    if (spec.smoke !== true && left !== null && left.height < stanceBounds.height * KEY_HEIGHT_TOLERANCE) {
       keyRatio *= stanceBounds.height / left.height;
       key = shrinkKey();
     }
