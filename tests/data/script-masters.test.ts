@@ -201,7 +201,7 @@ describe('[S-SCRIPT-RECORDS] 要求集合との対応', () => {
     const authored = Object.keys(scripts);
     const missing = Object.keys(required).filter((scriptId) => !authored.includes(scriptId));
     const extra = authored.filter((scriptId) => required[scriptId] === undefined);
-    expect(missing).toHaveLength(94);
+    expect(missing).toHaveLength(97);
     expect(extra.sort()).toEqual([
       'SCRIPT_CROSS_03_05',
       'SCRIPT_CROSS_07_15',
