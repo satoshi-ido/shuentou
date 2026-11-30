@@ -3204,7 +3204,7 @@ export const STANDING_REACHES: Readonly<Record<string, readonly [number, number]
   "art/standing/lef-stance-swing-9.png": [31, 22],
   "art/standing/lef-stance.png": [41, 36],
   "art/standing/lef.png": [21, 21],
-  "art/standing/listener.png": [21, 20],
+  "art/standing/listener.png": [25, 22],
   "art/standing/mireille.png": [13, 13],
   "art/standing/rina.png": [13, 12],
   "art/standing/rotted-familiar.png": [19, 19],
