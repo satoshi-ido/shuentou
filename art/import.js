@@ -163,7 +163,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   const fromStanding = spec.stance !== undefined || isReturn || isFall;
   // 元の立ち絵や構えの画に重ねるコマ。戻りとやられの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は
   // 0番のコマ。やられの GIF は最初のコマからよろめいた姿で始まる（asset-brief 5.8「やられの GIF」）ため、0番では大きさを揃えられない。
-  const keyIndex = isReturn || isFall || stanceId.endsWith('_STAGGER') ? gif.frames.length - 1 : 0;
+  // spec.key を挙げた GIF は、そのコマを重ねるコマとする。最後のコマに元の立ち絵より高く昇る煙が描かれると（カルヴァのやられ）、
+  // 煙まで範囲の高さに含まれて人物が小さくなるためである。
+  const keyIndex = spec.key ?? (isReturn || isFall || stanceId.endsWith('_STAGGER') ? gif.frames.length - 1 : 0);
   const cleared = new Set();
   // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
   const frameOf = (index) => {
