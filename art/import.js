@@ -247,7 +247,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     const b = boundsOf(index);
     // 崩れ落ちのコマは、横たわっていく体の足元を中心に揃えられないため、すべてのコマを最後のコマ（倒れの画）の中心に置く
     // （[S-LOOK-PRINCIPLE]【盤面の構え】「崩れ落ち」）。
-    const center = isFall ? keyCenter : feetCenter(gif, index, b) + shift;
+    // spec.fixed を挙げた GIF は、足元が画面の中で動かないものとし、重ねるコマの中心をすべてのコマに用いる。座ったまま袖を地面に
+    // つくコマ（聴き手の影のやられ）では、地面についた袖まで足元に数えられ、体が袖と反対の側へ寄るためである。
+    const center = isFall || spec.fixed === true ? keyCenter : feetCenter(gif, index, b) + shift;
     const half = Math.max(center - b.x, b.x + b.width - center);
     const bottom = Math.min(b.y + b.height, ground);
     return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: Math.max(1, bottom - b.y) };
