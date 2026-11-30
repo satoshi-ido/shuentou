@@ -129,7 +129,7 @@ const MOTIONS = {
   ASSET_LISTENER_STANDING_MIND: { charge: 12, swing: 9, ret: 16 },
   ASSET_CALVA_STANDING_MARTIAL: { charge: 15, swing: 13, ret: 27 },
   ASSET_CALVA_STANDING_STANCE: { charge: 11, swing: 16, ret: 27 },
-  ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10 },
+  ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
