@@ -133,6 +133,7 @@ const STAGGER_MOTIONS = {
   ASSET_LEF_STANDING: { rise: 20 },
   ASSET_DORN_STANDING: { rise: 27 },
   ASSET_VOLG_STANDING: { rise: 24 },
+  ASSET_ISH_STANDING: { rise: 19 },
   ASSET_STITCHED_STANDING: { rise: 14 },
 };
 
