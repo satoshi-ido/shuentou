@@ -132,7 +132,7 @@ const MOTIONS = {
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
   ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 14, swing: 7, ret: 27 },
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
-  ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12 },
+  ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
   ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 },
   ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 }, // _1 と同じ画
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
