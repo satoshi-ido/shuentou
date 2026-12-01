@@ -132,6 +132,7 @@ const MOTIONS = {
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
   ASSET_ASHAL_STANDING_MARTIAL: { charge: 14, swing: 8, ret: 25 },
   ASSET_ASHAL_STANDING_STANCE: { charge: 8, swing: 10, ret: 21 },
+  ASSET_ASHAL_STANDING_MIND: { charge: 9, swing: 7, ret: 3 },
   ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 14, swing: 7, ret: 27 },
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
