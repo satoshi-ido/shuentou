@@ -62,3 +62,16 @@ export function instantiateActionList(
     return instantiateAction(record, counter);
   });
 }
+
+// [M-DATA-HERO-INIT]［初期使用回数の上書き］主人公の初期キット。対象の回数を換算値に代えて上書きする。
+export function instantiateHeroKit(
+  classIds: readonly string[],
+  uses: Readonly<Record<string, number>>,
+  masters: Readonly<Record<string, ActionMasterRecord>>,
+  counter: InstanceIdCounter,
+): ActionInstance[] {
+  return instantiateActionList(classIds, masters, counter).map((action) => {
+    const override = uses[action.master_ref];
+    return override === undefined ? action : { ...action, uses_initial: override, uses_left: override };
+  });
+}

@@ -7,7 +7,7 @@ import { deriveSysFlags } from '../../src/engine/flags.js';
 import { INFINITE_USES } from '../../src/engine/params.js';
 import type { ActionMasterRecord } from '../../src/data/types.js';
 import type { InheritTarget } from '../../src/engine/progress/inherit.js';
-import { chooseMindRefill, mindUsesLeft } from './runner.js';
+import { chooseMindRefill, mindSlow, mindUsesLeft, needsMindRefill } from './runner.js';
 
 function act(classId: string, usesLeft: number) {
   const record = ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS];
@@ -27,6 +27,33 @@ describe('mindUsesLeft', () => {
 
   it('無限回数は枯渇しないため上限として扱う', () => {
     expect(mindUsesLeft({ hero_acts: [act('ACT_MIND_AR3', INFINITE_USES)] })).toBe(Number.MAX_SAFE_INTEGER);
+  });
+});
+
+describe('[V-TEST-REFAI]［心気の速さ］', () => {
+  const held = (classId: string, usesLeft: number) => ({ master_ref: classId, ...act(classId, usesLeft) });
+  const run = (...heroActs: ReturnType<typeof held>[]) => ({ current_scene_id: 'SCENE_2_01', hero_acts: heroActs });
+  const rate = (classId: 'ACT_MIND_AR3' | 'ACT_MIND_AR4' | 'ACT_MIND_AR6') => {
+    const { params } = ACTION_MASTERS[classId];
+    return (params.gain_vp * params.charge_pp) / (params.step_thought + params.step_startup + params.step_recovery);
+  };
+
+  it('保持する心気の1.25倍以上の速さの心気がプールにあれば不足とする', () => {
+    expect(rate('ACT_MIND_AR4') / rate('ACT_MIND_AR3')).toBeGreaterThanOrEqual(1.25);
+    expect(mindSlow(run(held('ACT_MIND_AR3', 28)), [target('ACT_MIND_AR4')])).toBe(true);
+    expect(needsMindRefill(run(held('ACT_MIND_AR3', 28)), [target('ACT_MIND_AR4')])).toBe(true);
+  });
+
+  it('同じ心気、または心気の無いプールでは不足としない', () => {
+    expect(mindSlow(run(held('ACT_MIND_AR3', 28)), [target('ACT_MIND_AR3')])).toBe(false);
+    expect(mindSlow(run(held('ACT_MIND_AR3', 28)), [target('ACT_SLASH_AR3'), { kind: 'MAX_HP' }])).toBe(false);
+    expect(needsMindRefill(run(held('ACT_MIND_AR3', 28)), [target('ACT_SLASH_AR3')])).toBe(false);
+  });
+
+  it('残り使用回数5未満の心気は、保持する速さに数えない', () => {
+    expect(mindSlow(run(held('ACT_MIND_AR4', 5)), [target('ACT_MIND_AR4')])).toBe(false);
+    expect(mindSlow(run(held('ACT_MIND_AR4', 4)), [target('ACT_MIND_AR4')])).toBe(true);
+    expect(mindSlow(run(held('ACT_MIND_AR4', 30), held('ACT_MIND_AR3', 30)), [target('ACT_MIND_AR4')])).toBe(false);
   });
 });
 

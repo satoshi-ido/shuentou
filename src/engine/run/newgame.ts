@@ -1,7 +1,7 @@
 // [M-STATE-RUNSTATE] [M-DATA-HERO-INIT] [M-DATA-ATTENDANTMASTER] [M-META-COUNTERS] [M-META-PENDING]
 // ニューゲーム時の初期値によるステート生成。
 
-import { instantiateActionList } from '../instantiate.js';
+import { instantiateHeroKit } from '../instantiate.js';
 import { enterSceneIntro } from '../meta/foreknown.js';
 import type { MetaCounters, RewindPending, SaveData } from '../meta/types.js';
 import { sceneByOrder, type GameMasters } from './masters.js';
@@ -20,7 +20,7 @@ function allFalse(keys: readonly string[]): Record<string, boolean> {
 
 export function createInitialRun(masters: GameMasters): RunState {
   const counter = { instance_id_seq: 0 };
-  const heroActs = instantiateActionList(masters.heroInitActions, masters.actions, counter);
+  const heroActs = instantiateHeroKit(masters.heroInitActions, masters.heroInitUses, masters.actions, counter);
   // [M-DATA-ATTENDANTMASTER] is_fixed == True のレコードはシーン1-01開始直後に固定編成される。
   const fixed = Object.values(masters.attendants)
     .filter((record) => record.is_fixed)

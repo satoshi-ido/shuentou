@@ -5,7 +5,7 @@ import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { deriveSysFlags } from '../../src/engine/flags.js';
 import { countExecution, createMirrorStats, firstSystemOf, MIRROR_COUNT_ORDER } from '../../src/engine/mirror.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { settleBattleClear } from '../../src/engine/progress/clear.js';
 import { createInitialRun } from '../../src/engine/run/newgame.js';
@@ -109,6 +109,7 @@ describe('[M-PROG-CLEAR]［確定タイミング］5-08 のバトルクリア決
       sceneLevel: scene.level,
       heroMaxHp: 60,
       heroActionOrder: HERO_INIT_ACTIONS,
+      heroInitUses: HERO_INIT_USES,
       enemyRecord: ENEMY_MASTERS[scene.enemy_id as keyof typeof ENEMY_MASTERS],
       actionMasters: ACTION_MASTERS,
     });

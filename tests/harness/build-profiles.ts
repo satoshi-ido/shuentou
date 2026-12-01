@@ -42,12 +42,11 @@ import {
   missingKitBreaker,
   breakerInPool,
   mindShort,
-  ROLE_MIND_USES,
+  needsMindRefill,
   createRun,
   HARD_STEP_CAP,
   hpGainSince,
   MASTERS,
-  mindUsesLeft,
   needsBossSacrifice,
   needsHpRaise,
   needsSacrifice,
@@ -418,7 +417,8 @@ export function maintenanceRules(run: GameSession['data']['run'], policy: RefPol
   let needBreaker = missingBreaker(run);
   let needKitBreaker = missingKitBreaker(run);
   const shortMind = mindShort(run, inheritPool(run, MASTERS));
-  let refillMind = mindUsesLeft(run) < ROLE_MIND_USES || shortMind;
+  // ［心気の速さ］は［体力の維持］「心気の出力の優先」（shortMind）に用いない。
+  let refillMind = needsMindRefill(run, inheritPool(run, MASTERS));
   let needRange = !holds(run, isRanged);
   return {
     next(pool: readonly InheritTarget[]): InheritTarget | null {

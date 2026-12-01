@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
 import { executableActions } from '../../src/engine/decision.js';
@@ -26,6 +26,7 @@ function scene201(): BattleState {
     sceneLevel: SCENE_MASTERS.SCENE_2_01.level,
     heroMaxHp: 60,
     heroActionOrder: HERO_INIT_ACTIONS,
+    heroInitUses: HERO_INIT_USES,
     enemyRecord: ENEMY_MASTERS.ENEMY_VOLG,
     actionMasters: ACTION_MASTERS,
   });

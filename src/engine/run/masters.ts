@@ -21,6 +21,8 @@ export interface GameMasters {
   readonly creatures: Readonly<Record<string, CreatureMasterRecord>>;
   readonly attendants: Readonly<Record<string, AttendantMasterRecord>>;
   readonly heroInitActions: readonly string[];
+  // [M-DATA-HERO-INIT]［初期使用回数の上書き］class_id → 実回数。
+  readonly heroInitUses: Readonly<Record<string, number>>;
   // [S-ECHO-SCHEMA] 残響マスタ。[M-META-COUNTERS] echo_unlocked の要素集合はその echo_id の全件。
   readonly echoes: Readonly<Record<string, EchoMasterRecord>>;
   // 辞書型ステートの要素集合。[M-STATE-RUNSTATE] cross_unlocked は交差残響マスタの cross_id、

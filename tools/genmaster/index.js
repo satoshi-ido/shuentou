@@ -59,11 +59,15 @@ function serializeRecordMap(constName, typeName, record) {
   );
 }
 
-function serializeHeroInit(order) {
+function serializeHeroInit(order, uses) {
   // [M-DATA-HERO-INIT]［ユニット定義］表示名・役割名・最大HP。
   const unit = { display_name: 'セイン', role_name: 'マスター', max_hp: 60 };
   return (
     `export const HERO_INIT_ACTIONS = ${JSON.stringify(order, null, 2)} as const satisfies readonly string[];
+
+` +
+    // [M-DATA-HERO-INIT]［初期使用回数の上書き］
+    `export const HERO_INIT_USES = ${JSON.stringify(uses, null, 2)} as const satisfies Readonly<Record<string, number>>;
 
 ` +
     `export const HERO_INIT_UNIT = ${JSON.stringify(unit, null, 2)} as const;
@@ -160,7 +164,7 @@ function main() {
     'attendant-masters.ts',
     serializeRecordMap('ATTENDANT_MASTERS', 'AttendantMasterRecord', buildAttendantRecords(ATTENDANTS)),
   );
-  writeGenerated('hero-init.ts', serializeHeroInit(heroInit.order));
+  writeGenerated('hero-init.ts', serializeHeroInit(heroInit.order, heroInit.uses));
 
   // [M-INHERIT-POOL]［壁割り手段の常設］担当表は authoring の breaker 枠から導く。
   const breakers = [];

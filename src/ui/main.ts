@@ -12,7 +12,7 @@ import { BOOK_MASTERS } from '../data/generated/book-masters.js';
 import { CREATURE_MASTERS } from '../data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../data/generated/enemy-masters.js';
 import { HELP_MASTERS } from '../data/generated/help-masters.js';
-import { HERO_INIT_ACTIONS, HERO_INIT_UNIT } from '../data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_UNIT, HERO_INIT_USES } from '../data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../data/generated/scene-masters.js';
 import { SCRIPT_MASTERS } from '../data/generated/script-masters.js';
 import { STRING_MASTERS } from '../data/generated/string-masters.js';
@@ -138,6 +138,7 @@ const masters: GameMasters = {
   creatures: CREATURE_MASTERS,
   attendants: ATTENDANT_MASTERS,
   heroInitActions: HERO_INIT_ACTIONS,
+  heroInitUses: HERO_INIT_USES,
   crossIds: [],
   echoes: ECHO_MASTERS,
   helpIds: Object.keys(HELP_MASTERS),

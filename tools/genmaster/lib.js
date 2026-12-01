@@ -466,6 +466,8 @@ export function generateHeroInitActions() {
   return {
     records,
     order: [mindAr3, slashAr3, slashAr6, heavyAr7, 'ACT_ROOT_COUNTER', 'ACT_ROOT_MARTIAL'],
+    // ［初期使用回数の上書き］実回数。共有レコードの base_uses は変えない。
+    uses: { [mindAr3]: 30, [slashAr3]: 30, [slashAr6]: 30 },
   };
 }
 

@@ -13,7 +13,7 @@ import { BREAKERS } from '../../src/data/generated/breaker-masters.js';
 import { BOOK_MASTERS } from '../../src/data/generated/book-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
 import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
@@ -54,6 +54,7 @@ export const MASTERS: GameMasters = {
   creatures: CREATURE_MASTERS,
   attendants: ATTENDANT_MASTERS,
   heroInitActions: HERO_INIT_ACTIONS,
+  heroInitUses: HERO_INIT_USES,
   crossIds: [],
   echoes: ECHO_MASTERS,
   helpIds: [],
@@ -271,7 +272,7 @@ export function driveBattle(
   // 決着ステップを取り違えないよう現在値から数え始める。
   let steps = session.data.run.battle_state?.step ?? 0;
   while (result === 'PAUSED' || result === 'RUNNING') {
-    const state = session.data.run.battle_state;
+    const state: BattleState | null = session.data.run.battle_state;
     if (state !== null && observe !== undefined && observe(state) === 'REWOUND') {
       idle.run = 0;
       result = 'PAUSED';
@@ -279,18 +280,23 @@ export function driveBattle(
       continue;
     }
     steps = state?.step ?? steps;
-    if (steps > abortStep) {
+    // [V-TEST-NONFUNC]［決着上限の打ち切り］上限のステップでの時間停止からは、操作が次のステップへ進むため打ち切る。
+    if (steps > abortStep || (result === 'PAUSED' && steps >= abortStep)) {
       return { scene_id: sceneId, result, steps, limit, within: false, measured: true };
     }
     if (evalCallCount() > evalLimit) {
       // 測定不能。勝敗を確定させずに打ち切る（[V-TEST-NONFUNC]［測定の打ち切り］）。
       return { scene_id: sceneId, result, steps, limit, within: false, measured: false };
     }
+    // 上限のステップの処理を終えた時点で必ず戻り、上限を超えた決着を通さない。時間停止からの操作は、現在のステップを
+    // 終える分を maxSteps に数えない。
+    const remaining = abortStep - steps + (result === 'RUNNING' ? 1 : 0);
+    const bounded: AdvanceOptions = { ...options, maxSteps: Math.min(options.maxSteps ?? Number.MAX_SAFE_INTEGER, remaining) };
     result =
       result === 'RUNNING'
         ? // 観測時の1歩進行（maxSteps）から再開する場合も、同じステップの手動停止要求を引き継ぐ。
-          resumeBattle(session, ctx, policy === 'PASSIVE' || state === null ? options : { ...options, stopAtStep: state.step })
-        : playOneOperation(session, ctx, policy, options, profile, idle);
+          resumeBattle(session, ctx, policy === 'PASSIVE' || state === null ? bounded : { ...bounded, stopAtStep: state.step })
+        : playOneOperation(session, ctx, policy, bounded, profile, idle);
     // 勝利時はバトルクリア共通決済（[M-PROG-CLEAR]）が run.battle_state を破棄する。進行は同じ
     // BattleState を更新し続けるため、呼び出し前に保持した参照から決着ステップを読む（破棄後の
     // run.battle_state を引くと、時間停止を挟まず決着した区間が数えられず、最後の停止位置になる）。
@@ -678,6 +684,47 @@ export function mindShort(
   return offered > held && roundDiv(offered * MIND_SHORT_USES, 100) >= breaker.params.cost_pp;
 }
 
+// 心気の1歩あたりの PP の比較に用いる、1回の PP（centi）と1回に要する歩数。心気1回の PP を持たないものは null。
+function mindRateOf(classId: string): { yieldCenti: number; steps: number } | null {
+  const yieldCenti = mindYieldCenti(classId);
+  if (yieldCenti <= 0) {
+    return null;
+  }
+  const { params } = ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS];
+  return { yieldCenti, steps: params.step_thought + params.step_startup + params.step_recovery };
+}
+
+// [V-TEST-REFAI]［心気の速さ］継承プールの心気（心気1回の PP が最大のもの）の速さが、残り使用回数 ROLE_MIND_USES
+// 以上で保持する心気の最大の速さの MIND_RATE_PCT／100 倍以上であるとき真。該当する心気を保持しないときは、候補があれば真。
+// 攻撃型・防御型に限り用いる。
+const MIND_RATE_PCT = 125;
+export function mindSlow(
+  run: { hero_acts: readonly { master_ref: string; uses_left: number }[] },
+  pool: readonly InheritTarget[],
+): boolean {
+  const offer = chooseMindRefill(pool);
+  const offered = offer !== null && offer.kind === 'ACTION' ? mindRateOf(offer.class_id) : null;
+  if (offered === null) {
+    return false;
+  }
+  // 割り算を避け、両辺に歩数を乗じて比べる。すべての保持する心気に対して成り立てば、最大の速さに対しても成り立つ。
+  return run.hero_acts.every((act) => {
+    const held = hasUses(act.uses_left, ROLE_MIND_USES) ? mindRateOf(act.master_ref) : null;
+    return held === null || offered.yieldCenti * held.steps * 100 >= held.yieldCenti * offered.steps * MIND_RATE_PCT;
+  });
+}
+
+// [V-TEST-REFAI]［リソース生成手段の維持］攻撃型・防御型が心気を補充するか。
+export function needsMindRefill(
+  run: {
+    current_scene_id: string;
+    hero_acts: readonly { master_ref: string; sys_flags: readonly string[]; uses_left: number }[];
+  },
+  pool: readonly InheritTarget[],
+): boolean {
+  return mindUsesLeft(run) < ROLE_MIND_USES || mindShort(run, pool) || mindSlow(run, pool);
+}
+
 // [V-TEST-REFAI]［供犠の実行］対象は同行従者のうち従者01（リナ）以外を従者ID降順に並べた先頭。
 // リナのみのときは供犠しない（同行従者0人では継承・供犠が行えない：[M-PROG-NOATTENDANT]）。
 const FIXED_ATTENDANT_ID = 'ATTENDANT_01';
@@ -822,8 +869,7 @@ export function playIntermission(
         return master !== undefined && !master.is_root && master.params.range >= 2 && master.params.atk > 0;
       });
     let raiseHp = needsHpRaise(run, policy, hpGainSince(run));
-    let refillMind =
-      (policy === 'ATTACK' || policy === 'DEFENSE') && (mindUsesLeft(run) < ROLE_MIND_USES || mindShort(run, inheritPool(run, MASTERS)));
+    let refillMind = (policy === 'ATTACK' || policy === 'DEFENSE') && needsMindRefill(run, inheritPool(run, MASTERS));
     // [V-TEST-REFAI]［壁割りの維持］体力に次いで優先する（依代のシーンの直前のシーンに挑む回は体力に先立てる）。
     let needBreaker = missingBreaker(run);
     let needKitBreaker = missingKitBreaker(run);

@@ -7,7 +7,7 @@ import { BREAKERS } from '../../src/data/generated/breaker-masters.js';
 import { BOOK_MASTERS } from '../../src/data/generated/book-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { executableActions, type Decision, type DecisionProvider } from '../../src/engine/decision.js';
 import { instruct, resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
@@ -24,6 +24,7 @@ export const MASTERS: GameMasters = {
   creatures: CREATURE_MASTERS,
   attendants: ATTENDANT_MASTERS,
   heroInitActions: HERO_INIT_ACTIONS,
+  heroInitUses: HERO_INIT_USES,
   crossIds: [],
   echoes: ECHO_MASTERS,
   helpIds: [],

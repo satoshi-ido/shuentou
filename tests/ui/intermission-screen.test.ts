@@ -116,7 +116,7 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
     const root = renderIntermission(view, (id) => id, actionName, handlers) as unknown as FakeElement;
     const heroCard = (): FakeElement | undefined =>
       root.find('hero-body')?.findAll('hero-act').find((card) => card.text().includes('息吹・一'));
-    expect(heroCard()?.text()).toContain('10 / 10');
+    expect(heroCard()?.text()).toContain('30 / 30');
 
     const card = root.findAll('inherit-card')[index];
     expect(card?.text()).toContain('息吹・一');
@@ -126,6 +126,6 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
     expect(heroCard()?.className).toContain('changed');
 
     root.find('pool')?.dispatch('mouseleave', {});
-    expect(heroCard()?.text()).toContain('10 / 10');
+    expect(heroCard()?.text()).toContain('30 / 30');
   });
 });
