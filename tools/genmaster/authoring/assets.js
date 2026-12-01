@@ -134,8 +134,8 @@ const MOTIONS = {
   ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 }, // _1 と同じ画
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
-  ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13 },
-  ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 13 },
+  ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
+  ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
