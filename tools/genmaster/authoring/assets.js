@@ -141,7 +141,7 @@ const MOTIONS = {
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
-  ASSET_SHARD_ARM_3_STANDING_MARTIAL: { charge: 11, swing: 5 },
+  ASSET_SHARD_ARM_3_STANDING_MARTIAL: { charge: 11, swing: 5, ret: 28 },
   ASSET_SHARD_ARM_3_STANDING_STANCE: { charge: 8, swing: 9 },
   ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
 };
