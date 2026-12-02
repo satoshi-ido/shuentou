@@ -162,6 +162,7 @@ const STAGGER_MOTIONS = {
   ASSET_ROTTED_FAMILIAR_STANDING: { rise: 11 },
   ASSET_SHARD_ARM_STANDING: { rise: 24 },
   ASSET_SHARD_ARM_2_STANDING: { rise: 24 }, // _1 と同じ画
+  ASSET_SHARD_ARM_3_STANDING: { rise: 26 },
 };
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
