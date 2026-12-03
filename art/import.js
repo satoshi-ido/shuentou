@@ -158,7 +158,9 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   // 振りの GIF は <構えの画のID>_SWING.gif
   const isReturn = stanceId.endsWith('_RETURN');
   const isFall = stanceId.endsWith('_DOWN_FALL');
-  const gifName = stanceId.endsWith('_STAGGER') || isReturn || isFall ? `${stanceId}.gif` : `${stanceId}_SWING.gif`;
+  // spec.source を挙げた GIF は、取り込み元からその相対パスで読む。描かれた GIF の小さな欠けを直した複製（keys/ に置く）を使うためであり、
+  // 置かれた GIF そのものは書き換えない。
+  const gifName = spec.source ?? (stanceId.endsWith('_STAGGER') || isReturn || isFall ? `${stanceId}.gif` : `${stanceId}_SWING.gif`);
   const gif = decodeGif(readFileSync(path.join(sourceDir, gifName)));
   const fromStanding = spec.stance !== undefined || isReturn || isFall;
   // 元の立ち絵や構えの画に重ねるコマ。戻りとやられの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は
