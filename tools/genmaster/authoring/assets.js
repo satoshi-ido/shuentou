@@ -154,6 +154,7 @@ const MOTIONS = {
 // asset_id・variant・path はやられの画に _RISE_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_STAGGER.gif から作る）。
 const STAGGER_MOTIONS = {
   ASSET_HERO_STANDING: { rise: 22 },
+  ASSET_HERO_STANDING_COAT_ACT2: { rise: 22 },
   ASSET_LEF_STANDING: { rise: 20 },
   ASSET_DORN_STANDING: { rise: 27 },
   ASSET_VOLG_STANDING: { rise: 24 },
