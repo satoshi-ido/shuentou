@@ -109,9 +109,9 @@ const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 14, swing: 6, ret: 21 },
   ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7, ret: 20 },
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
-  ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6 },
-  ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6 },
-  ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11 },
+  ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6, ret: 23 },
+  ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
+  ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 16, swing: 4, ret: 27 },
   ASSET_LEF_STANDING_STANCE: { charge: 12, swing: 10, ret: 27 },
   ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },
@@ -171,7 +171,7 @@ const STAGGER_MOTIONS = {
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
 // asset_id・variant・path は倒れの画に _FALL_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_DOWN_FALL.gif から作る）。
-const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_LEF_STANDING: { fall: 23 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
+const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 23 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 function poseRecord(base, pose, phase, name) {
   return {
