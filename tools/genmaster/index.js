@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACTION_DESCRIPTIONS, KIND_DESCRIPTIONS } from './authoring/action-descriptions.js';
 import { ATTENDANTS } from './authoring/attendants.js';
-import { CREATURE_FORMS } from './authoring/creatures.js';
+import { CREATURE_FORMS, CREATURE_OVERRIDES } from './authoring/creatures.js';
 import { BOOKS } from './authoring/books.js';
 import { ECHOES } from './authoring/echoes.js';
 import { ENEMIES } from './authoring/enemies.js';
@@ -27,6 +27,7 @@ import {
   buildHelpRecords,
   buildScriptRecords,
   buildStringRecords,
+  creatureMaxHp,
   buildSceneRecords,
   generateHeroInitActions,
   mergeActionRecords,
@@ -141,7 +142,11 @@ function main() {
   }
 
   for (const form of creatures) {
-    const creature = expandCreature(form.creatureId, form.displayName, form.arTenths);
+    // [M-DATA-CREATUREID]【個別の上書き】所持アクションの AR と最大HPを、基準式に代えて上書きする。
+    const override = CREATURE_OVERRIDES[form.creatureId] ?? {};
+    const actArTenths = override.act_ar_summon === undefined ? form.arTenths : override.act_ar_summon * 10;
+    const creature = expandCreature(form.creatureId, form.displayName, actArTenths);
+    creature.record.max_hp = override.max_hp ?? creatureMaxHp(form.arTenths);
     creatureMasters[creature.record.creature_id] = creature.record;
     actionGroups.push(creature.records);
   }

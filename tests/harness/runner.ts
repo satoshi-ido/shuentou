@@ -868,6 +868,14 @@ export function playIntermission(
         const master = ACTION_MASTERS[act.master_ref as keyof typeof ACTION_MASTERS];
         return master !== undefined && !master.is_root && master.params.range >= 2 && master.params.atk > 0;
       });
+    // [V-TEST-REFAI]［守りの維持］攻撃型は体勢（展開APが正。マスター根源武技を除く）を残り使用回数1以上で
+    // 保持しないとき、その回の継承枠1件に限り、プールの体勢のうち展開APが最大のものを選ぶ。他の維持規則に劣後する。
+    const stanceAp = (ref: string): number => {
+      const master = ACTION_MASTERS[ref as keyof typeof ACTION_MASTERS];
+      return master === undefined || master.is_root ? 0 : master.params.deploy_ap;
+    };
+    let needGuard =
+      policy === 'ATTACK' && !run.hero_acts.some((act) => stanceAp(act.master_ref) > 0 && act.uses_left !== 0);
     let raiseHp = needsHpRaise(run, policy, hpGainSince(run));
     let refillMind = (policy === 'ATTACK' || policy === 'DEFENSE') && needsMindRefill(run, inheritPool(run, MASTERS));
     // [V-TEST-REFAI]［壁割りの維持］体力に次いで優先する（依代のシーンの直前のシーンに挑む回は体力に先立てる）。
@@ -900,11 +908,24 @@ export function playIntermission(
                 return a > b ? entry : best;
               }, null) ?? null)
           : null;
+      const guarded =
+        hp === null && breaker === null && refill === null && ranged === null && needGuard
+          ? (pool
+              .filter(
+                (entry): entry is { kind: 'ACTION'; class_id: string } =>
+                  entry.kind === 'ACTION' && stanceAp(entry.class_id) > 0,
+              )
+              .reduce<{ kind: 'ACTION'; class_id: string } | null>(
+                (best, entry) => (best === null || stanceAp(entry.class_id) > stanceAp(best.class_id) ? entry : best),
+                null,
+              ) ?? null)
+          : null;
       const target =
         hp ??
         breaker ??
         refill ??
         ranged ??
+        guarded ??
         chooseInherit(pool, policy, turn, run);
       if (target === null) {
         continue;
@@ -918,6 +939,8 @@ export function playIntermission(
         refillMind = false;
       } else if (ranged !== null) {
         needRange = false;
+      } else if (guarded !== null) {
+        needGuard = false;
       }
       confirmInherit(session, ctx, member.attendant_id, target);
     }

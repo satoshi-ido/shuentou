@@ -13,8 +13,11 @@ import {
   effectiveStepRecovery,
   effectiveStepStartup,
   effectiveStepThought,
+  effectiveChargePpCenti,
+  effectiveGainVp,
 } from '../engine/effective.js';
 import { hasFlag } from '../engine/flags.js';
+import { roundDiv } from '../num/helpers.js';
 import { partnerOf } from '../engine/resolve/partner.js';
 import type { ActionInstance, BattleState, Unit } from '../engine/types.js';
 import { ROOT_COUNTER_ID } from './constants.js';
@@ -112,6 +115,70 @@ function interruptsRoot(state: BattleState, unit: Unit, action: ActionInstance, 
   );
 }
 
+// [A-SEARCH-MOVEGEN]「拍止め」【温存】「通る中断の補充」：PPだけが足りずに撃てない通る中断を持つとき、
+// そのPPを1回で賄う心気は、心気の発生・硬直と通る中断の必要思考・発生を足した歩数が残りより小さければ除かない。
+function feedsInterrupt(state: BattleState, unit: Unit, action: ActionInstance, left: number): boolean {
+  if (
+    !hasFlag(action.sys_flags, 'FLAG_MIND') ||
+    action.base_params.target_scope !== 'SELF' ||
+    effectiveCostPp(unit, action) > 0
+  ) {
+    return false;
+  }
+  const newVp = unit.vp + effectiveGainVp(unit, action);
+  const newPp = Math.max(unit.pp, roundDiv(newVp * effectiveChargePpCenti(unit, action), 100));
+  const lead = effectiveStepStartup(unit, action) + effectiveStepRecovery(unit, action);
+  return unit.acts.some((candidate) => {
+    if (candidate === action || candidate.uses_left === 0 || candidate.seal_accum >= 100) {
+      return false;
+    }
+    const cost = effectiveCostPp(unit, candidate);
+    if (cost <= unit.pp || cost > newPp) {
+      return false;
+    }
+    // 心気の後の状態（PPを得て、思考を初めから数える）で通る中断の条件と歩数を判定する。
+    const after: Unit = { ...unit, pp: newPp, elapsed_thought: 0 };
+    return (
+      interruptsRoot(state, after, candidate, left) &&
+      lead + effectiveStepThought(after, candidate) + effectiveStepStartup(after, candidate) < left
+    );
+  });
+}
+
+// [A-SEARCH-MOVEGEN]「効果のない心気」：自分にかける心気のみの手で、生成の時点の資源で解決しても
+// VP・PP・被バフ量・不利状態のいずれも変わらないものは、候補手（待機手を含む）から除く。
+export function isIdleMind(unit: Unit, action: ActionInstance): boolean {
+  const flags = action.sys_flags;
+  if (!hasFlag(flags, 'FLAG_MIND') || action.base_params.target_scope !== 'SELF') {
+    return false;
+  }
+  for (const other of ['FLAG_SUMMON', 'FLAG_SWAP', 'FLAG_MARTIAL', 'FLAG_STANCE'] as const) {
+    if (hasFlag(flags, other)) {
+      return false;
+    }
+  }
+  if (effectiveGainVp(unit, action) !== 0) {
+    return false;
+  }
+  if (roundDiv(unit.vp * effectiveChargePpCenti(unit, action), 100) > unit.pp) {
+    return false;
+  }
+  for (const [id, value] of Object.entries(action.base_params.give_buff)) {
+    if ((value as number) > unit.buff[id as keyof typeof unit.buff]) {
+      return false;
+    }
+  }
+  if (action.base_params.purify_rate !== 0) {
+    if (unit.slip !== 0 || Object.values(unit.debuff).some((value) => value !== 0)) {
+      return false;
+    }
+    if (unit.acts.some((owned) => owned.seal_accum !== 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // [A-SEARCH-MOVEGEN]「拍止め」：発射・温存・相方の隊列交代の規則。発射の時機であれば拍止めのみを返す。
 function applyCounterRules(state: BattleState, unit: Unit, actions: readonly ActionInstance[]): readonly ActionInstance[] {
   const left = rootLeft(state, unit);
@@ -132,7 +199,8 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
       result = result.filter(
         (action) =>
           effectiveStepStartup(unit, action) + effectiveStepRecovery(unit, action) + lead < left ||
-          interruptsRoot(state, unit, action, left),
+          interruptsRoot(state, unit, action, left) ||
+          feedsInterrupt(state, unit, action, left),
       );
     }
   }
@@ -148,7 +216,9 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
 // executableActions（[M-PIPE-SUICIDE] を含む実行可否判定）をそのまま用いる。
 // waitMoves は実効プロファイルの waitMoves（敵軍AI・参照プレイヤーAIの双方で真）。
 export function generateMoves(state: BattleState, unit: Unit, waitMoves = false): readonly AiMove[] {
-  const actions = applyCounterRules(state, unit, executableActions(state, unit));
+  const actions = applyCounterRules(state, unit, executableActions(state, unit)).filter(
+    (action) => !isIdleMind(unit, action),
+  );
   // 拍止めが残るのは発射の時機に限られ、そのとき候補手は拍止めのみとする。
   const counter = counterOf(unit);
   if (counter !== undefined && actions.includes(counter)) {
@@ -158,7 +228,7 @@ export function generateMoves(state: BattleState, unit: Unit, waitMoves = false)
   const sorted = [...actions].sort((a, b) => categoryRank(a) - categoryRank(b));
   const moves: AiMove[] = sorted.map((action) => ({ kind: 'ACT', action }));
   if (waitMoves) {
-    for (const action of waitableActions(state, unit, actions)) {
+    for (const action of waitableActions(state, unit, actions).filter((candidate) => !isIdleMind(unit, candidate))) {
       moves.push({ kind: 'WAIT', action });
     }
   }

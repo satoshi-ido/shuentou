@@ -43,3 +43,11 @@ export const CREATURE_FORMS = {
     names: ['三度目の縁', '六度目の縁', '九度目の縁'],
   },
 };
+
+// [M-DATA-CREATUREID]【個別の上書き】標準基準式（[M-TMPL-CREATURE-PRINCIPLE]）に代える値。
+// max_hp は最大HPを、act_ar_summon は所持アクションを求める AR（召喚の AR に代える）を上書きする。
+export const CREATURE_OVERRIDES = {
+  CREATURE_LISTENER: { max_hp: 20 },
+  CREATURE_ROTTED_FAMILIAR: { act_ar_summon: 6 },
+  CREATURE_SHARD_ARM_2: { max_hp: 71 },
+};
