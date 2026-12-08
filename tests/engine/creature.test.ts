@@ -116,7 +116,7 @@ describe('[M-RESOLVE-SUMMON] 召喚を含むステップ実行', () => {
     if (summonId === undefined) {
       throw new Error('2-01 の敵マスターが召喚アクションを保持していない');
     }
-    // 召喚は VPコストを要するため、成立するまで心気を撃たせる。
+    // 召喚は VPコストを要するため、成立するまでVPを積む心気（gain_vp が正のもの）を撃たせる。
     let guard = 0;
     while (state.units[3] === null && guard < 2000) {
       advanceStep(
@@ -130,7 +130,7 @@ describe('[M-RESOLVE-SUMMON] 召喚を含むステップ実行', () => {
           if (summon !== undefined) {
             return { kind: 'ACT', instanceId: summon.instance_id };
           }
-          const mind = options.find((action) => action.sys_flags.includes('FLAG_MIND'));
+          const mind = options.find((action) => action.sys_flags.includes('FLAG_MIND') && action.base_params.gain_vp > 0);
           return mind === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: mind.instance_id };
         },
         deps,
@@ -140,5 +140,38 @@ describe('[M-RESOLVE-SUMMON] 召喚を含むステップ実行', () => {
     expect(state.units[3]).not.toBeNull();
     expect((state.units[3] as Unit).unit_kind).toBe('CREATURE');
     expect((state.units[3] as Unit).side).toBe('FOE');
+  });
+});
+
+describe('[M-RESOLVE-SWAP]#2 隊列交代の実行条件', () => {
+  // 敵軍マスター（idx: 2）と召喚したクリーチャー（idx: 3）。クリーチャーの隊列交代は必要思考0で、生成直後から撃てる。
+  function withCreature(): { state: BattleState; master: Unit; creature: Unit } {
+    const state = scene201();
+    const master = state.units[2] as Unit;
+    const summon = master.acts.find((action) => action.base_params.summon_id !== null);
+    if (summon === undefined) {
+      throw new Error('2-01 の敵マスターが召喚アクションを保持していない');
+    }
+    state.units[3] = deps.createCreature(summon.base_params.summon_id as string, 3, 'FOE', state);
+    return { state, master, creature: state.units[3] as Unit };
+  }
+  const swapOf = (unit: Unit) => unit.acts.find((action) => action.master_ref === 'ACT_SWAP_SINGLE');
+
+  it('相方が思考中なら実行できる', () => {
+    const { state, creature } = withCreature();
+    expect(executableActions(state, creature)).toContain(swapOf(creature));
+  });
+
+  it.each(['STARTUP', 'RECOVERY'] as const)('相方が %s なら実行できない', (partnerState) => {
+    const { state, master, creature } = withCreature();
+    master.state = partnerState;
+    expect(swapOf(creature)).toBeDefined();
+    expect(executableActions(state, creature)).not.toContain(swapOf(creature));
+  });
+
+  it('相方が不在なら実行できない', () => {
+    const { state, creature } = withCreature();
+    state.units[2] = null;
+    expect(executableActions(state, creature)).not.toContain(swapOf(creature));
   });
 });

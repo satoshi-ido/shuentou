@@ -3,6 +3,8 @@
 // 通じて供給する。M1 時点では評価器・探索器（M2）が存在しないため、実 AI は未実装とする。
 
 import { effectiveCostAp, effectiveCostHp, effectiveCostPp, effectiveCostVp, effectiveStepThought } from './effective.js';
+import { hasFlag } from './flags.js';
+import { partnerOf } from './resolve/partner.js';
 import type { ActionInstance, BattleState, BookProgress, Unit } from './types.js';
 
 const SEAL_LIMIT_CENTI = 100; // 1.00
@@ -64,7 +66,20 @@ export function isActionExecutable(state: BattleState, unit: Unit, action: Actio
   if (!passesSameStepInstantLimit(state, unit, action)) {
     return false;
   }
+  if (!passesSwapCondition(state, unit, action)) {
+    return false;
+  }
   return true;
+}
+
+// [M-RESOLVE-SWAP]#2 実行条件：隊列交代は、相方が盤面に存在し思考中ステートである場合に限る。
+// 召喚コンポーネントを含む複合技は、相方の有無・ステートを問わない（召喚複合技の特例）。
+function passesSwapCondition(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  if (!hasFlag(action.sys_flags, 'FLAG_SWAP') || hasFlag(action.sys_flags, 'FLAG_SUMMON')) {
+    return true;
+  }
+  const partner = partnerOf(state.units, unit);
+  return partner !== null && partner.state === 'THOUGHT';
 }
 
 export function executableActions(state: BattleState, unit: Unit): ActionInstance[] {
