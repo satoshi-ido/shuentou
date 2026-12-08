@@ -13,14 +13,16 @@
 | 期間 | 2026-09-13（最初のコミット）から継続中 |
 | 個々の変更の辿り方 | コミットの `Co-Authored-By` 行 |
 
-2026-10-19 時点の集計（全361コミット）：
+2026-12-08 時点の集計（全913コミット。括弧内はそのうち `docs:` コミット）：
 
 | `Co-Authored-By` | コミット数 |
 | :---- | ----: |
-| Claude Opus 5 | 160 |
-| Claude Opus 5.5 | 59 |
-| Claude Sonnet 5 | 8 |
-| なし | 134 |
+| Claude Opus 5 | 160（38） |
+| Claude Opus 5.5 | 356（23） |
+| Claude Sonnet 5 | 8（0） |
+| なし | 389（376） |
+
+2026-10-19 時点の集計（全361コミット）は、Claude Opus 5 が 160、Claude Opus 5.5 が 59、Claude Sonnet 5 が 8、なしが 134 だった。
 
 `Co-Authored-By` 行を持たないコミットのうち、`docs:` コミットは人が行ったものである。生成AIが起草した合本の変更を人が確かめてコミットしたものを含むため、下記「設計文書」で別に扱う。
 
@@ -94,3 +96,75 @@
 | `ASSET_DORN_STANDING_DOWN`・`_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_DORN_STANDING_STAGGER` に合わせて縮めた。倒れの画は最後のコマから作った） | Gemini（Google） | （要記入：同上） |
 | `ASSET_BG_1_02_PILGRIM` | 生成AI（`docs/asset-brief.md` 6.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LEF_STANDING_DOWN`・`_FALL_1`〜`_FALL_23` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。やられの GIF のやられのコマを添付して1本の GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、`ASSET_LEF_STANDING_STAGGER` に合わせて縮めた。倒れの画は最後のコマから作った） | Gemini（Google） | （要記入：同上） |
+| `ASSET_ASHAL_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ASHAL_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_25`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ASHAL_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ASHAL_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_8`・`_SWING_1`〜`_SWING_10`・`_RETURN_1`〜`_RETURN_21`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ASHAL_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ASHAL_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_9`・`_SWING_1`〜`_SWING_7`・`_RETURN_1`〜`_RETURN_3`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ASHAL_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ASHAL_STANDING_STAGGER`・`_RISE_1`〜`_RISE_22` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_ASHAL_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ASHAL_STANDING_DOWN`・`_FALL_1`〜`_FALL_24` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_ASHAL_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_CALVA_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_CALVA_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_13`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_CALVA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_CALVA_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_16`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_CALVA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_CALVA_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_10`・`_RETURN_1`〜`_RETURN_23`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_CALVA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_CALVA_STANDING_STAGGER`・`_RISE_1`〜`_RISE_16` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_CALVA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_CALVA_STANDING_DOWN`・`_FALL_1`〜`_FALL_18` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_CALVA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_DORN_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_GARUD_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_HERO_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ISH_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ISH_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_11`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ISH_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_17`・`_SWING_1`〜`_SWING_10`・`_RETURN_1`〜`_RETURN_22`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ISH_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_15`・`_RETURN_1`〜`_RETURN_20`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ISH_STANDING_STAGGER`・`_RISE_1`〜`_RISE_19` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ISH_STANDING_DOWN`・`_FALL_1`〜`_FALL_22` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_KAI_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_LEF_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_LISTENER_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_LISTENER_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_18`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_LISTENER_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_13`・`_SWING_1`〜`_SWING_7`・`_RETURN_1`〜`_RETURN_14`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_LISTENER_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_12`・`_SWING_1`〜`_SWING_9`・`_RETURN_1`〜`_RETURN_16`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_LISTENER_STANDING_STAGGER`・`_RISE_1`〜`_RISE_16` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_MIREILLE_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_RINA_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ROTTED_FAMILIAR_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_7`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ROTTED_FAMILIAR_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ROTTED_FAMILIAR_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_12`・`_SWING_1`〜`_SWING_10`・`_RETURN_1`〜`_RETURN_22`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ROTTED_FAMILIAR_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ROTTED_FAMILIAR_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_12`・`_RETURN_1`〜`_RETURN_23`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_ROTTED_FAMILIAR_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_ROTTED_FAMILIAR_STANDING_STAGGER`・`_RISE_1`〜`_RISE_11` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_ROTTED_FAMILIAR_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SERVIS_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SHARD_ARM_2_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SHARD_ARM_2_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_12`・`_RETURN_1`〜`_RETURN_24`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_2_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_2_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_20`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_2_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_2_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_13`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_2_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_2_STANDING_STAGGER`・`_RISE_1`〜`_RISE_24` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_SHARD_ARM_2_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_3_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SHARD_ARM_3_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_5`・`_RETURN_1`〜`_RETURN_28`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_3_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_3_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_8`・`_SWING_1`〜`_SWING_9`・`_RETURN_1`〜`_RETURN_28`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_3_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_3_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_9`・`_RETURN_1`〜`_RETURN_28`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_3_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_3_STANDING_STAGGER`・`_RISE_1`〜`_RISE_26` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_SHARD_ARM_3_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SHARD_ARM_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_12`・`_RETURN_1`〜`_RETURN_24`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_15`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_20`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_13`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_SHARD_ARM_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_SHARD_ARM_STANDING_STAGGER`・`_RISE_1`〜`_RISE_24` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_SHARD_ARM_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_STITCHED_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_STITCHED_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_17`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_STITCHED_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_STITCHED_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_4`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_STITCHED_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_STITCHED_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_11`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_STITCHED_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_STITCHED_STANDING_STAGGER`・`_RISE_1`〜`_RISE_14` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_STITCHED_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_TOTO_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VOLG_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VOLG_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_6`・`_RETURN_1`〜`_RETURN_22`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_VOLG_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_VOLG_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_16`・`_SWING_1`〜`_SWING_6`・`_RETURN_1`〜`_RETURN_26`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_VOLG_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_VOLG_STANDING_MIND`・`_CHARGE_1`〜`_CHARGE_8`・`_SWING_1`〜`_SWING_16`・`_RETURN_1`〜`_RETURN_23`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_VOLG_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_VOLG_STANDING_STAGGER`・`_RISE_1`〜`_RISE_24` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_VOLG_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_VOLG_STANDING_DOWN`・`_FALL_1`〜`_FALL_22` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_VOLG_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2_MARTIAL`・`_CHARGE_1`〜`_CHARGE_14`・`_SWING_1`〜`_SWING_6`・`_RETURN_1`〜`_RETURN_23`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2_STANCE`・`_CHARGE_1`〜`_CHARGE_12`・`_SWING_1`〜`_SWING_6`・`_RETURN_1`〜`_RETURN_29`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_11`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2_STAGGER`・`_RISE_1`〜`_RISE_22` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT2_DOWN`・`_FALL_1`〜`_FALL_24` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
+| `ASSET_BG_1_01`・`ASSET_BG_1_01_IGNITE`・`ASSET_BG_1_01_OPENING`・`ASSET_BG_1_02`・`ASSET_BG_1_02_AFTER`・`ASSET_BG_1_02_GATE`・`ASSET_BG_1_02_HEARTH`・`ASSET_BG_2_01`・`ASSET_BG_2_01_INN`・`ASSET_BG_2_02`・`ASSET_BG_2_03`・`ASSET_BG_2_04`・`ASSET_BG_2_04_AFTER`・`ASSET_BG_2_04_AFTER_UNKNOWN`・`ASSET_BG_2_04_ARCHIVE`・`ASSET_BG_2_04_SKETCH`・`ASSET_BG_TITLE` | 生成AI（`docs/asset-brief.md` の背景の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：Suno の利用規約の確認） |
+| `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | （要記入：Anthropic の利用規約の確認） |
