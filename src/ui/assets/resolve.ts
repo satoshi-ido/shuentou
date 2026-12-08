@@ -25,11 +25,8 @@ export function pickAsset(
   test: AssetCondition | null,
   pose: StancePose | null = null,
 ): AssetMasterRecord | null {
-  const owned = Object.values(records).filter(
+  const owned = recordsOf(records, ownerKind, ownerId, slot).filter(
     (record) =>
-      record.owner_kind === ownerKind &&
-      record.owner_id === ownerId &&
-      record.slot === slot &&
       (record.pose ?? null) === (pose?.pose ?? null) &&
       (record.pose_phase ?? null) === (pose?.phase ?? null) &&
       (record.frame ?? null) === (pose?.frame ?? null),
@@ -41,6 +38,35 @@ export function pickAsset(
       : owned.find((record) => (record.condition ?? null) === null);
   return matched ?? fallback ?? null;
 }
+
+// 所有者・スロットごとのレコードの索引。描画のたびに全レコードを走査すると戦闘の描画が間に合わないため、
+// レコードの集合ごとに1度だけ作る。各組の中の順は Object.values の順のまま保つ（選択の結果を変えない）。
+const ownerIndexes = new WeakMap<object, Map<string, AssetMasterRecord[]>>();
+
+function recordsOf(
+  records: Readonly<Record<string, AssetMasterRecord>>,
+  ownerKind: AssetOwnerKind,
+  ownerId: string | null,
+  slot: AssetSlot,
+): readonly AssetMasterRecord[] {
+  let index = ownerIndexes.get(records);
+  if (index === undefined) {
+    index = new Map();
+    for (const record of Object.values(records)) {
+      const key = `${record.owner_kind}|${record.owner_id}|${record.slot}`;
+      const group = index.get(key);
+      if (group === undefined) {
+        index.set(key, [record]);
+      } else {
+        group.push(record);
+      }
+    }
+    ownerIndexes.set(records, index);
+  }
+  return index.get(`${ownerKind}|${ownerId}|${slot}`) ?? [];
+}
+
+const ART_FILE_SET: ReadonlySet<string> = new Set(ART_FILES);
 
 // [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」「戻り」「やられの動き」「崩れ落ち」示す溜めの段・中割り・戻り・やられの動き・崩れ落ちのコマの数。順の1から連なるコマを選び、いずれかに
 // 実体が無ければ0とする（欠けたコマを飛ばさない）。
@@ -70,7 +96,7 @@ export function assetUrl(record: AssetMasterRecord | null): string | null {
   if (record === null || !record.path.startsWith('art/')) {
     return null;
   }
-  return ART_FILES.includes(record.path.split('#')[0] ?? '') ? record.path : null;
+  return ART_FILE_SET.has(record.path.split('#')[0] ?? '') ? record.path : null;
 }
 
 // asset_id で引く（脚本の行の background など）。

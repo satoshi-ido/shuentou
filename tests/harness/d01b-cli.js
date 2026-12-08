@@ -5,6 +5,9 @@
 //     バランス型21件と BP-03 の21件の通しプレイを子プロセスで並列に走らせ、敵軍AIの決定を計時して、
 //     試行ごとに時間の長い上位 K 局面（既定 24）を <outDir>/<試行>.json に残す。済んだ試行は飛ばす。
 //     L を与えると順序 L のシーンまでで通しプレイを止める（審査範囲 1-01〜2-04 は 6）。
+//     試行ごとに、シーン別の決定時間の分布（閾値を超えた決定数・待ちの合計・最遅）も残す。
+//   node --experimental-strip-types tests/harness/d01b-cli.js summary <outDir>
+//     collect の出力から、シーンごと・通しプレイ1件あたりの決定時間の分布を出力する。
 //   node --experimental-strip-types tests/harness/d01b-cli.js retime <outDir> --label <群> [--top 24] [--save 5] [--runs 3]
 //     全試行の上位局面を集め、時間の長い順に top 件を単独実行で計時し直す。最も遅い save 件を
 //     tests/ai/fixtures/d01b-<群>-*.json に保存する（リポジトリに置く最悪局面）。群は全シーンの通しが full、
@@ -123,8 +126,10 @@ async function runTrial(kind, index, outFile, top, lastOrder) {
   const profile = perturbationSet()[index].profile;
   const kept = [];
   let count = 0;
+  const scenes = {};
   foeDecisionTiming.observer = (sceneId, state, unit, ms) => {
     count += 1;
+    recordHistogram(scenes, sceneId, state.step, ms);
     if (kept.length >= top && ms <= kept[kept.length - 1].ms) {
       return;
     }
@@ -137,7 +142,57 @@ async function runTrial(kind, index, outFile, top, lastOrder) {
   } else {
     playBuildRun(buildProfileOf(kind), profile, lastOrder);
   }
-  writeFileSync(outFile, JSON.stringify({ kind, index, decisions: count, kept }));
+  writeFileSync(outFile, JSON.stringify({ kind, index, decisions: count, scenes, kept }));
+}
+
+// 決定時間の分布の閾値（ms）。上位局面だけでは引っかかりの頻度が分からないため、全決定を数える。
+const HISTOGRAM_MS = [100, 200, 300, 500, 1000, 2000];
+
+// シーンごとに、決定数・待ちの合計・最遅・閾値を超えた決定数・到達した最大のステップを数える。
+function recordHistogram(scenes, sceneId, step, ms) {
+  const entry = (scenes[sceneId] ??= { decisions: 0, totalMs: 0, maxMs: 0, steps: 0, over: HISTOGRAM_MS.map(() => 0) });
+  entry.decisions += 1;
+  entry.totalMs += ms;
+  entry.maxMs = Math.max(entry.maxMs, ms);
+  entry.steps = Math.max(entry.steps, step);
+  HISTOGRAM_MS.forEach((limit, index) => {
+    if (ms > limit) {
+      entry.over[index] += 1;
+    }
+  });
+}
+
+// collect の出力から、シーンごと・通しプレイ1件あたりの分布を出力する。
+function summarize(outDir) {
+  const files = readdirSync(outDir).filter((name) => name.endsWith('.json'));
+  const trialsWithScenes = files.map((name) => JSON.parse(readFileSync(join(outDir, name), 'utf8'))).filter((trial) => trial.scenes);
+  if (trialsWithScenes.length === 0) {
+    throw new Error('分布を含む試行がない（分布の集計を加える前の collect の出力）');
+  }
+  const header = HISTOGRAM_MS.map((limit) => `>${limit}ms`).join(' ');
+  console.log(`試行 ${trialsWithScenes.length} 件。各値は通しプレイ1件あたりの平均（括弧内は最多の試行）`);
+  console.log(`シーン 歩 決定 待ち合計 最遅 ${header}`);
+  const sceneIds = [...new Set(trialsWithScenes.flatMap((trial) => Object.keys(trial.scenes)))].sort();
+  const rows = [...sceneIds.map((id) => [id, trialsWithScenes.map((trial) => trial.scenes[id]).filter(Boolean)])];
+  const totals = trialsWithScenes.map((trial) => {
+    const values = Object.values(trial.scenes);
+    return {
+      decisions: values.reduce((sum, v) => sum + v.decisions, 0),
+      totalMs: values.reduce((sum, v) => sum + v.totalMs, 0),
+      maxMs: Math.max(...values.map((v) => v.maxMs)),
+      steps: values.reduce((sum, v) => sum + v.steps, 0),
+      over: HISTOGRAM_MS.map((_, index) => values.reduce((sum, v) => sum + v.over[index], 0)),
+    };
+  });
+  rows.push(['合計', totals]);
+  for (const [id, entries] of rows) {
+    const mean = (pick) => entries.reduce((sum, e) => sum + pick(e), 0) / entries.length;
+    const most = (pick) => Math.max(...entries.map(pick));
+    const over = HISTOGRAM_MS.map((_, index) => `${mean((e) => e.over[index]).toFixed(1)}(${most((e) => e.over[index])})`).join(' ');
+    console.log(
+      `${id} ${mean((e) => e.steps).toFixed(0)} ${mean((e) => e.decisions).toFixed(0)} ${(mean((e) => e.totalMs) / 1000).toFixed(1)}s ${most((e) => e.maxMs).toFixed(0)}ms ${over}`,
+    );
+  }
 }
 
 // 保存した局面の敵軍AIの決定を1回計時する。実効プロファイルは [A-PROFILE-RESOLVE] に従いシーンから構築する。
@@ -192,6 +247,11 @@ async function main() {
     );
     return;
   }
+  if (command === 'summary') {
+    const [outDir] = positional();
+    summarize(outDir);
+    return;
+  }
   if (command === 'retime') {
     const [outDir] = positional();
     const top = Number(option('top', '24'));
@@ -244,7 +304,7 @@ async function main() {
     }
     return;
   }
-  throw new Error('使用法: d01b-cli.js collect <outDir> | retime <outDir> | bench');
+  throw new Error('使用法: d01b-cli.js collect <outDir> | summary <outDir> | retime <outDir> | bench');
 }
 
 await main();
