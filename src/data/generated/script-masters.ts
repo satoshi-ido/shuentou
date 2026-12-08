@@ -1006,44 +1006,11 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
-  "SCRIPT_SCENE_1_01_IGNITE": {
-    "script_id": "SCRIPT_SCENE_1_01_IGNITE",
-    "trigger": "SCENE_INTRO",
-    "anchor": "SCENE_1_01",
-    "order": 3,
-    "branch_group": null,
-    "condition": "PlaythroughCount == 1",
-    "replay_on_rollback": true,
-    "lines": [
-      {
-        "speaker": null,
-        "text": "それから、震える手でランタンを拾い上げる。",
-        "directives": [
-          "WAIT_INPUT"
-        ],
-        "background": "ASSET_BG_1_01_IGNITE"
-      },
-      {
-        "speaker": null,
-        "text": "こらえていた息が、震えたまま火皿へかかる。",
-        "directives": [
-          "WAIT_INPUT"
-        ]
-      },
-      {
-        "speaker": null,
-        "text": "火皿の赤が膨らみ、燈火が立つ。",
-        "directives": [
-          "WAIT_INPUT"
-        ]
-      }
-    ]
-  },
   "SCRIPT_SCENE_1_01_INTRO": {
     "script_id": "SCRIPT_SCENE_1_01_INTRO",
     "trigger": "SCENE_INTRO",
     "anchor": "SCENE_1_01",
-    "order": 4,
+    "order": 3,
     "branch_group": null,
     "condition": null,
     "replay_on_rollback": true,
@@ -1064,13 +1031,53 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_1_01_LANDING": {
+    "script_id": "SCRIPT_SCENE_1_01_LANDING",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_1_01",
+    "order": 2,
+    "branch_group": "SCENE_1_01_OPEN",
+    "condition": "TotalRewindCount >= 1 && PlaythroughCount == 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "赤黒い炎が、くすぶっている。グレンフィルの村の、焼け跡。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_1_01_IGNITE"
+      },
+      {
+        "speaker": null,
+        "text": "祠の前に、胸の上で手を組んだリナが横たえられている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインの手の中で、立ったばかりの燈火が揺れている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "吐いた息は、まだ震えている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_1_01_PRE": {
     "script_id": "SCRIPT_SCENE_1_01_PRE",
     "trigger": "SCENE_INTRO",
     "anchor": "SCENE_1_01",
     "order": 2,
-    "branch_group": null,
-    "condition": "PlaythroughCount == 1",
+    "branch_group": "SCENE_1_01_OPEN",
+    "condition": "TotalRewindCount == 0",
     "replay_on_rollback": true,
     "lines": [
       {
@@ -1178,6 +1185,28 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ]
+      },
+      {
+        "speaker": null,
+        "text": "それから、震える手でランタンを拾い上げる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_1_01_IGNITE"
+      },
+      {
+        "speaker": null,
+        "text": "こらえていた息が、震えたまま火皿へかかる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "火皿の赤が膨らみ、燈火が立つ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
       }
     ]
   },
@@ -1229,6 +1258,120 @@ export const SCRIPT_MASTERS = {
       {
         "speaker": "老いた避難民",
         "text": "あの髭の男も、帳簿の娘も、わしより若かった。……環の順が違う。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_1_02_CLEAR_PILGRIM": {
+    "script_id": "SCRIPT_SCENE_1_02_CLEAR_PILGRIM",
+    "trigger": "SCENE_CLEAR",
+    "anchor": "SCENE_1_02",
+    "order": 2,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "山道を下りきった辻に、巡礼の小屋が一つある。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_1_02_PILGRIM"
+      },
+      {
+        "speaker": null,
+        "text": "炉の前に、頭巾を被った黒い外套の男が座っている。背には、黒鉄の壺を幾つも負っている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは、その輪郭に見覚えがある。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "男は炉の火から顔を上げない。セインの提げた燈のほうも見ない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "男",
+        "text": "降りるのか。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "セイン",
+        "text": "降りる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "男",
+        "text": "底の主を討てば、疵は塞がる。聖堂の説教だが、それは嘘ではない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは何も問わない。男も名乗らない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "後ろから小屋を覗き込んだ避難民の子が、男に名を訊きかける。老人が、その肩を引く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "老いた避難民",
+        "text": "巡礼さまに名を訊くもんじゃない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_1_02_CLEAR_PILGRIM_KNOWN": {
+    "script_id": "SCRIPT_SCENE_1_02_CLEAR_PILGRIM_KNOWN",
+    "trigger": "SCENE_CLEAR",
+    "anchor": "SCENE_1_02",
+    "order": 3,
+    "branch_group": null,
+    "condition": "Close510Heard == True",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "男が燈火から顔を背けて、座り直す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは、燈を男から遠い側の手へ持ち替える。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "男は気づかない。",
         "directives": [
           "WAIT_INPUT"
         ]

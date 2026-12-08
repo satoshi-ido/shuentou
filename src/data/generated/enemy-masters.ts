@@ -7,7 +7,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ASHAL",
     "display_name": "アシャル",
     "role_name": "虚穴の使徒",
-    "max_hp": 163,
+    "max_hp": 65,
     "acts": [
       "ACT_MIND_AR9",
       "ACT_MUSOU_AR9",
@@ -37,7 +37,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_CALVA",
     "display_name": "カルヴァ",
     "role_name": "腐術師",
-    "max_hp": 59,
+    "max_hp": 30,
     "acts": [
       "ACT_MIND_AR8",
       "ACT_MUSOU_AR8",
@@ -315,7 +315,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ISH",
     "display_name": "イシュ",
     "role_name": "囁き",
-    "max_hp": 39,
+    "max_hp": 16,
     "acts": [
       "ACT_MIND_AR6",
       "ACT_MUSOU_AR6",
@@ -345,7 +345,7 @@ export const ENEMY_MASTERS = {
       "ACT_MUSOU_AR3",
       "ACT_SLASH_AR3",
       "ACT_SLASH_AR6",
-      "ACT_HEAVY_AR3",
+      "ACT_HEAVY_AR3_LEF",
       "ACT_GUARD_AR3",
       "ACT_GUARD_AR6",
       "ACT_SPEC_RIPOSTE_LEF",
@@ -641,7 +641,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_VOLG",
     "display_name": "ヴォルグ",
     "role_name": "腑分け師",
-    "max_hp": 21,
+    "max_hp": 16,
     "acts": [
       "ACT_MIND_AR4",
       "ACT_MUSOU_AR4",

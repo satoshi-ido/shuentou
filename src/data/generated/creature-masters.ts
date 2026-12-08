@@ -329,7 +329,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_LISTENER": {
     "creature_id": "CREATURE_LISTENER",
     "display_name": "聴き手の影",
-    "max_hp": 27,
+    "max_hp": 20,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR6",
@@ -417,15 +417,15 @@ export const CREATURE_MASTERS = {
     "max_hp": 42,
     "acts": [
       "ACT_SWAP_SINGLE",
-      "ACT_MIND_AR8",
-      "ACT_MUSOU_AR8",
-      "ACT_SLASH_AR8",
-      "ACT_SLASH_AR16",
-      "ACT_RUSH_AR8",
-      "ACT_HEAVY_AR8",
-      "ACT_GUARD_AR8",
-      "ACT_GUARD_AR16",
-      "ACT_SPEC_CLAW_AR32"
+      "ACT_MIND_AR6",
+      "ACT_MUSOU_AR6",
+      "ACT_SLASH_AR6",
+      "ACT_SLASH_AR12",
+      "ACT_RUSH_AR6",
+      "ACT_HEAVY_AR6",
+      "ACT_GUARD_AR6",
+      "ACT_GUARD_AR12",
+      "ACT_SPEC_CLAW_AR24"
     ]
   },
   "CREATURE_ROYAL_GUARD": {
@@ -499,7 +499,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SHARD_ARM_2": {
     "creature_id": "CREATURE_SHARD_ARM_2",
     "display_name": "結晶の小腕",
-    "max_hp": 142,
+    "max_hp": 71,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR18",

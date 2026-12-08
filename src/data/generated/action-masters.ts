@@ -5,7 +5,7 @@ import type { ActionMasterRecord } from '../types.js';
 export const ACTION_MASTERS = {
   "ACT_GUARD_AR106": {
     "class_id": "ACT_GUARD_AR106",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -46,7 +46,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR114": {
     "class_id": "ACT_GUARD_AR114",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -87,7 +87,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR117": {
     "class_id": "ACT_GUARD_AR117",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -128,7 +128,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR12": {
     "class_id": "ACT_GUARD_AR12",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -169,7 +169,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR120": {
     "class_id": "ACT_GUARD_AR120",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -210,7 +210,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR126": {
     "class_id": "ACT_GUARD_AR126",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -251,7 +251,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR130": {
     "class_id": "ACT_GUARD_AR130",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -292,7 +292,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR134": {
     "class_id": "ACT_GUARD_AR134",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -333,7 +333,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR136": {
     "class_id": "ACT_GUARD_AR136",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -374,7 +374,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR15": {
     "class_id": "ACT_GUARD_AR15",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -415,7 +415,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR156": {
     "class_id": "ACT_GUARD_AR156",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -456,7 +456,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR16": {
     "class_id": "ACT_GUARD_AR16",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -497,7 +497,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR17": {
     "class_id": "ACT_GUARD_AR17",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -538,7 +538,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR18": {
     "class_id": "ACT_GUARD_AR18",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -579,7 +579,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR19": {
     "class_id": "ACT_GUARD_AR19",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -620,7 +620,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR20": {
     "class_id": "ACT_GUARD_AR20",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・三",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -661,7 +661,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR204": {
     "class_id": "ACT_GUARD_AR204",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・七",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -702,7 +702,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR24": {
     "class_id": "ACT_GUARD_AR24",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -743,7 +743,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR27": {
     "class_id": "ACT_GUARD_AR27",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -784,7 +784,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR272": {
     "class_id": "ACT_GUARD_AR272",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・七",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -825,7 +825,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR28": {
     "class_id": "ACT_GUARD_AR28",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -866,7 +866,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR3": {
     "class_id": "ACT_GUARD_AR3",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・一",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -907,7 +907,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR30": {
     "class_id": "ACT_GUARD_AR30",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -948,7 +948,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR31": {
     "class_id": "ACT_GUARD_AR31",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -989,7 +989,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR34": {
     "class_id": "ACT_GUARD_AR34",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1030,7 +1030,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR36": {
     "class_id": "ACT_GUARD_AR36",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1071,7 +1071,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR38": {
     "class_id": "ACT_GUARD_AR38",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1112,7 +1112,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR39": {
     "class_id": "ACT_GUARD_AR39",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1153,7 +1153,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR4": {
     "class_id": "ACT_GUARD_AR4",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・一",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1194,7 +1194,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR40": {
     "class_id": "ACT_GUARD_AR40",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1235,7 +1235,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR408": {
     "class_id": "ACT_GUARD_AR408",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・八",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1276,7 +1276,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR44": {
     "class_id": "ACT_GUARD_AR44",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・四",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1317,7 +1317,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR48": {
     "class_id": "ACT_GUARD_AR48",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1358,7 +1358,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR49": {
     "class_id": "ACT_GUARD_AR49",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1399,7 +1399,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR4_DORN": {
     "class_id": "ACT_GUARD_AR4_DORN",
-    "display_name": "体勢（基本）",
+    "display_name": "崩れ構え・一",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1440,7 +1440,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR53": {
     "class_id": "ACT_GUARD_AR53",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1481,7 +1481,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR54": {
     "class_id": "ACT_GUARD_AR54",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1522,7 +1522,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR56": {
     "class_id": "ACT_GUARD_AR56",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1563,7 +1563,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR57": {
     "class_id": "ACT_GUARD_AR57",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1604,7 +1604,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR6": {
     "class_id": "ACT_GUARD_AR6",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・二",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1645,7 +1645,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR60": {
     "class_id": "ACT_GUARD_AR60",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1686,7 +1686,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR62": {
     "class_id": "ACT_GUARD_AR62",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1727,7 +1727,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR63": {
     "class_id": "ACT_GUARD_AR63",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1768,7 +1768,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR65": {
     "class_id": "ACT_GUARD_AR65",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1809,7 +1809,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR67": {
     "class_id": "ACT_GUARD_AR67",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1850,7 +1850,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR68": {
     "class_id": "ACT_GUARD_AR68",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1891,7 +1891,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR72": {
     "class_id": "ACT_GUARD_AR72",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1932,7 +1932,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR76": {
     "class_id": "ACT_GUARD_AR76",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -1973,7 +1973,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR78": {
     "class_id": "ACT_GUARD_AR78",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2014,7 +2014,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR8": {
     "class_id": "ACT_GUARD_AR8",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・二",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2055,7 +2055,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR80": {
     "class_id": "ACT_GUARD_AR80",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2096,7 +2096,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR88": {
     "class_id": "ACT_GUARD_AR88",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・五",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2137,7 +2137,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR8_DORN": {
     "class_id": "ACT_GUARD_AR8_DORN",
-    "display_name": "体勢（基本）",
+    "display_name": "崩れ構え・二",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2178,7 +2178,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR9": {
     "class_id": "ACT_GUARD_AR9",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・二",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2219,7 +2219,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_GUARD_AR98": {
     "class_id": "ACT_GUARD_AR98",
-    "display_name": "体勢（基本）",
+    "display_name": "受け構え・六",
     "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -2260,7 +2260,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR117": {
     "class_id": "ACT_HEAVY_AR117",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・六",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2301,7 +2301,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR12": {
     "class_id": "ACT_HEAVY_AR12",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2342,7 +2342,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR136": {
     "class_id": "ACT_HEAVY_AR136",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・六",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2383,7 +2383,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR15": {
     "class_id": "ACT_HEAVY_AR15",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2424,7 +2424,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR17": {
     "class_id": "ACT_HEAVY_AR17",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2465,7 +2465,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR18": {
     "class_id": "ACT_HEAVY_AR18",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2506,7 +2506,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR19": {
     "class_id": "ACT_HEAVY_AR19",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2547,7 +2547,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR20": {
     "class_id": "ACT_HEAVY_AR20",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・三",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2588,7 +2588,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR204": {
     "class_id": "ACT_HEAVY_AR204",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・七",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2629,7 +2629,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR24": {
     "class_id": "ACT_HEAVY_AR24",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2670,7 +2670,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR27": {
     "class_id": "ACT_HEAVY_AR27",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2711,7 +2711,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR28": {
     "class_id": "ACT_HEAVY_AR28",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2750,50 +2750,9 @@ export const ACTION_MASTERS = {
       "interfere_pos": "NONE"
     }
   },
-  "ACT_HEAVY_AR3": {
-    "class_id": "ACT_HEAVY_AR3",
-    "display_name": "武技（重撃）",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
-    "base_uses": 300,
-    "inheritable": true,
-    "is_root": false,
-    "manual_sys_flag": null,
-    "params": {
-      "def_efficiency": 0,
-      "target_scope": "SELF",
-      "cost_hp": 0,
-      "cost_vp": 0,
-      "cost_pp": 1,
-      "cost_ap": 0,
-      "step_thought": 0,
-      "step_startup": 236,
-      "step_recovery": 0,
-      "decay_ap": 50,
-      "is_swap": false,
-      "summon_id": null,
-      "deploy_ap": 0,
-      "gain_vp": 0,
-      "charge_pp": 0,
-      "purify_rate": 0,
-      "give_buff": {},
-      "range": 2,
-      "atk": 24,
-      "dmg_hp": 133,
-      "dmg_vp": 0,
-      "dmg_pp": 0,
-      "dmg_ap": 0,
-      "stun": true,
-      "give_seal": 0,
-      "give_slip": 0,
-      "give_debuff": {},
-      "strip_rate": 50,
-      "initial_copy_val": 0,
-      "interfere_pos": "NONE"
-    }
-  },
   "ACT_HEAVY_AR31": {
     "class_id": "ACT_HEAVY_AR31",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2834,7 +2793,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR335": {
     "class_id": "ACT_HEAVY_AR335",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・七",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2875,7 +2834,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR34": {
     "class_id": "ACT_HEAVY_AR34",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2916,7 +2875,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR36": {
     "class_id": "ACT_HEAVY_AR36",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2957,7 +2916,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR38": {
     "class_id": "ACT_HEAVY_AR38",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -2998,7 +2957,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR39": {
     "class_id": "ACT_HEAVY_AR39",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3037,9 +2996,50 @@ export const ACTION_MASTERS = {
       "interfere_pos": "NONE"
     }
   },
+  "ACT_HEAVY_AR3_LEF": {
+    "class_id": "ACT_HEAVY_AR3_LEF",
+    "display_name": "爪落とし",
+    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "base_uses": 300,
+    "inheritable": true,
+    "is_root": false,
+    "manual_sys_flag": null,
+    "params": {
+      "def_efficiency": 0,
+      "target_scope": "SELF",
+      "cost_hp": 0,
+      "cost_vp": 0,
+      "cost_pp": 1,
+      "cost_ap": 0,
+      "step_thought": 0,
+      "step_startup": 180,
+      "step_recovery": 0,
+      "decay_ap": 50,
+      "is_swap": false,
+      "summon_id": null,
+      "deploy_ap": 0,
+      "gain_vp": 0,
+      "charge_pp": 0,
+      "purify_rate": 0,
+      "give_buff": {},
+      "range": 2,
+      "atk": 24,
+      "dmg_hp": 900,
+      "dmg_vp": 0,
+      "dmg_pp": 0,
+      "dmg_ap": 0,
+      "stun": true,
+      "give_seal": 0,
+      "give_slip": 0,
+      "give_debuff": {},
+      "strip_rate": 50,
+      "initial_copy_val": 0,
+      "interfere_pos": "NONE"
+    }
+  },
   "ACT_HEAVY_AR4": {
     "class_id": "ACT_HEAVY_AR4",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・一",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3080,7 +3080,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR40": {
     "class_id": "ACT_HEAVY_AR40",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3121,7 +3121,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR44": {
     "class_id": "ACT_HEAVY_AR44",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・四",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3162,7 +3162,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR49": {
     "class_id": "ACT_HEAVY_AR49",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3203,7 +3203,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR53": {
     "class_id": "ACT_HEAVY_AR53",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3244,7 +3244,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR57": {
     "class_id": "ACT_HEAVY_AR57",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3285,7 +3285,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR6": {
     "class_id": "ACT_HEAVY_AR6",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・二",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3326,7 +3326,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR60": {
     "class_id": "ACT_HEAVY_AR60",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3367,7 +3367,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR63": {
     "class_id": "ACT_HEAVY_AR63",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3408,7 +3408,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR65": {
     "class_id": "ACT_HEAVY_AR65",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3449,7 +3449,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR67": {
     "class_id": "ACT_HEAVY_AR67",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3490,7 +3490,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR68": {
     "class_id": "ACT_HEAVY_AR68",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3531,7 +3531,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR7": {
     "class_id": "ACT_HEAVY_AR7",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・二",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3572,7 +3572,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR78": {
     "class_id": "ACT_HEAVY_AR78",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・五",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3613,7 +3613,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR8": {
     "class_id": "ACT_HEAVY_AR8",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・二",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3654,7 +3654,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_HEAVY_AR9": {
     "class_id": "ACT_HEAVY_AR9",
-    "display_name": "武技（重撃）",
+    "display_name": "大振り・二",
     "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
@@ -3695,7 +3695,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR12": {
     "class_id": "ACT_MIND_AR12",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3736,7 +3736,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR136": {
     "class_id": "ACT_MIND_AR136",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・六",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3777,7 +3777,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR15": {
     "class_id": "ACT_MIND_AR15",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3818,7 +3818,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR17": {
     "class_id": "ACT_MIND_AR17",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3859,7 +3859,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR18": {
     "class_id": "ACT_MIND_AR18",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3900,7 +3900,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR19": {
     "class_id": "ACT_MIND_AR19",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3941,7 +3941,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR20": {
     "class_id": "ACT_MIND_AR20",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・三",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -3982,7 +3982,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR204": {
     "class_id": "ACT_MIND_AR204",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・七",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4023,7 +4023,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR24": {
     "class_id": "ACT_MIND_AR24",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4064,7 +4064,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR27": {
     "class_id": "ACT_MIND_AR27",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4105,7 +4105,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR28": {
     "class_id": "ACT_MIND_AR28",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4146,7 +4146,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR3": {
     "class_id": "ACT_MIND_AR3",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・一",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4187,7 +4187,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR31": {
     "class_id": "ACT_MIND_AR31",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4228,7 +4228,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR34": {
     "class_id": "ACT_MIND_AR34",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4269,7 +4269,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR36": {
     "class_id": "ACT_MIND_AR36",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4310,7 +4310,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR38": {
     "class_id": "ACT_MIND_AR38",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4351,7 +4351,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR39": {
     "class_id": "ACT_MIND_AR39",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4392,7 +4392,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR4": {
     "class_id": "ACT_MIND_AR4",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・一",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4433,7 +4433,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR40": {
     "class_id": "ACT_MIND_AR40",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4474,7 +4474,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR44": {
     "class_id": "ACT_MIND_AR44",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・四",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4515,7 +4515,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR49": {
     "class_id": "ACT_MIND_AR49",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4556,7 +4556,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR53": {
     "class_id": "ACT_MIND_AR53",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4597,7 +4597,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR57": {
     "class_id": "ACT_MIND_AR57",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4638,7 +4638,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR6": {
     "class_id": "ACT_MIND_AR6",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・二",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4679,7 +4679,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR60": {
     "class_id": "ACT_MIND_AR60",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4720,7 +4720,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR63": {
     "class_id": "ACT_MIND_AR63",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4761,7 +4761,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR65": {
     "class_id": "ACT_MIND_AR65",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4802,7 +4802,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR67": {
     "class_id": "ACT_MIND_AR67",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4843,7 +4843,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR68": {
     "class_id": "ACT_MIND_AR68",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4884,7 +4884,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR78": {
     "class_id": "ACT_MIND_AR78",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・五",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4925,7 +4925,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR8": {
     "class_id": "ACT_MIND_AR8",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・二",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -4966,7 +4966,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MIND_AR9": {
     "class_id": "ACT_MIND_AR9",
-    "display_name": "心気（基本）",
+    "display_name": "息吹・二",
     "description": "HPを払って気を練る心気。VPを積み上げ、そのVPに応じてPPを引き上げる。思考の蓄えを要するが、発動の後は硬直なく思考へ戻る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 1000,
     "inheritable": true,
@@ -5007,7 +5007,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR12": {
     "class_id": "ACT_MUSOU_AR12",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5048,7 +5048,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR136": {
     "class_id": "ACT_MUSOU_AR136",
-    "display_name": "心気（無想）",
+    "display_name": "無想・六",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5089,7 +5089,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR15": {
     "class_id": "ACT_MUSOU_AR15",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5130,7 +5130,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR17": {
     "class_id": "ACT_MUSOU_AR17",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5171,7 +5171,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR18": {
     "class_id": "ACT_MUSOU_AR18",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5212,7 +5212,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR19": {
     "class_id": "ACT_MUSOU_AR19",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5253,7 +5253,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR20": {
     "class_id": "ACT_MUSOU_AR20",
-    "display_name": "心気（無想）",
+    "display_name": "無想・三",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5294,7 +5294,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR204": {
     "class_id": "ACT_MUSOU_AR204",
-    "display_name": "心気（無想）",
+    "display_name": "無想・七",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5335,7 +5335,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR24": {
     "class_id": "ACT_MUSOU_AR24",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5376,7 +5376,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR27": {
     "class_id": "ACT_MUSOU_AR27",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5417,7 +5417,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR28": {
     "class_id": "ACT_MUSOU_AR28",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5458,7 +5458,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR3": {
     "class_id": "ACT_MUSOU_AR3",
-    "display_name": "心気（無想）",
+    "display_name": "無想・一",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5499,7 +5499,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR31": {
     "class_id": "ACT_MUSOU_AR31",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5540,7 +5540,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR34": {
     "class_id": "ACT_MUSOU_AR34",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5581,7 +5581,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR36": {
     "class_id": "ACT_MUSOU_AR36",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5622,7 +5622,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR38": {
     "class_id": "ACT_MUSOU_AR38",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5663,7 +5663,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR39": {
     "class_id": "ACT_MUSOU_AR39",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5704,7 +5704,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR4": {
     "class_id": "ACT_MUSOU_AR4",
-    "display_name": "心気（無想）",
+    "display_name": "無想・一",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5745,7 +5745,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR40": {
     "class_id": "ACT_MUSOU_AR40",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5786,7 +5786,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR44": {
     "class_id": "ACT_MUSOU_AR44",
-    "display_name": "心気（無想）",
+    "display_name": "無想・四",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5827,7 +5827,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR49": {
     "class_id": "ACT_MUSOU_AR49",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5868,7 +5868,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR53": {
     "class_id": "ACT_MUSOU_AR53",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5909,7 +5909,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR57": {
     "class_id": "ACT_MUSOU_AR57",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5950,7 +5950,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR6": {
     "class_id": "ACT_MUSOU_AR6",
-    "display_name": "心気（無想）",
+    "display_name": "無想・二",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -5991,7 +5991,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR60": {
     "class_id": "ACT_MUSOU_AR60",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6032,7 +6032,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR63": {
     "class_id": "ACT_MUSOU_AR63",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6073,7 +6073,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR65": {
     "class_id": "ACT_MUSOU_AR65",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6114,7 +6114,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR67": {
     "class_id": "ACT_MUSOU_AR67",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6155,7 +6155,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR68": {
     "class_id": "ACT_MUSOU_AR68",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6196,7 +6196,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR78": {
     "class_id": "ACT_MUSOU_AR78",
-    "display_name": "心気（無想）",
+    "display_name": "無想・五",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6237,7 +6237,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR8": {
     "class_id": "ACT_MUSOU_AR8",
-    "display_name": "心気（無想）",
+    "display_name": "無想・二",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6278,7 +6278,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_MUSOU_AR9": {
     "class_id": "ACT_MUSOU_AR9",
-    "display_name": "心気（無想）",
+    "display_name": "無想・二",
     "description": "思考を待たずに練る心気。VPは増えないが、いまのVPに応じてPPを引き上げる。HPを払い、発動の後に長い硬直が残る。自らの減衰・灼け・封印を弱める。",
     "base_uses": 300,
     "inheritable": true,
@@ -6376,7 +6376,7 @@ export const ACTION_MASTERS = {
       "step_thought": 313,
       "step_startup": 1,
       "step_recovery": 0,
-      "decay_ap": 0,
+      "decay_ap": 100,
       "is_swap": false,
       "summon_id": null,
       "deploy_ap": 0,
@@ -6417,7 +6417,7 @@ export const ACTION_MASTERS = {
       "step_thought": 550,
       "step_startup": 1,
       "step_recovery": 0,
-      "decay_ap": 0,
+      "decay_ap": 100,
       "is_swap": false,
       "summon_id": null,
       "deploy_ap": 0,
@@ -6442,7 +6442,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR117": {
     "class_id": "ACT_RUSH_AR117",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・六",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6483,7 +6483,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR12": {
     "class_id": "ACT_RUSH_AR12",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6524,7 +6524,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR136": {
     "class_id": "ACT_RUSH_AR136",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・六",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6565,7 +6565,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR15": {
     "class_id": "ACT_RUSH_AR15",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6606,7 +6606,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR17": {
     "class_id": "ACT_RUSH_AR17",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6647,7 +6647,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR18": {
     "class_id": "ACT_RUSH_AR18",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6688,7 +6688,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR19": {
     "class_id": "ACT_RUSH_AR19",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6729,7 +6729,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR20": {
     "class_id": "ACT_RUSH_AR20",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・三",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6770,7 +6770,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR204": {
     "class_id": "ACT_RUSH_AR204",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・七",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6811,7 +6811,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR24": {
     "class_id": "ACT_RUSH_AR24",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6852,7 +6852,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR27": {
     "class_id": "ACT_RUSH_AR27",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6893,7 +6893,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR28": {
     "class_id": "ACT_RUSH_AR28",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6934,7 +6934,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR31": {
     "class_id": "ACT_RUSH_AR31",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -6975,7 +6975,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR34": {
     "class_id": "ACT_RUSH_AR34",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7016,7 +7016,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR36": {
     "class_id": "ACT_RUSH_AR36",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7057,7 +7057,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR38": {
     "class_id": "ACT_RUSH_AR38",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7098,7 +7098,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR39": {
     "class_id": "ACT_RUSH_AR39",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7139,7 +7139,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR4": {
     "class_id": "ACT_RUSH_AR4",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・一",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7180,7 +7180,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR40": {
     "class_id": "ACT_RUSH_AR40",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7221,7 +7221,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR44": {
     "class_id": "ACT_RUSH_AR44",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・四",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7262,7 +7262,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR49": {
     "class_id": "ACT_RUSH_AR49",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7303,7 +7303,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR4_DORN": {
     "class_id": "ACT_RUSH_AR4_DORN",
-    "display_name": "武技（急襲）",
+    "display_name": "号令突撃",
     "description": "APを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 1000,
     "inheritable": true,
@@ -7344,7 +7344,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR53": {
     "class_id": "ACT_RUSH_AR53",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7385,7 +7385,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR57": {
     "class_id": "ACT_RUSH_AR57",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7426,7 +7426,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR6": {
     "class_id": "ACT_RUSH_AR6",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・二",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7467,7 +7467,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR60": {
     "class_id": "ACT_RUSH_AR60",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7508,7 +7508,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR63": {
     "class_id": "ACT_RUSH_AR63",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7549,7 +7549,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR65": {
     "class_id": "ACT_RUSH_AR65",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7590,7 +7590,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR67": {
     "class_id": "ACT_RUSH_AR67",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7631,7 +7631,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR68": {
     "class_id": "ACT_RUSH_AR68",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7672,7 +7672,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR78": {
     "class_id": "ACT_RUSH_AR78",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・五",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7713,7 +7713,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR8": {
     "class_id": "ACT_RUSH_AR8",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・二",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7754,7 +7754,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_RUSH_AR9": {
     "class_id": "ACT_RUSH_AR9",
-    "display_name": "武技（急襲）",
+    "display_name": "踏み込み・二",
     "description": "PPとAPを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
     "base_uses": 300,
     "inheritable": true,
@@ -7795,7 +7795,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR106": {
     "class_id": "ACT_SLASH_AR106",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -7836,7 +7836,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR114": {
     "class_id": "ACT_SLASH_AR114",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -7877,7 +7877,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR117": {
     "class_id": "ACT_SLASH_AR117",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -7918,7 +7918,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR12": {
     "class_id": "ACT_SLASH_AR12",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -7959,7 +7959,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR120": {
     "class_id": "ACT_SLASH_AR120",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8000,7 +8000,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR126": {
     "class_id": "ACT_SLASH_AR126",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8041,7 +8041,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR130": {
     "class_id": "ACT_SLASH_AR130",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8082,7 +8082,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR134": {
     "class_id": "ACT_SLASH_AR134",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8123,7 +8123,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR136": {
     "class_id": "ACT_SLASH_AR136",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8164,7 +8164,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR15": {
     "class_id": "ACT_SLASH_AR15",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8205,7 +8205,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR156": {
     "class_id": "ACT_SLASH_AR156",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8246,7 +8246,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR16": {
     "class_id": "ACT_SLASH_AR16",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8287,7 +8287,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR17": {
     "class_id": "ACT_SLASH_AR17",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8328,7 +8328,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR18": {
     "class_id": "ACT_SLASH_AR18",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8369,7 +8369,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR19": {
     "class_id": "ACT_SLASH_AR19",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8410,7 +8410,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR20": {
     "class_id": "ACT_SLASH_AR20",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・三",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8451,7 +8451,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR204": {
     "class_id": "ACT_SLASH_AR204",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・七",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8492,7 +8492,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR24": {
     "class_id": "ACT_SLASH_AR24",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8533,7 +8533,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR27": {
     "class_id": "ACT_SLASH_AR27",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8574,7 +8574,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR272": {
     "class_id": "ACT_SLASH_AR272",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・七",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8615,7 +8615,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR28": {
     "class_id": "ACT_SLASH_AR28",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8656,7 +8656,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR3": {
     "class_id": "ACT_SLASH_AR3",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・一",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8697,7 +8697,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR30": {
     "class_id": "ACT_SLASH_AR30",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8738,7 +8738,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR31": {
     "class_id": "ACT_SLASH_AR31",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8779,7 +8779,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR34": {
     "class_id": "ACT_SLASH_AR34",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8820,7 +8820,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR36": {
     "class_id": "ACT_SLASH_AR36",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8861,7 +8861,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR38": {
     "class_id": "ACT_SLASH_AR38",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8902,7 +8902,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR39": {
     "class_id": "ACT_SLASH_AR39",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8943,7 +8943,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR4": {
     "class_id": "ACT_SLASH_AR4",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・一",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -8984,7 +8984,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR40": {
     "class_id": "ACT_SLASH_AR40",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9025,7 +9025,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR408": {
     "class_id": "ACT_SLASH_AR408",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・八",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9066,7 +9066,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR44": {
     "class_id": "ACT_SLASH_AR44",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・四",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9107,7 +9107,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR48": {
     "class_id": "ACT_SLASH_AR48",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9148,7 +9148,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR49": {
     "class_id": "ACT_SLASH_AR49",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9189,7 +9189,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR53": {
     "class_id": "ACT_SLASH_AR53",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9230,7 +9230,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR54": {
     "class_id": "ACT_SLASH_AR54",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9271,7 +9271,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR56": {
     "class_id": "ACT_SLASH_AR56",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9312,7 +9312,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR57": {
     "class_id": "ACT_SLASH_AR57",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9353,7 +9353,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR6": {
     "class_id": "ACT_SLASH_AR6",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・二",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9394,7 +9394,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR60": {
     "class_id": "ACT_SLASH_AR60",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9435,7 +9435,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR62": {
     "class_id": "ACT_SLASH_AR62",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9476,7 +9476,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR63": {
     "class_id": "ACT_SLASH_AR63",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9517,7 +9517,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR65": {
     "class_id": "ACT_SLASH_AR65",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9558,7 +9558,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR67": {
     "class_id": "ACT_SLASH_AR67",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9599,7 +9599,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR68": {
     "class_id": "ACT_SLASH_AR68",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9640,7 +9640,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR72": {
     "class_id": "ACT_SLASH_AR72",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9681,7 +9681,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR76": {
     "class_id": "ACT_SLASH_AR76",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9722,7 +9722,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR78": {
     "class_id": "ACT_SLASH_AR78",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9763,7 +9763,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR8": {
     "class_id": "ACT_SLASH_AR8",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・二",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9804,7 +9804,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR80": {
     "class_id": "ACT_SLASH_AR80",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9845,7 +9845,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR88": {
     "class_id": "ACT_SLASH_AR88",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・五",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9886,7 +9886,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR9": {
     "class_id": "ACT_SLASH_AR9",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・二",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -9927,7 +9927,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SLASH_AR98": {
     "class_id": "ACT_SLASH_AR98",
-    "display_name": "武技（基本）",
+    "display_name": "斬撃・六",
     "description": "PPを払い、隣り合う敵を打つ武技。命中すれば構えている相手を中断させ、相手の付与と写しを弱める。構えのあいだも防御を保つ。",
     "base_uses": 1000,
     "inheritable": true,
@@ -11207,47 +11207,6 @@ export const ACTION_MASTERS = {
       "dmg_vp": 0,
       "dmg_pp": 0,
       "dmg_ap": 16321,
-      "stun": true,
-      "give_seal": 0,
-      "give_slip": 0,
-      "give_debuff": {},
-      "strip_rate": 50,
-      "initial_copy_val": 0,
-      "interfere_pos": "NONE"
-    }
-  },
-  "ACT_SPEC_CLAW_AR32": {
-    "class_id": "ACT_SPEC_CLAW_AR32",
-    "display_name": "爪牙（特殊）",
-    "description": "仮身が爪と牙で、隣り合う敵を打つ。命中すれば相手のAPを大きく削り、構えていれば中断させる。",
-    "base_uses": 100,
-    "inheritable": true,
-    "is_root": false,
-    "manual_sys_flag": null,
-    "params": {
-      "def_efficiency": 200,
-      "target_scope": "SELF",
-      "cost_hp": 0,
-      "cost_vp": 0,
-      "cost_pp": 11,
-      "cost_ap": 0,
-      "step_thought": 18,
-      "step_startup": 6,
-      "step_recovery": 24,
-      "decay_ap": 50,
-      "is_swap": false,
-      "summon_id": null,
-      "deploy_ap": 0,
-      "gain_vp": 0,
-      "charge_pp": 0,
-      "purify_rate": 0,
-      "give_buff": {},
-      "range": 1,
-      "atk": 20,
-      "dmg_hp": 215,
-      "dmg_vp": 0,
-      "dmg_pp": 0,
-      "dmg_ap": 5227,
       "stun": true,
       "give_seal": 0,
       "give_slip": 0,
@@ -12680,7 +12639,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR12_TEODOR": {
     "class_id": "ACT_SUMMON_AR12_TEODOR",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR12_TEODOR]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12721,7 +12680,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR136_VEIN": {
     "class_id": "ACT_SUMMON_AR136_VEIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR136_VEIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12762,7 +12721,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR15_MAREN": {
     "class_id": "ACT_SUMMON_AR15_MAREN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR15_MAREN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12803,7 +12762,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR17_ROUD": {
     "class_id": "ACT_SUMMON_AR17_ROUD",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR17_ROUD]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12844,7 +12803,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR18_ASHAL": {
     "class_id": "ACT_SUMMON_AR18_ASHAL",
-    "display_name": "召喚（基本）",
+    "display_name": "小腕の芽吹き・三",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12885,7 +12844,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR19_ODERIK": {
     "class_id": "ACT_SUMMON_AR19_ODERIK",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR19_ODERIK]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12926,7 +12885,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR204_VEIN": {
     "class_id": "ACT_SUMMON_AR204_VEIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR204_VEIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -12967,7 +12926,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR20_HAUSEN": {
     "class_id": "ACT_SUMMON_AR20_HAUSEN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR20_HAUSEN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13008,7 +12967,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR20_ZEFAL": {
     "class_id": "ACT_SUMMON_AR20_ZEFAL",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR20_ZEFAL]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13049,7 +13008,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR24_OREIN": {
     "class_id": "ACT_SUMMON_AR24_OREIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR24_OREIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13090,7 +13049,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR28_SERG": {
     "class_id": "ACT_SUMMON_AR28_SERG",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR28_SERG]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13131,7 +13090,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR31_RIIN": {
     "class_id": "ACT_SUMMON_AR31_RIIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR31_RIIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13172,7 +13131,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR34_GRAVE": {
     "class_id": "ACT_SUMMON_AR34_GRAVE",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR34_GRAVE]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13213,7 +13172,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR36_VOD_RIA": {
     "class_id": "ACT_SUMMON_AR36_VOD_RIA",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR36_VOD_RIA]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13254,7 +13213,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR38_ZOL_NA": {
     "class_id": "ACT_SUMMON_AR38_ZOL_NA",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR38_ZOL_NA]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13295,7 +13254,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR39_ERNA_007": {
     "class_id": "ACT_SUMMON_AR39_ERNA_007",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR39_ERNA_007]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13336,7 +13295,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR39_ZOL_VOD": {
     "class_id": "ACT_SUMMON_AR39_ZOL_VOD",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR39_ZOL_VOD]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13377,7 +13336,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR40_ZEFAL": {
     "class_id": "ACT_SUMMON_AR40_ZEFAL",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR40_ZEFAL]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13418,7 +13377,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR44_ERNA_019": {
     "class_id": "ACT_SUMMON_AR44_ERNA_019",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR44_ERNA_019]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13459,7 +13418,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR49_ERNA_044": {
     "class_id": "ACT_SUMMON_AR49_ERNA_044",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR49_ERNA_044]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13500,7 +13459,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR4_VOLG": {
     "class_id": "ACT_SUMMON_AR4_VOLG",
-    "display_name": "召喚（基本）",
+    "display_name": "死骸縫い",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13541,7 +13500,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR53_ERNA_080": {
     "class_id": "ACT_SUMMON_AR53_ERNA_080",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR53_ERNA_080]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13582,7 +13541,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR57_ERNA_130": {
     "class_id": "ACT_SUMMON_AR57_ERNA_130",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR57_ERNA_130]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13623,7 +13582,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR60_ERNA_200": {
     "class_id": "ACT_SUMMON_AR60_ERNA_200",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR60_ERNA_200]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13664,7 +13623,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR63_ERNA_299": {
     "class_id": "ACT_SUMMON_AR63_ERNA_299",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR63_ERNA_299]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13705,7 +13664,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR65_ERNA_300": {
     "class_id": "ACT_SUMMON_AR65_ERNA_300",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR65_ERNA_300]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13746,7 +13705,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR67_MIRROR_SEIN": {
     "class_id": "ACT_SUMMON_AR67_MIRROR_SEIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR67_MIRROR_SEIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13787,7 +13746,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR68_VEIN": {
     "class_id": "ACT_SUMMON_AR68_VEIN",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR68_VEIN]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13828,7 +13787,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR6_ISH": {
     "class_id": "ACT_SUMMON_AR6_ISH",
-    "display_name": "召喚（基本）",
+    "display_name": "影の呼び声",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13869,7 +13828,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR78_ZOL_VOD": {
     "class_id": "ACT_SUMMON_AR78_ZOL_VOD",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR78_ZOL_VOD]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13910,7 +13869,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR8_CALVA": {
     "class_id": "ACT_SUMMON_AR8_CALVA",
-    "display_name": "召喚（基本）",
+    "display_name": "使い魔の召し出し",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13951,7 +13910,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR9_ASHAL": {
     "class_id": "ACT_SUMMON_AR9_ASHAL",
-    "display_name": "召喚（基本）",
+    "display_name": "小腕の芽吹き・二",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,
@@ -13992,7 +13951,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SUMMON_AR9_TARGA": {
     "class_id": "ACT_SUMMON_AR9_TARGA",
-    "display_name": "召喚（基本）",
+    "display_name": "[ACT_SUMMON_AR9_TARGA]",
     "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
     "base_uses": 300,
     "inheritable": true,

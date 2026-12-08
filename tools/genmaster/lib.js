@@ -568,7 +568,7 @@ export function tierOf(arTenths) {
 export function tieredName(name, arTenths) {
   const tier = tierOf(arTenths);
   if (tier >= KANJI_DIGITS.length) {
-    throw new Error(`段が九を超える：${name} AR${arTenths / 10}`);
+    throw new Error(`段が九を超える：${name} ${formatArSuffix(arTenths)}`);
   }
   return `${name}・${KANJI_DIGITS[tier]}`;
 }
