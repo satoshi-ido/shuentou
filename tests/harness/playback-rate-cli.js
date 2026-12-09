@@ -10,6 +10,7 @@
 // （動きのない局面だけを測らないため）。決着したら同じバトルをやり直し、測定時間に達するまで続ける。
 // 時間停止中・決着の後・戦闘中の脚本と解説の表示中の時間は測定から除く。乱数と実時刻は本 CLI（測定）にのみ用い、ゲームの決定に関与しない。
 
+/* global setInterval, clearInterval, fetch, WebSocket */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';

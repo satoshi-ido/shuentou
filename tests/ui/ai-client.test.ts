@@ -1,19 +1,19 @@
 // [I-ENV-WORKER] ワーカー連携（要求ID・応答の照合・要求の無効化）と、応答待ちからの進行再開。
 
 import { describe, expect, it } from 'vitest';
-import type { AiDecisionRequest, AiDecisionResponse } from '../../src/engine/ai-request.js';
+import type { AiDecisionRequest, AiDecisionResponse, AiWorkerMessage } from '../../src/engine/ai-request.js';
 import { instruct, resumeBattle, startBattle } from '../../src/engine/game/battle.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
 import { undo } from '../../src/engine/game/rewind.js';
 import { AiDecisionClient, type AiWorkerPort } from '../../src/ui/ai-client.js';
-import { handleRequest } from '../../src/worker/ai-worker.js';
+import { handleRequest, Speculation } from '../../src/worker/ai-worker.js';
 import { createContext } from '../engine/game-fixtures.js';
 import { findUnit } from '../ai/fixtures.js';
 
 // 応答を手動で流す代替ポート。postMessage された要求を保持し、deliver で1件ずつ応答する。
 class FakePort implements AiWorkerPort {
-  onmessage: ((event: { data: AiDecisionResponse }) => void) | null = null;
+  onmessage: ((event: { data: AiWorkerMessage }) => void) | null = null;
   readonly requests: AiDecisionRequest[] = [];
 
   postMessage(message: AiDecisionRequest): void {
@@ -92,5 +92,73 @@ describe('[I-ENV-WORKER] 探索ワーカーとの往復', () => {
     client.invalidate();
     expect(session.pending_step ?? null).toBeNull();
     expect(resumeBattle(session, ctx)).not.toBe('WIN');
+  });
+});
+
+// [I-ENV-WORKER]「先読み」要求に応答した後、ワーカーが先に探索した結果をメインスレッドが用いる。
+// 先読みは探索の結果を変えないため、先読みの有無で進行が一致する。
+class SpeculatingPort implements AiWorkerPort {
+  onmessage: ((event: { data: AiWorkerMessage }) => void) | null = null;
+  readonly requests: AiDecisionRequest[] = [];
+  speculated = 0;
+  sent = 0;
+
+  postMessage(message: AiDecisionRequest): void {
+    this.sent += 1;
+    this.requests.push(message);
+  }
+
+  // 要求に応答し、続けて先読みを時間停止・決着まで（または limit 件まで）進めて結果を流す。
+  deliverAll(limit = Number.MAX_SAFE_INTEGER): void {
+    const pending = this.requests.splice(0, this.requests.length);
+    for (const request of pending) {
+      const response = handleRequest(request);
+      this.onmessage?.({ data: response });
+      if (request.pending !== undefined) {
+        const speculation = new Speculation(request, response.decision, (message) => {
+          if (message.kind === 'SPEC') {
+            this.speculated += 1;
+          }
+          this.onmessage?.({ data: message });
+        });
+        for (let i = 0; i < limit && speculation.advance(); i += 1) {
+          // 1決定点ずつ進める
+        }
+      }
+    }
+  }
+}
+
+function playToPause(speculate: boolean, limit?: number) {
+  const port = new SpeculatingPort();
+  const base = createContext({ saves: [] });
+  let session: ReturnType<typeof newGameSession> | null = null;
+  const client = new AiDecisionClient(port, 'SCENE_1_01', () => undefined, speculate ? () => session?.pending_step : undefined);
+  const ctx: GameContext = { ...base, foeDecision: client.decisionFor };
+  session = newGameSession(ctx);
+  let result = startBattle(session, ctx);
+  for (let i = 0; i < 400 && result === 'AWAIT_FOE'; i += 1) {
+    port.deliverAll(limit);
+    result = resumeBattle(session, ctx);
+  }
+  return { result, state: session.data.run.battle_state!, requests: port.requests, port };
+}
+
+describe('[I-ENV-WORKER] 先読み', () => {
+  it('先読みの有無で、時間停止までの進行と盤面が一致し、要求の数が減る', () => {
+    const plain = playToPause(false);
+    const ahead = playToPause(true);
+    expect(ahead.result).toBe(plain.result);
+    expect(ahead.state.step).toBe(plain.state.step);
+    expect(JSON.stringify(ahead.state)).toBe(JSON.stringify(plain.state));
+    expect(ahead.port.speculated).toBeGreaterThan(0);
+    expect(ahead.port.sent).toBeLessThan(plain.port.sent);
+  });
+
+  it('先読みが途中で止まっても（探索中の決定点を含め）、要求し直して同じ進行になる', () => {
+    const plain = playToPause(false);
+    const partial = playToPause(true, 2);
+    expect(partial.result).toBe(plain.result);
+    expect(JSON.stringify(partial.state)).toBe(JSON.stringify(plain.state));
   });
 });

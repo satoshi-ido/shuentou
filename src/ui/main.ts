@@ -780,11 +780,16 @@ function openConfirm(
 function attachClient(sceneId: string): void {
   resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で先頭へ戻す
   client?.dispose();
-  client = new AiDecisionClient(createAiWorkerPort(), sceneId, () => {
-    // 応答後の再開も再生速度に従う（停止中は1ステップのみ進めて静止させる）。
-    stepForward(stepsPerFrame(loop.speed));
-    render();
-  });
+  client = new AiDecisionClient(
+    createAiWorkerPort(),
+    sceneId,
+    () => {
+      // 応答後の再開も再生速度に従う（停止中は1ステップのみ進めて静止させる）。
+      stepForward(stepsPerFrame(loop.speed));
+      render();
+    },
+    () => session?.pending_step, // [I-ENV-WORKER]「先読み」要求の時点の中断状態を添える
+  );
 }
 
 function startScene(): void {
