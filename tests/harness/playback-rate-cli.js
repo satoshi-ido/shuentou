@@ -86,7 +86,10 @@ const HELPERS = `
     window.__prWrapped = true;
     window.__prRequests = 0;
     const post = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (...args) { window.__prRequests += 1; return post.apply(this, args); };
+    Worker.prototype.postMessage = function (...args) {
+      window.__prRequests += 1;
+      return post.apply(this, args);
+    };
   }
   window.__pr = window.__pr ?? {
     press(el) { el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 })); },
@@ -145,7 +148,9 @@ const MEASURE = `(() => {
       return;
     }
     const pause = pr.button('❙❙');
-    const paused = pause === null || pause.classList.contains('on');
+    // 決着の後は再生速度の点灯が変わらないため、決着の提示（[M-PIPE-P5-DISCARD]）で判定する。
+    const decided = document.querySelector('.why-result') !== null;
+    const paused = pause === null || pause.classList.contains('on') || decided;
     if (!paused) { m.flowMs += now - last; m.frames += 1; }
     last = now;
     const step = readStep();
@@ -156,7 +161,8 @@ const MEASURE = `(() => {
     const retry = pr.button('やり直す');
     const cards = sinceAction >= 20 ? document.querySelectorAll('.action-card:not(.inert):not(.in-use)') : [];
     if (retry !== null) {
-      pr.press(retry); // 「再走：戦闘」の確認
+      pr.press(retry); // 「再走：戦闘」の確認。確認の画面のボタンは click で応じる
+      retry.click();
       m.restarts += 1;
       stalled = 0;
     } else if (stalled >= 120) {
@@ -189,26 +195,6 @@ async function measureScene(label) {
     const { send, evaluate } = client(ws);
     await enterBattle(evaluate, label);
     await evaluate(MEASURE);
-    if (process.env.PR_PROFILE) {
-      // 調査用：メインスレッドの CPU プロファイルを5秒とり、自己時間の上位を出す。
-      await sleep(5000);
-      await send('Profiler.enable');
-      await send('Profiler.start');
-      await sleep(5000);
-      const { profile } = (await send('Profiler.stop')).result;
-      const nodes = {};
-      for (const node of profile.nodes) nodes[node.id] = node.callFrame;
-      const self = {};
-      profile.samples.forEach((id, index) => {
-        const frame = nodes[id];
-        const key = `${frame.functionName || '(anon)'} ${frame.url.split('/').pop()}:${frame.columnNumber}`;
-        self[key] = (self[key] ?? 0) + (profile.timeDeltas[index] ?? 0);
-      });
-      const total = Object.values(self).reduce((sum, value) => sum + value, 0);
-      for (const [key, value] of Object.entries(self).sort((x, y) => y[1] - x[1]).slice(0, 15)) {
-        console.error(`${((100 * value) / total).toFixed(1)}% ${key}`);
-      }
-    }
     // 流れた時間が測定時間に達するまで待つ（勝利でバトルを離れた場合は、その時点までの値を採る）。
     const deadline = Date.now() + seconds * 1000 * 4;
     let result = null;
