@@ -5,6 +5,11 @@
 import type { SystemIcon } from '../assets/placeholder.js';
 import { figureBodyOf, figureNode, figureReachOf } from './art.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
+import { live, reuseOrBuild } from './morph.js';
+
+// 前のフレームで描いたカードの姿（dom/morph.ts の reuseOrBuild の key）。
+let cardKeys: Record<string, string> = {};
+let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import type { PlaybackSpeed } from '../config.js';
 import { formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
@@ -596,12 +601,17 @@ function renderColumn(
   const list = element('div', 'blist');
   const pos = String(column.posIdx);
   list.dataset.pos = pos;
-  list.addEventListener('scroll', () => listScroll.set(pos, list.scrollTop), { passive: true });
+  list.addEventListener('scroll', (event) => listScroll.set(pos, (event.currentTarget as HTMLElement).scrollTop), { passive: true }); // 差分の書き換えで残った要素から読む
   if (column.cards.length === 0) {
     list.append(element('div', 'blist-empty', plate === null ? '' : '（アクションなし）'));
   }
   for (const card of column.cards) {
-    list.append(renderCard(card, card.instanceId === selectedInstanceId, pauseFocus, handlers));
+    const selected = card.instanceId === selectedInstanceId;
+    const focused = pauseFocus.includes(card.instanceId);
+    // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
+    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${JSON.stringify(card)}`;
+    list.append(reuseOrBuild(key, cardKeys[card.instanceId], () => renderCard(card, selected, pauseFocus, handlers)));
+    nextCardKeys[card.instanceId] = key;
   }
   box.append(list);
   return { root: box, dock, stamps, plate: plate === null ? null : plateNode };
@@ -922,6 +932,8 @@ export function resetActionListScroll(): void {
 
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
   const { view } = screen;
+  cardKeys = nextCardKeys;
+  nextCardKeys = {};
   stage.replaceChildren();
   const root = element('div', 'battle');
 
@@ -951,7 +963,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       if (box === undefined || box === null) {
         continue;
       }
-      box.replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map(stampNode));
+      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map(stampNode));
     }
   };
 
@@ -964,7 +976,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const next = renderPlate(plate, deltas.find((delta) => delta.unitId === plate.unitId) ?? null);
-      current.replaceWith(next);
+      live(current).replaceWith(next);
       plateNodes[column.posIdx] = next;
     }
   };
@@ -978,31 +990,31 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const previewing = selectedCard !== undefined && plate !== null && plate.running === null && selectedCard.unitId === plate.unitId;
-      dock.replaceChildren(
+      live(dock).replaceChildren(
         previewing && plate !== null ? dockPreviewContent(plate, selectedCard, view.preview) : dockContent(plate, pausedInstanceId),
       );
     }
     paintStamps(selectedCard === undefined || selectedFocus === null ? null : { unitId: selectedCard.unitId, stamps: selectedFocus.stamps });
     paintPlates(view.previewDeltas);
-    timelineHost.replaceChildren(renderTimeline(view.timeline, view.columns));
+    live(timelineHost).replaceChildren(renderTimeline(view.timeline, view.columns));
   };
 
   // 注目を解いたときの姿：選択中のアクションがあればその見込み、なければ実行中カードそのもの。
   const restore = (): void => {
-    inspector.name.textContent = selectedCard === undefined ? '' : selectedCard.name;
-    inspector.desc.textContent = selectedCard === undefined ? '' : descriptionText(selectedCard);
-    fillPreview(inspector.prev, view.preview, view.previewFireStep, view.step, nameOf);
+    live(inspector.name).textContent = selectedCard === undefined ? '' : selectedCard.name;
+    live(inspector.desc).textContent = selectedCard === undefined ? '' : descriptionText(selectedCard);
+    fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf);
     restoreBoard();
   };
 
   const focusOn = (column: BoardColumnView, card: ActionCardView): void => {
     const focus = screen.focusFor(card.instanceId);
-    inspector.name.textContent = card.name;
-    inspector.desc.textContent = descriptionText(card);
+    live(inspector.name).textContent = card.name;
+    live(inspector.desc).textContent = descriptionText(card);
     if (focus.preview === null) {
       // 見込みを提示しない注目（敵軍の手札・実行できない自軍アクション）。
       // 判定欄にはアクションの詳細を、自軍に限り実行できない理由を添えて示す（[M-UI-HUD]［判定語彙］）。
-      fillGroups(inspector.prev, [
+      fillGroups(live(inspector.prev), [
         detailGroup(card),
         ...(focus.lock === null
           ? []
@@ -1011,7 +1023,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       restoreBoard(); // 盤面の提示（実行中の着弾予測など）は素のまま保つ
       return;
     }
-    fillPreview(inspector.prev, focus.preview, focus.fireStep, view.step, nameOf);
+    fillPreview(live(inspector.prev), focus.preview, focus.fireStep, view.step, nameOf);
     for (const other of view.columns) {
       const dock = docks[other.posIdx];
       const plate = other.plate;
@@ -1019,12 +1031,12 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const target = other.posIdx === column.posIdx && plate !== null && plate.running === null;
-      dock.replaceChildren(target && plate !== null ? dockPreviewContent(plate, card, focus.preview) : dockContent(plate, pausedInstanceId));
+      live(dock).replaceChildren(target && plate !== null ? dockPreviewContent(plate, card, focus.preview) : dockContent(plate, pausedInstanceId));
     }
     paintStamps({ unitId: card.unitId, stamps: focus.stamps });
     paintPlates(focus.deltas);
     // [M-UI-TIMELINE]「注目中のアクションの仮定展開」素の展開との差分を際立たせて描く。
-    timelineHost.replaceChildren(
+    live(timelineHost).replaceChildren(
       focus.timeline === null
         ? renderTimeline(view.timeline, view.columns)
         : renderTimeline(focus.timeline, view.columns, view.timeline),
@@ -1117,7 +1129,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const selectionChanged = lastScrolledSelection !== screen.selectedInstanceId;
   lastScrolledSelection = screen.selectedInstanceId;
   queueMicrotask(() => {
-    for (const list of board.querySelectorAll<HTMLElement>('.blist[data-pos]')) {
+    for (const list of live(board).querySelectorAll<HTMLElement>('.blist[data-pos]')) {
       const top = listScroll.get(list.dataset.pos ?? '');
       if (top !== undefined) {
         list.scrollTop = top;
@@ -1125,7 +1137,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     }
     // [M-UI-SCROLL] フォーカス時の中央自動スクロール補正。
     if (screen.selectedInstanceId !== null && selectionChanged) {
-      const selected = board.querySelector(`[data-instance-id="${screen.selectedInstanceId}"]`);
+      const selected = live(board).querySelector(`[data-instance-id="${screen.selectedInstanceId}"]`);
       selected?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   });

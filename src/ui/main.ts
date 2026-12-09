@@ -53,6 +53,7 @@ import { preloadFigures, setFigureLookup } from './dom/art.js';
 import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-select.js';
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
+import { captureListeners, materialize, morph } from './dom/morph.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
@@ -1216,6 +1217,8 @@ const battleHandlers: BattleScreenHandlers = {
   onOpenDictionary: () => screenHandlers.onOpenDictionary(),
 };
 
+const BATTLE_HOST = 'screen-host';
+
 function renderBattle(): HTMLElement | null {
   const state = requireSession().data.run.battle_state;
   if (state === null) {
@@ -1234,7 +1237,7 @@ function renderBattle(): HTMLElement | null {
         });
   const { meta, pending } = requireSession().data;
   const host = document.createElement('div');
-  host.className = 'screen-host'; // 論理解像度の高さを画面まで伝える器（[M-UI-VIEWPORT]）
+  host.className = BATTLE_HOST; // 論理解像度の高さを画面まで伝える器（[M-UI-VIEWPORT]）
   renderBattleScreen(
     host,
     {
@@ -1445,17 +1448,26 @@ function render(): void {
   syncBgmSilence();
   presentIntro(); // [S-SCRIPT-TRIGGER] SCENE_INTRO。初出の解説は開幕の脚本を終えてから提示する。
   presentFirstSight(); // [M-DATA-HELPMASTER] 初出の自動提示はバトル開始前演出の提示に先んじる。
-  screenRoot.replaceChildren();
-  const screenNode = renderScreen();
+  const screenNode = captureListeners(renderScreen);
   const backgroundUrl = screenBackgroundUrl();
   if (backgroundUrl !== null) {
     screenNode.style.setProperty('--screen-image', cssUrl(backgroundUrl));
   }
-  screenRoot.append(screenNode);
-  const overlayNode = renderOverlay();
-  if (overlayNode !== null) {
-    screenRoot.append(overlayNode); // 画面を遷移させず重ねて提示する。同時に開くのは1件に限る。
+  const overlayNode = renderOverlay(); // 画面を遷移させず重ねて提示する。同時に開くのは1件に限る。
+  // バトル画面は毎フレーム組み直すため、表示中の画面との差分だけを書き換える（dom/morph.ts）。
+  // 他の画面と重畳する要素は組み直した要素で置き換える。
+  const current = screenRoot.firstElementChild;
+  if (current !== null && current.className === BATTLE_HOST && screenNode.className === BATTLE_HOST) {
+    morph(current, screenNode);
+    while (current.nextSibling !== null) {
+      current.nextSibling.remove();
+    }
+    if (overlayNode !== null) {
+      screenRoot.append(overlayNode);
+    }
+    return;
   }
+  screenRoot.replaceChildren(materialize(screenNode), ...(overlayNode === null ? [] : [overlayNode]));
 }
 
 // [M-UI-PLAYBACK] 歩進は描画フレーム同期。時間停止中・応答待ちの間はステップを進めない。
