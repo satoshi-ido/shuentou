@@ -23,6 +23,16 @@ function isActiveInstance(unit: Unit, instance: ActionInstance): boolean {
   return (unit.state === 'STARTUP' || unit.state === 'RECOVERY') && unit.last_act?.instance_id === instance.instance_id;
 }
 
+// #1・#3 の消滅の対象となるアクションを持つか。
+export function hasDiscardableAction(unit: Unit): boolean {
+  for (const instance of unit.acts) {
+    if (shouldDiscard(instance) && !isActiveInstance(unit, instance)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly string[]): void {
   // #2 硬直満了帰結。
   for (const unit of recoveryCompleteIds.length === 0 ? [] : state.units) {
@@ -43,14 +53,7 @@ export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly s
     if (unit === null) {
       continue;
     }
-    let any = false;
-    for (const instance of unit.acts) {
-      if (shouldDiscard(instance) && !isActiveInstance(unit, instance)) {
-        any = true;
-        break;
-      }
-    }
-    if (any) {
+    if (hasDiscardableAction(unit)) {
       unit.acts = unit.acts.filter((instance) => !(shouldDiscard(instance) && !isActiveInstance(unit, instance)));
     }
   }

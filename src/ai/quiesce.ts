@@ -7,12 +7,13 @@
 import { hasExecutableAction } from '../engine/decision.js';
 import { decayAp } from '../engine/calc.js';
 import { currentDefense } from '../engine/defense.js';
-import { effectiveDecayApRateCenti, effectiveStepStartup } from '../engine/effective.js';
+import { effectiveDecayApRateCenti, effectiveStepStartup, effectiveStepThought } from '../engine/effective.js';
 import { runPreDecision, type StepDeps } from '../engine/pipeline/step.js';
 import { runStepEnd } from '../engine/pipeline/stepend.js';
 import type { BattleOutcome } from '../engine/pipeline/p5-discard.js';
 import type { ActionInstance, BattleState, Side, Unit } from '../engine/types.js';
 import { cloneUnit } from './clone.js';
+import { advanceIdle } from './step-driver.js';
 
 // [A-SEARCH-QUIESCE]「トレースの記録内容」。APTrace（現在AP・実効防御力）と PosTrace（現在位置）
 // を同一ステップ添字で対応づけて1構造にまとめる（[A-EVAL-TTK] は両者を組で参照するため）。
@@ -162,6 +163,49 @@ function thinkingElapsed(state: BattleState, side: Side): number {
   return master !== undefined && master.state === 'THOUGHT' ? master.elapsed_thought : -1;
 }
 
+// 直前のステップを処理した後の局面から、何も起こらないと確定しているステップの数。何も起こらないステップとは、
+// 《処理1》〜《処理7》でステートが変わらず（発動・硬直満了・破棄・自動前進・消滅がない）、ステップ境界の
+// 一斉加算だけが働き、かつ延長の記録（決定点・経過思考の喪失・トレースの値）も変わらないステップをいう。
+// 消滅の判定は直前のステップの《処理7》で済んでおり、何も起こらないステップでは対象が新たに生じない。
+// 延長の結果を変えずに、これらのステップをまとめて進めるために用いる（探索の葉の大半を占める）。
+function idleStepCount(state: BattleState): number {
+  if (state.step === 0) {
+    return 0;
+  }
+  const units = state.units;
+  if ((units[0] !== null && units[1] === null) || (units[3] !== null && units[2] === null)) {
+    return 0; // 《処理6》自動前進が起こる
+  }
+  let count = Number.MAX_SAFE_INTEGER;
+  for (const unit of units) {
+    if (unit === null) {
+      continue;
+    }
+    if (unit.state === 'PENDING_DISCARD') {
+      return 0;
+    }
+    if (unit.state === 'STARTUP') {
+      // 《処理1》は加算前の経過発生を見る。経過発生が必要発生に達するステップで発動する。
+      count = Math.min(count, residualOccurrenceSteps(unit));
+    } else if (unit.state === 'RECOVERY') {
+      // 《処理3》は加算前の経過硬直を見る。
+      count = Math.min(count, unit.applied_recovery - unit.elapsed_recovery);
+    } else {
+      // 決定点の記録は加算後の経過思考を見る。必要思考に達する直前のステップまでは実行可否が変わらない。
+      for (const action of unit.acts) {
+        const gap = effectiveStepThought(unit, action) - unit.elapsed_thought;
+        if (gap > 0) {
+          count = Math.min(count, gap - 1);
+        }
+      }
+    }
+    if (count <= 0) {
+      return 0;
+    }
+  }
+  return count;
+}
+
 // state を破壊的に静止局面まで進める（呼び出し側がクローンを渡す前提）。t=0（延長前の現局面）を
 // 先頭フレームとして含む。
 export function runQuiescence(state: BattleState, deps: StepDeps): QuiesceResult {
@@ -175,6 +219,18 @@ export function runQuiescence(state: BattleState, deps: StepDeps): QuiesceResult
   for (let i = 0; i < qMaxSteps; i += 1) {
     if (isQuiescentState(state)) {
       break;
+    }
+    // 何も起こらないステップは、トレースに同じ値のフレームを積んでまとめて進める（延長の結果は1ステップずつ
+    // 進めた場合と同じ）。最初のステップは消滅の判定を済ませるため1ステップずつ進める。
+    const idle = i === 0 ? 0 : Math.min(idleStepCount(state), qMaxSteps - i);
+    if (idle > 0) {
+      advanceIdle(state, idle);
+      const frame = snapshotFrame(state);
+      for (let j = 0; j < idle; j += 1) {
+        trace.push(frame);
+      }
+      i += idle - 1;
+      continue;
     }
     const before = SIDES.map((side) => thinkingElapsed(state, side));
     const outcome = runPreDecision(state, deps);

@@ -23,7 +23,7 @@ import { evaluateLeafPosition, mateScore, quiescenceMateScore } from './evaluate
 import { markDecisionPoints } from './quiesce.js';
 import { generateMoves, moveBonusOf, opposingMaster, reswapPenaltyOf, type AiMove } from './movegen.js';
 import type { EffectiveProfile } from './profile.js';
-import { firstPendingUnit, isStalled, runPreP8, runStepEnd } from './step-driver.js';
+import { advanceIdle, firstPendingUnit, idleAdvanceCount, isStalled, runPreP8, runStepEnd } from './step-driver.js';
 
 export class NodeBudgetExceeded extends Error {}
 
@@ -143,6 +143,21 @@ function fireWaits(state: BattleState, waits: WaitCommitments, deps: StepDeps): 
   return { outcome: 'NONE', waits: remaining };
 }
 
+// 約定の判定（発射・解消）が変わらないまま進められるステップの数を count に制限する。発射の可否は実行可否
+// （idleAdvanceCount が扱う）と、進行で変わらない相手マスターの防御力・距離で決まる。解消は記録からの経過で決まる。
+function idleSearchSteps(state: BattleState, waits: WaitCommitments): number {
+  let count = idleAdvanceCount(state);
+  for (const unitId in waits) {
+    if (count <= 0) {
+      return 0;
+    }
+    if (Object.hasOwn(waits, unitId)) {
+      count = Math.min(count, TTK_MAX - (state.step - waits[unitId]!.since) - 1);
+    }
+  }
+  return Math.max(count, 0);
+}
+
 // ［葉での扱い］延長の上限：残っている約定のうち、待機するアクションの必要思考の残り + 1 の最大値
 // （TTK_MAX を超えない）。必要思考が満ちても発射されない約定は、発射の条件が崩れたものとして上限で解消する。
 export function leafExtensionLimit(state: BattleState, waits: WaitCommitments): number {
@@ -207,6 +222,13 @@ function evaluateLeaf(
     // 上限に達したら、発射されなかった約定を解消して評価する。
     if (Object.keys(pending).length === 0 || steps >= limit) {
       break;
+    }
+    // 発射も決定点も変わらないステップは、まとめて進める（1ステップずつ進めた場合と同じ結果になる）。
+    const idle = Math.min(idleSearchSteps(state, pending), limit - steps);
+    if (idle > 0) {
+      advanceIdle(state, idle);
+      steps += idle - 1;
+      continue;
     }
     runStepEnd(state);
     const outcome = runPreP8(state, ctx.deps);
@@ -281,6 +303,14 @@ function searchStep(
     }
     if (isStalled(state)) {
       return ctx.replyProbe === true ? REPLY_SKIPPED : evaluateLeaf(state, waits, ctx, ply);
+    }
+    // 決定点の現れないステップは、まとめて進める（1ステップずつ進めた場合と同じ結果になる）。パスしたユニットは
+    // 次のステップで再び問われるため、パスを除いても決定点がない場合に限る。
+    const idle = idleSearchSteps(state, waits);
+    if (idle > 0 && (passed.length === 0 || firstPendingUnit(state, Object.keys(waits), ctx.prof.deferredDecision) === undefined)) {
+      passed = [];
+      advanceIdle(state, idle);
+      continue;
     }
     passed = [];
     runStepEnd(state);
