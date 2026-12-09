@@ -616,7 +616,7 @@ button:focus-visible {
 .pose {
   --glow-rgb: 255, 176, 96;
   transform: translateX(var(--pose-x, 0px));
-  filter: brightness(var(--pose-bright, 1))
+  filter: brightness(var(--pose-bright, 1)) saturate(var(--pose-sat, 1))
     drop-shadow(0 0 calc(var(--pose-glow, 0) * 10px) rgba(var(--glow-rgb), calc(var(--pose-glow, 0) * 0.9)));
 }
 .bcol-foe .pose { --glow-rgb: 196, 160, 255; }

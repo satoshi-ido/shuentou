@@ -39,6 +39,10 @@ export const HEAVY_DIP = 4; // 「沈み」発動で上の側を沈める画素�
 export const HEAVY_STEP = 24; // 「一歩」踏み出す画素数（背丈のおよそ4分の1）
 export const HEAVY_STAY_MS = 200; // 「一歩」振り抜きの画を示した後、元の位置へ戻り始めるまで
 export const HEAVY_BACK_MS = 200; // 「一歩」元の位置へ戻る長さ
+// 「急襲の示し方」（いずれも暫定値）
+export const RUSH_STEP = HEAVY_STEP; // 一歩の長さ（「大振りの重さ」の一歩と同じ）
+export const RUSH_MS = 100; // 発動で一歩を踏み出す長さ
+export const RUSH_BACK_MS = 200; // 戻りのコマを持たない画で、硬直の明けた時点から元の位置へ戻る長さ
 export const DUST_GAP = 8; // 「土煙」立ち絵の向きの側の端から土煙を出す位置までの画素数
 export const DUST_MS = 400; // 「土煙」薄れて消える長さ
 export const HIT_STOP_MS = 80; // 「止めと揺れ」盤面の描画を止める長さ
@@ -97,6 +101,18 @@ export function isHeavy(flags: SysFlags, params: Pick<ActionParams, 'step_though
   return hasFlag(flags, 'FLAG_MARTIAL') && params.step_thought === 0 && params.def_efficiency === 0;
 }
 
+// [M-UI-HUD]【立ち絵の動き】「急襲の示し方」FLAG_MARTIAL を含み、大振りでなく、必要思考ステップ数の基礎値が0のアクション。
+export function isRush(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'>): boolean {
+  return hasFlag(flags, 'FLAG_MARTIAL') && !isHeavy(flags, params) && params.step_thought === 0;
+}
+
+// [M-UI-HUD]【立ち絵の動き】「無想の示し方」FLAG_MIND を含み、FLAG_MARTIAL を含まず、必要思考ステップ数とVP加算量の
+// 基礎値がいずれも0のアクション。発生中から硬直の終わりまで彩度を MUSO_SATURATION 倍に落とし、発生中の輪郭の光を付けない。
+export const MUSO_SATURATION = 0.3; // 暫定値
+export function isMuso(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'gain_vp'>): boolean {
+  return hasFlag(flags, 'FLAG_MIND') && !hasFlag(flags, 'FLAG_MARTIAL') && params.step_thought === 0 && params.gain_vp === 0;
+}
+
 // アクションが示す構え。大振りは HEAVY、それ以外は系統による（poseOfFlags）。
 export function poseOfAction(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'>): AssetPose | null {
   return isHeavy(flags, params) ? 'HEAVY' : poseOfFlags(flags);
@@ -116,14 +132,16 @@ export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => nu
   if (unit.state === 'RECOVERY' && action !== undefined && unit.elapsed_startup < effectiveStepStartup(unit, action)) {
     return { pose: 'STAGGER', phase: null };
   }
-  const pose = poseOfAction(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params);
+  const params = action?.base_params ?? unit.last_act.params;
+  const pose = poseOfAction(unit.last_act.sys_flags, params);
   if (pose === null) {
     return null;
   }
   if (unit.state === 'RECOVERY') {
     return { pose, phase: 'FOLLOW' };
   }
-  const stages = chargeStagesOf(pose);
+  // 「急襲の示し方」急襲は発生中に溜めの画を示さず、武技の構えの画を示す
+  const stages = isRush(unit.last_act.sys_flags, params) ? 0 : chargeStagesOf(pose);
   const required = action === undefined ? 0 : effectiveStepStartup(unit, action);
   if (stages <= 0 || required <= 0) {
     return { pose, phase: 'STARTUP' };
@@ -299,7 +317,7 @@ export function poseOf(running: RunningCardView | null, side: Side, simplify: bo
     return {
       dx: lean === 0 ? 0 : -facingOf(side) * lean,
       lift: lift === 0 ? 0 : thrust === 'UP' ? -lift : lift,
-      glow: progress,
+      glow: running.muso ? 0 : progress, // 「無想の示し方」発生中の輪郭の光を付けない
       brightness: 1,
     };
   }

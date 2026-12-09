@@ -61,7 +61,7 @@ import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } 
 import { renderScriptScreen } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
+import { isRush, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -173,6 +173,10 @@ const figureMotion = new FigureMotion(
   (classId, flags) => {
     const action = actions[classId];
     return action === undefined ? poseOfFlags(flags) : poseOfAction(flags, action.params);
+  },
+  (classId, flags) => {
+    const action = actions[classId];
+    return action !== undefined && isRush(flags, action.params);
   },
 );
 

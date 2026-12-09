@@ -20,6 +20,10 @@ import {
   HEAVY_DIP,
   HEAVY_STAY_MS,
   HEAVY_STEP,
+  MUSO_SATURATION,
+  RUSH_BACK_MS,
+  RUSH_MS,
+  RUSH_STEP,
   HEAVY_TREMBLE,
   heavyTensionOf,
   HIT_STOP_MS,
@@ -87,6 +91,15 @@ interface Shot {
   readonly start: number; // 実時刻（ms）
   readonly thrust: Thrust; // 発動の動きの向き（「系統の向き」）。被弾は FORWARD とする
   readonly heavy?: HeavyStrike; // 大振りの発動
+  readonly rush?: true; // 急襲の発動（前への踏み込みに代えて一歩を踏み出す。「急襲の示し方」）
+}
+
+// [M-UI-HUD]【立ち絵の動き】「急襲の示し方」踏み出した一歩。start は発動の時刻、backFrom は戻り始めた時刻（戻る前は Null）、
+// last は戻り始める直前の位置（画素）。
+interface RushStep {
+  readonly start: number;
+  backFrom: number | null;
+  last: number;
 }
 
 const SHOT_MS: Readonly<Record<ShotKind, number>> = { LUNGE: LUNGE_MS, HIT: HIT_MS };
@@ -167,7 +180,7 @@ function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, s
       }
     }
   }
-  if (entry.kind === 'LUNGE' && !thrustsForward(entry.thrust)) {
+  if (entry.kind === 'LUNGE' && (!thrustsForward(entry.thrust) || entry.rush === true)) {
     return;
   }
   const animation = shot.animate(shotKeyframes(entry.kind, side, simplify), {
@@ -247,6 +260,7 @@ export class FigureMotion {
   private tails: Record<string, { pose: AssetPose; start: number; from: number; count: number }> = {};
   // 「大振りの重さ」「止めと揺れ」大振りの打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
   private impacts: Record<string, number> = {};
+  private rushes: Record<string, RushStep> = {}; // ユニットごとの急襲の一歩（「急襲の示し方」）
   private userStopped = false; // 静止中であること（setMotionStopped）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
@@ -268,6 +282,7 @@ export class FigureMotion {
     private readonly returnFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
     // 発動したアクションが示す構え（大振りは HEAVY：[M-DATA-ASSETMASTER]［構えの選択］「大振り」）
     private readonly actionPoseOf: (classId: string, flags: SysFlags) => AssetPose | null = (_, flags) => poseOfFlags(flags),
+    private readonly isRushOf: (classId: string, flags: SysFlags) => boolean = () => false,
   ) {
     this.motionResumedAt = this.now();
   }
@@ -441,11 +456,16 @@ export class FigureMotion {
     if (cue.kind === 'ACTION_TRIGGER' && this.simplify()) {
       return; // 演出の簡略化では踏み込まない
     }
+    const rush = cue.kind === 'ACTION_TRIGGER' && this.isRushOf(cue.classId, cue.sysFlags);
+    if (rush) {
+      this.rushes[cue.unitId] = { start: this.motionNow(), backFrom: null, last: RUSH_STEP };
+    }
     const kind: ShotKind = cue.kind === 'ACTION_TRIGGER' ? 'LUNGE' : 'HIT';
     const now = this.motionNow();
     const live = (this.shots[cue.unitId] ?? []).filter((shot) => now - shot.start < shotMs(shot));
     const thrust: Thrust = cue.kind === 'ACTION_TRIGGER' ? thrustOf(pose) : 'FORWARD';
-    this.shots[cue.unitId] = [...live, heavy === undefined ? { kind, start: now, thrust } : { kind, start: now, thrust, heavy }];
+    const entry: Shot = heavy !== undefined ? { kind, start: now, thrust, heavy } : rush ? { kind, start: now, thrust, rush } : { kind, start: now, thrust };
+    this.shots[cue.unitId] = [...live, entry];
   }
 
   // 「大振りの重さ」「土煙」打撃の時点に、立ち絵の不透明な範囲の向きの側の端から DUST_GAP 先の足元の高さに、灰色の粒を
@@ -761,6 +781,7 @@ export class FigureMotion {
     this.downed = {};
     this.shots = {};
     this.impacts = {};
+    this.rushes = {};
     this.holds = {};
     this.shown = {};
     this.tails = {};
@@ -776,6 +797,8 @@ export class FigureMotion {
     pose.style.setProperty('--pose-x', px(target.dx));
     pose.style.setProperty('--pose-glow', String(target.glow));
     pose.style.setProperty('--pose-bright', String(target.brightness));
+    // 「無想の示し方」彩度は動きではなく種類の提示であるため、演出の簡略化でも落とす
+    pose.style.setProperty('--pose-sat', String(plate.running?.muso === true ? MUSO_SATURATION : 1));
 
     const shot = pose.querySelector<HTMLElement>('.shot');
     if (shot === null || !canAnimate(shot)) {
@@ -810,6 +833,7 @@ export class FigureMotion {
     if (target.lift !== 0) {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
     }
+    this.placeRush(shot, plate, simplify);
     const now = this.motionNow();
     for (const entry of this.shots[plate.unitId] ?? []) {
       const elapsed = now - entry.start;
@@ -817,6 +841,59 @@ export class FigureMotion {
         playShot(shot, plate.side, entry, elapsed, simplify, this.motionResumedAt === null);
       }
     }
+  }
+
+  // [M-UI-HUD]【立ち絵の動き】「急襲の示し方」発動から RUSH_MS で向きの側へ一歩踏み出し、硬直の間その位置にとどまる。
+  // 戻りのコマを示す間は、示すコマに応じて元の位置へ近づけ（n 枚のうち k 枚目で一歩の (n−k)/n）、最後のコマで元の位置に着く。
+  // 戻りのコマを示さないときは、硬直の明けた時点から RUSH_BACK_MS で戻る。位置は器（.shot）の translate に持たせ、
+  // 被弾の押し（transform）はその位置から掛かる。演出の簡略化では位置を変えない。
+  private placeRush(shot: HTMLElement, plate: PlateView, simplify: boolean): void {
+    const rush = this.rushes[plate.unitId];
+    if (rush === undefined) {
+      return;
+    }
+    if (simplify) {
+      delete this.rushes[plate.unitId];
+      return;
+    }
+    const facing = facingOf(plate.side);
+    const at = (pixels: number): string => `${px(pixels * facing)} 0`;
+    const paused = this.motionResumedAt === null;
+    const move = (from: number, to: number, duration: number, elapsed: number): void => {
+      shot.style.translate = at(to);
+      if (from === to || typeof shot.animate !== 'function') {
+        return;
+      }
+      const animation = shot.animate([{ translate: at(from), easing: STEP_EASING(Math.abs(to - from)) }, { translate: at(to) }], { duration });
+      animation.currentTime = elapsed;
+      if (paused) {
+        animation.pause();
+      }
+    };
+    const now = this.motionNow();
+    const shown = this.shown[plate.unitId] ?? null;
+    if (shown?.phase === 'RETURN') {
+      const total = Math.max(this.returnFramesOf(plate.unitId, shown.pose), 1);
+      rush.last = Math.round((RUSH_STEP * (total - Math.min(shown.frame ?? 1, total))) / total);
+      move(rush.last, rush.last, 0, 0);
+      return;
+    }
+    if (now - rush.start < RUSH_MS) {
+      move(0, RUSH_STEP, RUSH_MS, now - rush.start);
+      return;
+    }
+    if (rush.backFrom === null && plate.running?.phase === 'RECOVERY') {
+      move(rush.last, rush.last, 0, 0);
+      return;
+    }
+    rush.backFrom ??= now;
+    const elapsed = now - rush.backFrom;
+    if (elapsed >= RUSH_BACK_MS) {
+      delete this.rushes[plate.unitId];
+      shot.style.removeProperty('translate');
+      return;
+    }
+    move(rush.last, 0, RUSH_BACK_MS, elapsed);
   }
 
   // 「倒れの画」倒れの画を覚え、描かれている立ち絵をその場で替える。撤去の後の描画は、空いたマスに覚えた画を置く
@@ -828,6 +905,7 @@ export class FigureMotion {
     this.downed[posIdx] = down;
     delete this.holds[unitId];
     delete this.shots[unitId];
+    delete this.rushes[unitId];
     delete this.reels[unitId];
     const frames = this.simplify() ? 0 : (down.falls?.length ?? 0);
     if (frames > 0) {
@@ -929,6 +1007,7 @@ function applyStill(pose: HTMLElement): void {
   pose.style.setProperty('--pose-x', '0px');
   pose.style.setProperty('--pose-glow', '0');
   pose.style.setProperty('--pose-bright', '1');
+  pose.style.setProperty('--pose-sat', '1');
 }
 
 // 倒れの画の立ち絵。空いたマスにも置くため、陣営の縁の光と大きさは器によらず画に持たせる（style.css）。

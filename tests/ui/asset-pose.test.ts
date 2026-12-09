@@ -6,7 +6,7 @@ import type { AssetMasterRecord } from '../../src/data/types.js';
 import { PARAM_IDS } from '../../src/engine/params.js';
 import type { SysFlag, Unit } from '../../src/engine/types.js';
 import { frameCount, pickAsset } from '../../src/ui/assets/resolve.js';
-import { stancePoseOf } from '../../src/ui/view/figure-motion.js';
+import { isRush, stancePoseOf } from '../../src/ui/view/figure-motion.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 
@@ -197,5 +197,18 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
     for (const phase of ['STARTUP', 'FOLLOW'] as const) {
       expect(pickAsset(assets, 'HERO', null, 'STANDING', null, { pose: 'HEAVY', phase })).not.toBeNull();
     }
+  });
+
+  it('急襲：武技のうち大振りでなく必要思考の基礎値が0のアクションは、発生中に溜めを示さず武技の構えの画を示す', () => {
+    const rushUnit = (thought: number, efficiency: number): Unit => {
+      const unit = unitIn('STARTUP', ['FLAG_MARTIAL'], { elapsedStartup: 5 });
+      return { ...unit, acts: [{ instance_id: 'I0001', base_params: { step_startup: 20, step_recovery: 40, step_thought: thought, def_efficiency: efficiency } }] } as unknown as Unit;
+    };
+    expect(stancePoseOf(rushUnit(0, 200), () => 3)).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
+    expect(stancePoseOf(rushUnit(42, 200), () => 3)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE', frame: 1 }); // 武技（基本）は溜めを示す
+    expect(isRush(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 200 })).toBe(true);
+    expect(isRush(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0 })).toBe(false); // 大振り
+    expect(isRush(['FLAG_MARTIAL'], { step_thought: 42, def_efficiency: 200 })).toBe(false);
+    expect(isRush(['FLAG_STANCE'], { step_thought: 0, def_efficiency: 200 })).toBe(false);
   });
 });

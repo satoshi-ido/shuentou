@@ -17,6 +17,7 @@ import {
   HIT_MS,
   LEAN_MAX,
   LIFT_MAX,
+  isMuso,
   NEUTRAL_POSE,
   poseOf,
   progressOf,
@@ -39,6 +40,7 @@ function running(
     name: '試し',
     phase,
     system,
+    muso: false,
     stateLabel: phase === 'STARTUP' ? '発生中' : '硬直中',
     steps: '',
     elapsed,
@@ -261,5 +263,16 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heavyTensionOf(1)).toBe(1);
     expect(trembleIntervalOf(0)).toBe(HEAVY_TREMBLE_SLOW_MS);
     expect(trembleIntervalOf(1)).toBe(HEAVY_TREMBLE_FAST_MS);
+  });
+
+  it('無想の示し方：心気のうち必要思考とVP加算量の基礎値がいずれも0のアクションは、発生中の輪郭の光を付けず、動きは心気と同じ', () => {
+    expect(isMuso(['FLAG_MIND'], { step_thought: 0, gain_vp: 0 })).toBe(true);
+    expect(isMuso(['FLAG_MIND'], { step_thought: 0, gain_vp: 100 })).toBe(false); // VPを積む心気
+    expect(isMuso(['FLAG_MIND'], { step_thought: 30, gain_vp: 0 })).toBe(false);
+    expect(isMuso(['FLAG_MIND', 'FLAG_MARTIAL'], { step_thought: 0, gain_vp: 0 })).toBe(false);
+    const muso = { ...running('STARTUP', 170, 170, 'MIND'), muso: true };
+    const mind = poseOf(running('STARTUP', 170, 170, 'MIND'), 'MINE', false);
+    expect(poseOf(muso, 'MINE', false)).toEqual({ ...mind, glow: 0 });
+    expect(poseOf({ ...running('RECOVERY', 20, 40, 'MIND'), muso: true }, 'MINE', false)).toEqual(poseOf(running('RECOVERY', 20, 40, 'MIND'), 'MINE', false));
   });
 });
