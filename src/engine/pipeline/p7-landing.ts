@@ -38,11 +38,20 @@ export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly s
 
   // #1・#3 非実行アクションおよび満了アクションの消滅（実行中のアクションを除く）。
   // 消滅対象がないステップが大半であるため、該当があるユニットに限り配列を作り直す。
-  const discarded = (unit: Unit, instance: ActionInstance): boolean => !isActiveInstance(unit, instance) && shouldDiscard(instance);
+  // 探索の葉で毎ステップ呼ばれるため、安い判定（shouldDiscard）を先に行い、関数の生成を避ける。
   for (const unit of state.units) {
-    if (unit === null || !unit.acts.some((instance) => discarded(unit, instance))) {
+    if (unit === null) {
       continue;
     }
-    unit.acts = unit.acts.filter((instance) => !discarded(unit, instance));
+    let any = false;
+    for (const instance of unit.acts) {
+      if (shouldDiscard(instance) && !isActiveInstance(unit, instance)) {
+        any = true;
+        break;
+      }
+    }
+    if (any) {
+      unit.acts = unit.acts.filter((instance) => !(shouldDiscard(instance) && !isActiveInstance(unit, instance)));
+    }
   }
 }
