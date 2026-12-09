@@ -20,6 +20,7 @@ import type {
   ActionMasterRecord,
   AssetMasterRecord,
   AssetPose,
+  AssetPosePhase,
   EnemyMasterRecord,
   HelpMasterRecord,
   SceneMasterRecord,
@@ -60,7 +61,7 @@ import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } 
 import { renderScriptScreen } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { progressOf, stancePoseOf } from './view/figure-motion.js';
+import { poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -169,6 +170,10 @@ const figureMotion = new FigureMotion(
   (unitId, pose) => posedFigureOf(unitId, pose),
   (unitId) => riseFramesOf(unitId),
   (unitId, pose) => returnFramesOf(unitId, pose),
+  (classId, flags) => {
+    const action = actions[classId];
+    return action === undefined ? poseOfFlags(flags) : poseOfAction(flags, action.params);
+  },
 );
 
 // [M-META-COMMIT]【提示】巻き戻しの保留中（アンドゥ・ロールバックの実行から確定まで）は重低音だけをごく小さく残し、
@@ -431,7 +436,7 @@ const naming: UnitNaming = {
   // [M-DATA-ASSETMASTER]［構えの選択］発生中は系統ごとの構えの画を示す。発動の後は「画の最短の表示」を重ねる。
   figure: (unit: Unit) => {
     const owner = figureOwnerOf(unit);
-    const chargeStagesOf = (pose: AssetPose) => frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'CHARGE');
+    const chargeStagesOf = (pose: AssetPose) => frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), imagePoseOf(owner.kind, owner.id, pose, 'CHARGE'), 'CHARGE');
     // 「被弾のやられ」起き上がりのコマは硬直の進捗に従う
     const recovery = unit.state === 'RECOVERY' ? progressOf(unit.elapsed_recovery, unit.applied_recovery) : null;
     return figureOf(owner.kind, owner.id, figureMotion.figurePose(unit.unit_id, stancePoseOf(unit, chargeStagesOf), recovery));
@@ -458,7 +463,7 @@ function swingFramesOf(unitId: string, pose: AssetPose): number {
     return 0;
   }
   const owner = figureOwnerOf(unit);
-  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'SWING');
+  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), imagePoseOf(owner.kind, owner.id, pose, 'SWING'), 'SWING');
 }
 
 // [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」ユニットが示すやられの起き上がりのコマの数。
@@ -478,7 +483,7 @@ function returnFramesOf(unitId: string, pose: AssetPose): number {
     return 0;
   }
   const owner = figureOwnerOf(unit);
-  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), pose, 'RETURN');
+  return frameCount(ASSET_MASTERS, owner.kind, owner.id, assetTest(), imagePoseOf(owner.kind, owner.id, pose, 'RETURN'), 'RETURN');
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点のステートで、ユニットがその構えで示す立ち絵。盤面にいなければ Null。
@@ -527,8 +532,20 @@ function assetTest(): AssetCondition | null {
   return session === null ? null : (condition) => evaluateCondition(condition, conditionReader(session as GameSession, masters));
 }
 
+// [M-DATA-ASSETMASTER]［構えの選択］「大振り」「画が無い場合」大振り（HEAVY）の画を選べない姿は、同じ構えの段の武技（MARTIAL）の画で示す。
+// 溜め・中割り・戻りは、その段を含む動きの画（溜めは構え、中割り・戻りは振り抜き）を HEAVY で選べるかで決め、HEAVY の溜め・中割りが
+// 欠けても武技の溜め・中割りへは替えない（HEAVY の構え・振り抜きを示す）。
+function imagePoseOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | null, pose: AssetPose, phase: AssetPosePhase | null): AssetPose {
+  if (pose !== 'HEAVY') {
+    return pose;
+  }
+  const anchor: AssetPosePhase = phase === 'STARTUP' || phase === 'CHARGE' ? 'STARTUP' : 'FOLLOW';
+  return assetUrl(pickAsset(ASSET_MASTERS, ownerKind, ownerId, 'STANDING', assetTest(), { pose, phase: anchor })) === null ? 'MARTIAL' : pose;
+}
+
 // 構えの画が無い、または実体が無いときは、構えを示さずに基準の側の画へ戻す（［構えの選択］「選び方」）。
-function figureOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | null, pose: StancePose | null = null): string | null {
+function figureOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | null, stance: StancePose | null = null): string | null {
+  const pose = stance === null ? null : { ...stance, pose: imagePoseOf(ownerKind, ownerId, stance.pose, stance.phase) };
   const posedOf = (stance: StancePose) => assetUrl(pickAsset(ASSET_MASTERS, ownerKind, ownerId, 'STANDING', assetTest(), stance));
   // 溜めの画が無いときは、同じ構えの STARTUP の画を示す（同「溜め」）。
   const posed = pose === null ? null : (posedOf(pose) ?? (pose.phase === 'CHARGE' ? posedOf({ pose: pose.pose, phase: 'STARTUP' }) : null));

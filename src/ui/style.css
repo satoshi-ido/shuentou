@@ -641,6 +641,9 @@ button:focus-visible {
 .fallen-hold { position: absolute; inset: 0; z-index: 50; }
 /* 消滅猶予の残像。演出層に、撤去前の立ち絵の位置と大きさで置く。 */
 .figure-ghost { position: absolute; pointer-events: none; }
+/* [M-UI-HUD]【立ち絵の動き】「大振りの重さ」「土煙」打撃の時点に足元から散る灰色の粒（1粒は立ち絵の実体の4画素四方）。 */
+.dust-grain { position: absolute; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: #8a8178; pointer-events: none; }
+.dust-grain-light { background: #b3aba1; }
 .plate > .pname,
 .plate > .pinfo { position: relative; z-index: 2; text-shadow: 0 0 3px var(--bg-deep), 0 0 6px var(--bg-deep); }
 

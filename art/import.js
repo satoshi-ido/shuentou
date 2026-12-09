@@ -21,6 +21,10 @@
 // swings.json の { "<立ち絵のID>_DOWN_FALL": { "frames": [崩れ落ちのコマ…] } } で作る。GIF の0番のコマ（やられの画と同じ姿）の高さを
 // 取り込み済みのやられの画（src/ui/public/art/ の <立ち絵のID>_STAGGER）に揃えて倍率を定め、最後のコマの範囲の中心を左右の中心として、
 // すべてのコマを同じ左右の中心と地面に置く。倒れの画（<立ち絵のID>_DOWN）も最後のコマから同じ倍率と置き方で作り、.png から作らない。
+// 大振りの画（<立ち絵のID>_HEAVY）は、溜めの GIF と振りの GIF の2本から作る（asset-brief 5.8「大振りの GIF」）。swings.json の
+// { "<立ち絵のID>_HEAVY": { "source": "<…>_HEAVY_WINDUP.gif", "stance": 溜めの GIF の最後のコマ, "charge": [溜めのコマ…],
+//   "swing": { "source": "<…>_HEAVY_SWING.gif", "frames": [中割りのコマ…], "follow": コマの番号 } } } で作る。振りの GIF は溜めの GIF の
+// 最後のコマ（stance）を添付して描いたものとし、0番のコマの範囲の高さと足元をそのコマに揃えて、溜めの GIF と同じ倍率と置き方にする。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -38,7 +42,7 @@ const STANDING_BOX = { width: 64, height: 96 };
 const BACKGROUND_SIZE = { width: 640, height: 360 };
 // 構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）。得物を伸ばした構え・振りかぶった構えのために、枠をここまで広げてよい。
 // 高さの上限は、盤面のマスの立ち絵の上の余白（style.css の --cell-height）に収まる大きさとする。
-const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND)(_FOLLOW)?|STAGGER|DOWN)$/;
+const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN)$/;
 // 幅の上限は、1.12 倍で描くマスターの立ち絵が盤面のマスの幅（320px = 160 ドット）に収まる値（[S-LOOK-PRINCIPLE]【盤面の大きさ】）。
 const POSE_MAX = { width: 142, height: 104 };
 // 倒れの画（DOWN）の上限。崩れ落ちのコマ（POSE_MAX）と同じとし、倒れの画だけが縮められて跳ばないようにする（[S-LOOK-PRINCIPLE]【盤面の構え】「倒れ」）。
@@ -259,7 +263,45 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     const bottom = Math.min(b.y + b.height, ground);
     return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: Math.max(1, bottom - b.y) };
   });
-  // [S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」倍率は元の立ち絵と同じとし、枠を越えるコマだけを単独で縮める。
+  const placed = placeFrames(gif, outputs, windows, keyRatio);
+  if (spec.swing === undefined) {
+    return placed;
+  }
+  // 大振りの振りの GIF：0番のコマを溜めの GIF の最後のコマ（stance）に揃え、同じ倍率と足元の置き方で続ける。
+  const swingGif = decodeGif(readFileSync(path.join(sourceDir, spec.swing.source)));
+  const swingFrame = (index) => {
+    const frame = swingGif.frames[index];
+    if (frame === undefined) {
+      throw new Error(`振りの GIF にコマが無い：${stanceId} の ${index}`);
+    }
+    if (!hasTransparency(frame.pixels)) {
+      frame.pixels = removeBackground(frame.pixels, swingGif.width, swingGif.height);
+    }
+    const bounds = opaqueBounds(frame.pixels, swingGif.width, swingGif.height);
+    if (bounds === null) {
+      throw new Error(`振りのコマに不透明な画素が無い：${stanceId} の ${index}`);
+    }
+    return bounds;
+  };
+  const swingKey = swingFrame(0);
+  const unit = boundsOf(spec.stance).height / swingKey.height; // 振りの GIF の1画素を溜めの GIF の画素に換える倍率
+  const swingGround = swingKey.y + swingKey.height;
+  const swingOutputs = [
+    ...spec.swing.frames.map((index, order) => [`${stanceId}_SWING_${order + 1}`, index]),
+    ...(spec.swing.follow === undefined ? [] : [[`${stanceId}_FOLLOW`, spec.swing.follow]]),
+  ];
+  const swingWindows = swingOutputs.map(([, index]) => {
+    const b = swingFrame(index);
+    const center = feetCenter(swingGif, index, b) + shift / unit;
+    const half = Math.max(center - b.x, b.x + b.width - center);
+    const bottom = Math.min(b.y + b.height, swingGround);
+    return { x: Math.round(center - half), y: b.y, width: Math.round(2 * half), height: Math.max(1, bottom - b.y) };
+  });
+  return [...placed, ...placeFrames(swingGif, swingOutputs, swingWindows, keyRatio * unit)];
+}
+
+// [S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」倍率は元の立ち絵と同じとし、枠を越えるコマだけを単独で縮める。
+function placeFrames(gif, outputs, windows, keyRatio) {
   return outputs.map(([id, index], order) => {
     const w = windows[order];
     const max = /_SWING_\d+$/.test(id) ? SWING_MAX : POSE_MAX;
@@ -352,7 +394,7 @@ function main() {
   // 中割りの GIF から作る振り抜きの画と構えの画、崩れ落ちの GIF から作る倒れの画は、.png から作らない
   const fromSwing = new Set(
     Object.entries(swings).flatMap(([id, spec]) => [
-      ...(spec.follow === undefined ? [] : [`${id}_FOLLOW`]),
+      ...(spec.follow === undefined && spec.swing?.follow === undefined ? [] : [`${id}_FOLLOW`]),
       ...(spec.stance === undefined ? [] : [id]),
       ...(id.endsWith('_DOWN_FALL') ? [id.replace(/_FALL$/, '')] : []),
     ]),

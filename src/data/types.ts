@@ -189,7 +189,7 @@ export interface EchoMasterRecord {
 // [M-DATA-ASSETMASTER]
 export type AssetOwnerKind = 'HERO' | 'ATTENDANT' | 'ENEMY' | 'CREATURE' | 'ACTION' | 'SCENE' | 'SCRIPT' | 'GLOBAL';
 export type AssetSlot = 'PORTRAIT' | 'STANDING' | 'PLATE' | 'ICON' | 'BACKGROUND' | 'BGM' | 'SE';
-export type AssetPose = 'MARTIAL' | 'STANCE' | 'MIND' | 'STAGGER' | 'DOWN';
+export type AssetPose = 'MARTIAL' | 'HEAVY' | 'STANCE' | 'MIND' | 'STAGGER' | 'DOWN';
 export type AssetPosePhase = 'STARTUP' | 'CHARGE' | 'SWING' | 'FOLLOW' | 'RETURN' | 'RISE' | 'FALL';
 // [M-DATA-AUDIO-CUE]
 export type AudioCueKey =

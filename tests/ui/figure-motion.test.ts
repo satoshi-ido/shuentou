@@ -7,6 +7,12 @@ import {
   BREATH_PERIOD_MIN_MS,
   breathOf,
   FOLLOW_MIN_MS,
+  HEAVY_LEAN_MAX,
+  HEAVY_SINK,
+  HEAVY_TREMBLE_FAST_MS,
+  HEAVY_TREMBLE_SLOW_MS,
+  heavyTensionOf,
+  trembleIntervalOf,
   heldPoseOf,
   HIT_MS,
   LEAN_MAX,
@@ -231,5 +237,29 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   it('演出の簡略化では位置を変えず、光と明るさだけで進捗を示す', () => {
     expect(poseOf(running('STARTUP', 170, 170), 'MINE', true)).toEqual({ dx: 0, lift: 0, glow: 1, brightness: 1 });
     expect(poseOf(running('RECOVERY', 0, 40), 'MINE', true)).toEqual({ dx: 0, lift: 0, glow: 0, brightness: RECOVERY_BRIGHTNESS });
+  });
+
+  it('大振りの重さ：溜めの力みは進捗 0.5 まで武技と同じに身構え、その後は引きを2倍まで深めて上の側を沈める', () => {
+    expect(thrustOf('HEAVY')).toBe('DIAGONAL'); // 大振りは武技として動かす
+    const heavy = (elapsed: number, simplify = false) => poseOf(running('STARTUP', elapsed, 170, 'HEAVY'), 'MINE', simplify);
+    expect(heavy(85)).toEqual(poseOf(running('STARTUP', 85, 170), 'MINE', false));
+    expect(heavy(170)).toEqual({ dx: -HEAVY_LEAN_MAX, lift: -HEAVY_SINK, glow: 1, brightness: 1 });
+    expect(poseOf(running('STARTUP', 170, 170, 'HEAVY'), 'FOE', false).dx).toBe(HEAVY_LEAN_MAX);
+    for (let elapsed = 86; elapsed <= 170; elapsed += 1) {
+      const pose = heavy(elapsed);
+      expect(Number.isInteger(pose.dx) && Number.isInteger(pose.lift)).toBe(true);
+      expect(pose.lift).toBeLessThanOrEqual(heavy(elapsed - 1).lift); // 沈みは進捗とともに深まる
+    }
+    // 演出の簡略化では身を引かず、溜めの沈みは行う
+    expect(heavy(170, true)).toEqual({ dx: 0, lift: -HEAVY_SINK, glow: 1, brightness: 1 });
+    expect(heavy(85, true).lift).toBe(0);
+  });
+
+  it('大振りの重さ：震えの間隔は、力みの始まりから発動へ向けて詰まる', () => {
+    expect(heavyTensionOf(0.5)).toBeNull();
+    expect(heavyTensionOf(0.75)).toBe(0.5);
+    expect(heavyTensionOf(1)).toBe(1);
+    expect(trembleIntervalOf(0)).toBe(HEAVY_TREMBLE_SLOW_MS);
+    expect(trembleIntervalOf(1)).toBe(HEAVY_TREMBLE_FAST_MS);
   });
 });

@@ -30,7 +30,7 @@ import { evaluateActionWatch, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatHp, formatSteps, formatUses, PARAM_LABEL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { poseOfFlags } from './figure-motion.js';
+import { poseOfAction } from './figure-motion.js';
 import { previewOf, type ActionPreview } from './preview.js';
 import { activationRank, sortedActions } from './sort.js';
 
@@ -187,7 +187,7 @@ function runningOf(unit: Unit, actionName: (action: ActionInstance) => string): 
     instanceId: unit.last_act?.instance_id ?? null,
     name: action === undefined ? (unit.last_act?.class_id ?? '─') : actionName(action),
     phase: startup ? 'STARTUP' : 'RECOVERY',
-    system: unit.last_act === null ? null : poseOfFlags(unit.last_act.sys_flags),
+    system: unit.last_act === null ? null : poseOfAction(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
     stateLabel: startup ? '発生中' : '硬直中',
     steps: formatSteps(elapsed, required),
     elapsed,

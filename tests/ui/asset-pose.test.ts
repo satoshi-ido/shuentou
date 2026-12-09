@@ -178,4 +178,24 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
     );
     expect(pickAsset(withGap, 'ENEMY', 'ENEMY_T', 'STANDING', null, { pose: 'MARTIAL', phase: 'FOLLOW' })).toBeNull();
   });
+
+  it('大振り：武技のうち必要思考と防御効率の基礎値がいずれも0のアクションは HEAVY の構えを示す', () => {
+    const heavyUnit = (flags: SysFlag[], thought: number, efficiency: number): Unit => {
+      const unit = unitIn('STARTUP', flags, { elapsedStartup: 5 });
+      return { ...unit, acts: [{ instance_id: 'I0001', base_params: { step_startup: 20, step_recovery: 0, step_thought: thought, def_efficiency: efficiency } }] } as unknown as Unit;
+    };
+    expect(stancePoseOf(heavyUnit(['FLAG_MARTIAL'], 0, 0))).toEqual({ pose: 'HEAVY', phase: 'STARTUP' });
+    expect(stancePoseOf(heavyUnit(['FLAG_MARTIAL'], 0, 50))?.pose).toBe('MARTIAL'); // 急襲など：発生中も防御を持つ
+    expect(stancePoseOf(heavyUnit(['FLAG_MARTIAL'], 42, 0))?.pose).toBe('MARTIAL'); // 思考を待つ武技
+    expect(stancePoseOf(heavyUnit(['FLAG_STANCE'], 0, 0))?.pose).toBe('STANCE'); // 武技でない
+  });
+
+  it('大振り：セインは溜め・中割りを持つ大振りの画を持ち、戻りのコマは持たない', () => {
+    expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'CHARGE')).toBe(13);
+    expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'SWING')).toBe(6);
+    expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'RETURN')).toBe(0);
+    for (const phase of ['STARTUP', 'FOLLOW'] as const) {
+      expect(pickAsset(assets, 'HERO', null, 'STANDING', null, { pose: 'HEAVY', phase })).not.toBeNull();
+    }
+  });
 });

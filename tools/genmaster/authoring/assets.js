@@ -90,12 +90,13 @@ const BASE_ASSETS = [
 ];
 
 // 盤面の構え（[S-LOOK-PRINCIPLE]【盤面の構え】・[M-DATA-ASSETMASTER]［構えの選択］）。審査範囲の盤面に立つ姿
-// （セイン・敵マスター・仮身）の立ち絵ごとに、系統ごとの構え（STARTUP）と振り抜き（FOLLOW）の画の計6件と、
+// （セイン・敵マスター・仮身）の立ち絵ごとに、系統ごとの構え（STARTUP）と振り抜き（FOLLOW）の画の計6件と、大振りの構えと振り抜き
+// （HEAVY。実体の無い姿は武技の画で示す：同「大振り」「画が無い場合」）の2件と、
 // スタン中断による硬直に示すやられ（STAGGER、段を持たない）の画1件を置く。セインと敵マスターは、HPが0になってから示す
 // 倒れ（DOWN、段を持たない）の画1件も置く（仮身は持たない）。下記 MOTIONS に挙げた構えは、溜め（CHARGE）と中割り（SWING）の画も置く。
 // asset_id・variant・path は元の画に構えの名（振り抜きは _FOLLOW も）を添え、condition は元の画のものを引き継ぐ
 // （外套の版ごとに構えを持つ）。
-const POSES = ['MARTIAL', 'STANCE', 'MIND'];
+const POSES = ['MARTIAL', 'HEAVY', 'STANCE', 'MIND'];
 const POSE_PHASES = [
   { phase: 'STARTUP', suffix: '' },
   { phase: 'FOLLOW', suffix: '_FOLLOW' },
@@ -109,6 +110,7 @@ const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 14, swing: 6, ret: 21 },
   ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7, ret: 20 },
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
+  ASSET_HERO_STANDING_HEAVY: { charge: 13, swing: 6 }, // 大振りは硬直を持たないため、戻りのコマを持たない
   ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6, ret: 23 },
   ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },

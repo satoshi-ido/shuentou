@@ -7,13 +7,26 @@
 
 import type { AssetPose } from '../../data/types.js';
 import type { BattleCue } from '../../engine/cue.js';
-import type { Side } from '../../engine/types.js';
+import type { Side, SysFlags } from '../../engine/types.js';
 import type { StancePose } from '../assets/resolve.js';
-import { figureNode, setFigureSource } from './art.js';
+import { figureNode, figureReachOf, setFigureSource } from './art.js';
 import type { PlateView } from '../view/battle-view.js';
 import {
   BREATH,
   breathOf,
+  DUST_GAP,
+  DUST_MS,
+  HEAVY_BACK_MS,
+  HEAVY_DIP,
+  HEAVY_STAY_MS,
+  HEAVY_STEP,
+  HEAVY_TREMBLE,
+  heavyTensionOf,
+  HIT_STOP_MS,
+  progressOf,
+  SHAKE,
+  SHAKE_MS,
+  trembleIntervalOf,
   FADE_MS,
   FALL_MS,
   fallFrameOf,
@@ -59,13 +72,28 @@ interface ReelFrame {
   readonly url: string;
 }
 
+// [M-UI-HUD]【立ち絵の動き】「大振りの重さ」発動の一歩の時刻（start からの経過 ms）。中割りの1枚目に替わる時点から踏み出し、
+// 打撃の時点（中割りの2枚目に替わる時点。2枚に満たなければ振り抜きの画に替わる時点）に踏み出し終え、振り抜きの画を示した後
+// HEAVY_STAY_MS 置いてから HEAVY_BACK_MS で戻る。
+interface HeavyStrike {
+  readonly stepFrom: number;
+  readonly impact: number;
+  readonly backFrom: number;
+  readonly end: number;
+}
+
 interface Shot {
   readonly kind: ShotKind;
   readonly start: number; // 実時刻（ms）
   readonly thrust: Thrust; // 発動の動きの向き（「系統の向き」）。被弾は FORWARD とする
+  readonly heavy?: HeavyStrike; // 大振りの発動
 }
 
 const SHOT_MS: Readonly<Record<ShotKind, number>> = { LUNGE: LUNGE_MS, HIT: HIT_MS };
+
+function shotMs(shot: Shot): number {
+  return shot.heavy?.end ?? SHOT_MS[shot.kind];
+}
 const HIT_TINT = 'sepia(0.9) saturate(4) hue-rotate(-35deg)'; // 被弾の赤み
 const STEP_EASING = (steps: number): string => `steps(${steps}, end)`; // 「画素に揃える」
 
@@ -124,6 +152,10 @@ function splitUpper(shot: HTMLElement, seam: number): HTMLElement | null {
 // 武技は両方を同じ拍子で掛け、後ろ上から前下へ打ち込む動きとする。
 // paused は静止中であること（「静止中」）。経過の時点の姿で止めて掛ける。
 function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, simplify: boolean, paused: boolean): void {
+  if (entry.heavy !== undefined) {
+    playHeavy(shot, side, entry.heavy, elapsed, paused);
+    return;
+  }
   const dy = entry.kind === 'LUNGE' ? thrustDy(entry.thrust) : 0;
   if (dy !== 0) {
     const upper = splitUpper(shot, Math.max(-dy, 1));
@@ -146,6 +178,30 @@ function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, s
   if (paused) {
     animation.pause();
   }
+}
+
+// 「大振りの重さ」「一歩」「沈み」打撃の時点へ向けて一歩踏み出しつつ上の側を沈め、振り抜きの後に元へ戻す。
+function playHeavy(shot: HTMLElement, side: Side, strike: HeavyStrike, elapsed: number, paused: boolean): void {
+  const at = (ms: number): number => Math.min(Math.max(ms / strike.end, 0), 1);
+  const track = (node: HTMLElement, from: string, to: string, steps: number): void => {
+    const keyframes: Keyframe[] = [
+      { transform: from, offset: 0 },
+      { transform: from, offset: at(strike.stepFrom), easing: STEP_EASING(steps) },
+      { transform: to, offset: at(strike.impact) },
+      { transform: to, offset: at(strike.backFrom), easing: STEP_EASING(steps) },
+      { transform: from, offset: 1 },
+    ];
+    const animation = node.animate(keyframes, { duration: strike.end, composite: 'add' });
+    animation.currentTime = elapsed;
+    if (paused) {
+      animation.pause();
+    }
+  };
+  const upper = splitUpper(shot, 1);
+  if (upper !== null) {
+    track(upper, 'translateY(0px)', `translateY(${px(HEAVY_DIP)})`, HEAVY_DIP);
+  }
+  track(shot, 'translateX(0px)', `translateX(${px(HEAVY_STEP * facingOf(side))})`, HEAVY_STEP);
 }
 
 function shotKeyframes(kind: ShotKind, side: Side, simplify: boolean): Keyframe[] {
@@ -189,6 +245,10 @@ export class FigureMotion {
   private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 静止中に最短の表示を追いつかせる描き直しの予約
   // 「戻りのコマ」硬直の明けた後に続けて示す残りの戻りのコマ（構え・始めた時刻（followNow の時計）・最初のコマ・枚数）
   private tails: Record<string, { pose: AssetPose; start: number; from: number; count: number }> = {};
+  // 「大振りの重さ」「止めと揺れ」大振りの打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
+  private impacts: Record<string, number> = {};
+  private userStopped = false; // 静止中であること（setMotionStopped）
+  private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
@@ -206,6 +266,8 @@ export class FigureMotion {
     private readonly figureUrlOf: (unitId: string, pose: StancePose) => string | null = () => null,
     private readonly riseFramesOf: (unitId: string) => number = () => 0,
     private readonly returnFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
+    // 発動したアクションが示す構え（大振りは HEAVY：[M-DATA-ASSETMASTER]［構えの選択］「大振り」）
+    private readonly actionPoseOf: (classId: string, flags: SysFlags) => AssetPose | null = (_, flags) => poseOfFlags(flags),
   ) {
     this.motionResumedAt = this.now();
   }
@@ -238,6 +300,13 @@ export class FigureMotion {
   // 「静止中」一回の動きを、静止に入った時点の姿のまま止め、明けたら残りを続けて流す。入口は画面を組み直す前に伝える
   // （組み直した立ち絵へ、止めた時点の姿で掛ける）。
   setMotionStopped(stopped: boolean): void {
+    this.userStopped = stopped;
+    this.applyMotionStop();
+  }
+
+  // 静止中、または「止めと揺れ」の止めの間は、一回の動きの時計を止める。
+  private applyMotionStop(): void {
+    const stopped = this.userStopped || this.hitStopping;
     if (stopped && this.motionResumedAt !== null) {
       this.motionClock = this.motionNow();
       this.motionResumedAt = null;
@@ -352,33 +421,127 @@ export class FigureMotion {
       return;
     }
     // 構え・やられの画への替えは系統と被弾の提示であり、簡略化でも行う
+    const pose = this.actionPoseOf(cue.classId, cue.sysFlags);
+    let heavy: HeavyStrike | undefined;
     if (cue.kind === 'ACTION_TRIGGER') {
-      this.holdFollow(cue.unitId, poseOfFlags(cue.sysFlags));
+      const hold = this.holdFollow(cue.unitId, pose);
+      if (pose === 'HEAVY' && hold !== null) {
+        heavy = heavyStrikeOf(hold);
+        this.impacts[cue.classId] = hold.start + heavy.impact;
+        this.schedule(hold.start + heavy.impact, () => this.dust(cue.unitId));
+      }
     } else {
       this.holdHit(cue.unitId);
+      // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
+      const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
+      if (impact !== undefined) {
+        this.schedule(Math.max(impact, this.motionNow()), () => this.hitStop());
+      }
     }
     if (cue.kind === 'ACTION_TRIGGER' && this.simplify()) {
       return; // 演出の簡略化では踏み込まない
     }
     const kind: ShotKind = cue.kind === 'ACTION_TRIGGER' ? 'LUNGE' : 'HIT';
     const now = this.motionNow();
-    const live = (this.shots[cue.unitId] ?? []).filter((shot) => now - shot.start < SHOT_MS[shot.kind]);
-    const thrust: Thrust = cue.kind === 'ACTION_TRIGGER' ? thrustOf(poseOfFlags(cue.sysFlags)) : 'FORWARD';
-    this.shots[cue.unitId] = [...live, { kind, start: now, thrust }];
+    const live = (this.shots[cue.unitId] ?? []).filter((shot) => now - shot.start < shotMs(shot));
+    const thrust: Thrust = cue.kind === 'ACTION_TRIGGER' ? thrustOf(pose) : 'FORWARD';
+    this.shots[cue.unitId] = [...live, heavy === undefined ? { kind, start: now, thrust } : { kind, start: now, thrust, heavy }];
+  }
+
+  // 「大振りの重さ」「土煙」打撃の時点に、立ち絵の不透明な範囲の向きの側の端から DUST_GAP 先の足元の高さに、灰色の粒を
+  // 地面に沿って左右と斜め上へ散らし、DUST_MS で薄れさせる。命中・回避によらず出す。演出の簡略化では散らさずにその場で薄れさせる。
+  private dust(unitId: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const pose = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
+    const shot = pose?.querySelector<HTMLElement>('.shot') ?? null;
+    const image = shot?.querySelector<HTMLImageElement>('img.figure-img') ?? null;
+    if (pose === null || shot === null || image === null || typeof this.ghostLayer.animate !== 'function') {
+      return;
+    }
+    const side: Side = pose.dataset.side === 'MINE' ? 'MINE' : 'FOE';
+    const facing = facingOf(side);
+    const layer = this.ghostLayer.getBoundingClientRect();
+    const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
+    const rect = image.getBoundingClientRect();
+    const reach = figureReachOf(image.dataset.figureWant ?? image.getAttribute('src'), side, false) ?? 0;
+    const centerX = (rect.left + rect.width / 2 - layer.left) / scale;
+    const x = centerX + facing * (reach + DUST_GAP) * FIGURE_PIXEL;
+    const y = (rect.bottom - layer.top) / scale;
+    const simplify = this.simplify();
+    for (const [index, [vx, vy]] of DUST_SPREAD.entries()) {
+      const grain = document.createElement('div');
+      grain.className = `dust-grain${index % 2 === 0 ? '' : ' dust-grain-light'}`;
+      grain.style.left = `${x}px`;
+      grain.style.top = `${y - FIGURE_PIXEL}px`;
+      this.ghostLayer.append(grain);
+      const to = simplify ? 'translate(0px, 0px)' : `translate(${vx * facing * FIGURE_PIXEL}px, ${vy * FIGURE_PIXEL}px)`;
+      const animation = grain.animate(
+        [
+          { transform: 'translate(0px, 0px)', opacity: 1 },
+          { transform: to, opacity: 0 },
+        ],
+        { duration: DUST_MS, easing: 'ease-out', fill: 'forwards' },
+      );
+      this.ghosts.add(animation);
+      if (this.motionResumedAt === null) {
+        animation.pause();
+      }
+      animation.addEventListener('finish', () => {
+        this.ghosts.delete(animation);
+        grain.remove();
+      });
+    }
+  }
+
+  // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面全体を上下に SHAKE 画素、SHAKE_MS 揺らす。
+  // 止めは一回の動きの時計を止めて行い、ステップの歩進を待たせない。演出の簡略化では揺らさない（止めは行う）。
+  private hitStop(): void {
+    this.hitStopping = true;
+    this.applyMotionStop();
+    setTimeout(() => {
+      this.hitStopping = false;
+      this.applyMotionStop();
+      this.onPoseChange();
+      if (this.simplify() || typeof document === 'undefined') {
+        return;
+      }
+      const board = document.querySelector<HTMLElement>('.board');
+      if (board === null || typeof board.animate !== 'function') {
+        return;
+      }
+      const shake = board.animate(
+        [
+          { transform: 'translateY(0px)' },
+          { transform: `translateY(${px(SHAKE)})`, offset: 0.25 },
+          { transform: `translateY(${px(-SHAKE)})`, offset: 0.5 },
+          { transform: `translateY(${px(SHAKE / 2)})`, offset: 0.75 },
+          { transform: 'translateY(0px)' },
+        ],
+        { duration: SHAKE_MS, easing: STEP_EASING(4) },
+      );
+      // 一回の動きとして、静止中は途中で止める（「静止中」）
+      this.ghosts.add(shake);
+      if (this.motionResumedAt === null) {
+        shake.pause();
+      }
+      shake.addEventListener('finish', () => this.ghosts.delete(shake));
+    }, HIT_STOP_MS);
   }
 
   // 「画の最短の表示」発動の時点を記録し、段が替わる時刻に描き直しを求める。系統の無い発動は先の表示を除く。
   // 中割りは動きであるため、演出の簡略化では示さない。
-  private holdFollow(unitId: string, pose: AssetPose | null): void {
+  private holdFollow(unitId: string, pose: AssetPose | null): (PoseHold & { kind: 'FOLLOW' }) | null {
     if (pose === null) {
       delete this.holds[unitId];
       delete this.reels[unitId];
-      return;
+      return null;
     }
     const start = this.motionNow();
     const flash = !isStartupPose(this.shown[unitId] ?? null);
     const swing = this.simplify() ? 0 : this.swingFramesOf(unitId, pose);
-    const hold: PoseHold = { kind: 'FOLLOW', pose, start, flash, swing };
+    const hold = { kind: 'FOLLOW' as const, pose, start, flash, swing };
     this.holds[unitId] = hold;
     const swingStart = swingStartOf(hold);
     for (let frame = 0; frame <= swing; frame += 1) {
@@ -389,6 +552,7 @@ export class FigureMotion {
     }
     this.schedule(holdEndOf(hold), this.onPoseChange);
     this.reels[unitId] = this.reelOf(unitId, hold);
+    return hold;
   }
 
   // 「決着の一打」最短の表示の各段（構えの画の先の表示・中割り・振り抜き）の画を、発動の時点のステートで定める。
@@ -452,7 +616,7 @@ export class FigureMotion {
       if (canAnimate(shot)) {
         for (const entry of this.shots[unitId] ?? []) {
           const elapsed = now - entry.start;
-          if (entry.kind === 'LUNGE' && elapsed < LUNGE_MS) {
+          if (entry.kind === 'LUNGE' && elapsed < shotMs(entry)) {
             playShot(shot, pose.dataset.side === 'MINE' ? 'MINE' : 'FOE', entry, elapsed, false, false);
           }
         }
@@ -596,6 +760,7 @@ export class FigureMotion {
     this.reels = {};
     this.downed = {};
     this.shots = {};
+    this.impacts = {};
     this.holds = {};
     this.shown = {};
     this.tails = {};
@@ -619,6 +784,28 @@ export class FigureMotion {
     if (plate.running === null && !simplify) {
       this.breathe(shot, plate.unitId);
     }
+    // 「大振りの重さ」「溜めの力み」立ち絵を左右に震わせ、力みが深まるほど間隔を詰める。乱数を用いず進捗から定まる間隔でくり返す。
+    // 演出の簡略化では震わせない。
+    const running = plate.running;
+    const tension = running?.phase === 'STARTUP' && running.system === 'HEAVY' ? heavyTensionOf(progressOf(running.elapsed, running.required) ?? 0) : null;
+    if (tension !== null && !simplify) {
+      const interval = trembleIntervalOf(tension);
+      const shake = (dx: number): string => `translateX(${px(dx)})`;
+      const tremble = shot.animate(
+        [
+          { transform: shake(0), easing: STEP_EASING(1) },
+          { transform: shake(HEAVY_TREMBLE), offset: 0.25, easing: STEP_EASING(1) },
+          { transform: shake(0), offset: 0.5, easing: STEP_EASING(1) },
+          { transform: shake(-HEAVY_TREMBLE), offset: 0.75, easing: STEP_EASING(1) },
+          { transform: shake(0) },
+        ],
+        { duration: interval * 4, iterations: Infinity, composite: 'add' },
+      );
+      tremble.currentTime = this.motionNow();
+      if (this.motionResumedAt === null) {
+        tremble.pause();
+      }
+    }
     // 「系統の向き」発生中の身構えの上下（武技・体勢は持ち上げ、心気は沈め）は、腰で分けた上の側だけに掛ける
     if (target.lift !== 0) {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
@@ -626,7 +813,7 @@ export class FigureMotion {
     const now = this.motionNow();
     for (const entry of this.shots[plate.unitId] ?? []) {
       const elapsed = now - entry.start;
-      if (elapsed < SHOT_MS[entry.kind]) {
+      if (elapsed < shotMs(entry)) {
         playShot(shot, plate.side, entry, elapsed, simplify, this.motionResumedAt === null);
       }
     }
@@ -711,6 +898,27 @@ export class FigureMotion {
     });
   }
 }
+
+// 「大振りの重さ」「一歩」発動の時点の最短の表示から、一歩の時刻を定める。
+function heavyStrikeOf(hold: PoseHold & { kind: 'FOLLOW' }): HeavyStrike {
+  const swingFrom = swingStartOf(hold) - hold.start;
+  const followAt = swingFrom + hold.swing * SWING_FRAME_MS;
+  // 中割りが2枚に満たない画では、振り抜きの画に替わる時点に一度に踏み出す
+  const [stepFrom, impact] = hold.swing >= 2 ? [swingFrom, swingFrom + SWING_FRAME_MS] : [followAt, followAt];
+  const backFrom = followAt + HEAVY_STAY_MS;
+  return { stepFrom, impact, backFrom, end: backFrom + HEAVY_BACK_MS };
+}
+
+// 「土煙」粒の散る向き（画素。x は向きの側を正、y は下を正）。地面に沿って左右と斜め上へ散らす。乱数を用いない。
+const DUST_SPREAD: readonly (readonly [number, number])[] = [
+  [15, 0],
+  [11, -6],
+  [6, -11],
+  [-5, -9],
+  [-11, -3],
+  [-15, 0],
+  [20, -3],
+];
 
 function samePose(a: StancePose | null, b: StancePose | null): boolean {
   return a === null || b === null ? a === b : a.pose === b.pose && a.phase === b.phase && (a.frame ?? null) === (b.frame ?? null);

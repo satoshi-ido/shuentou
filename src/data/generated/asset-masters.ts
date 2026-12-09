@@ -310,6 +310,28 @@ export const ASSET_MASTERS = {
     "pose_phase": "FALL",
     "frame": 9
   },
+  "ASSET_ASHAL_STANDING_HEAVY": {
+    "asset_id": "ASSET_ASHAL_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ASHAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ashal-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ASHAL_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_ASHAL_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ASHAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ashal-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_ASHAL_STANDING_MARTIAL": {
     "asset_id": "ASSET_ASHAL_STANDING_MARTIAL",
     "owner_kind": "ENEMY",
@@ -2396,6 +2418,28 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 9
+  },
+  "ASSET_CALVA_STANDING_HEAVY": {
+    "asset_id": "ASSET_CALVA_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_CALVA",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/calva-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_CALVA_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_CALVA_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_CALVA",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/calva-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_CALVA_STANDING_MARTIAL": {
     "asset_id": "ASSET_CALVA_STANDING_MARTIAL",
@@ -4848,6 +4892,28 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 9
+  },
+  "ASSET_DORN_STANDING_HEAVY": {
+    "asset_id": "ASSET_DORN_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_DORN",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/dorn-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_DORN_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_DORN_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_DORN",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/dorn-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_DORN_STANDING_MARTIAL": {
     "asset_id": "ASSET_DORN_STANDING_MARTIAL",
@@ -7500,6 +7566,30 @@ export const ASSET_MASTERS = {
     "pose_phase": "FALL",
     "frame": 9
   },
+  "ASSET_HERO_STANDING_COAT_ACT2_HEAVY": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_HEAVY",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT2_HEAVY",
+    "condition": "ActNumber == 2",
+    "path": "art/standing/hero-coat-act2-heavy.png",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_FOLLOW",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT2_HEAVY_FOLLOW",
+    "condition": "ActNumber == 2",
+    "path": "art/standing/hero-coat-act2-heavy-follow.png",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL",
     "owner_kind": "HERO",
@@ -9951,6 +10041,256 @@ export const ASSET_MASTERS = {
     "pose_phase": "FALL",
     "frame": 9
   },
+  "ASSET_HERO_STANDING_HEAVY": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_1": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_1",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-1.png",
+    "variant": "HEAVY_CHARGE_1",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 1
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_10": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_10",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-10.png",
+    "variant": "HEAVY_CHARGE_10",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 10
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_11": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_11",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-11.png",
+    "variant": "HEAVY_CHARGE_11",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 11
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_12": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_12",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-12.png",
+    "variant": "HEAVY_CHARGE_12",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 12
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_13": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_13",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-13.png",
+    "variant": "HEAVY_CHARGE_13",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 13
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_2": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_2",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-2.png",
+    "variant": "HEAVY_CHARGE_2",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 2
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_3": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_3",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-3.png",
+    "variant": "HEAVY_CHARGE_3",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 3
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_4": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_4",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-4.png",
+    "variant": "HEAVY_CHARGE_4",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 4
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_5": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_5",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-5.png",
+    "variant": "HEAVY_CHARGE_5",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 5
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_6": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_6",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-6.png",
+    "variant": "HEAVY_CHARGE_6",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 6
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_7": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_7",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-7.png",
+    "variant": "HEAVY_CHARGE_7",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 7
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_8": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_8",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-8.png",
+    "variant": "HEAVY_CHARGE_8",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 8
+  },
+  "ASSET_HERO_STANDING_HEAVY_CHARGE_9": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_CHARGE_9",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-charge-9.png",
+    "variant": "HEAVY_CHARGE_9",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 9
+  },
+  "ASSET_HERO_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_1": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_1",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-1.png",
+    "variant": "HEAVY_SWING_1",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 1
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_2": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_2",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-2.png",
+    "variant": "HEAVY_SWING_2",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 2
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_3": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_3",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-3.png",
+    "variant": "HEAVY_SWING_3",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 3
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_4": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_4",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-4.png",
+    "variant": "HEAVY_SWING_4",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 4
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_5": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_5",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-5.png",
+    "variant": "HEAVY_SWING_5",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 5
+  },
+  "ASSET_HERO_STANDING_HEAVY_SWING_6": {
+    "asset_id": "ASSET_HERO_STANDING_HEAVY_SWING_6",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-heavy-swing-6.png",
+    "variant": "HEAVY_SWING_6",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 6
+  },
   "ASSET_HERO_STANDING_MARTIAL": {
     "asset_id": "ASSET_HERO_STANDING_MARTIAL",
     "owner_kind": "HERO",
@@ -12107,6 +12447,28 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 9
+  },
+  "ASSET_ISH_STANDING_HEAVY": {
+    "asset_id": "ASSET_ISH_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ISH",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ish-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ISH_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_ISH_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ISH",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ish-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_ISH_STANDING_MARTIAL": {
     "asset_id": "ASSET_ISH_STANDING_MARTIAL",
@@ -14520,6 +14882,28 @@ export const ASSET_MASTERS = {
     "pose_phase": "FALL",
     "frame": 9
   },
+  "ASSET_LEF_STANDING_HEAVY": {
+    "asset_id": "ASSET_LEF_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_LEF",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/lef-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_LEF_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_LEF_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_LEF",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/lef-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_LEF_STANDING_MARTIAL": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL",
     "owner_kind": "ENEMY",
@@ -16597,6 +16981,28 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/standing/listener.png"
   },
+  "ASSET_LISTENER_STANDING_HEAVY": {
+    "asset_id": "ASSET_LISTENER_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_LISTENER",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/listener-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_LISTENER_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_LISTENER_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_LISTENER",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/listener-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_LISTENER_STANDING_MARTIAL": {
     "asset_id": "ASSET_LISTENER_STANDING_MARTIAL",
     "owner_kind": "CREATURE",
@@ -18185,6 +18591,28 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/rotted-familiar.png"
+  },
+  "ASSET_ROTTED_FAMILIAR_STANDING_HEAVY": {
+    "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROTTED_FAMILIAR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/rotted-familiar-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ROTTED_FAMILIAR_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROTTED_FAMILIAR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/rotted-familiar-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL": {
     "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL",
@@ -20142,6 +20570,28 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/shard-arm.png"
+  },
+  "ASSET_SHARD_ARM_2_STANDING_HEAVY": {
+    "asset_id": "ASSET_SHARD_ARM_2_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SHARD_ARM_2_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_SHARD_ARM_2_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_SHARD_ARM_2_STANDING_MARTIAL": {
     "asset_id": "ASSET_SHARD_ARM_2_STANDING_MARTIAL",
@@ -22184,6 +22634,28 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/standing/shard-arm-3.png"
   },
+  "ASSET_SHARD_ARM_3_STANDING_HEAVY": {
+    "asset_id": "ASSET_SHARD_ARM_3_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_3",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-3-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SHARD_ARM_3_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_SHARD_ARM_3_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_3",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-3-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_SHARD_ARM_3_STANDING_MARTIAL": {
     "asset_id": "ASSET_SHARD_ARM_3_STANDING_MARTIAL",
     "owner_kind": "CREATURE",
@@ -24212,6 +24684,28 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/shard-arm.png"
+  },
+  "ASSET_SHARD_ARM_STANDING_HEAVY": {
+    "asset_id": "ASSET_SHARD_ARM_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SHARD_ARM_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_SHARD_ARM_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SHARD_ARM_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/shard-arm-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_SHARD_ARM_STANDING_MARTIAL": {
     "asset_id": "ASSET_SHARD_ARM_STANDING_MARTIAL",
@@ -26253,6 +26747,28 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/stitched.png"
+  },
+  "ASSET_STITCHED_STANDING_HEAVY": {
+    "asset_id": "ASSET_STITCHED_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_STITCHED_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_STITCHED_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_STITCHED_STANDING_MARTIAL": {
     "asset_id": "ASSET_STITCHED_STANDING_MARTIAL",
@@ -28601,6 +29117,28 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 9
+  },
+  "ASSET_VOLG_STANDING_HEAVY": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_VOLG_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_VOLG_STANDING_MARTIAL": {
     "asset_id": "ASSET_VOLG_STANDING_MARTIAL",

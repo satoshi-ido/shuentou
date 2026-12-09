@@ -3,7 +3,7 @@
 // 「足元を地面から離さない」立ち絵全体の位置の変化は左右に限り、上下には動かさない（思考中の呼吸と、体勢・心気の上下の動きは上の側だけを動かす）。
 // 表示に限る値であり、BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である（同項［更新と決定論］）。
 
-import type { AssetPose } from '../../data/types.js';
+import type { ActionParams, AssetPose } from '../../data/types.js';
 import { effectiveStepStartup } from '../../engine/effective.js';
 import { hasFlag } from '../../engine/flags.js';
 import type { Side, SysFlags, Unit } from '../../engine/types.js';
@@ -28,6 +28,22 @@ export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで�
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 export const FALL_MS = 600; // 「倒れの画」「崩れ落ち」崩れ落ちのコマを合わせて流す長さ（暫定値）
+// 「大振りの重さ」（いずれも暫定値）
+export const HEAVY_TENSE_FROM = 0.5; // 「溜めの力み」を始める発生の進捗
+export const HEAVY_LEAN_MAX = 6; // 「溜めの力み」身構えの引きの深さ（武技の2倍）
+export const HEAVY_SINK = 2; // 「溜めの力み」上の側を沈める画素数
+export const HEAVY_TREMBLE = 1; // 「溜めの力み」左右の震えの画素数
+export const HEAVY_TREMBLE_SLOW_MS = 120; // 震えの間隔（進捗が力みの始まりのとき）
+export const HEAVY_TREMBLE_FAST_MS = 40; // 震えの間隔（進捗が1のとき）
+export const HEAVY_DIP = 4; // 「沈み」発動で上の側を沈める画素数（武技の2倍）
+export const HEAVY_STEP = 24; // 「一歩」踏み出す画素数（背丈のおよそ4分の1）
+export const HEAVY_STAY_MS = 200; // 「一歩」振り抜きの画を示した後、元の位置へ戻り始めるまで
+export const HEAVY_BACK_MS = 200; // 「一歩」元の位置へ戻る長さ
+export const DUST_GAP = 8; // 「土煙」立ち絵の向きの側の端から土煙を出す位置までの画素数
+export const DUST_MS = 400; // 「土煙」薄れて消える長さ
+export const HIT_STOP_MS = 80; // 「止めと揺れ」盤面の描画を止める長さ
+export const SHAKE = 2; // 「止めと揺れ」盤面全体を上下に揺らす画素数
+export const SHAKE_MS = 200; // 「止めと揺れ」揺らす長さ
 
 // [M-UI-HUD]【立ち絵の動き】「崩れ落ち」消滅猶予状態へ移ってから elapsed（ms）の時点に示す崩れ落ちのコマ（0 始まり）。
 // コマを合わせて FALL_MS で等分して順に示し、流し終えた後（およびコマを持たないとき）は Null（倒れの画を示す）。
@@ -52,7 +68,7 @@ export const NEUTRAL_POSE: FigurePose = { dx: 0, lift: 0, glow: 0, brightness: 1
 export type Thrust = 'FORWARD' | 'DIAGONAL' | 'DOWN' | 'UP';
 
 export function thrustOf(pose: AssetPose | null): Thrust {
-  if (pose === 'MARTIAL') return 'DIAGONAL';
+  if (pose === 'MARTIAL' || pose === 'HEAVY') return 'DIAGONAL'; // 大振りは武技として動かす
   if (pose === 'STANCE') return 'DOWN';
   if (pose === 'MIND') return 'UP';
   return 'FORWARD';
@@ -76,11 +92,22 @@ export function poseOfFlags(flags: SysFlags): AssetPose | null {
   return null;
 }
 
+// [M-DATA-ASSETMASTER]［構えの選択］「大振り」FLAG_MARTIAL を含み、必要思考ステップ数と防御効率の基礎値がいずれも0のアクション。
+export function isHeavy(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'>): boolean {
+  return hasFlag(flags, 'FLAG_MARTIAL') && params.step_thought === 0 && params.def_efficiency === 0;
+}
+
+// アクションが示す構え。大振りは HEAVY、それ以外は系統による（poseOfFlags）。
+export function poseOfAction(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'>): AssetPose | null {
+  return isHeavy(flags, params) ? 'HEAVY' : poseOfFlags(flags);
+}
+
 // [M-DATA-ASSETMASTER]［構えの選択］ユニットが示す構えと構えの段。発生中は構え（STARTUP）、溜めを持つ構えは進捗に従い溜めの段（CHARGE）、発動した後の硬直は
 // 終わりまで振り抜き（FOLLOW）、スタン中断による硬直は系統によらずやられ（STAGGER）とし、思考中は構えを示さない（Null）。
 // 「スタン中断による硬直の見分け」経過発生ステップ数が必要発生ステップ数の実効値に満たない硬直を中断とみなす。
 // chargeStagesOf は構えが持つ溜めの段の数。溜めは構えへ移る動きから始まるため構えの画に代えて示し、n 段なら発生の区間を n に等分し、
 // 進捗 (k−1)÷n 以上で k 段目を示す（「溜め」）。
+// 大振りは HEAVY の構えとし、大振りの画を持たない姿を武技の画で示すのは画の選び方による（「大振り」「画が無い場合」）。
 export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => number = () => 0): StancePose | null {
   if (unit.last_act === null || (unit.state !== 'STARTUP' && unit.state !== 'RECOVERY')) {
     return null;
@@ -89,7 +116,7 @@ export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => nu
   if (unit.state === 'RECOVERY' && action !== undefined && unit.elapsed_startup < effectiveStepStartup(unit, action)) {
     return { pose: 'STAGGER', phase: null };
   }
-  const pose = poseOfFlags(unit.last_act.sys_flags);
+  const pose = poseOfAction(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params);
   if (pose === null) {
     return null;
   }
@@ -260,6 +287,13 @@ export function poseOf(running: RunningCardView | null, side: Side, simplify: bo
   if (running.phase === 'STARTUP') {
     const thrust = thrustOf(running.system);
     const depth = (max: number): number => (simplify ? 0 : Math.round(progress * max)); // 「画素に揃える」
+    const tense = running.system === 'HEAVY' ? heavyTensionOf(progress) : null;
+    if (tense !== null) {
+      // 「溜めの力み」引きを深め、上の側を持ち上げずに沈める。沈みは演出の簡略化でも行う（[M-UI-CONFIG]）。
+      const lean = simplify ? 0 : Math.round(LEAN_MAX * HEAVY_TENSE_FROM + (HEAVY_LEAN_MAX - LEAN_MAX * HEAVY_TENSE_FROM) * tense);
+      const lift = Math.round(LIFT_MAX * HEAVY_TENSE_FROM - (LIFT_MAX * HEAVY_TENSE_FROM + HEAVY_SINK) * tense);
+      return { dx: lean === 0 ? 0 : -facingOf(side) * lean, lift: simplify ? Math.min(lift, 0) : lift, glow: progress, brightness: 1 };
+    }
     const lean = thrustsForward(thrust) ? depth(LEAN_MAX) : 0;
     const lift = thrust === 'FORWARD' ? 0 : depth(LIFT_MAX);
     return {
@@ -270,4 +304,18 @@ export function poseOf(running: RunningCardView | null, side: Side, simplify: bo
     };
   }
   return { dx: 0, lift: 0, glow: 0, brightness: RECOVERY_BRIGHTNESS + (1 - RECOVERY_BRIGHTNESS) * progress };
+}
+
+// 「大振りの重さ」「溜めの力み」力みの深まり（0〜1）。発生の進捗が HEAVY_TENSE_FROM を越えてから発動までを0から1とし、
+// それより前は Null（武技と同じ身構え）。
+export function heavyTensionOf(progress: number): number | null {
+  if (progress <= HEAVY_TENSE_FROM) {
+    return null;
+  }
+  return Math.min((progress - HEAVY_TENSE_FROM) / (1 - HEAVY_TENSE_FROM), 1);
+}
+
+// 「溜めの力み」震えの間隔（ms）。力みが深まるほど短くする。
+export function trembleIntervalOf(tension: number): number {
+  return HEAVY_TREMBLE_SLOW_MS + (HEAVY_TREMBLE_FAST_MS - HEAVY_TREMBLE_SLOW_MS) * tension;
 }
