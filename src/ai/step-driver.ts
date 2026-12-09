@@ -44,21 +44,27 @@ export function runPreP8(state: BattleState, deps: PreP8Deps): BattleOutcome {
 // [M-PIPE-P8-ORDER]#1「パス採択時：残る思考中ユニットの評価へ移行」に従い同ステップ内では再度問わない。
 // [A-LATE-5-10]「探索木内の順序」mineFirst のとき自軍（MINE）を先に問う。
 export function firstPendingUnit(state: BattleState, passedUnitIds: readonly string[], mineFirst = false): Unit | undefined {
-  const candidates = state.units.filter(
-    (unit): unit is Unit =>
-      unit !== null &&
-      unit.state === 'THOUGHT' &&
-      !passedUnitIds.includes(unit.unit_id) &&
-      hasExecutableAction(state, unit),
-  );
-  const order: readonly Unit['side'][] = mineFirst ? ['MINE', 'FOE'] : ['FOE', 'MINE'];
-  for (const side of order) {
-    const first = candidates.filter((unit) => unit.side === side).sort((a, b) => a.pos_idx - b.pos_idx)[0];
-    if (first !== undefined) {
-      return first;
+  // 探索の各ステップで呼ばれるため、配列を作らずに陣営ごとの配置マス idx 最小の候補を求める。
+  let mine: Unit | undefined;
+  let foe: Unit | undefined;
+  for (const unit of state.units) {
+    if (unit === null || unit.state !== 'THOUGHT' || passedUnitIds.includes(unit.unit_id)) {
+      continue;
+    }
+    const best = unit.side === 'MINE' ? mine : foe;
+    if (best !== undefined && best.pos_idx <= unit.pos_idx) {
+      continue;
+    }
+    if (!hasExecutableAction(state, unit)) {
+      continue;
+    }
+    if (unit.side === 'MINE') {
+      mine = unit;
+    } else {
+      foe = unit;
     }
   }
-  return undefined;
+  return mineFirst ? (mine ?? foe) : (foe ?? mine);
 }
 
 // 全生存ユニットが思考中で、思考の蓄積だけではいずれのアクションも実行可能にならない局面。

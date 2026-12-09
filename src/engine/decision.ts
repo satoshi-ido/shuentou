@@ -88,7 +88,15 @@ export function executableActions(state: BattleState, unit: Unit): ActionInstanc
 
 // 実行可能なアクションを1件以上持つか（executableActions(...).length > 0 と同値で、最初の1件で打ち切る）。
 export function hasExecutableAction(state: BattleState, unit: Unit): boolean {
-  return unit.state === 'THOUGHT' && unit.acts.some((action) => isActionExecutable(state, unit, action));
+  if (unit.state !== 'THOUGHT') {
+    return false;
+  }
+  for (const action of unit.acts) {
+    if (isActionExecutable(state, unit, action)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // book は定跡を参照した決定主体が返す更新後の定跡進行状態（[A-BOOK-SEMANTICS]）。[M-PIPE-P8-ORDER] の

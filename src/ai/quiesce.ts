@@ -134,6 +134,9 @@ function masterOf(state: BattleState, side: Side): Unit | undefined {
 
 // [A-SEARCH-QUIESCE]［延長中の決定点］マスターが初めて決定点を持った陣営について、添字と両マスターを記録する。
 function markFirstDecision(state: BattleState, index: number, first: Record<Side, FirstDecision | null>): void {
+  if (first.MINE !== null && first.FOE !== null) {
+    return;
+  }
   for (const side of ['MINE', 'FOE'] as const) {
     if (first[side] !== null) {
       continue;

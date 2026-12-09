@@ -4,6 +4,9 @@ import { levelSlipDamage } from '../calc.js';
 import type { BattleState } from '../types.js';
 
 export function runP4Slip(state: BattleState, recoveryCompleteIds: readonly string[]): void {
+  if (recoveryCompleteIds.length === 0) {
+    return;
+  }
   for (const unit of state.units) {
     if (unit === null || !recoveryCompleteIds.includes(unit.unit_id)) {
       continue;

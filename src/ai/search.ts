@@ -103,8 +103,21 @@ interface FireResult {
   readonly waits: WaitCommitments; // 解消されずに残った約定
 }
 
+function hasNoWaits(waits: WaitCommitments): boolean {
+  for (const unitId in waits) {
+    if (Object.hasOwn(waits, unitId)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // ［発射］［解消］配置マス idx 昇順に約定を判定する。発射の確定は深さに数えない。
 function fireWaits(state: BattleState, waits: WaitCommitments, deps: StepDeps): FireResult {
+  // 約定のない局面が大半であるため、配列を作らずに返す。
+  if (hasNoWaits(waits)) {
+    return { outcome: 'NONE', waits };
+  }
   const remaining: Record<string, WaitCommitment> = {};
   const units = state.units.filter((unit): unit is Unit => unit !== null && waits[unit.unit_id] !== undefined);
   for (const unit of units.sort((a, b) => a.pos_idx - b.pos_idx)) {

@@ -25,7 +25,7 @@ function isActiveInstance(unit: Unit, instance: ActionInstance): boolean {
 
 export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly string[]): void {
   // #2 硬直満了帰結。
-  for (const unit of state.units) {
+  for (const unit of recoveryCompleteIds.length === 0 ? [] : state.units) {
     if (unit === null || !recoveryCompleteIds.includes(unit.unit_id) || unit.last_act === null) {
       continue;
     }

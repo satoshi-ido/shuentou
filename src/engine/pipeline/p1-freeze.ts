@@ -22,12 +22,14 @@ export function runP1Freeze(state: BattleState): P1Result {
     if (unit.state !== 'STARTUP' || unit.last_act === null) {
       continue;
     }
-    const action = unit.acts.find((a) => a.instance_id === unit.last_act?.instance_id);
-    if (action === undefined) {
-      continue;
-    }
-    if (unit.elapsed_startup >= effectiveStepStartup(unit, action)) {
-      firingUnitIds.push(unit.unit_id);
+    const instanceId = unit.last_act.instance_id;
+    for (const action of unit.acts) {
+      if (action.instance_id === instanceId) {
+        if (unit.elapsed_startup >= effectiveStepStartup(unit, action)) {
+          firingUnitIds.push(unit.unit_id);
+        }
+        break;
+      }
     }
   }
   return { firingUnitIds, defenseSnapshot };
