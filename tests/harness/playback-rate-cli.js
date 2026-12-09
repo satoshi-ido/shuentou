@@ -18,6 +18,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const keepAlive = setInterval(() => undefined, 1000); // WebSocket の待ちだけではイベントループが保たれない
 const REVIEW_SCENES = ['1-01', '1-02', '2-01', '2-02', '2-03', '2-04'];
+// 測定中にウィンドウが裏に回ったり画面が暗くなったりしても、描画フレームを止めない（Chromium の抑制を外す）。
+const NO_THROTTLE = ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 const NOMINAL = 60; // 等速は1描画フレーム1歩（[M-UI-PLAYBACK]）。60Hz の表示で 60歩/秒
 
 const args = process.argv.slice(2);
@@ -187,7 +189,7 @@ const MEASURE = `(() => {
 
 async function measureScene(label) {
   const userData = mkdtempSync(join(os.tmpdir(), 'shuentou-rate-'));
-  const app = spawn(exe, ['--scene-select', `--remote-debugging-port=${port}`, `--user-data-dir=${userData}`], {
+  const app = spawn(exe, ['--scene-select', ...NO_THROTTLE, `--remote-debugging-port=${port}`, `--user-data-dir=${userData}`], {
     stdio: 'ignore',
   });
   try {
