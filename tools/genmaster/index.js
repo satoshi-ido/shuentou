@@ -146,7 +146,7 @@ function main() {
     // [M-DATA-CREATUREID]【個別の上書き】所持アクションの AR と最大HPを、基準式に代えて上書きする。
     const override = CREATURE_OVERRIDES[form.creatureId] ?? {};
     const actArTenths = override.act_ar_summon === undefined ? form.arTenths : override.act_ar_summon * 10;
-    const creature = expandCreature(form.creatureId, form.displayName, actArTenths);
+    const creature = expandCreature(form.creatureId, form.displayName, actArTenths, override.special ?? null);
     creature.record.max_hp = override.max_hp ?? creatureMaxHp(form.arTenths);
     // [M-DATA-CREATUREMASTER] 材（material）は表示名の次に置く
     const { creature_id, display_name, ...rest } = creature.record;

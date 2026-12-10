@@ -49,8 +49,21 @@ export const CREATURE_FORMS = {
 
 // [M-DATA-CREATUREID]【個別の上書き】標準基準式（[M-TMPL-CREATURE-PRINCIPLE]）に代える値。
 // max_hp は最大HPを、act_ar_summon は所持アクションを求める AR（召喚の AR に代える）を上書きする。
+// special は特殊枠（既定は爪牙）を、召喚元に応じた個別定義に替える（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の仮身の連携］）。
+// ar_mult は所持アクションを求める AR に対する百分率。
 export const CREATURE_OVERRIDES = {
   CREATURE_LISTENER: { max_hp: 20 },
-  CREATURE_ROTTED_FAMILIAR: { act_ar_summon: 6 },
+  CREATURE_ROTTED_FAMILIAR: {
+    act_ar_summon: 6,
+    // 温存を問う大振り：[M-TMPL-ENEMY-1-01]【温存を問う大振り】と同じ型。HPダメージ係数は 4.00（L8 の実効で約34）。
+    special: {
+      class_id: 'ACT_SPEC_GREAT_SWING_FAMILIAR',
+      display_name: '大振り',
+      base: 'MARTIAL/HEAVY',
+      ar_mult: 100,
+      override: { step_startup: 180, dmg_hp: 400 },
+      base_uses: 300,
+    },
+  },
   CREATURE_SHARD_ARM_2: { max_hp: 71 },
 };

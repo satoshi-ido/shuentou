@@ -24,6 +24,9 @@ export const KIND_DESCRIPTIONS = {
 
 // 固有のアクション。審査範囲（[I-PLAN-SUBMISSION]【審査範囲】）に現れるものから執筆する。
 export const ACTION_DESCRIPTIONS = {
+  // 2-03 の仮身の特殊枠（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の仮身の連携］）。
+  ACT_SPEC_GREAT_SWING_FAMILIAR:
+    '思考を待たずに構え、ひときわ長い溜めの後に重い一撃を放つ。溜めのあいだは無防備で、打たれれば中断する。',
   ACT_SWAP_SINGLE: '自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行え、回数に限りはない。',
   ACT_ROOT_MARTIAL: 'マスターが初めから持つ、尽きることのない武技。長い思考を要するが、放てば射程の内の敵を一刀で断つ。',
   // [M-GUARD-ROOTWAIT] 敵マスター専用。ダメージを与えない。

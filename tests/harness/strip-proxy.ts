@@ -52,7 +52,7 @@ export function stripBattle(
   const { session, ctx } = createRun(JSON.parse(serialized));
   const run = session.data.run;
   run.hero_hp = Math.max(1, Math.floor((run.hero_max_hp * hpPct) / 100));
-  const counts: AwareCounts = { guard: 0, spend: 0, reserve: 0, hold: 0 };
+  const counts: AwareCounts = { guard: 0, spend: 0, reserve: 0, hold: 0, cut: 0, keep: 0 };
   const hold = scene === 'SCENE_2_03';
   playerDecisionInterrupt.rule =
     proxy === 'AWARE' ? stripAwareInterrupt(counts, hold) : hold ? holdingInterrupt(counts) : null;

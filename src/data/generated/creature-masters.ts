@@ -450,7 +450,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR6",
       "ACT_GUARD_AR6",
       "ACT_GUARD_AR12",
-      "ACT_SPEC_CLAW_AR24"
+      "ACT_SPEC_GREAT_SWING_FAMILIAR"
     ]
   },
   "CREATURE_ROYAL_GUARD": {

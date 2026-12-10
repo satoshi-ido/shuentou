@@ -83,7 +83,13 @@ function rushTimings(rival: Unit): RushTiming[] {
 const byIndex = (unit: Unit) => (a: ActionInstance, b: ActionInstance) => unit.acts.indexOf(a) - unit.acts.indexOf(b);
 
 // 1. 防ぐ
-function guard(state: BattleState, unit: Unit, rival: Unit, timing: RushTiming): ActionInstance | null {
+function guard(
+  state: BattleState,
+  unit: Unit,
+  rival: Unit,
+  timing: RushTiming,
+  excluded: (stance: ActionInstance) => boolean = () => false,
+): ActionInstance | null {
   const atk = effectiveAtk(rival, timing.rush);
   const distance = Math.abs(rival.pos_idx - unit.pos_idx);
   if (distance > effectiveRange(rival, timing.rush) || currentDefense(unit) >= atk) {
@@ -94,6 +100,7 @@ function guard(state: BattleState, unit: Unit, rival: Unit, timing: RushTiming):
       .filter(
         (action) =>
           hasFlag(action.sys_flags, 'FLAG_STANCE') &&
+          !excluded(action) &&
           landedAp(unit, action) >= atk &&
           (timing.thinking || effectiveStepStartup(unit, action) < timing.impact),
       )
@@ -125,6 +132,8 @@ export interface AwareCounts {
   spend: number;
   reserve: number;
   hold: number; // 2-03 の攻撃の留保で武技を控えた回数
+  cut: number; // 2-03 で仮身の重撃の溜めを断った回数
+  keep: number; // 2-03 の断つための留保で体勢を控えた回数
 }
 
 // [V-TEST-REFAI]［削る打撃の検証］「2-03 の攻撃の留保」（［供犠の誘いの検証］代理2 の 2.）。武技を撃った後の PP が
@@ -176,6 +185,52 @@ function stanceReserve(unit: Unit, rival: Unit): number | null {
   return costs.length === 0 ? null : Math.min(...costs);
 }
 
+// 重撃：思考を要さず、構えのあいだ防御を保たない武技（[A-SEARCH-MOVEGEN] のタグ HEAVY と同じ判定）。
+function isHeavy(unit: Unit, action: ActionInstance): boolean {
+  return isStrike(unit, action) && !isRootAction(action) && action.base_params.def_efficiency === 0;
+}
+
+function rivalCreatures(state: BattleState, unit: Unit): Unit[] {
+  return state.units.filter((u): u is Unit => u !== null && u.side !== unit.side && u.unit_kind === 'CREATURE' && u.hp > 0);
+}
+
+// 4. 断つ（2-03）。1.〜3. に先立つ：相手側の仮身が重撃を溜めている間、届く武技のうち必要発生が残りの溜めより小さいものを撃つ。
+function cutSwing(state: BattleState, unit: Unit): ActionInstance | null {
+  for (const creature of rivalCreatures(state, unit)) {
+    const charging = running(creature);
+    if (creature.state !== 'STARTUP' || charging === null || !isHeavy(creature, charging)) {
+      continue;
+    }
+    const strike = spend(state, unit, creature, effectiveStepStartup(creature, charging) - creature.elapsed_startup);
+    if (strike !== null) {
+      return strike;
+    }
+  }
+  return null;
+}
+
+// 5. 断つための留保（2-03）：相手側の仮身が現在のPPで撃てる重撃を持つ間、所持する武技の最小のPPコスト。無ければ null。
+function cutReserve(state: BattleState, unit: Unit): number | null {
+  const threatened = rivalCreatures(state, unit).some((creature) =>
+    creature.acts.some(
+      (action) => isHeavy(creature, action) && action.uses_left !== 0 && creature.pp >= effectiveCostPp(creature, action),
+    ),
+  );
+  if (!threatened) {
+    return null;
+  }
+  const costs = unit.acts
+    .filter((action) => isStrike(unit, action) && !isRootAction(action) && action.uses_left !== 0)
+    .map((action) => effectiveCostPp(unit, action));
+  return costs.length === 0 ? null : Math.min(...costs);
+}
+
+// 体勢を張った後のPPが断つための留保を下回るか。
+function breaksCutReserve(state: BattleState, unit: Unit, stance: ActionInstance): boolean {
+  const reserve = cutReserve(state, unit);
+  return reserve !== null && unit.pp - effectiveCostPp(unit, stance) < reserve;
+}
+
 export function stripAwareInterrupt(counts: AwareCounts, hold = false): DecisionInterrupt {
   const interrupt = (state: BattleState, unit: Unit): Decision | null => {
     if (unit.unit_kind !== 'MASTER') {
@@ -185,9 +240,16 @@ export function stripAwareInterrupt(counts: AwareCounts, hold = false): Decision
     if (rival === null) {
       return null;
     }
+    if (hold) {
+      const cut = cutSwing(state, unit);
+      if (cut !== null) {
+        counts.cut += 1;
+        return act(cut);
+      }
+    }
     const timings = rushTimings(rival);
     for (const timing of timings) {
-      const stance = guard(state, unit, rival, timing);
+      const stance = guard(state, unit, rival, timing, (candidate) => hold && breaksCutReserve(state, unit, candidate));
       if (stance !== null) {
         counts.guard += 1;
         return act(stance);
@@ -226,6 +288,11 @@ export function stripAwareInterrupt(counts: AwareCounts, hold = false): Decision
       return decision;
     }
     const chosen = unit.acts.find((action) => action.instance_id === decision.instanceId);
+    if (hold && chosen !== undefined && hasFlag(chosen.sys_flags, 'FLAG_STANCE') && breaksCutReserve(state, unit, chosen)) {
+      counts.keep += 1;
+      const mind = executableActions(state, unit).find((action) => hasFlag(action.sys_flags, 'FLAG_MIND') && raisesPp(unit, action));
+      return mind === undefined ? { kind: 'PASS' } : act(mind);
+    }
     const reserve = stanceReserve(unit, rival);
     if (chosen === undefined || reserve === null || !hasFlag(chosen.sys_flags, 'FLAG_MARTIAL') || isRootAction(chosen)) {
       return decision;

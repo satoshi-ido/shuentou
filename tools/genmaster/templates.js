@@ -251,6 +251,21 @@ function expandSpecialRow(row, level, summonIdOf) {
   };
 }
 
+// [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の仮身の連携］仮身の特殊枠の個別定義。
+// base の基準式を ar_mult（ar_summon に対する百分率）の AR で引き、extras の追加パラメータと override を重ねる。
+function expandCreatureSpecial(special, arSummonTenths) {
+  const arTenths = scaleArTenths(arSummonTenths, special.ar_mult);
+  let base = componentParams(special.base, arTenths, null);
+  for (const key of special.extras ?? []) {
+    base = { ...base, [key]: martialExtra(special.base, arTenths, key) };
+  }
+  const { params } = applyOverride(base, special.override);
+  return {
+    classId: special.class_id,
+    record: buildRecord(special.class_id, special.display_name, special.base_uses ?? USES_SPECIAL, true, params),
+  };
+}
+
 function sortBasicRows(rows) {
   return [...rows].sort((left, right) => {
     const leftKey = VARIANT_ORDER.indexOf(variantKey(left.component, left.variant));
@@ -362,7 +377,8 @@ const CREATURE_SLOTS = [
 // ar_summon（1/10 単位）を基準に、クリーチャー1体分のレコードとアクション一式を展開する。
 // 特殊枠は造形〈眷属〉の共通枠として武技（特殊）`AR ≒ ar_summon * 4.0` を置き、
 // 追加パラメータにAPダメージを持たせる（[M-BASE-AR-MARTIAL]［追加パラメータ］）。
-export function expandCreature(creatureId, displayName, arSummonTenths) {
+// special を与えたときは、特殊枠を召喚元に応じた個別定義に替える（[M-DATA-CREATUREID]［個別の上書き］）。
+export function expandCreature(creatureId, displayName, arSummonTenths, special = null) {
   const rows = CREATURE_SLOTS.map((row) => {
     const [component, variant, arMultCenti] = row;
     const key = variantKey(component, variant);
@@ -380,10 +396,10 @@ export function expandCreature(creatureId, displayName, arSummonTenths) {
   const clawParams = { ...specialParams, dmg_ap: dmgApBase(specialArTenths) };
   // [M-DATA-CLASSID]［特殊型］内容を表す語で命名し、ランク帯の作り分けをAR値で区別する。
   const clawId = `ACT_SPEC_CLAW_${formatArSuffix(specialArTenths)}`;
-  const claw = {
-    classId: clawId,
-    record: buildRecord(clawId, '爪牙（特殊）', USES_SPECIAL, true, clawParams),
-  };
+  const claw =
+    special === null
+      ? { classId: clawId, record: buildRecord(clawId, '爪牙（特殊）', USES_SPECIAL, true, clawParams) }
+      : expandCreatureSpecial(special, arSummonTenths);
 
   const swap = swapSingleRecord();
   const acts = ['ACT_SWAP_SINGLE', ...rows.map((row) => row.classId), claw.classId];
