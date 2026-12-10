@@ -1640,11 +1640,7 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH",
-        "figures": [
-          "ASSET_HERO_STANDING",
-          "ASSET_GARUD_STANDING"
-        ]
+        "background": "ASSET_BG_1_02_HEARTH"
       },
       {
         "speaker": "ガルド",
@@ -1693,10 +1689,6 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
-        ],
-        "figures": [
-          "ASSET_HERO_STANDING",
-          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1751,11 +1743,7 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH",
-        "figures": [
-          "ASSET_HERO_STANDING",
-          "ASSET_GARUD_STANDING"
-        ]
+        "background": "ASSET_BG_1_02_HEARTH"
       },
       {
         "speaker": "ガルド",
@@ -1783,10 +1771,6 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
-        ],
-        "figures": [
-          "ASSET_HERO_STANDING",
-          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1855,9 +1839,6 @@ export const SCRIPT_MASTERS = {
         "text": "日が傾いたころ、宿の主人がセインの提げた燈に目を留める。",
         "directives": [
           "WAIT_INPUT"
-        ],
-        "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2"
         ]
       },
       {
