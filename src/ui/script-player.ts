@@ -17,6 +17,7 @@ interface QueuedLine {
   readonly directives: readonly ScriptDirective[];
   readonly lantern: boolean;
   readonly background: string | null; // 当該行の時点の背景の asset_id。Null は発火点の既定の背景
+  readonly figures: readonly string[]; // 当該行の時点の立ち絵の asset_id（[M-UI-SCRIPT]【画面の構成】「立ち絵」）
 }
 
 export interface ShownLine {
@@ -33,6 +34,8 @@ export interface ScriptView {
   readonly waiting: boolean; // 本文がすべて現れ、左クリックを待っている
   // [S-SCRIPT-SCHEMA]「背景」現在の行の背景の asset_id。Null は発火点の既定（シーンの戦闘背景など）。
   readonly background: string | null;
+  // [S-SCRIPT-SCHEMA]「立ち絵」現在の行の時点で描く立ち絵の asset_id（`figures` に挙げた順）。燈の中の声では空とする。
+  readonly figures: readonly string[];
 }
 
 // 飛ばした行のうち、音と進行に関わるものは実行する（[M-UI-SCRIPT]【飛ばす】）。
@@ -68,8 +71,11 @@ export class ScriptPlayer {
       for (const record of segment.records) {
         // [S-SCRIPT-SCHEMA]「背景」省略した行は直前の背景を保ち、レコードの最初の行で省略した場合は既定とする。
         let background: string | null = null;
+        // 「立ち絵」非Nullの行で差し替え、省略した行は直前を保ち、レコードの最初の行で省略した場合は描かない。
+        let figures: readonly string[] = [];
         for (const line of record.lines) {
           background = line.background ?? background;
+          figures = segment.lantern ? [] : (line.figures ?? figures);
           this.queue.push({
             recordIndex,
             speaker: line.speaker,
@@ -77,6 +83,7 @@ export class ScriptPlayer {
             directives: line.directives,
             lantern: segment.lantern,
             background,
+            figures,
           });
         }
         recordIndex += 1;
@@ -179,6 +186,7 @@ export class ScriptPlayer {
         fadeIn: line.directives.includes('FADE_IN'),
         waiting: true,
         background: line.background,
+        figures: [],
       };
     }
     const lines: ShownLine[] = this.queue.slice(this.pageStart, this.index).map((shown) => ({
@@ -197,6 +205,7 @@ export class ScriptPlayer {
       fadeIn: head?.directives.includes('FADE_IN') ?? false,
       waiting: line !== undefined && this.lineComplete && line.directives.includes('WAIT_INPUT'),
       background: line?.background ?? null,
+      figures: line?.figures ?? [],
     };
   }
 }

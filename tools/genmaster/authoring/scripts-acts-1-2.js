@@ -9,6 +9,11 @@ const narrate = (text) => ({ speaker: null, text, directives: ['WAIT_INPUT'] });
 const say = (speaker, text) => ({ speaker, text, directives: ['WAIT_INPUT'] });
 // [S-SCRIPT-SCHEMA]「背景」この行から背景を切り替える（docs/asset-brief.md の差分の画）。省略した行は直前の背景を保つ。
 const at = (background, line) => ({ ...line, background });
+// [S-SCRIPT-SCHEMA]「立ち絵」この行から立ち絵を差し替える（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。省略した行は直前の立ち絵を保つ。
+// 本文が述べる姿と食い違う画（膝をつくセインなど）は指さない。SCENE_INTRO の最後の行はバトル開始時の配置（セインと敵マスター）に揃える。
+const show = (figures, line) => ({ ...line, figures });
+const SEIN = 'ASSET_HERO_STANDING';
+const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
 
 function record(scriptId, trigger, anchor, order, lines, { branchGroup = null, condition = null } = {}) {
   return {
@@ -35,18 +40,18 @@ const SCENE_1_01 = [
       narrate('降り注ぐ灰の中、村の小さな祠の前で、セインは膝をついている。'),
       narrate('腕の中に、リナがいる。異形と化した祠守レフの爪に、胸を貫かれている。呼吸は、ついいましがた止まったばかりだった。'),
       narrate('セインは彼女の胸の傷を見ない。自分の両手を見ている。'),
-      narrate('祠の奥では、異形となったレフが爪を地に垂らしたまま、背を丸めて動かない。'),
-      narrate('目を上げると、漆黒の外套を纏った長身の男が立っている。'),
+      show(['ASSET_LEF_STANDING'], narrate('祠の奥では、異形となったレフが爪を地に垂らしたまま、背を丸めて動かない。')),
+      show(['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_LEF_STANDING'], narrate('目を上げると、漆黒の外套を纏った長身の男が立っている。')),
       narrate('男は祠の境の石の外にいて、一歩も内へ入らない。見ているのは腕の中の少女だけで、セインには目を向けない。'),
       narrate('男は黒鉄の古びたランタンを、胸の高さに掲げている。火皿の底が赤く熱を持っているだけで、燈火は立っていない。'),
       narrate('その奥で、一本だけ据えられた芯が、音もなく灯っている。細く、長く、揺れている。'),
       narrate('男は少女から目を離さないまま、ランタンをセインの足元へ投げ落とす。'),
       say('黒衣の男', 'その娘は、芯に結んだ。拾え。'),
       say('黒衣の男', 'それは、私が五百年前に捨てた燃え殻だ。'),
-      narrate('男は、そのまま立ち去る。'),
+      show(['ASSET_LEF_STANDING'], narrate('男は、そのまま立ち去る。')),
       narrate('腕の中の身体から、もう体温が引き始めている。セインは、消えた祠の炉のほうへ目をやる。'),
       narrate('リナを地に横たえ、その手を胸の上で組ませる。'),
-      at('ASSET_BG_1_01_IGNITE', narrate('それから、震える手でランタンを拾い上げる。')),
+      show([], at('ASSET_BG_1_01_IGNITE', narrate('それから、震える手でランタンを拾い上げる。'))),
       narrate('こらえていた息が、震えたまま火皿へかかる。'),
       narrate('火皿の赤が膨らみ、燈火が立つ。'),
     ],
@@ -68,8 +73,8 @@ const SCENE_1_01 = [
     { branchGroup: 'SCENE_1_01_OPEN', condition: 'TotalRewindCount >= 1 && PlaythroughCount == 1' },
   ),
   record('SCRIPT_SCENE_1_01_INTRO', 'SCENE_INTRO', 'SCENE_1_01', 3, [
-    narrate('セインは立ち上がる。'),
-    narrate('立ち上がった彼へ、瘴気に冒され異形の怪物と化したレフが襲い来る。'),
+    show([SEIN], narrate('セインは立ち上がる。')),
+    show([SEIN, 'ASSET_LEF_STANDING'], narrate('立ち上がった彼へ、瘴気に冒され異形の怪物と化したレフが襲い来る。')),
   ]),
   record('SCRIPT_SCENE_1_01_CLEAR', 'SCENE_CLEAR', 'SCENE_1_01', 1, [
     narrate('レフの爪が、地に落ちる。'),
@@ -103,14 +108,14 @@ const SCENE_1_02 = [
     'SCENE_1_02',
     2,
     [
-      at('ASSET_BG_1_02_HEARTH', narrate('大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。')),
+      show([SEIN, 'ASSET_GARUD_STANDING'], at('ASSET_BG_1_02_HEARTH', narrate('大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。'))),
       say('ガルド', '天疵へ降りるってのは、お前か。名は？'),
       say('セイン', 'セイン。'),
       say('セイン', '……ガルド。'),
       narrate('名乗った覚えのない名を呼ばれて、男は一瞬だけ眉を寄せる。'),
       say('ガルド', 'はっ。……まあいい。'),
       narrate('ガルドは笑って聞き流す。'),
-      narrate('荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。'),
+      show([SEIN, 'ASSET_MIREILLE_STANDING'], narrate('荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。')),
       narrate('女は外套の内側から一冊の帳簿を取り出し、セインのほうへ差し出しかける。'),
       say('ミレイユ', '天疵へ行くのね。なら、これを——'),
       narrate('そのとき、砦の鐘が鳴る。'),
@@ -125,11 +130,11 @@ const SCENE_1_02 = [
     'SCENE_1_02',
     2,
     [
-      at('ASSET_BG_1_02_HEARTH', narrate('大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。')),
+      show([SEIN, 'ASSET_GARUD_STANDING'], at('ASSET_BG_1_02_HEARTH', narrate('大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。'))),
       say('ガルド', '天疵へ降りるってのは、お前か。名は？'),
       say('セイン', 'セイン。'),
       say('ガルド', 'ガルドだ。鉄鎖の頭をやってる。'),
-      narrate('荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。'),
+      show([SEIN, 'ASSET_MIREILLE_STANDING'], narrate('荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。')),
       narrate('女は外套の内側から一冊の帳簿を取り出し、セインのほうへ差し出しかける。'),
       say('ミレイユ', '天疵へ行くのね。なら、これを——'),
       narrate('そのとき、砦の鐘が鳴る。'),
@@ -142,14 +147,14 @@ const SCENE_1_02 = [
     at('ASSET_BG_1_02_GATE', narrate('砦の主である辺境伯ドルンが、発狂した。防衛線は、内側から崩れ始める。')),
     narrate('広間から回廊を伝って、狂った主の号令が響く。それを受けた守備兵が、居住区から押し寄せてくる。'),
     narrate('砦の外へ出る道は、ドルンが立つ広間を抜けるほかにない。'),
-    narrate('ミレイユは避難民を門扉の回廊側へ通し、広間の手前の回廊に身を寄せさせる。'),
+    show([SEIN, 'ASSET_MIREILLE_STANDING'], narrate('ミレイユは避難民を門扉の回廊側へ通し、広間の手前の回廊に身を寄せさせる。')),
     narrate('それから腰の天秤の印章を外し、毛布を掛けた荷台の子どもの手に握らせる。'),
     say('ミレイユ', 'これを持っていれば、カルナ商会のどの支店でも、あなたを引き受けてくれる。'),
     narrate('ミレイユは門扉の居住区側に残り、外套の上から帳簿を押さえる。'),
     say('ミレイユ', '芯は残していくわ。'),
-    narrate('ガルドは大斧を担ぎ、押し寄せる兵の側に立つ。'),
+    show([SEIN, 'ASSET_GARUD_STANDING'], narrate('ガルドは大斧を担ぎ、押し寄せる兵の側に立つ。')),
     say('ガルド', 'おい若いの、行け！　勘定は後でいい！'),
-    narrate('セインが門扉をくぐると、二人は背後で門扉を閉ざす。'),
+    show([SEIN, 'ASSET_DORN_STANDING'], narrate('セインが門扉をくぐると、二人は背後で門扉を閉ざす。')),
   ]),
   record('SCRIPT_SCENE_1_02_CUE', 'BATTLE_CUE', 'SCENE_1_02:ENEMY_HP_HALF', 1, [
     narrate('門扉の向こうから届いていた大斧の音が、いつのまにか間遠になっている。'),
@@ -196,7 +201,7 @@ const SCENE_2_01 = [
   record('SCRIPT_SCENE_2_01_INTRO', 'SCENE_INTRO', 'SCENE_2_01', 1, [
     narrate('シャルムへと続く並木道は、灰に覆われている。'),
     at('ASSET_BG_2_01_INN', narrate('街道の入口に、まだ戸を開けている宿場が一軒だけ残っている。')),
-    narrate('日が傾いたころ、宿の主人がセインの提げた燈に目を留める。'),
+    show([SEIN_ACT2], narrate('日が傾いたころ、宿の主人がセインの提げた燈に目を留める。')),
     say('宿の主人', 'その燈、どこまで提げていくんだい。'),
     say('セイン', '天疵まで。'),
     narrate('主人は眉を寄せ、立ち枯れた並木へ目をやる。'),
@@ -205,12 +210,12 @@ const SCENE_2_01 = [
     narrate('主人は、空いた部屋の鍵を卓に置く。'),
     say('セイン', '礼を言う。'),
     at('ASSET_BG_2_01', narrate('セインは鍵に手を触れずに、日の沈む街道へ出ていく。')),
-    narrate('白く乾いた灰の並木道に、腑分け師ヴォルグが立っている。'),
-    narrate('ヴォルグが死体に瘴気を流し込むと、死体は使役体となって立ち上がる。倒しても、倒した端から、別の一体が起き上がる。'),
-    narrate('街道の半ばで、少年の斥候がセインの前に立つ。避難の列を迎えに、シャルムから出てきたのだという。'),
+    show([SEIN_ACT2, 'ASSET_VOLG_STANDING'], narrate('白く乾いた灰の並木道に、腑分け師ヴォルグが立っている。')),
+    show([SEIN_ACT2, 'ASSET_VOLG_STANDING', 'ASSET_STITCHED_STANDING'], narrate('ヴォルグが死体に瘴気を流し込むと、死体は使役体となって立ち上がる。倒しても、倒した端から、別の一体が起き上がる。')),
+    show([SEIN_ACT2, 'ASSET_KAI_STANDING'], narrate('街道の半ばで、少年の斥候がセインの前に立つ。避難の列を迎えに、シャルムから出てきたのだという。')),
     say('斥候の少年', '天疵へ？　なら、シャルムの北門までは一緒だ。抜け道を知ってる。'),
     narrate('少年はカイと名乗り、先に立って歩き出す。'),
-    narrate('カイは灰に残った轍を指でなぞり、避難の列が通った道を示していく。抜け道の話になると、彼は早口になる。'),
+    show([SEIN_ACT2, 'ASSET_VOLG_STANDING'], narrate('カイは灰に残った轍を指でなぞり、避難の列が通った道を示していく。抜け道の話になると、彼は早口になる。')),
   ]),
 ];
 
@@ -221,7 +226,7 @@ const SCENE_2_02 = [
     narrate('家族を亡くした男が、瓦礫の前から動かない。隣の老人が、男の肩に手を置く。'),
     say('老人', '灰を数えるな。'),
     say('家族を亡くした男', '……二度は灯らぬ、か。'),
-    narrate('老人は、同じ言葉をセインへも向ける。'),
+    show([SEIN_ACT2], narrate('老人は、同じ言葉をセインへも向ける。')),
     say('老人', 'あんたもだ。灰を数えるな。'),
     say('セイン', '数えていない。憶えているだけだ。'),
     narrate('配給の列に、小皿を両手で包んだ女が並んでいる。皿の上には、炉から分けた種火が一つ載っている。'),
@@ -229,10 +234,10 @@ const SCENE_2_02 = [
     say('配給の列の女', '名簿に読まれたの、うちの人。送りの日まで、これは消さないの。'),
     narrate('列の誰も、それ以上を尋ねない。'),
     narrate('セインは皿の火を見る。それから、自分の燈の中の一本の芯に、目を落とす。'),
-    narrate('市場の真ん中で、吟遊詩人イシュが低く歌い始める。'),
+    show([SEIN_ACT2, 'ASSET_ISH_STANDING'], narrate('市場の真ん中で、吟遊詩人イシュが低く歌い始める。')),
     narrate('歌を聞いた戦士から順に、武器を取り落として膝をつく。'),
-    narrate('配給の列の脇を、黄色い襷の子どもが、戸口の数を小声で数えながら走り抜けていく。伝令の走り子の、トトである。'),
-    narrate('北門への道を尋ねると、トトは数えるのをやめずに、ついて来いと手を振る。'),
+    show([SEIN_ACT2, 'ASSET_TOTO_STANDING', 'ASSET_ISH_STANDING'], narrate('配給の列の脇を、黄色い襷の子どもが、戸口の数を小声で数えながら走り抜けていく。伝令の走り子の、トトである。')),
+    show([SEIN_ACT2, 'ASSET_ISH_STANDING'], narrate('北門への道を尋ねると、トトは数えるのをやめずに、ついて来いと手を振る。')),
   ]),
   record('SCRIPT_SCENE_2_02_CUE', 'BATTLE_CUE', 'SCENE_2_02:ENEMY_FIRST_ACT', 1, [
     say('イシュ', 'もう抗うな　抗った手も　膝をついた手も'),
@@ -247,24 +252,24 @@ const SCENE_2_03 = [
     narrate('防衛結界の崩れたシャルムの魔導区。結界の消えた空は、雲一つなく晴れている。'),
     narrate('魔導区の門で、守備兵の一人が、倒れた同僚の傍らに膝をついている。'),
     say('守備兵', '……環に還ったか。'),
-    narrate('異端の魔導士カルヴァが、黒い霧を放つ。'),
+    show([SEIN_ACT2, 'ASSET_CALVA_STANDING'], narrate('異端の魔導士カルヴァが、黒い霧を放つ。')),
     narrate('霧に触れた守備兵の手から、構えた術の光が消えていく。光を失った者から、倒れていく。'),
-    narrate('魔導区の門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。'),
+    show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], narrate('魔導区の門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。')),
     say('セルヴィス', '北門までの地図なら、館にあります。'),
     narrate('焼け残った書庫の前で、セルヴィスが足を止める。焦げた背表紙の題を、一冊ずつ読み上げていく。'),
-    narrate('カルヴァは、中央広場へ通じる路地の只中に立っている。'),
+    show([SEIN_ACT2, 'ASSET_CALVA_STANDING'], narrate('カルヴァは、中央広場へ通じる路地の只中に立っている。')),
   ]),
 ];
 
 // [S-SCENE-2-04]
 const SCENE_2_04_OPEN_COMMON_HEAD = [
-  at('ASSET_BG_2_04_ARCHIVE', narrate('北門までの道筋を確かめるため、セインはセルヴィスの案内で古文書館へ地図を取りに寄る。')),
+  show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], at('ASSET_BG_2_04_ARCHIVE', narrate('北門までの道筋を確かめるため、セインはセルヴィスの案内で古文書館へ地図を取りに寄る。'))),
   narrate('差し出された灯りを受け取り、棚を一つずつ見て回る。'),
   narrate('セルヴィスはセインの提げた燈に目を留め、何も言わずに後ろを歩く。'),
 ];
 const SCENE_2_04_STAGE = [
   narrate('第七棚は開かれない。二人は地図を携えて、広場へ向かう。'),
-  at('ASSET_BG_2_04', narrate('崩れかけた自由都市シャルムの、防衛中央広場。')),
+  show([], at('ASSET_BG_2_04', narrate('崩れかけた自由都市シャルムの、防衛中央広場。'))),
   at('ASSET_BG_2_04_SKETCH', narrate('カイが石畳に、抜け道の略図を描いてみせる。')),
 ];
 
@@ -298,13 +303,13 @@ const SCENE_2_04 = [
     { branchGroup: 'SCENE_2_04_OPEN', condition: 'ForeclearedAt[SCENE_2_04] == False' },
   ),
   record('SCRIPT_SCENE_2_04_INTRO', 'SCENE_INTRO', 'SCENE_2_04', 2, [
-    narrate('セルヴィスが腰の鍵束から鍵を一本だけ選り分け、袖口へ移す。'),
-    narrate('トトが東区画の戸を順に唱え、唱え終わらないうちに走り出す。'),
+    show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], narrate('セルヴィスが腰の鍵束から鍵を一本だけ選り分け、袖口へ移す。')),
+    show([SEIN_ACT2, 'ASSET_TOTO_STANDING'], narrate('トトが東区画の戸を順に唱え、唱え終わらないうちに走り出す。')),
     narrate('広場の隅の老人が、その背へ声をかける。'),
     say('広場の老人', '天は数えぬよ、坊主。'),
-    narrate('カイが露店の跡から萎れた花を一本拾い、そのまま置き直す。'),
-    narrate('三人が、別々の方角へ出ていく。北門へ抜ける道は、この広場を通る。セインは広場に残る。'),
-    narrate('崩れ落ちる広場に、瘴気結晶の巨腕が振り下ろされる。'),
+    show([SEIN_ACT2, 'ASSET_KAI_STANDING'], narrate('カイが露店の跡から萎れた花を一本拾い、そのまま置き直す。')),
+    show([SEIN_ACT2], narrate('三人が、別々の方角へ出ていく。北門へ抜ける道は、この広場を通る。セインは広場に残る。')),
+    show([SEIN_ACT2, 'ASSET_ASHAL_STANDING'], narrate('崩れ落ちる広場に、瘴気結晶の巨腕が振り下ろされる。')),
     narrate('巨腕は、天疵の使徒アシャルの背から伸びている。'),
   ]),
   record('SCRIPT_SCENE_2_04_CUE', 'BATTLE_CUE', 'SCENE_2_04:ENEMY_FIRST_ACT', 1, [

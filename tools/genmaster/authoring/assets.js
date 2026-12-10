@@ -28,6 +28,8 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_ISH_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ISH', slot: 'STANDING', cue: null, path: 'art/standing/ish.png' },
   { asset_id: 'ASSET_CALVA_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_CALVA', slot: 'STANDING', cue: null, path: 'art/standing/calva.png' },
   { asset_id: 'ASSET_ASHAL_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ASHAL', slot: 'STANDING', cue: null, path: 'art/standing/ashal.png' },
+  // [S-LOOK-VEIN]「HOODED_LANTERN」1-01 の開幕の脚本だけに描く姿（docs/asset-brief.md 143）。盤面に立たないため構えの画を持たない。
+  { asset_id: 'ASSET_VEIN_STANDING_HOODED_LANTERN', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_LANTERN', path: 'art/standing/vein-hooded-lantern.png' },
   // 仮身（[S-LOOK-SUMMON-ENEMY]）。所有者はクリーチャーマスタ。2-04 の三体は同じ画を用いる。
   { asset_id: 'ASSET_STITCHED_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STITCHED', slot: 'STANDING', cue: null, path: 'art/standing/stitched.png' },
   { asset_id: 'ASSET_LISTENER_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_LISTENER', slot: 'STANDING', cue: null, path: 'art/standing/listener.png' },
@@ -175,6 +177,9 @@ const STAGGER_MOTIONS = {
 // asset_id・variant・path は倒れの画に _FALL_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_DOWN_FALL.gif から作る）。
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 23 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
+// 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
+const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN'];
+
 function poseRecord(base, pose, phase, name) {
   return {
     ...base,
@@ -233,7 +238,7 @@ function poseRecords(base) {
 
 export const ASSETS = [
   ...BASE_ASSETS,
-  ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && POSED_OWNER_KINDS.includes(record.owner_kind)).flatMap(poseRecords),
+  ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && POSED_OWNER_KINDS.includes(record.owner_kind) && !SCRIPT_ONLY.includes(record.asset_id)).flatMap(poseRecords),
   // [M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」従者の立ち絵ごとに1枚。実体の無い従者は元の立ち絵を用いる。
   ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && record.owner_kind === 'ATTENDANT').map((base) => poseRecord(base, 'AWAKE', null, 'AWAKE')),
 ];

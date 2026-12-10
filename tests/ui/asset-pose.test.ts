@@ -84,7 +84,10 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
   it('盤面に立つ姿の立ち絵は、どれも3つの構えと3つの振り抜きとやられの画を持ち、condition を引き継ぐ', () => {
     const bases = Object.values(assets).filter(
       (record) =>
-        record.slot === 'STANDING' && (record.pose ?? null) === null && ['HERO', 'ENEMY', 'CREATURE'].includes(record.owner_kind),
+        record.slot === 'STANDING' &&
+        (record.pose ?? null) === null &&
+        ['HERO', 'ENEMY', 'CREATURE'].includes(record.owner_kind) &&
+        record.variant !== 'HOODED_LANTERN', // 脚本の提示だけに描く姿（[M-UI-SCRIPT]【画面の構成】「立ち絵」）は盤面に立たない
     );
     expect(bases.length).toBeGreaterThan(0);
     for (const base of bases) {

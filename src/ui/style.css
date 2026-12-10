@@ -2152,3 +2152,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .swap-thread { position: absolute; height: 2px; pointer-events: none; }
 .swap-thread-mine { background: #ffd08a; box-shadow: 0 0 6px 1px rgba(255, 138, 43, 0.85); }
 .swap-thread-foe { background: #d8c4ff; box-shadow: 0 0 6px 1px rgba(196, 160, 255, 0.85); }
+
+/* [M-UI-SCRIPT]【画面の構成】「立ち絵」背景の上、本文の背後に、盤面と同じ倍率で、足元を盤面の地面の帯の高さに置く
+   （戦域は背景の画を上から 173px 切り出し、足元はその 220px 下。合わせて画の上から 393px）。背景ほど暗くしない。 */
+.script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
+.script-figure { position: absolute; top: 0; height: 393px; transform: translateX(-50%); display: flex; align-items: flex-end; }
+.script-figure .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; filter: brightness(0.85); }

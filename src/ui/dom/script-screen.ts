@@ -1,6 +1,8 @@
-// [M-UI-SCRIPT] 脚本の提示の描画。暗くした背景の中央に本文を行ごとに積む。下部の文字窓と立ち絵を用いない。
+// [M-UI-SCRIPT] 脚本の提示の描画。暗くした背景の中央に本文を行ごとに積む。下部の文字窓を用いない。
+// 行の立ち絵（figures）は、背景の上、本文の背後に、盤面と同じ並び・倍率・足元で描く（【画面の構成】「立ち絵」）。
 
 import type { ScriptView } from '../script-player.js';
+import { figureNode } from './art.js';
 import type { LanternView } from '../view/lantern-view.js';
 import { renderLantern } from './lantern.js';
 
@@ -28,6 +30,33 @@ export interface ScriptBackdrop {
   readonly hue: number;
   readonly url: string | null;
   readonly lantern?: LanternView | null;
+  // 描く立ち絵（figures に挙げた順）。side は所有種別から定めた陣。実体の無い画は除いて渡す。
+  readonly figures?: readonly ScriptFigure[];
+}
+
+export interface ScriptFigure {
+  readonly url: string;
+  readonly side: 'MINE' | 'FOE';
+}
+
+// 「並び」各陣の内で、挙げた順に中央の側から外側へ置くマスの中心（論理解像度の px。盤面の4つのマスと同じ）。
+const FIGURE_CENTERS: Readonly<Record<ScriptFigure['side'], readonly number[]>> = { MINE: [480, 160], FOE: [800, 1120] };
+
+function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
+  const layer = element('div', 'script-figures');
+  const counts = { MINE: 0, FOE: 0 };
+  for (const figure of figures) {
+    const center = FIGURE_CENTERS[figure.side][counts[figure.side]];
+    counts[figure.side] += 1;
+    if (center === undefined) {
+      continue; // 各陣に置けるのは盤面のマスの数まで（脚本マスタの生成が検査する）
+    }
+    const slot = element('div', `script-figure ${figure.side.toLowerCase()}`);
+    slot.style.left = `${center}px`;
+    slot.append(figureNode('figure', figure.url));
+    layer.append(slot);
+  }
+  return layer;
 }
 
 export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, handlers: ScriptHandlers): HTMLElement {
@@ -38,6 +67,9 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
     background.style.setProperty('--script-image', `url("${backdrop.url}")`);
   }
   root.append(background);
+  if (backdrop.figures !== undefined && backdrop.figures.length > 0) {
+    root.append(renderFigures(backdrop.figures));
+  }
   if (backdrop.lantern !== undefined && backdrop.lantern !== null) {
     const lantern = renderLantern(backdrop.lantern);
     lantern.classList.add('script-lantern');

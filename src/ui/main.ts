@@ -58,7 +58,7 @@ import { captureListeners, materialize, morph } from './dom/morph.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
-import { renderScriptScreen } from './dom/script-screen.js';
+import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { isRush, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
@@ -565,6 +565,19 @@ function figureOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | 
 setFigureLookup(figureOf);
 preloadFigures();
 
+// [M-UI-SCRIPT]【画面の構成】「立ち絵」行の立ち絵の asset_id を、描く画と陣へ直す。HERO・ATTENDANT は自陣（左）、
+// ENEMY・CREATURE は敵陣（右）。実体の無い画は描かない。
+function scriptFiguresOf(assetIds: readonly string[]): ScriptFigure[] {
+  return assetIds.flatMap((assetId) => {
+    const record = (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[assetId];
+    const url = assetUrlById(ASSET_MASTERS, assetId);
+    if (record === undefined || url === null) {
+      return [];
+    }
+    return [{ url, side: record.owner_kind === 'HERO' || record.owner_kind === 'ATTENDANT' ? 'MINE' : 'FOE' } as const];
+  });
+}
+
 // CSS の url() に渡す参照先。相対のままではスタイルシートの位置から解決されるため、文書の位置を基準に絶対化する。
 function absoluteUrl(url: string | null): string | null {
   return url === null ? null : new URL(url, document.baseURI).href;
@@ -643,6 +656,7 @@ function drawScript(): void {
         url: absoluteUrl(assetUrlById(ASSET_MASTERS, script.player.view().background) ?? sceneBackgroundUrl(script.sceneId)),
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && session !== null ? lanternView(session.data.run, masters, session.data.meta.total_rewind_count) : null,
+        figures: scriptFiguresOf(script.player.view().figures),
       },
       {
       onAdvance: () => {

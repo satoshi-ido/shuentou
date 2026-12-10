@@ -678,6 +678,26 @@ export function buildAssetRecords(assets) {
 // lines を1行・speaker を Null・directives を WAIT_INPUT のみとする。
 // `SCRIPT_SCENE_<シーン番号>_INTRO` の31件はシーンマスタの入力から一様に展開する。
 // 入力が同じ脚本IDを持つシーン（本文を執筆済み、または版の表が order を定めるもの）は展開しない。
+// [M-UI-SCRIPT]【画面の構成】「立ち絵」行の figures は STANDING スロットの asset_id に限り、陣ごとに盤面のマスの数（2）までとする。
+export function checkScriptFigures(scriptRecords, assetRecords) {
+  for (const record of Object.values(scriptRecords)) {
+    for (const line of record.lines) {
+      const counts = { MINE: 0, FOE: 0 };
+      for (const assetId of line.figures ?? []) {
+        const asset = assetRecords[assetId];
+        if (asset === undefined || asset.slot !== 'STANDING' || (asset.pose ?? null) !== null) {
+          throw new Error(`figures は構えを持たない STANDING の asset_id に限る: ${record.script_id} ${assetId}`);
+        }
+        const side = asset.owner_kind === 'HERO' || asset.owner_kind === 'ATTENDANT' ? 'MINE' : 'FOE';
+        counts[side] += 1;
+        if (counts[side] > 2) {
+          throw new Error(`figures は陣ごとに2人まで: ${record.script_id} 「${line.text}」`);
+        }
+      }
+    }
+  }
+}
+
 export function buildScriptRecords(scripts, scenes) {
   const result = {};
   const add = (entry) => {

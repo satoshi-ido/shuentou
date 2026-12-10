@@ -1020,6 +1020,9 @@ export const SCRIPT_MASTERS = {
         "text": "セインは立ち上がる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING"
         ]
       },
       {
@@ -1027,6 +1030,10 @@ export const SCRIPT_MASTERS = {
         "text": "立ち上がった彼へ、瘴気に冒され異形の怪物と化したレフが襲い来る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_LEF_STANDING"
         ]
       }
     ]
@@ -1114,6 +1121,9 @@ export const SCRIPT_MASTERS = {
         "text": "祠の奥では、異形となったレフが爪を地に垂らしたまま、背を丸めて動かない。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_LEF_STANDING"
         ]
       },
       {
@@ -1121,6 +1131,10 @@ export const SCRIPT_MASTERS = {
         "text": "目を上げると、漆黒の外套を纏った長身の男が立っている。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_VEIN_STANDING_HOODED_LANTERN",
+          "ASSET_LEF_STANDING"
         ]
       },
       {
@@ -1170,6 +1184,9 @@ export const SCRIPT_MASTERS = {
         "text": "男は、そのまま立ち去る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_LEF_STANDING"
         ]
       },
       {
@@ -1192,7 +1209,8 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_01_IGNITE"
+        "background": "ASSET_BG_1_01_IGNITE",
+        "figures": []
       },
       {
         "speaker": null,
@@ -1542,6 +1560,10 @@ export const SCRIPT_MASTERS = {
         "text": "ミレイユは避難民を門扉の回廊側へ通し、広間の手前の回廊に身を寄せさせる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1577,6 +1599,10 @@ export const SCRIPT_MASTERS = {
         "text": "ガルドは大斧を担ぎ、押し寄せる兵の側に立つ。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_GARUD_STANDING"
         ]
       },
       {
@@ -1591,6 +1617,10 @@ export const SCRIPT_MASTERS = {
         "text": "セインが門扉をくぐると、二人は背後で門扉を閉ざす。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_DORN_STANDING"
         ]
       }
     ]
@@ -1610,7 +1640,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH"
+        "background": "ASSET_BG_1_02_HEARTH",
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_GARUD_STANDING"
+        ]
       },
       {
         "speaker": "ガルド",
@@ -1659,6 +1693,10 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1713,7 +1751,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH"
+        "background": "ASSET_BG_1_02_HEARTH",
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_GARUD_STANDING"
+        ]
       },
       {
         "speaker": "ガルド",
@@ -1741,6 +1783,10 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1809,6 +1855,9 @@ export const SCRIPT_MASTERS = {
         "text": "日が傾いたころ、宿の主人がセインの提げた燈に目を留める。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2"
         ]
       },
       {
@@ -1873,6 +1922,10 @@ export const SCRIPT_MASTERS = {
         "text": "白く乾いた灰の並木道に、腑分け師ヴォルグが立っている。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_VOLG_STANDING"
         ]
       },
       {
@@ -1880,6 +1933,11 @@ export const SCRIPT_MASTERS = {
         "text": "ヴォルグが死体に瘴気を流し込むと、死体は使役体となって立ち上がる。倒しても、倒した端から、別の一体が起き上がる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_VOLG_STANDING",
+          "ASSET_STITCHED_STANDING"
         ]
       },
       {
@@ -1887,6 +1945,10 @@ export const SCRIPT_MASTERS = {
         "text": "街道の半ばで、少年の斥候がセインの前に立つ。避難の列を迎えに、シャルムから出てきたのだという。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_KAI_STANDING"
         ]
       },
       {
@@ -1908,6 +1970,10 @@ export const SCRIPT_MASTERS = {
         "text": "カイは灰に残った轍を指でなぞり、避難の列が通った道を示していく。抜け道の話になると、彼は早口になる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_VOLG_STANDING"
         ]
       }
     ]
@@ -1986,6 +2052,9 @@ export const SCRIPT_MASTERS = {
         "text": "老人は、同じ言葉をセインへも向ける。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2"
         ]
       },
       {
@@ -2042,6 +2111,10 @@ export const SCRIPT_MASTERS = {
         "text": "市場の真ん中で、吟遊詩人イシュが低く歌い始める。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_ISH_STANDING"
         ]
       },
       {
@@ -2056,6 +2129,11 @@ export const SCRIPT_MASTERS = {
         "text": "配給の列の脇を、黄色い襷の子どもが、戸口の数を小声で数えながら走り抜けていく。伝令の走り子の、トトである。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_TOTO_STANDING",
+          "ASSET_ISH_STANDING"
         ]
       },
       {
@@ -2063,6 +2141,10 @@ export const SCRIPT_MASTERS = {
         "text": "北門への道を尋ねると、トトは数えるのをやめずに、ついて来いと手を振る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_ISH_STANDING"
         ]
       }
     ]
@@ -2102,6 +2184,10 @@ export const SCRIPT_MASTERS = {
         "text": "異端の魔導士カルヴァが、黒い霧を放つ。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_CALVA_STANDING"
         ]
       },
       {
@@ -2116,6 +2202,10 @@ export const SCRIPT_MASTERS = {
         "text": "魔導区の門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_SERVIS_STANDING"
         ]
       },
       {
@@ -2137,6 +2227,10 @@ export const SCRIPT_MASTERS = {
         "text": "カルヴァは、中央広場へ通じる路地の只中に立っている。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_CALVA_STANDING"
         ]
       }
     ]
@@ -2253,6 +2347,10 @@ export const SCRIPT_MASTERS = {
         "text": "セルヴィスが腰の鍵束から鍵を一本だけ選り分け、袖口へ移す。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_SERVIS_STANDING"
         ]
       },
       {
@@ -2260,6 +2358,10 @@ export const SCRIPT_MASTERS = {
         "text": "トトが東区画の戸を順に唱え、唱え終わらないうちに走り出す。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_TOTO_STANDING"
         ]
       },
       {
@@ -2281,6 +2383,10 @@ export const SCRIPT_MASTERS = {
         "text": "カイが露店の跡から萎れた花を一本拾い、そのまま置き直す。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_KAI_STANDING"
         ]
       },
       {
@@ -2288,6 +2394,9 @@ export const SCRIPT_MASTERS = {
         "text": "三人が、別々の方角へ出ていく。北門へ抜ける道は、この広場を通る。セインは広場に残る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2"
         ]
       },
       {
@@ -2295,6 +2404,10 @@ export const SCRIPT_MASTERS = {
         "text": "崩れ落ちる広場に、瘴気結晶の巨腕が振り下ろされる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_ASHAL_STANDING"
         ]
       },
       {
@@ -2321,7 +2434,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_04_ARCHIVE"
+        "background": "ASSET_BG_2_04_ARCHIVE",
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_SERVIS_STANDING"
+        ]
       },
       {
         "speaker": null,
@@ -2364,7 +2481,8 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_04"
+        "background": "ASSET_BG_2_04",
+        "figures": []
       },
       {
         "speaker": null,
@@ -2405,7 +2523,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_04_ARCHIVE"
+        "background": "ASSET_BG_2_04_ARCHIVE",
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_SERVIS_STANDING"
+        ]
       },
       {
         "speaker": null,
@@ -2441,7 +2563,8 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_04"
+        "background": "ASSET_BG_2_04",
+        "figures": []
       },
       {
         "speaker": null,

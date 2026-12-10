@@ -118,6 +118,28 @@ describe('[S-SCRIPT-SCHEMA]「背景」', () => {
   });
 });
 
+describe('[S-SCRIPT-SCHEMA]「立ち絵」', () => {
+  it('非Nullの行で差し替え、省略した行は直前を保ち、レコードの最初の行で省略すると描かない。燈の中の声では描かない', () => {
+    const player = new ScriptPlayer([
+      {
+        records: [
+          record('SCRIPT_A', [line('一'), { ...line('二'), figures: ['ASSET_A', 'ASSET_B'] }, line('三'), { ...line('四'), figures: [] }]),
+          record('SCRIPT_B', [line('五')]),
+        ],
+        lantern: false,
+      },
+      { records: [record('SCRIPT_C', [{ ...line('六'), figures: ['ASSET_A'] }])], lantern: true },
+    ]);
+    const seen: (readonly string[])[] = [];
+    while (!player.done) {
+      player.tick('INSTANT');
+      seen.push(player.view().figures);
+      player.click();
+    }
+    expect(seen).toEqual([[], ['ASSET_A', 'ASSET_B'], ['ASSET_A', 'ASSET_B'], [], [], []]);
+  });
+});
+
 describe('[M-UI-SCRIPT]【飛ばす】', () => {
   it('残りを示さずに終え、飛ばした行の音と進行に関わる演出指示だけを返す', () => {
     const player = new ScriptPlayer([

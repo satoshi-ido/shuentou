@@ -256,7 +256,7 @@ export interface ScriptLineRecord {
   readonly text: string;
   readonly directives: readonly ScriptDirective[];
   readonly background?: string | null; // BACKGROUND スロットの asset_id。省略した行は直前の背景を保つ
-  readonly figures?: readonly string[] | null; // STANDING スロットの asset_id。現行の提示では用いない（[M-UI-SCRIPT]）
+  readonly figures?: readonly string[] | null; // STANDING スロットの asset_id。描き方は [M-UI-SCRIPT]【画面の構成】「立ち絵」
 }
 
 // [S-SCRIPT-SCHEMA] 脚本マスタのレコード。

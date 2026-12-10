@@ -28901,6 +28901,15 @@ export const ASSET_MASTERS = {
     "pose": "AWAKE",
     "pose_phase": null
   },
+  "ASSET_VEIN_STANDING_HOODED_LANTERN": {
+    "asset_id": "ASSET_VEIN_STANDING_HOODED_LANTERN",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VEIN",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "HOODED_LANTERN",
+    "path": "art/standing/vein-hooded-lantern.png"
+  },
   "ASSET_VOLG_STANDING": {
     "asset_id": "ASSET_VOLG_STANDING",
     "owner_kind": "ENEMY",

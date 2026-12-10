@@ -26,6 +26,7 @@ import {
   buildEchoRecords,
   buildHelpRecords,
   buildScriptRecords,
+  checkScriptFigures,
   buildStringRecords,
   creatureMaxHp,
   buildSceneRecords,
@@ -203,10 +204,12 @@ function main() {
   // [M-DATA-STRINGMASTER]・[M-DATA-HELPMASTER]・[M-DATA-ASSETMASTER]。本文は [I-PLAN-TEXT] のプレースホルダ。
   writeGenerated('string-masters.ts', serializeRecordMap('STRING_MASTERS', 'StringMasterRecord', buildStringRecords(STRINGS)));
   writeGenerated('help-masters.ts', serializeRecordMap('HELP_MASTERS', 'HelpMasterRecord', buildHelpRecords(HELPS)));
-  writeGenerated('asset-masters.ts', serializeRecordMap('ASSET_MASTERS', 'AssetMasterRecord', buildAssetRecords(ASSETS)));
+  const assetRecords = buildAssetRecords(ASSETS);
+  writeGenerated('asset-masters.ts', serializeRecordMap('ASSET_MASTERS', 'AssetMasterRecord', assetRecords));
 
   // [S-SCRIPT-SCHEMA]・[S-SCRIPT-RECORDS]。本文は [I-PLAN-TEXT] のプレースホルダ。
   const scriptRecords = buildScriptRecords(SCRIPTS, SCENES);
+  checkScriptFigures(scriptRecords, assetRecords);
   writeGenerated('script-masters.ts', serializeRecordMap('SCRIPT_MASTERS', 'ScriptMasterRecord', scriptRecords));
 
   // [S-ECHO-SCHEMA] 残響マスタ。
