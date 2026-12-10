@@ -300,8 +300,12 @@ export function stripAwareInterrupt(counts: AwareCounts, hold = false): Decision
     if (chosen.master_ref === ROOT_COUNTER_ID || unit.pp - effectiveCostPp(unit, chosen) >= reserve) {
       return decision;
     }
-    counts.reserve += 1;
+    // PP を引き上げる手がなければ、留保しても防げる体勢には届かないため、選んだ武技をそのまま撃つ。
     const mind = executableActions(state, unit).find((action) => hasFlag(action.sys_flags, 'FLAG_MIND') && raisesPp(unit, action));
-    return mind === undefined ? { kind: 'PASS' } : act(mind);
+    if (mind === undefined) {
+      return decision;
+    }
+    counts.reserve += 1;
+    return act(mind);
   };
 }

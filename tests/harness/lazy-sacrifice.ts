@@ -1,10 +1,22 @@
-// [V-TEST-REFAI]［供犠数の測定］遅延供犠。インターミッションでは供犠せず、シーンに敗北したら同じアクト内の
-// 直前のインターミッション（すでに供犠していればさらに前）へ戻って供犠し、そこから戦い直す。
+// [V-TEST-REFAI]［供犠数の測定］見通しの軸ごとの供犠の数え方。
+// 知る（遅延供犠）：インターミッションでは供犠せず、シーンに敗北したら同じアクト内の直前のインターミッション
+// （すでに供犠していればさらに前）へ戻って供犠し、そこから戦い直す。
+// 知らない：インターミッションでは［供犠の実行］の判定で供犠し、敗北したときは「知る」と同じく戻って供犠する。
 // 継承は方針の規則どおりで乱数を用いないため、戻したインターミッションの継承は前回と同じになる。
 
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
+import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import type { SaveData } from '../../src/engine/meta/types.js';
 import { createRun, playIntermission, playScene, sacrificeTarget, type RefPolicy, type StepObserver } from './runner.js';
+
+export type Foresight = 'KNOW' | 'UNKNOWN';
+
+// シーンを戦う直前に呼び、主人公の打ち手を据える。observe が 'REWOUND' を返したときは、選び直しで局面を巻き戻した。
+export type ScenePrepare = (
+  sceneId: string,
+  session: GameSession,
+  ctx: GameContext,
+) => { readonly observe?: StepObserver; readonly cleanup: () => void };
 
 export interface LazySceneRecord {
   readonly scene: string;
@@ -27,11 +39,11 @@ function actOf(sceneId: string): number {
   return SCENE_MASTERS[sceneId as keyof typeof SCENE_MASTERS].act;
 }
 
-// prepare はシーンを戦う直前に呼ぶ（代理の割り込みの設定など）。返す関数はシーンの後に呼ぶ後始末。
 export function playLazySacrifice(
   policy: RefPolicy,
   lastTurn: number,
-  prepare: (sceneId: string) => () => void = () => () => {},
+  prepare: ScenePrepare = () => ({ cleanup: () => {} }),
+  foresight: Foresight = 'KNOW',
 ): LazyOutcome {
   const plan = new Map<number, string>(); // インターミッション（直前のシーンの turn）→ 供犠した従者
   const snapshots: string[] = []; // turn のシーンをクリアした直後（インターミッション前）の周回データ
@@ -46,18 +58,32 @@ export function playLazySacrifice(
     sceneOfTurn[turn] = sceneId;
     const arriveHp = run.hero_hp;
     let minHp = arriveHp;
+    const players = prepare(sceneId, session, ctx);
+    const history = new Map<number, number>();
     const observe: StepObserver = (state) => {
+      if (players.observe?.(state) === 'REWOUND') {
+        const step = session.data.run.battle_state?.step ?? 0;
+        const kept = [...history.keys()].filter((key) => key <= step);
+        minHp = kept.length === 0 ? arriveHp : history.get(Math.max(...kept))!;
+        for (const key of [...history.keys()]) {
+          if (key > step) {
+            history.delete(key);
+          }
+        }
+        return 'REWOUND';
+      }
       const hero = state.units.find((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER');
       if (hero !== undefined && hero !== null) {
         minHp = Math.min(minHp, hero.hp);
       }
+      history.set(state.step, minHp);
+      return undefined;
     };
-    const cleanup = prepare(sceneId);
     let outcome;
     try {
       outcome = playScene(session, ctx, policy, observe);
     } finally {
-      cleanup();
+      players.cleanup();
     }
     records[turn] = { scene: sceneId, result: outcome.result, steps: outcome.steps, arriveHp, maxHp: run.hero_max_hp, minHp };
     if (outcome.result !== 'WIN' || !outcome.measured) {
@@ -92,7 +118,17 @@ export function playLazySacrifice(
       return { completed: true, failedScene: null, sacrifices: listOf(plan, sceneOfTurn), scenes: records.slice(0, turn + 1), replays };
     }
     snapshots[turn] = JSON.stringify(session.data);
-    playIntermission(session, ctx, policy, turn, null);
+    if (foresight === 'KNOW') {
+      playIntermission(session, ctx, policy, turn, null);
+    } else {
+      // 知らない：［供犠の実行］の判定に従う。行った供犠は戻る先の判断に含める。
+      const victim = sacrificeTarget(session.data.run);
+      const before = session.data.run.sacrificed.length;
+      playIntermission(session, ctx, policy, turn);
+      if (session.data.run.sacrificed.length > before && victim !== null) {
+        plan.set(turn, victim);
+      }
+    }
     turn += 1;
   }
 }
