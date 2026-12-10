@@ -16,7 +16,7 @@ import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
-import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
+import { executableActions, type Decision, type DecisionProvider } from '../../src/engine/decision.js';
 import {
   instruct,
   resumeBattle,
@@ -87,6 +87,11 @@ export const foeDecisionTiming: { observer: FoeDecisionTimer | null } = { observ
 // [V-TEST-REFAI]［供犠の誘いの検証］主人公側を脚本の代理で操作する受け口。設けたときに限り、参照プレイヤーAIの
 // 探索に代えて各決定点の手を決める。
 export const playerDecisionOverride: { provider: DecisionProvider | null } = { provider: null };
+
+// [V-TEST-REFAI]［削る打撃の検証］既知の代理。設けたときに限り、参照プレイヤーAIの手（reference）に割り込み、手を決める。
+export const playerDecisionInterrupt: {
+  rule: ((state: BattleState, unit: Unit, reference: DecisionProvider) => Decision) | null;
+} = { rule: null };
 
 // [A-PROFILE-RESOLVE] 敵軍の実効プロファイルは進行中のシーンから構築する。
 function createFoeDecision(currentSession: () => GameSession): DecisionProvider {
@@ -207,7 +212,10 @@ function playOneOperation(
   // [V-TEST-REFAI]［決定点］参照プレイヤーAIは敵軍AIと同じく、行動を確定できるステップごとに決定する。
   // 次のステップに手動停止（[M-PIPE-PAUSE-TRIGGER]#4）を要求し、停止条件の成立を待たずに決定点を得る。
   const next: AdvanceOptions = { ...options, stopAtStep: state.step + 1 };
-  const provider = playerDecisionOverride.provider ?? createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS);
+  const reference = playerDecisionOverride.provider ?? createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS);
+  const interrupt = playerDecisionInterrupt.rule;
+  const provider: DecisionProvider =
+    interrupt === null ? reference : (s, u) => interrupt(s, u, reference);
   let couldAct = false;
   for (const unit of instructableMine(state)) {
     // 実行可能なアクションが無い間はパスしか選べないため、探索を行わない。
