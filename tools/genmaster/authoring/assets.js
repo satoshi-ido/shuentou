@@ -234,4 +234,6 @@ function poseRecords(base) {
 export const ASSETS = [
   ...BASE_ASSETS,
   ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && POSED_OWNER_KINDS.includes(record.owner_kind)).flatMap(poseRecords),
+  // [M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」従者の立ち絵ごとに1枚。実体の無い従者は元の立ち絵を用いる。
+  ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && record.owner_kind === 'ATTENDANT').map((base) => poseRecord(base, 'AWAKE', null, 'AWAKE')),
 ];

@@ -115,7 +115,7 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
     }
   });
 
-  it('構えは STANDING に限り、系統の構えは構えの段を必ず持ち、やられは持たず、倒れは崩れ落ちの他に段を持たず、同じ所有者・構え・段・条件の画は高々1件である', () => {
+  it('構えは STANDING に限り、系統の構えは構えの段を必ず持ち、やられは持たず、倒れは崩れ落ちの他に段を持たず、目覚めは従者に限って段を持たず、同じ所有者・構え・段・条件の画は高々1件である', () => {
     const keys: Record<string, number> = {};
     for (const record of Object.values(assets)) {
       if ((record.pose ?? null) === null) {
@@ -127,6 +127,10 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
         expect([null, 'FALL'], record.asset_id).toContain(record.pose_phase ?? null);
       } else if (record.pose === 'STAGGER') {
         expect([null, 'RISE'], record.asset_id).toContain(record.pose_phase ?? null);
+      } else if (record.pose === 'AWAKE') {
+        // 目覚めの画（[M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」）は従者の立ち絵に限り、段を持たない
+        expect(record.owner_kind, record.asset_id).toBe('ATTENDANT');
+        expect(record.pose_phase ?? null, record.asset_id).toBeNull();
       } else {
         expect(['STARTUP', 'CHARGE', 'SWING', 'FOLLOW', 'RETURN'], record.asset_id).toContain(record.pose_phase ?? null);
       }

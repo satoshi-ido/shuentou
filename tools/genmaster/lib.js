@@ -650,7 +650,7 @@ export function buildAssetRecords(assets) {
       throw new Error(`pose は STANDING に限る: ${entry.asset_id}`);
     }
     // 系統の構えは STARTUP・CHARGE・SWING・FOLLOW・RETURN、大振りは戻りを持たないため STARTUP・CHARGE・SWING・FOLLOW、
-    // やられは Null・RISE、倒れは Null・FALL、構えを持たない画は Null に限る
+    // やられは Null・RISE、倒れは Null・FALL、目覚め（AWAKE）と構えを持たない画は Null に限る
     const phase = entry.pose_phase ?? null;
     const allowed =
       entry.pose === 'MARTIAL' || entry.pose === 'STANCE' || entry.pose === 'MIND'

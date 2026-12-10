@@ -7208,6 +7208,17 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/standing/garud.png"
   },
+  "ASSET_GARUD_STANDING_AWAKE": {
+    "asset_id": "ASSET_GARUD_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_02",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/garud-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
+  },
   "ASSET_HERO_PLATE": {
     "asset_id": "ASSET_HERO_PLATE",
     "owner_kind": "HERO",
@@ -14571,6 +14582,17 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/standing/kai.png"
   },
+  "ASSET_KAI_STANDING_AWAKE": {
+    "asset_id": "ASSET_KAI_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_04",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/kai-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
+  },
   "ASSET_LEF_PLATE": {
     "asset_id": "ASSET_LEF_PLATE",
     "owner_kind": "ENEMY",
@@ -18576,6 +18598,17 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/standing/mireille.png"
   },
+  "ASSET_MIREILLE_STANDING_AWAKE": {
+    "asset_id": "ASSET_MIREILLE_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_03",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/mireille-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
+  },
   "ASSET_RINA_STANDING": {
     "asset_id": "ASSET_RINA_STANDING",
     "owner_kind": "ATTENDANT",
@@ -18583,6 +18616,17 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/rina.png"
+  },
+  "ASSET_RINA_STANDING_AWAKE": {
+    "asset_id": "ASSET_RINA_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_01",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/rina-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
   },
   "ASSET_ROTTED_FAMILIAR_STANDING": {
     "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING",
@@ -20474,6 +20518,17 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/servis.png"
+  },
+  "ASSET_SERVIS_STANDING_AWAKE": {
+    "asset_id": "ASSET_SERVIS_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_05",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/servis-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
   },
   "ASSET_SE_ACTION_MARTIAL": {
     "asset_id": "ASSET_SE_ACTION_MARTIAL",
@@ -28834,6 +28889,17 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/toto.png"
+  },
+  "ASSET_TOTO_STANDING_AWAKE": {
+    "asset_id": "ASSET_TOTO_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_06",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/toto-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
   },
   "ASSET_VOLG_STANDING": {
     "asset_id": "ASSET_VOLG_STANDING",

@@ -318,6 +318,7 @@ function attendantFigure(attendantId: string): HTMLElement {
 // 壇に並ぶ従者1名の立ち絵。クリックで選択し、継承先・供犠の対象とする。
 function partyMember(slot: PartySlotView, selected: boolean, handlers: ScreenHandlers): HTMLElement {
   const node = element('div', `pm${selected ? ' sel' : ''}`);
+  node.dataset['attendantId'] = slot.attendantId; // 継承と供犠の演出（[M-UI-INTERMISSION]）が対象の立ち絵を引く
   node.append(attendantFigure(slot.attendantId));
   node.addEventListener('click', () => handlers.onSelectAttendant(slot.attendantId));
   return node;

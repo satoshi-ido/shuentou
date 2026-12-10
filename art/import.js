@@ -42,7 +42,7 @@ const STANDING_BOX = { width: 64, height: 96 };
 const BACKGROUND_SIZE = { width: 640, height: 360 };
 // 構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）。得物を伸ばした構え・振りかぶった構えのために、枠をここまで広げてよい。
 // 高さの上限は、盤面のマスの立ち絵の上の余白（style.css の --cell-height）に収まる大きさとする。
-const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN)$/;
+const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN|AWAKE)$/; // AWAKE は従者の目覚めの画（[M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」）
 // 幅の上限は、1.12 倍で描くマスターの立ち絵が盤面のマスの幅（320px = 160 ドット）に収まる値（[S-LOOK-PRINCIPLE]【盤面の大きさ】）。
 const POSE_MAX = { width: 142, height: 104 };
 // 倒れの画（DOWN）の上限。崩れ落ちのコマ（POSE_MAX）と同じとし、倒れの画だけが縮められて跳ばないようにする（[S-LOOK-PRINCIPLE]【盤面の構え】「倒れ」）。

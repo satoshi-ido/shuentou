@@ -2126,3 +2126,21 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」材の粒（大きさと色は figure-motion.ts が与える）。 */
 .mote { position: absolute; pointer-events: none; }
+
+/* [M-UI-INTERMISSION]「継承の演出」「供犠の演出」場の上に重ねる層。光の糸と粒を描く（src/ui/dom/intermission-fx.ts）。 */
+.im-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.im-fx-catch { position: fixed; inset: 0; z-index: 900; cursor: pointer; }
+.im-thread {
+  position: absolute;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: #ffd08a;
+  box-shadow: 0 0 6px 1px rgba(255, 138, 43, 0.85);
+}
+.im-mote { position: absolute; background: #ffd08a; box-shadow: 0 0 4px rgba(255, 138, 43, 0.9); }
+.im-burn-edge {
+  position: absolute;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #ff8a2b 25%, #ffd08a 50%, #ff8a2b 75%, transparent);
+  box-shadow: 0 0 8px 2px rgba(255, 138, 43, 0.6);
+}

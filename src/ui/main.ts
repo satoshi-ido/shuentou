@@ -81,6 +81,7 @@ import {
   type RollbackTarget,
   type ScreenHandlers,
 } from './dom/screens.js';
+import { playInherit, playSacrifice } from './dom/intermission-fx.js';
 import { PARAM_LABEL } from './format.js';
 import { PlaybackLoop, stepsPerFrame } from './playback.js';
 import { BattleCueTracker } from './script-cues.js';
@@ -499,6 +500,11 @@ function posedFigureOf(unitId: string, pose: StancePose): string | null {
   }
   const owner = figureOwnerOf(unit);
   return figureOf(owner.kind, owner.id, pose);
+}
+
+// [M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」従者の供犠の演出で示す画。実体が無ければ Null（元の立ち絵のまま燃やす）。
+function awakeFigureOf(attendantId: string): string | null {
+  return assetUrl(pickAsset(ASSET_MASTERS, 'ATTENDANT', attendantId, 'STANDING', assetTest(), { pose: 'AWAKE', phase: null }));
 }
 
 // [S-BG-INTERMISSION]「倒れた敵」直前にクリアしたシーン（次のシーンの一つ前）の敵マスターの倒れの画。実体が無ければ Null。
@@ -929,6 +935,7 @@ const screenHandlers: ScreenHandlers = {
     notice = inheritDoneText(attendantId, target);
     confirmInherit(requireSession(), ctx, attendantId, target);
     render();
+    playInherit(attendantId, config.simplifyEffects); // [M-UI-INTERMISSION]「継承の演出」
   },
   onSelectAttendant: (attendantId) => {
     selectedAttendantId = attendantId;
@@ -946,10 +953,14 @@ const screenHandlers: ScreenHandlers = {
         'STR_CONFIRM_SACRIFICE',
         [],
         () => {
-          confirmSacrifice(requireSession(), ctx, attendantId);
-          notice = strings.resolve('STR_SACRIFICE_DONE', { common: commonKeys(), bundles: { ATTENDANT: attendantBundle(attendantId) } });
-          playScript([triggerSegment('SACRIFICE_EXECUTE', attendantId)], sceneId, () => render(), true);
+          // [M-UI-INTERMISSION]「供犠の演出」確認を閉じた場で、目覚めの画へ替えて燃やし、燃え尽きてから確定して〈目覚め〉へ進む。
           render();
+          playSacrifice(attendantId, awakeFigureOf(attendantId), config.simplifyEffects, () => {
+            confirmSacrifice(requireSession(), ctx, attendantId);
+            notice = strings.resolve('STR_SACRIFICE_DONE', { common: commonKeys(), bundles: { ATTENDANT: attendantBundle(attendantId) } });
+            playScript([triggerSegment('SACRIFICE_EXECUTE', attendantId)], sceneId, () => render(), true);
+            render();
+          });
         },
         bundles,
       );
