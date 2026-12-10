@@ -129,6 +129,8 @@ export const ENEMIES = [
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくVPを削る。
     extra_strip: 'dmg_vp',
+    // 同「急襲のAPコスト」体勢の展開APで撃つ（ドルンと同じ）。
+    rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {
@@ -155,6 +157,8 @@ export const ENEMIES = [
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくPPを削る。
     extra_strip: 'dmg_pp',
+    // 同「急襲のAPコスト」
+    rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {

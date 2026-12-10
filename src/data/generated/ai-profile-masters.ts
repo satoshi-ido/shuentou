@@ -123,6 +123,7 @@ export const AI_PROFILE_MASTERS = {
     "display_name": "枯渇（VP）",
     "weight_mult": {},
     "action_bonus": {
+      "STANCE": 1000,
       "STRIP_VP": 900
     },
     "dynamic_weight": null
