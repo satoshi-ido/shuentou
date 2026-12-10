@@ -119,7 +119,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ISH',
-    owned_display_names: { 'SUMMON/BASIC': '影の呼び声' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '影の呼び声', 'MARTIAL/BASIC': '嘆きの節', 'MARTIAL/RUSH': 'かすれ歌' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
@@ -127,6 +127,8 @@ export const ENEMIES = [
     template: 'NORMAL',
     ai_profile_id: 'PROFILE_DRAIN_VP',
     book_id: null,
+    // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくVPを削る。
+    extra_strip: 'dmg_vp',
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {
@@ -137,12 +139,13 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_DRAIN_VP_ISH',
         display_name: '破滅の旋律',
         extras: ['dmg_vp'],
+        base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」心気を重ねて溜める手を、バトルで繰り返し問う
       },
     ],
   },
   {
     enemy_id: 'ENEMY_CALVA',
-    owned_display_names: { 'SUMMON/BASIC': '使い魔の召し出し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '使い魔の召し出し', 'MARTIAL/BASIC': '腐蝕の指', 'MARTIAL/RUSH': '爛れの手' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
@@ -150,6 +153,8 @@ export const ENEMIES = [
     template: 'NORMAL',
     ai_profile_id: 'PROFILE_DRAIN_PP',
     book_id: null,
+    // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくPPを削る。
+    extra_strip: 'dmg_pp',
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {
@@ -160,6 +165,7 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_DRAIN_PP_CALVA',
         display_name: '腐る術式',
         extras: ['dmg_pp'],
+        base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」
       },
     ],
   },

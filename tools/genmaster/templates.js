@@ -177,8 +177,13 @@ function expandBasicRow(row, level, ownerKey, summonIdOf, ownedNames = {}) {
   const key = variantKey(component, variant);
   const arTenths = arTenthsOf(level, arMultCenti);
   const summonId = component === 'SUMMON' ? summonIdOf(arTenths) : null;
-  const base = componentParams(key, arTenths, summonId);
-  const { params, changed } = applyOverride(base, options.override);
+  let base = componentParams(key, arTenths, summonId);
+  // 追加パラメータ（[M-BASE-AR-MARTIAL]）。基本型の基礎値と相違するため、所持者のキーを付けて分岐させる。
+  for (const extra of options.extras ?? []) {
+    base = { ...base, [extra]: martialExtra(key, arTenths, extra) };
+  }
+  const { params, changed: overridden } = applyOverride(base, options.override);
+  const changed = overridden || (options.extras ?? []).length > 0;
   const baseName = classId(VARIANT_NAME[key], arTenths);
   // [M-DATA-CLASSID]【召喚の分岐】召喚（基本）は summon_id が所持者ごとに異なるため、常に所持者のキーを付ける。
   const classIdValue = changed || component === 'SUMMON' ? `${baseName}_${ownerKey}` : baseName;
@@ -312,8 +317,17 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
       },
     ];
   };
+  // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］extra_strip：追加枠の武技（基本）・武技（急襲）に解放する機構の
+  // 削る効果（dmg_vp / dmg_pp）を加える。共通基底の行は変えない。
+  const withExtraStrip = (row) => {
+    const [component, variant, arMultCenti, options = {}] = row;
+    if (entry.extra_strip === undefined || component !== 'MARTIAL' || (variant !== 'BASIC' && variant !== 'RUSH')) {
+      return row;
+    }
+    return [component, variant, arMultCenti, { ...options, extras: [...(options.extras ?? []), entry.extra_strip] }];
+  };
   const basic = sortBasicRows(
-    [...BASE_KIT, ...slots, ...(entry.overrides ?? [])]
+    [...BASE_KIT, ...slots.map(withExtraStrip), ...(entry.overrides ?? [])]
       .map(withVariantOverride)
       .map((row) => expandBasicRow(row, level, ownerKey, summonIdOf, entry.owned_display_names)),
   );
