@@ -36,6 +36,8 @@ import {
   APPEAR_MS,
   UNRAVEL_MS,
   FALL_MS,
+  SLIDE_MS,
+  CELL_PX,
   fallFrameOf,
   FIGURE_PIXEL,
   facingOf,
@@ -269,6 +271,11 @@ export class FigureMotion {
   private known = new Set<string>(); // 盤面に描いたことのあるユニット
   private summonsPending = 0; // 召喚の発動の後、まだ盤面に現れていない仮身の数
   private appears: Record<string, number> = {}; // 出現を始めた動きの時刻（ユニットごと）
+  // 「立ち位置の入れ替え」直前に描いたマスと陣営（ユニットごと）、隊列交代を発動した陣営、滑りの始まり（実時刻）と元のマスまでの距離
+  private cells: Record<string, number> = {};
+  private sides: Record<string, Side> = {};
+  private swapSides = new Set<Side>();
+  private slides: Record<string, { readonly start: number; readonly from: number; readonly front: boolean }> = {}; // from は画素（ドット）
   private userStopped = false; // 静止中であること（setMotionStopped）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
@@ -442,6 +449,12 @@ export class FigureMotion {
     if (cue.kind === 'MISS') {
       this.blocks[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「受け止めの光」
       return;
+    }
+    if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SWAP')) {
+      const side = this.sides[cue.unitId];
+      if (side !== undefined) {
+        this.swapSides.add(side); // 「立ち位置の入れ替え」「繋がりの糸」次に入れ替わる両者を糸で結ぶ
+      }
     }
     if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SUMMON')) {
       this.summonsPending += 1; // 「仮身の結びとほどけ」「出現の契機」次に盤面へ加わる仮身を結ぶ
@@ -797,6 +810,10 @@ export class FigureMotion {
     this.known = new Set();
     this.summonsPending = 0;
     this.appears = {};
+    this.cells = {};
+    this.sides = {};
+    this.swapSides = new Set();
+    this.slides = {};
     this.holds = {};
     this.shown = {};
     this.tails = {};
@@ -849,6 +866,7 @@ export class FigureMotion {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
     }
     this.placeRush(shot, plate, simplify);
+    this.slide(pose, shot, plate, simplify);
     this.weave(pose, shot, plate, simplify);
     const now = this.motionNow();
     for (const entry of this.shots[plate.unitId] ?? []) {
@@ -910,6 +928,93 @@ export class FigureMotion {
       return;
     }
     move(rush.last, 0, RUSH_BACK_MS, elapsed);
+  }
+
+  // [M-UI-HUD]【立ち絵の動き】「立ち位置の入れ替え」バトルの進行中にマスが替わったユニットを、元のマスから新しいマスへ
+  // 地面に沿って横へ画素の単位で滑らせる。前へ出る者を手前に、下がる者を奥に描く。滑りはステートより遅れて示す動きであるため、
+  // 静止中も実時間で流し切る（「静止中」）。バトル開始時の配置とアンドゥ・ロールバック（clear）の後は、直前のマスを持たないため滑らせない。
+  // 召喚複合技で新たに配置された仮身も直前のマスを持たず、「仮身の結びとほどけ」で現す。演出の簡略化では滑らせず、両者を一度灯す。
+  private slide(pose: HTMLElement, shot: HTMLElement, plate: PlateView, simplify: boolean): void {
+    const unitId = plate.unitId;
+    const previous = this.cells[unitId];
+    this.cells[unitId] = plate.posIdx;
+    this.sides[unitId] = plate.side;
+    if (previous !== undefined && previous !== plate.posIdx) {
+      this.slides[unitId] = { start: this.now(), from: Math.round(((previous - plate.posIdx) * cellWidth()) / FIGURE_PIXEL), front: plate.posIdx === 1 || plate.posIdx === 2 };
+      if (this.swapSides.has(plate.side)) {
+        const side = plate.side;
+        setTimeout(() => this.bond(side), 0); // 両者を描き終えてから、両者の位置で糸を張る
+      }
+    }
+    const slide = this.slides[unitId];
+    if (slide === undefined) {
+      return;
+    }
+    const elapsed = this.now() - slide.start;
+    if (elapsed >= SLIDE_MS) {
+      delete this.slides[unitId];
+      return;
+    }
+    if (simplify) {
+      for (const body of bodiesOf(shot)) {
+        const glow = body.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: SLIDE_MS });
+        glow.currentTime = elapsed;
+      }
+      return;
+    }
+    const className = slide.front ? 'pose-slide-front' : 'pose-slide-back';
+    pose.classList.add(className);
+    setTimeout(() => pose.classList.remove(className), SLIDE_MS - elapsed);
+    const animation = pose.animate([{ translate: `${px(slide.from)} 0`, easing: STEP_EASING(Math.abs(slide.from)) }, { translate: '0px 0' }], {
+      duration: SLIDE_MS,
+    });
+    animation.currentTime = elapsed;
+  }
+
+  // 「立ち位置の入れ替え」「繋がりの糸」隊列交代で入れ替わる両者の胸元を、滑る間、細い光の糸で結ぶ。両者は互いの位置へ
+  // 等しく滑るため、糸の両端は中ほどで重なり、また離れる。片方が新たに配置された仮身のとき（召喚複合技）は張らない。
+  private bond(side: Side): void {
+    this.swapSides.delete(side);
+    const now = this.now();
+    const pair = Object.entries(this.slides).filter(([unitId, slide]) => this.sides[unitId] === side && now - slide.start < SLIDE_MS);
+    if (pair.length !== 2 || typeof document === 'undefined') {
+      return;
+    }
+    const layer = this.ghostLayer.getBoundingClientRect();
+    const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
+    const chests = pair.map(([unitId, slide]) => {
+      const image = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] img.figure-img`);
+      if (image === null) {
+        return null;
+      }
+      const rect = image.getBoundingClientRect();
+      // 描いた時点の位置（滑りの途中）から、元のマスでの位置へ戻して測る
+      const progress = Math.min((now - slide.start) / SLIDE_MS, 1);
+      const from = slide.from * FIGURE_PIXEL;
+      const x = (rect.left - layer.left) / scale + rect.width / scale / 2 - from * (1 - progress);
+      return { x: x + from, y: (rect.top - layer.top) / scale + (rect.height / scale) * 0.4, start: slide.start };
+    });
+    const [first, second] = chests;
+    if (first === null || second === null || first === undefined || second === undefined) {
+      return;
+    }
+    const left = Math.min(first.x, second.x);
+    const width = Math.abs(first.x - second.x);
+    const middle = left + width / 2;
+    const thread = document.createElement('div');
+    thread.className = `swap-thread swap-thread-${side.toLowerCase()}`;
+    thread.style.top = `${Math.round((first.y + second.y) / 2)}px`;
+    this.ghostLayer.append(thread);
+    const animation = thread.animate(
+      [
+        { left: `${left}px`, width: `${width}px`, opacity: 1 },
+        { left: `${middle}px`, width: '0px', opacity: 1, offset: 0.5 },
+        { left: `${left}px`, width: `${width}px`, opacity: 0 },
+      ],
+      { duration: SLIDE_MS, fill: 'forwards' },
+    );
+    animation.currentTime = now - Math.min(first.start, second.start);
+    animation.addEventListener('finish', () => thread.remove());
   }
 
   // 「倒れの画」倒れの画を覚え、描かれている立ち絵をその場で替える。撤去の後の描画は、空いたマスに覚えた画を置く
@@ -1146,6 +1251,12 @@ function woven(material: CreatureMaterial): boolean {
 // 立ち絵の器（.shot）の中の画（呼吸で分けた写しを含む）。境は画の高さで動かすため、器ではなく画に掛ける。
 function bodiesOf(shot: HTMLElement): HTMLElement[] {
   return [...shot.children].filter((child): child is HTMLElement => typeof (child as HTMLElement).animate === 'function');
+}
+
+// 「立ち位置の入れ替え」盤面のマスの幅（px）。組み直す前の盤面のマスで測り、測れなければ CELL_PX とする。
+function cellWidth(): number {
+  const cell = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('.board .cell');
+  return cell !== null && cell.offsetWidth > 0 ? cell.offsetWidth : CELL_PX;
 }
 
 // 立ち絵の高さ（ドット）。境を1ドットずつ動かす段の数に用いる。読めなければ 96 とする。
