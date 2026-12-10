@@ -65,5 +65,6 @@ export const CREATURE_OVERRIDES = {
       base_uses: 300,
     },
   },
+  CREATURE_SHARD_ARM_1: { max_hp: 30 },
   CREATURE_SHARD_ARM_2: { max_hp: 71 },
 };
