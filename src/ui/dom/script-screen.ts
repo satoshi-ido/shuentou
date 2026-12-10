@@ -60,7 +60,7 @@ function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
 }
 
 export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, handlers: ScriptHandlers): HTMLElement {
-  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}`);
+  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}${view.lowered ? ' lowered' : ''}`);
   const background = element('div', 'script-bg');
   background.style.setProperty('--script-hue', String(backdrop.hue));
   if (backdrop.url !== null) {
@@ -69,6 +69,9 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
   root.append(background);
   if (backdrop.figures !== undefined && backdrop.figures.length > 0) {
     root.append(renderFigures(backdrop.figures));
+  }
+  if (view.lowered) {
+    root.append(element('div', 'script-ground-shade')); // 「本文の位置」「読みやすさ」足元の線から下を暗くする
   }
   if (backdrop.lantern !== undefined && backdrop.lantern !== null) {
     const lantern = renderLantern(backdrop.lantern);

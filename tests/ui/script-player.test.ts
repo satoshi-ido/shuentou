@@ -140,6 +140,33 @@ describe('[S-SCRIPT-SCHEMA]「立ち絵」', () => {
   });
 });
 
+describe('[M-UI-SCRIPT]【画面の構成】「本文の位置」', () => {
+  const pageSizes = (player: ScriptPlayer): number[] => {
+    const sizes: number[] = [];
+    while (!player.done) {
+      player.tick('INSTANT');
+      sizes.push(player.view().lines.length);
+      player.click();
+    }
+    return sizes;
+  };
+  const texts = ['一', '二', '三', '四', '五', '六', '七', '八'];
+
+  it('いずれかの行に立ち絵がある提示は、すべての行で下に積み、1頁を6行までとする', () => {
+    const player = new ScriptPlayer([
+      { records: [record('A', texts.map((text, i) => (i === 7 ? { ...line(text), figures: ['ASSET_A'] } : line(text))))], lantern: false },
+    ]);
+    expect(player.view().lowered).toBe(true);
+    expect(pageSizes(player)).toEqual([1, 2, 3, 4, 5, 6, 1, 2]);
+  });
+
+  it('立ち絵が一つも無い提示は中央に積み、1頁を9行までとする', () => {
+    const player = new ScriptPlayer([{ records: [record('A', texts.map((text) => line(text)))], lantern: false }]);
+    expect(player.view().lowered).toBe(false);
+    expect(pageSizes(player)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+});
+
 describe('[M-UI-SCRIPT]【飛ばす】', () => {
   it('残りを示さずに終え、飛ばした行の音と進行に関わる演出指示だけを返す', () => {
     const player = new ScriptPlayer([

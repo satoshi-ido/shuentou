@@ -2158,3 +2158,17 @@ button:disabled { opacity: 0.4; cursor: default; }
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
 .script-figure { position: absolute; top: 0; height: 393px; transform: translateX(-50%); display: flex; align-items: flex-end; }
 .script-figure .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; filter: brightness(0.85); }
+
+/* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 393）より下に積み、
+   足元の線から下へ背景をさらに暗くする。枠は描かない。1頁は6行まで（script-player.ts）。 */
+.script-ground-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 393px;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55) 40px, rgba(0, 0, 0, 0.7));
+}
+.script-screen.lowered .script-page { top: 420px; gap: 8px; }
+.script-screen.lowered .script-wait { bottom: 18px; }

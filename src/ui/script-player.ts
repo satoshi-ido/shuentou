@@ -36,6 +36,8 @@ export interface ScriptView {
   readonly background: string | null;
   // [S-SCRIPT-SCHEMA]「立ち絵」現在の行の時点で描く立ち絵の asset_id（`figures` に挙げた順）。燈の中の声では空とする。
   readonly figures: readonly string[];
+  // [M-UI-SCRIPT]【画面の構成】「本文の位置」この提示のいずれかの行に立ち絵があり、本文を足元の線より下に積む。
+  readonly lowered: boolean;
 }
 
 // 飛ばした行のうち、音と進行に関わるものは実行する（[M-UI-SCRIPT]【飛ばす】）。
@@ -50,6 +52,8 @@ const SPEED: Readonly<Record<Exclude<TextSpeed, 'INSTANT'>, { readonly chars: nu
 
 // 本文の領域に収まる行数の目安。全角換算で1行あたりの文字数を超えた本文は複数行として数える。
 const PAGE_ROWS = 9;
+// 立ち絵のある提示で、本文を足元の線より下に積むときの1頁の行数（「本文の位置」「1頁の行数」）。
+const LOWERED_PAGE_ROWS = 6;
 const CHARS_PER_ROW = 34;
 
 function rowsOf(line: QueuedLine): number {
@@ -64,6 +68,7 @@ export class ScriptPlayer {
   private shownChars = 0;
   private frames = 0;
   private finished = false;
+  private readonly lowered: boolean;
 
   constructor(segments: readonly ScriptSegment[]) {
     let recordIndex = 0;
@@ -89,6 +94,7 @@ export class ScriptPlayer {
         recordIndex += 1;
       }
     }
+    this.lowered = this.queue.some((line) => line.figures.length > 0);
     this.finished = this.queue.length === 0;
   }
 
@@ -170,7 +176,8 @@ export class ScriptPlayer {
     const titleBoundary =
       next.directives.includes('ACT_TITLE_CARD') || previous?.directives.includes('ACT_TITLE_CARD') === true;
     const rows = this.queue.slice(this.pageStart, this.index + 1).reduce((sum, line) => sum + rowsOf(line), 0);
-    if (previous === undefined || next.recordIndex !== previous.recordIndex || rows > PAGE_ROWS || titleBoundary) {
+    const pageRows = this.lowered ? LOWERED_PAGE_ROWS : PAGE_ROWS;
+    if (previous === undefined || next.recordIndex !== previous.recordIndex || rows > pageRows || titleBoundary) {
       this.pageStart = this.index;
     }
   }
@@ -187,6 +194,7 @@ export class ScriptPlayer {
         waiting: true,
         background: line.background,
         figures: [],
+        lowered: this.lowered,
       };
     }
     const lines: ShownLine[] = this.queue.slice(this.pageStart, this.index).map((shown) => ({
@@ -206,6 +214,7 @@ export class ScriptPlayer {
       waiting: line !== undefined && this.lineComplete && line.directives.includes('WAIT_INPUT'),
       background: line?.background ?? null,
       figures: line?.figures ?? [],
+      lowered: this.lowered,
     };
   }
 }
