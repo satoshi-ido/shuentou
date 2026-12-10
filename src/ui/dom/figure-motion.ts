@@ -5,8 +5,9 @@
 // そのため一回の動きの時刻は、静止の間だけ止まる動きの時計（motionNow）で測る。
 // 演出は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である（[M-UI-HUD]［更新と決定論］）。
 
-import type { AssetPose } from '../../data/types.js';
+import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { BattleCue } from '../../engine/cue.js';
+import { hasFlag } from '../../engine/flags.js';
 import type { Side, SysFlags } from '../../engine/types.js';
 import type { StancePose } from '../assets/resolve.js';
 import { figureNode, figureReachOf, setFigureSource } from './art.js';
@@ -32,6 +33,8 @@ import {
   SHAKE_MS,
   trembleIntervalOf,
   FADE_MS,
+  APPEAR_MS,
+  UNRAVEL_MS,
   FALL_MS,
   fallFrameOf,
   FIGURE_PIXEL,
@@ -261,6 +264,11 @@ export class FigureMotion {
   // 「大振りの重さ」「止めと揺れ」大振りの打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
   private impacts: Record<string, number> = {};
   private rushes: Record<string, RushStep> = {}; // ユニットごとの急襲の一歩（「急襲の示し方」）
+  // 「仮身の結びとほどけ」盤面に描いた仮身の材と陣営（消滅猶予で撤去された後にほどくため覚える）
+  private bodies: Record<string, { readonly material: CreatureMaterial; readonly side: Side }> = {};
+  private known = new Set<string>(); // 盤面に描いたことのあるユニット
+  private summonsPending = 0; // 召喚の発動の後、まだ盤面に現れていない仮身の数
+  private appears: Record<string, number> = {}; // 出現を始めた動きの時刻（ユニットごと）
   private userStopped = false; // 静止中であること（setMotionStopped）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
@@ -434,6 +442,9 @@ export class FigureMotion {
     if (cue.kind === 'MISS') {
       this.blocks[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「受け止めの光」
       return;
+    }
+    if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SUMMON')) {
+      this.summonsPending += 1; // 「仮身の結びとほどけ」「出現の契機」次に盤面へ加わる仮身を結ぶ
     }
     // 構え・やられの画への替えは系統と被弾の提示であり、簡略化でも行う
     const pose = this.actionPoseOf(cue.classId, cue.sysFlags);
@@ -782,6 +793,10 @@ export class FigureMotion {
     this.shots = {};
     this.impacts = {};
     this.rushes = {};
+    this.bodies = {};
+    this.known = new Set();
+    this.summonsPending = 0;
+    this.appears = {};
     this.holds = {};
     this.shown = {};
     this.tails = {};
@@ -834,6 +849,7 @@ export class FigureMotion {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
     }
     this.placeRush(shot, plate, simplify);
+    this.weave(pose, shot, plate, simplify);
     const now = this.motionNow();
     for (const entry of this.shots[plate.unitId] ?? []) {
       const elapsed = now - entry.start;
@@ -947,8 +963,151 @@ export class FigureMotion {
   }
 
   // 「消滅猶予」盤面からの撤去は同じステップのうちに済むため、撤去前の姿を残像として写し、薄れさせる。
+  // [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」召喚の発動の後に盤面へ新たに加わった仮身を、足元から上へ画素の単位で現し、
+  // 材の粒を現れる境へ集める。バトル開始時の配置と、アンドゥ・ロールバック（clear）の後の組み直しは結ばない。
+  // 描き直しごとに経過の時点から掛け直す。演出の簡略化、および粒の姿を定めていない材（CORE・VESSEL）は直ちに現す。
+  private weave(pose: HTMLElement, shot: HTMLElement, plate: PlateView, simplify: boolean): void {
+    const unitId = plate.unitId;
+    if (plate.material !== null) {
+      this.bodies[unitId] = { material: plate.material, side: plate.side };
+    }
+    if (!this.known.has(unitId)) {
+      this.known.add(unitId);
+      if (plate.isCreature && this.summonsPending > 0) {
+        this.summonsPending -= 1;
+        if (!simplify && plate.material !== null && woven(plate.material)) {
+          this.appears[unitId] = this.motionNow();
+          const material = plate.material;
+          setTimeout(() => this.particles(unitId, material, plate.side, 'GATHER'), 0);
+        }
+      }
+    }
+    const start = this.appears[unitId];
+    if (start === undefined) {
+      return;
+    }
+    const elapsed = this.motionNow() - start;
+    if (elapsed >= APPEAR_MS || simplify) {
+      delete this.appears[unitId];
+      return;
+    }
+    // 境は立ち絵の画の高さで動かす（器は画より高いことがある）。呼吸で分けた写しにも同じく掛ける
+    for (const body of bodiesOf(shot)) {
+      const animation = body.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], {
+        duration: APPEAR_MS,
+        easing: STEP_EASING(figureDotsOf(pose)),
+      });
+      animation.currentTime = elapsed;
+      if (this.motionResumedAt === null) {
+        animation.pause();
+      }
+    }
+  }
+
+  // 「仮身の結びとほどけ」消滅猶予へ移った仮身の写しを、足元から上へ画素の単位で消してゆき、消える境から材の粒を出す。
+  private unravel(unitId: string, material: CreatureMaterial, side: Side): void {
+    const source = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
+    if (source === null || !canAnimate(source)) {
+      return;
+    }
+    const layer = this.ghostLayer.getBoundingClientRect();
+    const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
+    const rect = source.getBoundingClientRect();
+    const ghost = source.cloneNode(true) as HTMLElement;
+    ghost.classList.add('figure-ghost');
+    ghost.style.left = `${(rect.left - layer.left) / scale}px`;
+    ghost.style.top = `${(rect.top - layer.top) / scale}px`;
+    ghost.style.width = `${rect.width / scale}px`;
+    ghost.style.height = `${rect.height / scale}px`;
+    this.ghostLayer.append(ghost);
+    // 決着で盤面を組み直さずに止めた場合も元の姿が残らないよう、写した元を隠す（組み直しでは撤去される）
+    source.style.visibility = 'hidden';
+    const dots = figureDotsOf(source.closest<HTMLElement>('.pose') ?? source);
+    const unravels = bodiesOf(ghost).map((body) =>
+      body.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], {
+        duration: UNRAVEL_MS,
+        easing: STEP_EASING(dots),
+        fill: 'forwards',
+      }),
+    );
+    for (const animation of unravels) {
+      this.ghosts.add(animation);
+      if (this.motionResumedAt === null) {
+        animation.pause(); // 「静止中」ほどけの途中で止める
+      }
+      animation.addEventListener('finish', () => this.ghosts.delete(animation));
+    }
+    const last = unravels.at(-1);
+    if (last === undefined) {
+      ghost.remove();
+    } else {
+      last.addEventListener('finish', () => ghost.remove());
+    }
+    this.particles(unitId, material, side, 'SCATTER', ghost);
+  }
+
+  // 「仮身の結びとほどけ」材の粒。境は足元から上へ上がり、k 番目の粒は境がその高さを過ぎる時点に出す（ほどけ）、
+  // またはその時点に境へ着く（結び）。乱数を用いず、決まった配置で出す。
+  private particles(unitId: string, material: CreatureMaterial, side: Side, mode: 'GATHER' | 'SCATTER', ghost?: HTMLElement): void {
+    if (typeof document === 'undefined' || typeof this.ghostLayer.animate !== 'function') {
+      return;
+    }
+    const anchor = ghost ?? document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
+    const image = anchor?.querySelector<HTMLElement>('img.figure-img') ?? anchor ?? null;
+    if (image === null) {
+      return;
+    }
+    const layer = this.ghostLayer.getBoundingClientRect();
+    const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
+    const rect = image.getBoundingClientRect();
+    const width = rect.width / scale;
+    const height = rect.height / scale;
+    const centerX = (rect.left - layer.left) / scale + width / 2;
+    const bottom = (rect.bottom - layer.top) / scale;
+    const facing = facingOf(side);
+    const duration = mode === 'GATHER' ? APPEAR_MS : UNRAVEL_MS;
+    const ember = side === 'MINE';
+    MOTE_XS.forEach((fraction, index) => {
+      const at = ((index + 0.5) * duration) / MOTE_XS.length; // 境がこの粒の高さを過ぎる時刻
+      const rise = Math.round((at / duration) * height / FIGURE_PIXEL) * FIGURE_PIXEL;
+      const mote = moteOf(material, index, facing, rise, ember);
+      const node = document.createElement('div');
+      node.className = 'mote';
+      node.style.left = `${Math.round((centerX + fraction * width) / FIGURE_PIXEL) * FIGURE_PIXEL}px`;
+      node.style.top = `${bottom - rise}px`;
+      node.style.width = px(mote.size);
+      node.style.height = px(mote.size);
+      node.style.opacity = '0'; // 出す時点（ほどけ）まで、または動きを終えた後は見せない
+      this.ghostLayer.append(node);
+      const frames = mode === 'SCATTER' ? mote.frames : [...mote.frames].reverse().map((frame) => ({ ...frame, offset: frame.offset === undefined ? undefined : 1 - frame.offset }));
+      const animation = node.animate(
+        frames.map(({ dx, dy, opacity, color, offset }) => ({
+          transform: `translate(${dx}px, ${dy}px)`,
+          opacity,
+          backgroundColor: color,
+          ...(offset === undefined ? {} : { offset }),
+        })),
+        { duration: mote.ms, delay: mode === 'SCATTER' ? at : at - mote.ms, easing: mode === 'SCATTER' ? mote.easing : 'ease-out', fill: mode === 'SCATTER' ? 'none' : 'backwards' },
+      );
+      this.ghosts.add(animation);
+      if (this.motionResumedAt === null) {
+        animation.pause();
+      }
+      animation.addEventListener('finish', () => {
+        this.ghosts.delete(animation);
+        node.remove();
+      });
+    });
+  }
+
   private fadeOut(unitId: string): void {
     if (typeof document === 'undefined') {
+      return;
+    }
+    const body = this.bodies[unitId];
+    delete this.bodies[unitId];
+    if (body !== undefined && !this.simplify() && woven(body.material)) {
+      this.unravel(unitId, body.material, body.side);
       return;
     }
     const source = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
@@ -965,6 +1124,8 @@ export class FigureMotion {
     ghost.style.width = `${rect.width / scale}px`;
     ghost.style.height = `${rect.height / scale}px`;
     this.ghostLayer.append(ghost);
+    // 決着で盤面を組み直さずに止めた場合も元の姿が残らないよう、写した元を隠す（組み直しでは撤去される）
+    source.style.visibility = 'hidden';
     const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
     this.ghosts.add(animation);
     if (this.motionResumedAt === null) {
@@ -975,6 +1136,73 @@ export class FigureMotion {
       ghost.remove();
     });
   }
+}
+
+// 「仮身の結びとほどけ」粒の姿を定めた材か（CORE・VESSEL はアクト4・5の画の投入まで定めない）。
+function woven(material: CreatureMaterial): boolean {
+  return material === 'KI' || material === 'MIASMA' || material === 'CORPSE' || material === 'CRYSTAL';
+}
+
+// 立ち絵の器（.shot）の中の画（呼吸で分けた写しを含む）。境は画の高さで動かすため、器ではなく画に掛ける。
+function bodiesOf(shot: HTMLElement): HTMLElement[] {
+  return [...shot.children].filter((child): child is HTMLElement => typeof (child as HTMLElement).animate === 'function');
+}
+
+// 立ち絵の高さ（ドット）。境を1ドットずつ動かす段の数に用いる。読めなければ 96 とする。
+function figureDotsOf(node: HTMLElement): number {
+  const value = Number(node.querySelector<HTMLElement>('img.figure-img')?.style.getPropertyValue('--figure-dots'));
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : 96;
+}
+
+// 「仮身の結びとほどけ」粒を出す横の位置（立ち絵の幅に対する中心からの割合）。乱数を用いない。
+const MOTE_XS = [-0.18, 0.12, -0.06, 0.2, -0.22, 0.04, 0.16, -0.12, 0.08, -0.2, 0.0, 0.22, -0.1, 0.14];
+
+interface MoteFrame {
+  readonly dx: number;
+  readonly dy: number;
+  readonly opacity: number;
+  readonly color: string;
+  readonly offset?: number;
+}
+
+// 「仮身の結びとほどけ」材ごとの粒（ほどけの向き。結びは逆にたどる）。rise は境から地面までの高さ（px）。
+// 気は光の粒が地へ沈み、瘴気は黒い煙が相手と反対の側へ流れて薄れ、骸は暗い欠片が地へ落ちて積もり、
+// 結晶は欠片が割れ落ちて地で黒い煙になる。セインの仮身（ember）の気は燈火の色とする。
+function moteOf(material: CreatureMaterial, index: number, facing: number, rise: number, ember: boolean): { size: number; ms: number; easing: string; frames: MoteFrame[] } {
+  const drift = ((index % 3) - 1) * FIGURE_PIXEL; // 左右へのわずかな散り
+  const smoke = index % 2 === 0 ? 'rgba(92, 76, 108, 0.9)' : 'rgba(124, 106, 140, 0.8)';
+  if (material === 'KI') {
+    const light = ember ? (index % 2 === 0 ? '#ffb46a' : '#ffd9a0') : index % 2 === 0 ? '#dfe8ff' : '#b8c8ee';
+    return { size: 3, ms: 450, easing: 'ease-in', frames: [{ dx: 0, dy: 0, opacity: 1, color: light }, { dx: drift, dy: rise, opacity: 0, color: light }] };
+  }
+  if (material === 'MIASMA') {
+    const away = -facing * (6 + (index % 3) * 3) * FIGURE_PIXEL;
+    return { size: 4, ms: 600, easing: 'ease-out', frames: [{ dx: 0, dy: 0, opacity: 0.9, color: smoke }, { dx: away, dy: -(8 + (index % 4) * 3) * FIGURE_PIXEL, opacity: 0, color: smoke }] };
+  }
+  if (material === 'CORPSE') {
+    const flesh = index % 2 === 0 ? '#7a6452' : '#a08670';
+    return {
+      size: 4,
+      ms: 800,
+      easing: 'linear',
+      frames: [
+        { dx: 0, dy: 0, opacity: 1, color: flesh },
+        { dx: drift, dy: rise, opacity: 1, color: flesh, offset: 0.4 },
+        { dx: drift, dy: rise, opacity: 0, color: flesh },
+      ],
+    };
+  }
+  const shard = index % 2 === 0 ? '#8a6cb4' : '#c3aae6';
+  return {
+    size: 4,
+    ms: 800,
+    easing: 'linear',
+    frames: [
+      { dx: 0, dy: 0, opacity: 1, color: shard },
+      { dx: drift, dy: rise, opacity: 1, color: shard, offset: 0.4 },
+      { dx: drift - facing * 4 * FIGURE_PIXEL, dy: rise - 8 * FIGURE_PIXEL, opacity: 0, color: smoke },
+    ],
+  };
 }
 
 // 「大振りの重さ」「一歩」発動の時点の最短の表示から、一歩の時刻を定める。

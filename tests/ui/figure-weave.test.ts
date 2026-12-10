@@ -1,0 +1,90 @@
+// [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」召喚の発動で盤面へ新たに加わった仮身だけを、足元から結んで現す。
+
+import { describe, expect, it } from 'vitest';
+import type { CreatureMaterial } from '../../src/data/types.js';
+import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
+import type { PlateView } from '../../src/ui/view/battle-view.js';
+
+// 立ち絵の器の代わり。掛けた動きの最初のキーフレームを記録する。
+function fakePose(): { pose: HTMLElement; clips: string[] } {
+  const clips: string[] = [];
+  const style = { setProperty: () => undefined, removeProperty: () => undefined, translate: '' };
+  const animate = (frames: Keyframe[]) => {
+    const clip = frames[0]?.clipPath;
+    if (typeof clip === 'string') {
+      clips.push(clip);
+    }
+    return { currentTime: 0, pause: () => undefined };
+  };
+  const shot = { style, dataset: {}, animate, children: [{ animate }], querySelector: () => null };
+  const pose = { dataset: {}, style, querySelector: (selector: string) => (selector === '.shot' ? shot : null) };
+  return { pose: pose as unknown as HTMLElement, clips };
+}
+
+function plate(unitId: string, material: CreatureMaterial | null, isCreature = true): PlateView {
+  // 発生中（進捗0）とし、思考中の呼吸（DOM を要する）を掛けない
+  const running = { instanceId: null, name: '', phase: 'STARTUP', system: null, muso: false, stateLabel: '発生中', steps: '', elapsed: 0, required: 10, atk: 0, defense: 0 };
+  return { unitId, side: 'FOE', posIdx: 3, isCreature, material, running } as unknown as PlateView;
+}
+
+function motion(simplify = false): FigureMotion {
+  return new FigureMotion({} as HTMLElement, () => simplify, () => undefined, () => 0);
+}
+
+const SUMMON = { kind: 'ACTION_TRIGGER', unitId: 'U_FOE', posIdx: 2, classId: 'ACT_SUMMON_T', sysFlags: ['FLAG_SUMMON'] } as const;
+
+describe('仮身の結びとほどけ', () => {
+  it('召喚の発動の後に盤面へ加わった仮身は、足元から結んで現す', () => {
+    const figures = motion();
+    figures.cue(SUMMON);
+    const { pose, clips } = fakePose();
+    figures.attach(pose, plate('U_C1', 'MIASMA'));
+    expect(clips).toEqual(['inset(100% 0 0 0)']);
+  });
+
+  it('バトル開始時の配置と、既に描いた仮身は結ばない', () => {
+    const figures = motion();
+    const first = fakePose();
+    figures.attach(first.pose, plate('U_C1', 'MIASMA'));
+    expect(first.clips).toEqual([]);
+    figures.cue(SUMMON);
+    const again = fakePose();
+    figures.attach(again.pose, plate('U_C1', 'MIASMA')); // 既に描いた仮身
+    expect(again.clips).toEqual([]);
+  });
+
+  it('アンドゥ・ロールバック（clear）の後の組み直しは結ばない', () => {
+    const figures = motion();
+    figures.cue(SUMMON);
+    figures.clear();
+    const { pose, clips } = fakePose();
+    figures.attach(pose, plate('U_C1', 'CORPSE'));
+    expect(clips).toEqual([]);
+  });
+
+  it('粒の姿を定めていない材（核の熱・器）と、演出の簡略化では直ちに現す', () => {
+    for (const material of ['CORE', 'VESSEL'] as const) {
+      const figures = motion();
+      figures.cue(SUMMON);
+      const { pose, clips } = fakePose();
+      figures.attach(pose, plate('U_C1', material));
+      expect(clips).toEqual([]);
+    }
+    const simple = motion(true);
+    simple.cue(SUMMON);
+    const { pose, clips } = fakePose();
+    simple.attach(pose, plate('U_C1', 'KI'));
+    expect(clips).toEqual([]);
+  });
+
+  it('召喚1回で結ぶのは、加わった仮身1体まで', () => {
+    const figures = motion();
+    figures.cue(SUMMON);
+    const one = fakePose();
+    figures.attach(one.pose, plate('U_C1', 'KI'));
+    const two = fakePose();
+    figures.attach(two.pose, plate('U_C2', 'KI'));
+    expect(one.clips).toHaveLength(1);
+    expect(two.clips).toEqual([]);
+  });
+});

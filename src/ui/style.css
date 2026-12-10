@@ -2123,3 +2123,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .scene-select-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
 .scene-select-item { text-align: left; padding: 6px 10px; }
 
+
+/* [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」材の粒（大きさと色は figure-motion.ts が与える）。 */
+.mote { position: absolute; pointer-events: none; }

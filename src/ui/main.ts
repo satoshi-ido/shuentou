@@ -449,6 +449,7 @@ const naming: UnitNaming = {
     const owner = figureOwnerOf(unit);
     return figureOf(owner.kind, owner.id);
   },
+  material: (unit: Unit) => (unit.creature_id === null ? null : (masters.creatures[unit.creature_id]?.material ?? null)),
 };
 
 // [S-LOOK-PRINCIPLE]「盤面に置く姿」盤面のユニットの立ち絵の所有者。セインの仮身は元の敵の仮身と同じ画を用いる。

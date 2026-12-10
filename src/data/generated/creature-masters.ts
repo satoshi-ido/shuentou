@@ -6,6 +6,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_ACOLYTE": {
     "creature_id": "CREATURE_ACOLYTE",
     "display_name": "列の侍祭",
+    "material": "KI",
     "max_hp": 77,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -23,6 +24,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_ASH_KNIGHT": {
     "creature_id": "CREATURE_ASH_KNIGHT",
     "display_name": "灰の騎士",
+    "material": "CORE",
     "max_hp": 166,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -40,6 +42,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_BELL_CHILD": {
     "creature_id": "CREATURE_BELL_CHILD",
     "display_name": "鐘の子",
+    "material": "CORE",
     "max_hp": 321,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -57,6 +60,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_BLOOD_SCRIBE": {
     "creature_id": "CREATURE_BLOOD_SCRIBE",
     "display_name": "血の書記",
+    "material": "KI",
     "max_hp": 108,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -74,6 +78,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_CORE_SHARD_1": {
     "creature_id": "CREATURE_CORE_SHARD_1",
     "display_name": "核の欠片",
+    "material": "CORE",
     "max_hp": 453,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -91,6 +96,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_CORE_SHARD_2": {
     "creature_id": "CREATURE_CORE_SHARD_2",
     "display_name": "核の欠片",
+    "material": "CORE",
     "max_hp": 1281,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -108,6 +114,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_1": {
     "creature_id": "CREATURE_FALLEN_VESSEL_1",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 453,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -125,6 +132,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_2": {
     "creature_id": "CREATURE_FALLEN_VESSEL_2",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 543,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -142,6 +150,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_3": {
     "creature_id": "CREATURE_FALLEN_VESSEL_3",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 638,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -159,6 +168,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_4": {
     "creature_id": "CREATURE_FALLEN_VESSEL_4",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 718,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -176,6 +186,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_5": {
     "creature_id": "CREATURE_FALLEN_VESSEL_5",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 800,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -193,6 +204,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_6": {
     "creature_id": "CREATURE_FALLEN_VESSEL_6",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 864,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -210,6 +222,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_7": {
     "creature_id": "CREATURE_FALLEN_VESSEL_7",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 930,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -227,6 +240,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FALLEN_VESSEL_8": {
     "creature_id": "CREATURE_FALLEN_VESSEL_8",
     "display_name": "伏せる器",
+    "material": "VESSEL",
     "max_hp": 975,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -244,6 +258,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FERRY_SHADE": {
     "creature_id": "CREATURE_FERRY_SHADE",
     "display_name": "渡しを待つ影",
+    "material": "CORE",
     "max_hp": 369,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -261,6 +276,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_FLESH_BUD": {
     "creature_id": "CREATURE_FLESH_BUD",
     "display_name": "肉の芽",
+    "material": "CORE",
     "max_hp": 402,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -278,6 +294,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_GATE_REMNANT": {
     "creature_id": "CREATURE_GATE_REMNANT",
     "display_name": "番人の残骸",
+    "material": "CORE",
     "max_hp": 436,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -295,6 +312,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_HOLLOW_ARMOR": {
     "creature_id": "CREATURE_HOLLOW_ARMOR",
     "display_name": "空鎧の門衛",
+    "material": "MIASMA",
     "max_hp": 50,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -312,6 +330,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_HUNG_FOLLOWER": {
     "creature_id": "CREATURE_HUNG_FOLLOWER",
     "display_name": "吊られた後続",
+    "material": "CORE",
     "max_hp": 276,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -329,6 +348,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_LISTENER": {
     "creature_id": "CREATURE_LISTENER",
     "display_name": "聴き手の影",
+    "material": "MIASMA",
     "max_hp": 20,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -346,6 +366,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_REFLECTION": {
     "creature_id": "CREATURE_REFLECTION",
     "display_name": "映り身",
+    "material": "KI",
     "max_hp": 1020,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -363,6 +384,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_RIM_DEATH_1": {
     "creature_id": "CREATURE_RIM_DEATH_1",
     "display_name": "三度目の縁",
+    "material": "CORE",
     "max_hp": 1043,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -380,6 +402,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_RIM_DEATH_2": {
     "creature_id": "CREATURE_RIM_DEATH_2",
     "display_name": "六度目の縁",
+    "material": "CORE",
     "max_hp": 2950,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -397,6 +420,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_RIM_DEATH_3": {
     "creature_id": "CREATURE_RIM_DEATH_3",
     "display_name": "九度目の縁",
+    "material": "CORE",
     "max_hp": 5419,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -414,6 +438,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_ROTTED_FAMILIAR": {
     "creature_id": "CREATURE_ROTTED_FAMILIAR",
     "display_name": "腐れた使い魔",
+    "material": "MIASMA",
     "max_hp": 42,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -431,6 +456,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_ROYAL_GUARD": {
     "creature_id": "CREATURE_ROYAL_GUARD",
     "display_name": "王の近衛",
+    "material": "KI",
     "max_hp": 154,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -448,6 +474,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SAINT_IMAGE_1": {
     "creature_id": "CREATURE_SAINT_IMAGE_1",
     "display_name": "槍持つ聖像",
+    "material": "KI",
     "max_hp": 166,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -465,6 +492,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SAINT_IMAGE_2": {
     "creature_id": "CREATURE_SAINT_IMAGE_2",
     "display_name": "槍持つ聖像",
+    "material": "KI",
     "max_hp": 471,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -482,6 +510,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SHARD_ARM_1": {
     "creature_id": "CREATURE_SHARD_ARM_1",
     "display_name": "結晶の小腕",
+    "material": "CRYSTAL",
     "max_hp": 50,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -499,6 +528,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SHARD_ARM_2": {
     "creature_id": "CREATURE_SHARD_ARM_2",
     "display_name": "結晶の小腕",
+    "material": "CRYSTAL",
     "max_hp": 71,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -516,6 +546,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_SHARD_ARM_3": {
     "creature_id": "CREATURE_SHARD_ARM_3",
     "display_name": "結晶の小腕",
+    "material": "CRYSTAL",
     "max_hp": 261,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -533,6 +564,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_STITCHED": {
     "creature_id": "CREATURE_STITCHED",
     "display_name": "縫い合わせの使役体",
+    "material": "CORPSE",
     "max_hp": 15,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -550,6 +582,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_STONE_COURIER": {
     "creature_id": "CREATURE_STONE_COURIER",
     "display_name": "石の伝令",
+    "material": "CORE",
     "max_hp": 219,
     "acts": [
       "ACT_SWAP_SINGLE",
@@ -567,6 +600,7 @@ export const CREATURE_MASTERS = {
   "CREATURE_STROKE_SHADOW": {
     "creature_id": "CREATURE_STROKE_SHADOW",
     "display_name": "太刀筋の影",
+    "material": "KI",
     "max_hp": 130,
     "acts": [
       "ACT_SWAP_SINGLE",

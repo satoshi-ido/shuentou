@@ -27,6 +27,9 @@ export const BLOCK_FLASH_MS = 300; // [M-UI-HUD]「防壁の殻」「受け止�
 export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
+// [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」（いずれも暫定値）
+export const APPEAR_MS = 500; // 召喚の出現で足元から結ばれる長さ
+export const UNRAVEL_MS = 600; // 消滅猶予で足元からほどける長さ
 export const FALL_MS = 600; // 「倒れの画」「崩れ落ち」崩れ落ちのコマを合わせて流す長さ（暫定値）
 // 「大振りの重さ」（いずれも暫定値）
 export const HEAVY_TENSE_FROM = 0.5; // 「溜めの力み」を始める発生の進捗

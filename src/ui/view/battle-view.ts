@@ -28,7 +28,7 @@ import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } 
 import { WATCH_KINDS } from '../../engine/types.js';
 import { evaluateActionWatch, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatHp, formatSteps, formatUses, PARAM_LABEL, WATCH_SYMBOL } from '../format.js';
-import type { AssetPose } from '../../data/types.js';
+import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
 import { isMuso, poseOfAction } from './figure-motion.js';
 import { previewOf, type ActionPreview } from './preview.js';
@@ -74,6 +74,7 @@ export interface PlateView {
   readonly figure: string | null; // 立ち絵の実体のURL。Null はプレースホルダ
   readonly standing: string | null; // 構えを持たない元の立ち絵の実体のURL（[M-UI-HUD]「防壁の殻」「位置」）
   readonly isCreature: boolean;
+  readonly material: CreatureMaterial | null; // 仮身の材（[M-UI-HUD]「仮身の結びとほどけ」）。セインの仮身は KI。仮身でなければ Null
   readonly wall: WallView | null; // [M-UI-HUD]「防壁の殻」。現在APが0なら Null
 }
 
@@ -209,6 +210,8 @@ export interface UnitNaming {
   readonly figure?: (unit: Unit) => string | null;
   // [M-UI-HUD]「防壁の殻」「位置」構えを持たない元の立ち絵の実体。無ければ figure を用いる。
   readonly standing?: (unit: Unit) => string | null;
+  // [M-DATA-CREATUREMASTER] 仮身の材。
+  readonly material?: (unit: Unit) => CreatureMaterial | null;
 }
 
 // [M-UI-HUD]「防壁の殻」「高さ」張った防壁の残りの割合（現在AP ÷ 直近の展開AP）。直近の展開APが 0 のときは 1。
@@ -239,6 +242,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     figure: naming.figure?.(unit) ?? null,
     standing: (naming.standing ?? naming.figure)?.(unit) ?? null,
     isCreature: unit.unit_kind === 'CREATURE',
+    material: unit.unit_kind !== 'CREATURE' ? null : unit.side === 'MINE' ? 'KI' : (naming.material?.(unit) ?? null),
     wall: wallOf(unit),
   };
 }

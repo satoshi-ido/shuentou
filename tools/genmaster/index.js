@@ -102,7 +102,7 @@ function creatureFormsOf(entry, level) {
   if (forms === undefined || forms.ids.length !== bands.length) {
     throw new Error(`クリーチャーの造形の数が召喚の帯の数と一致しない: ${entry.scene_id}（帯 ${bands.length}）`);
   }
-  return bands.map((arTenths, index) => ({ arTenths, creatureId: forms.ids[index], displayName: forms.names[index] }));
+  return bands.map((arTenths, index) => ({ arTenths, creatureId: forms.ids[index], displayName: forms.names[index], material: forms.material }));
 }
 
 function main() {
@@ -147,7 +147,9 @@ function main() {
     const actArTenths = override.act_ar_summon === undefined ? form.arTenths : override.act_ar_summon * 10;
     const creature = expandCreature(form.creatureId, form.displayName, actArTenths);
     creature.record.max_hp = override.max_hp ?? creatureMaxHp(form.arTenths);
-    creatureMasters[creature.record.creature_id] = creature.record;
+    // [M-DATA-CREATUREMASTER] 材（material）は表示名の次に置く
+    const { creature_id, display_name, ...rest } = creature.record;
+    creatureMasters[creature_id] = { creature_id, display_name, material: form.material, ...rest };
     actionGroups.push(creature.records);
   }
 
