@@ -4,8 +4,9 @@
 // 2. 断たれた手・外れた手の選び直し：発生中に断たれた手、どの敵にも当たらなかった武技は、選んだ決定点までアンドゥで戻り、
 //    断たれた（外れた）ステップまで候補から除いて選び直す（［供犠の誘いの検証］代理3の型）。同じバトルの中で同じ手が
 //    2度目に断たれ・外れたとき、および選び直しても同じステップに断たれ・外れたときは受け入れる。
-// 3. 根源武技の選び直し：相手陣営のマスターの根源武技が発生したら、思考を続ければ拍止めが発動より前に着弾する
-//    最後の決定点（[A-SEARCH-MOVEGEN]「拍止め」の温存の条件）まで戻り、拍止めが実行可能となるまでパスして拍止めを撃つ。
+// 3. 根源武技の選び直し：相手陣営のマスターの根源武技が発生したら、思考を続ければ拍止めが発動より前に着弾するか、
+//    通る中断が実行可能な最後の決定点（[A-SEARCH-MOVEGEN]「拍止め」）まで戻り、相手の同じ思考の間は
+//    (a) 拍止め (b) 通る中断（所持順の最初） (c) パス の順で選ぶ。
 //    再び発生すれば、戻った決定点より前の思考（主人公マスターの思考の開始が前のもの）にある該当する決定点のうち最後のものへ戻る。
 //    該当する決定点がなくなれば受け入れる。
 //    乱数を用いない（[A-CORE-DETERMINISM]#1）。
@@ -13,7 +14,14 @@
 import { ROOT_COUNTER_ID } from '../../src/ai/constants.js';
 import { isRootAction, opposingMaster } from '../../src/ai/movegen.js';
 import { executableActions, type Decision, type DecisionProvider } from '../../src/engine/decision.js';
-import { effectiveDmgHpCenti, effectiveStepStartup, effectiveStepThought } from '../../src/engine/effective.js';
+import { currentDefense } from '../../src/engine/defense.js';
+import {
+  effectiveAtk,
+  effectiveDmgHpCenti,
+  effectiveRange,
+  effectiveStepStartup,
+  effectiveStepThought,
+} from '../../src/engine/effective.js';
 import { hasFlag } from '../../src/engine/flags.js';
 import { canUndo, undo } from '../../src/engine/game/rewind.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
@@ -63,6 +71,35 @@ function counterInTime(state: BattleState, hero: Unit): boolean {
   }
   const left = Math.max(effectiveStepThought(rival, root) - rival.elapsed_thought, 0) + effectiveStepStartup(rival, root);
   return Math.max(effectiveStepThought(hero, counter) - hero.elapsed_thought, 0) + effectiveStepStartup(hero, counter) < left;
+}
+
+// 根源武技の発動までのステップ数。相手陣営のマスターが思考中でなければ null。
+function rootLeft(state: BattleState, hero: Unit): number | null {
+  const rival = opposingMaster(state, hero);
+  const root = rival?.acts.find(isRootAction);
+  if (rival === null || root === undefined || rival.state !== 'THOUGHT') {
+    return null;
+  }
+  return Math.max(effectiveStepThought(rival, root) - rival.elapsed_thought, 0) + effectiveStepStartup(rival, root);
+}
+
+// 3. の通る中断：相手陣営のマスターへ通り、根源武技の発動より前に着弾するスタン付与の武技（拍止め・根源武技を除く）。
+function passingInterrupts(state: BattleState, hero: Unit): ActionInstance[] {
+  const rival = opposingMaster(state, hero);
+  const left = rootLeft(state, hero);
+  if (rival === null || left === null) {
+    return [];
+  }
+  return executableActions(state, hero).filter(
+    (action) =>
+      hasFlag(action.sys_flags, 'FLAG_MARTIAL') &&
+      action.base_params.stun &&
+      action.master_ref !== ROOT_COUNTER_ID &&
+      !isRootAction(action) &&
+      effectiveAtk(hero, action) >= currentDefense(rival) &&
+      Math.abs(rival.pos_idx - hero.pos_idx) <= effectiveRange(hero, action) &&
+      effectiveStepStartup(hero, action) < left,
+  );
 }
 
 function isOrdinaryStrike(unit: Unit, action: ActionInstance): boolean {
@@ -131,10 +168,11 @@ export function novicePlay(standIn: DecisionProvider, session: GameSession, ctx:
     const thought = rivalThoughtStart(state, unit);
     if (waiting !== null && thought === waiting) {
       const counter = executableActions(state, unit).find((action) => action.master_ref === ROOT_COUNTER_ID);
-      return counter === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: counter.instance_id };
+      const strike = counter ?? passingInterrupts(state, unit)[0];
+      return strike === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: strike.instance_id };
     }
     waiting = null;
-    if (thought !== null && counterInTime(state, unit)) {
+    if (thought !== null && (counterInTime(state, unit) || passingInterrupts(state, unit).length > 0)) {
       points.push({ step: state.step, thought, own: state.step - unit.elapsed_thought });
     }
     const decision = choose(state, unit);
