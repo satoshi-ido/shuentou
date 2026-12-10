@@ -37,7 +37,8 @@ export const AI_PROFILES = [
     profile_id: 'PROFILE_DRAIN_PP',
     display_name: '枯渇（PP）',
     weight_mult: { tempo: '1.30' },
-    action_bonus: { STRIP_PP: 900 },
+    // STANCE：体勢の後に急襲を撃つ（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「撃たれる条件」）。
+    action_bonus: { STRIP_PP: 900, STANCE: 1000 },
     dynamic_weight: null,
   },
   {

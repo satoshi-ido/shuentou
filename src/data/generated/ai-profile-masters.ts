@@ -114,6 +114,7 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 130
     },
     "action_bonus": {
+      "STANCE": 1000,
       "STRIP_PP": 900
     },
     "dynamic_weight": null
