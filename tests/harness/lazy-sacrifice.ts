@@ -4,6 +4,7 @@
 // 知らない：インターミッションでは［供犠の実行］の判定で供犠し、敗北したときは「知る」と同じく戻って供犠する。
 // 継承は方針の規則どおりで乱数を用いないため、戻したインターミッションの継承は前回と同じになる。
 
+import type { EffectiveProfile } from '../../src/ai/profile.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import type { SaveData } from '../../src/engine/meta/types.js';
@@ -44,6 +45,8 @@ export function playLazySacrifice(
   lastTurn: number,
   prepare: ScenePrepare = () => ({ cleanup: () => {} }),
   foresight: Foresight = 'KNOW',
+  // [V-TEST-REFAI]［重み摂動プロファイル群］摂動した重みで通す場合に与える。省略時は無摂動。
+  playerProfile?: EffectiveProfile,
 ): LazyOutcome {
   const plan = new Map<number, string>(); // インターミッション（直前のシーンの turn）→ 供犠した従者
   const snapshots: string[] = []; // turn のシーンをクリアした直後（インターミッション前）の周回データ
@@ -81,7 +84,7 @@ export function playLazySacrifice(
     };
     let outcome;
     try {
-      outcome = playScene(session, ctx, policy, observe);
+      outcome = playScene(session, ctx, policy, observe, playerProfile);
     } finally {
       players.cleanup();
     }
