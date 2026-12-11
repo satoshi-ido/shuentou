@@ -16,6 +16,7 @@ import { BattleCueTracker } from '../../src/ui/script-cues.js';
 import { buildProfileOf, playBuildIntermission } from './build-profiles.js';
 import { playSceneWithRetry } from './perturb.js';
 import { createRun, MASTERS } from './runner.js';
+import { installProxy, STRIP_SCENES } from './strip-proxy.js';
 
 // [V-TEST-BUILD-PROFILES] BP-03：バランス型。最終編成にガルドを含む（2-02 の残響の対象）。予定の供犠はアクト3以降だが、
 // 現在HPが最大HPの半分を下回ると供犠する規則により、審査範囲でも供犠が起きうる。
@@ -44,7 +45,16 @@ function recordIntro(trace: Trace, session: GameSession): void {
 function playAndRecord(trace: Trace, session: GameSession, ctx: GameContext): void {
   const sceneId = session.data.run.current_scene_id;
   trace.partyAtClear[sceneId] = session.data.run.party.map((slot) => slot.attendant_id);
-  const attempt = playSceneWithRetry(session, ctx, PROFILE.policy);
+  // [V-TEST-REFAI]［削る打撃の検証］2-02・2-03 は参照プレイヤーAIのままでは削る打撃を読まずに敗れるため、
+  // アクト2の通しプレイの検証と同じく初見の代理で戦う。この検査は脚本の選択を確かめるもので、勝率は測らない。
+  const strip = (STRIP_SCENES as readonly string[]).includes(sceneId);
+  const players = strip ? installProxy(session, ctx, sceneId, 'NOVICE') : null;
+  let attempt;
+  try {
+    attempt = playSceneWithRetry(session, ctx, PROFILE.policy, players?.observe);
+  } finally {
+    players?.cleanup();
+  }
   expect(attempt.outcome.result, sceneId).toBe('WIN');
   // 勝利の決着：勝敗の確定の直前の契機 → 撃破後 → 種別Aの残響（表示側の playClearScripts と同じ順）。
   const won = session.won_battle_state ?? null;
