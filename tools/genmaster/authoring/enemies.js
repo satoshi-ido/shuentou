@@ -179,7 +179,7 @@ export const ENEMIES = [
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
-    max_hp: 65,
+    max_hp: 75,
     template: 'BOSS',
     ai_profile_id: 'PROFILE_SURGE',
     book_id: 'B-03',
