@@ -82,7 +82,7 @@ function rushTimings(rival: Unit): RushTiming[] {
 
 const byIndex = (unit: Unit) => (a: ActionInstance, b: ActionInstance) => unit.acts.indexOf(a) - unit.acts.indexOf(b);
 
-// 1. 防ぐ
+// 1. 防ぐ：防げる体勢のうち PPコストの最小のもの（同値は展開APの大きい順、さらに所持アクション配列の順）。
 function guard(
   state: BattleState,
   unit: Unit,
@@ -104,7 +104,12 @@ function guard(
           landedAp(unit, action) >= atk &&
           (timing.thinking || effectiveStepStartup(unit, action) < timing.impact),
       )
-      .sort((a, b) => effectiveDeployAp(unit, b) - effectiveDeployAp(unit, a) || byIndex(unit)(a, b))[0] ?? null
+      .sort(
+        (a, b) =>
+          effectiveCostPp(unit, a) - effectiveCostPp(unit, b) ||
+          effectiveDeployAp(unit, b) - effectiveDeployAp(unit, a) ||
+          byIndex(unit)(a, b),
+      )[0] ?? null
   );
 }
 
