@@ -82,7 +82,7 @@ function rushTimings(rival: Unit): RushTiming[] {
 
 const byIndex = (unit: Unit) => (a: ActionInstance, b: ActionInstance) => unit.acts.indexOf(a) - unit.acts.indexOf(b);
 
-// 1. 防ぐ：防げる体勢（撃てる重撃を持つ仮身がいれば、その重撃も上回るものを優先）のうち PPコストの最小のもの（同値は展開APの大きい順、さらに所持アクション配列の順）。
+// 1. 防ぐ：防げる体勢のうち、撃てる重撃を持つ仮身がいる間は展開APの最大（同値は PPコストの小さい順）、いない間は PPコストの最小（同値は展開APの大きい順）。さらに同値は所持アクション配列の順。
 function guard(
   state: BattleState,
   unit: Unit,
@@ -102,34 +102,20 @@ function guard(
       landedAp(unit, action) >= atk &&
       (timing.thinking || effectiveStepStartup(unit, action) < timing.impact),
   );
-  // 撃てる重撃を持つ仮身がいれば、その攻撃力も上回る体勢を先に探す。無ければ急襲を上回る体勢から選ぶ。
-  const heavyAtk = creatureHeavyAtk(state, unit);
-  const stronger = heavyAtk === null ? [] : blocking.filter((action) => landedAp(unit, action) >= heavyAtk);
-  return (
-    (stronger.length > 0 ? stronger : blocking)
-      .sort(
-        (a, b) =>
-          effectiveCostPp(unit, a) - effectiveCostPp(unit, b) ||
-          effectiveDeployAp(unit, b) - effectiveDeployAp(unit, a) ||
-          byIndex(unit)(a, b),
-      )[0] ?? null
-  );
+  // 撃てる重撃を持つ仮身がいる間は展開APの最大を、いない間は PPコストの最小を選ぶ。
+  const byAp = (a: ActionInstance, b: ActionInstance) => effectiveDeployAp(unit, b) - effectiveDeployAp(unit, a);
+  const byCost = (a: ActionInstance, b: ActionInstance) => effectiveCostPp(unit, a) - effectiveCostPp(unit, b);
+  const [first, second] = creatureCanHeavy(state, unit) ? [byAp, byCost] : [byCost, byAp];
+  return blocking.sort((a, b) => first(a, b) || second(a, b) || byIndex(unit)(a, b))[0] ?? null;
 }
 
-// 相手陣営の仮身が、使用回数が残り、現在のPPで撃てる重撃のうち、主人公マスターへ届くものの攻撃力実効値の最大。無ければ null。
-function creatureHeavyAtk(state: BattleState, unit: Unit): number | null {
-  const atks = rivalCreatures(state, unit).flatMap((creature) =>
-    creature.acts
-      .filter(
-        (action) =>
-          isHeavy(creature, action) &&
-          action.uses_left !== 0 &&
-          creature.pp >= effectiveCostPp(creature, action) &&
-          Math.abs(creature.pos_idx - unit.pos_idx) <= effectiveRange(creature, action),
-      )
-      .map((action) => effectiveAtk(creature, action)),
+// 相手陣営の仮身が、使用回数が残り、現在のPPで撃てる重撃を所持するか（5. の留保と同じ定め）。
+function creatureCanHeavy(state: BattleState, unit: Unit): boolean {
+  return rivalCreatures(state, unit).some((creature) =>
+    creature.acts.some(
+      (action) => isHeavy(creature, action) && action.uses_left !== 0 && creature.pp >= effectiveCostPp(creature, action),
+    ),
   );
-  return atks.length === 0 ? null : Math.max(...atks);
 }
 
 // 2. 使い切る：届く武技のうち必要発生が着弾までの歩数より小さいもの。
