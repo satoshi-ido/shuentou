@@ -109,13 +109,17 @@ function guard(
   return blocking.sort((a, b) => first(a, b) || second(a, b) || byIndex(unit)(a, b))[0] ?? null;
 }
 
-// 相手陣営の仮身が、使用回数が残り、現在のPPで撃てる重撃を所持するか（5. の留保と同じ定め）。
+// 相手陣営の仮身が、重撃の発生中であるか、使用回数が残り現在のPPで撃てる重撃を所持するか（後者は 5. の留保と同じ定め）。
 function creatureCanHeavy(state: BattleState, unit: Unit): boolean {
-  return rivalCreatures(state, unit).some((creature) =>
-    creature.acts.some(
+  return rivalCreatures(state, unit).some((creature) => {
+    const charging = running(creature);
+    if (creature.state === 'STARTUP' && charging !== null && isHeavy(creature, charging)) {
+      return true;
+    }
+    return creature.acts.some(
       (action) => isHeavy(creature, action) && action.uses_left !== 0 && creature.pp >= effectiveCostPp(creature, action),
-    ),
-  );
+    );
+  });
 }
 
 // 2. 使い切る：届く武技のうち必要発生が着弾までの歩数より小さいもの。
