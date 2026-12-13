@@ -153,6 +153,15 @@ function main() {
     creatureMasters[creature_id] = { creature_id, display_name, material: form.material, ...rest };
     actionGroups.push(creature.records);
   }
+  // [M-DATA-CREATUREID]【レコード一覧】クリーチャーの表示名はマスター全体で重ねない。
+  const creatureNames = {};
+  for (const record of Object.values(creatureMasters)) {
+    const other = creatureNames[record.display_name];
+    if (other !== undefined) {
+      throw new Error(`クリーチャーの表示名「${record.display_name}」が ${other} と ${record.creature_id} で重なっている`);
+    }
+    creatureNames[record.display_name] = record.creature_id;
+  }
 
   const heroInit = generateHeroInitActions();
   actionGroups.push(heroInit.records);

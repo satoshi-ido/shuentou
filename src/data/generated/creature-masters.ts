@@ -95,7 +95,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_CORE_SHARD_2": {
     "creature_id": "CREATURE_CORE_SHARD_2",
-    "display_name": "核の欠片",
+    "display_name": "核の塊",
     "material": "CORE",
     "max_hp": 1281,
     "acts": [
@@ -113,7 +113,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_1": {
     "creature_id": "CREATURE_FALLEN_VESSEL_1",
-    "display_name": "伏せる器",
+    "display_name": "第七の伏せる器",
     "material": "VESSEL",
     "max_hp": 453,
     "acts": [
@@ -131,7 +131,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_2": {
     "creature_id": "CREATURE_FALLEN_VESSEL_2",
-    "display_name": "伏せる器",
+    "display_name": "第十九の伏せる器",
     "material": "VESSEL",
     "max_hp": 543,
     "acts": [
@@ -149,7 +149,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_3": {
     "creature_id": "CREATURE_FALLEN_VESSEL_3",
-    "display_name": "伏せる器",
+    "display_name": "第四十四の伏せる器",
     "material": "VESSEL",
     "max_hp": 638,
     "acts": [
@@ -167,7 +167,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_4": {
     "creature_id": "CREATURE_FALLEN_VESSEL_4",
-    "display_name": "伏せる器",
+    "display_name": "第八十の伏せる器",
     "material": "VESSEL",
     "max_hp": 718,
     "acts": [
@@ -185,7 +185,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_5": {
     "creature_id": "CREATURE_FALLEN_VESSEL_5",
-    "display_name": "伏せる器",
+    "display_name": "第百三十の伏せる器",
     "material": "VESSEL",
     "max_hp": 800,
     "acts": [
@@ -203,7 +203,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_6": {
     "creature_id": "CREATURE_FALLEN_VESSEL_6",
-    "display_name": "伏せる器",
+    "display_name": "第二百の伏せる器",
     "material": "VESSEL",
     "max_hp": 864,
     "acts": [
@@ -221,7 +221,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_7": {
     "creature_id": "CREATURE_FALLEN_VESSEL_7",
-    "display_name": "伏せる器",
+    "display_name": "第二百九十九の伏せる器",
     "material": "VESSEL",
     "max_hp": 930,
     "acts": [
@@ -239,7 +239,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_FALLEN_VESSEL_8": {
     "creature_id": "CREATURE_FALLEN_VESSEL_8",
-    "display_name": "伏せる器",
+    "display_name": "第三百の伏せる器",
     "material": "VESSEL",
     "max_hp": 975,
     "acts": [
@@ -491,7 +491,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_SAINT_IMAGE_2": {
     "creature_id": "CREATURE_SAINT_IMAGE_2",
-    "display_name": "槍持つ聖像",
+    "display_name": "光槍の聖像",
     "material": "KI",
     "max_hp": 471,
     "acts": [
@@ -527,7 +527,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_SHARD_ARM_2": {
     "creature_id": "CREATURE_SHARD_ARM_2",
-    "display_name": "結晶の小腕",
+    "display_name": "結晶の鉤腕",
     "material": "CRYSTAL",
     "max_hp": 71,
     "acts": [

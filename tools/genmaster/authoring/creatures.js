@@ -4,11 +4,6 @@
 // 帯の数と ids の数が一致しない入力は生成器が棄却する。
 
 const one = (id, name, material) => ({ ids: [id], names: [name], material });
-const series = (base, count, name, material) => ({
-  material,
-  ids: Array.from({ length: count }, (_, index) => `${base}_${index + 1}`),
-  names: Array.from({ length: count }, () => name),
-});
 
 export const CREATURE_FORMS = {
   SCENE_2_01: one('CREATURE_STITCHED', '縫い合わせの使役体', 'CORPSE'),
@@ -18,14 +13,14 @@ export const CREATURE_FORMS = {
   SCENE_2_04: {
     material: 'CRYSTAL',
     ids: ['CREATURE_SHARD_ARM_1', 'CREATURE_SHARD_ARM_2', 'CREATURE_SHARD_ARM_3'],
-    names: ['結晶の小腕', '結晶の小腕', '結晶の大腕'],
+    names: ['結晶の小腕', '結晶の鉤腕', '結晶の大腕'],
   },
   SCENE_3_01: one('CREATURE_HOLLOW_ARMOR', '空鎧の門衛', 'MIASMA'),
   SCENE_3_02: one('CREATURE_ACOLYTE', '列の侍祭', 'KI'),
   SCENE_3_03: one('CREATURE_BLOOD_SCRIBE', '血の書記', 'KI'),
   SCENE_3_04: one('CREATURE_STROKE_SHADOW', '太刀筋の影', 'KI'),
   SCENE_3_05: one('CREATURE_ROYAL_GUARD', '王の近衛', 'KI'),
-  SCENE_3_06: series('CREATURE_SAINT_IMAGE', 2, '槍持つ聖像', 'KI'),
+  SCENE_3_06: { material: 'KI', ids: ['CREATURE_SAINT_IMAGE_1', 'CREATURE_SAINT_IMAGE_2'], names: ['槍持つ聖像', '光槍の聖像'] },
   SCENE_4_01: one('CREATURE_ASH_KNIGHT', '灰の騎士', 'CORE'),
   SCENE_4_02: one('CREATURE_STONE_COURIER', '石の伝令', 'CORE'),
   SCENE_4_03: one('CREATURE_HUNG_FOLLOWER', '吊られた後続', 'CORE'),
@@ -33,16 +28,16 @@ export const CREATURE_FORMS = {
   SCENE_4_05: one('CREATURE_FERRY_SHADE', '渡しを待つ影', 'CORE'),
   SCENE_4_06: one('CREATURE_FLESH_BUD', '肉の芽', 'CORE'),
   SCENE_4_07: one('CREATURE_GATE_REMNANT', '番人の残骸', 'CORE'),
-  SCENE_4_08: series('CREATURE_CORE_SHARD', 2, '核の欠片', 'CORE'),
-  // 5-01〜5-08 の伏せる器は、シーンの順に _1〜_8 とする。
-  SCENE_5_01: one('CREATURE_FALLEN_VESSEL_1', '伏せる器', 'VESSEL'),
-  SCENE_5_02: one('CREATURE_FALLEN_VESSEL_2', '伏せる器', 'VESSEL'),
-  SCENE_5_03: one('CREATURE_FALLEN_VESSEL_3', '伏せる器', 'VESSEL'),
-  SCENE_5_04: one('CREATURE_FALLEN_VESSEL_4', '伏せる器', 'VESSEL'),
-  SCENE_5_05: one('CREATURE_FALLEN_VESSEL_5', '伏せる器', 'VESSEL'),
-  SCENE_5_06: one('CREATURE_FALLEN_VESSEL_6', '伏せる器', 'VESSEL'),
-  SCENE_5_07: one('CREATURE_FALLEN_VESSEL_7', '伏せる器', 'VESSEL'),
-  SCENE_5_08: one('CREATURE_FALLEN_VESSEL_8', '伏せる器', 'VESSEL'),
+  SCENE_4_08: { material: 'CORE', ids: ['CREATURE_CORE_SHARD_1', 'CREATURE_CORE_SHARD_2'], names: ['核の欠片', '核の塊'] },
+  // 5-01〜5-08 の伏せる器は、シーンの順に _1〜_8 とし、表示名に術者（第N のエルナ）の数を付ける。
+  SCENE_5_01: one('CREATURE_FALLEN_VESSEL_1', '第七の伏せる器', 'VESSEL'),
+  SCENE_5_02: one('CREATURE_FALLEN_VESSEL_2', '第十九の伏せる器', 'VESSEL'),
+  SCENE_5_03: one('CREATURE_FALLEN_VESSEL_3', '第四十四の伏せる器', 'VESSEL'),
+  SCENE_5_04: one('CREATURE_FALLEN_VESSEL_4', '第八十の伏せる器', 'VESSEL'),
+  SCENE_5_05: one('CREATURE_FALLEN_VESSEL_5', '第百三十の伏せる器', 'VESSEL'),
+  SCENE_5_06: one('CREATURE_FALLEN_VESSEL_6', '第二百の伏せる器', 'VESSEL'),
+  SCENE_5_07: one('CREATURE_FALLEN_VESSEL_7', '第二百九十九の伏せる器', 'VESSEL'),
+  SCENE_5_08: one('CREATURE_FALLEN_VESSEL_8', '第三百の伏せる器', 'VESSEL'),
   SCENE_5_09: one('CREATURE_REFLECTION', '映り身', 'KI'),
   SCENE_5_10: {
     ids: ['CREATURE_RIM_DEATH_1', 'CREATURE_RIM_DEATH_2', 'CREATURE_RIM_DEATH_3'],
