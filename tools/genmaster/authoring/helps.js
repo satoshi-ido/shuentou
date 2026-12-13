@@ -206,7 +206,7 @@ export const HELPS = [
     help_id: 'HELP_ROOT_MARTIAL',
     unlock_key: null,
     category: 'ACTION',
-    title: '終焉の太刀',
-    body: 'マスターが初めから持つ、尽きることのない武技。長い思考を要するが、放てば射程の内の敵を一刀で断つ。',
+    title: '終の一拍',
+    body: 'マスターが初めから持つ、尽きることのない武技。命の拍を長く溜めてから放ち、射程の内の敵を一撃で倒す。',
   },
 ];

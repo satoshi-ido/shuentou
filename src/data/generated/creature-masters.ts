@@ -18,7 +18,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR12",
       "ACT_GUARD_AR12",
       "ACT_GUARD_AR24",
-      "ACT_SPEC_CLAW_AR48"
+      "ACT_SPEC_INTERFERE_ACOLYTE"
     ]
   },
   "CREATURE_ASH_KNIGHT": {
@@ -36,7 +36,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR20",
       "ACT_GUARD_AR20",
       "ACT_GUARD_AR40",
-      "ACT_SPEC_CLAW_AR80"
+      "ACT_SPEC_SLIP_ASH_KNIGHT"
     ]
   },
   "CREATURE_BELL_CHILD": {
@@ -54,7 +54,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR31",
       "ACT_GUARD_AR31",
       "ACT_GUARD_AR62",
-      "ACT_SPEC_CLAW_AR124"
+      "ACT_SPEC_DEBUFF_STEP_RECOVERY_BELL_CHILD"
     ]
   },
   "CREATURE_BLOOD_SCRIBE": {
@@ -72,7 +72,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR15",
       "ACT_GUARD_AR15",
       "ACT_GUARD_AR30",
-      "ACT_SPEC_CLAW_AR60"
+      "ACT_SPEC_DEBUFF_COST_HP_BLOOD_SCRIBE"
     ]
   },
   "CREATURE_CORE_SHARD_1": {
@@ -90,7 +90,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR39",
       "ACT_GUARD_AR39",
       "ACT_GUARD_AR78",
-      "ACT_SPEC_CLAW_AR156"
+      "ACT_SPEC_DRAIN_PP_CORE_SHARD_1"
     ]
   },
   "CREATURE_CORE_SHARD_2": {
@@ -108,7 +108,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR78",
       "ACT_GUARD_AR78",
       "ACT_GUARD_AR156",
-      "ACT_SPEC_CLAW_AR312"
+      "ACT_SPEC_CRUSH_CORE_SHARD_2"
     ]
   },
   "CREATURE_FALLEN_VESSEL_1": {
@@ -126,7 +126,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR39",
       "ACT_GUARD_AR39",
       "ACT_GUARD_AR78",
-      "ACT_SPEC_CLAW_AR156"
+      "ACT_SPEC_DEBUFF_STEP_STARTUP_FALLEN_VESSEL_1"
     ]
   },
   "CREATURE_FALLEN_VESSEL_2": {
@@ -144,7 +144,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR44",
       "ACT_GUARD_AR44",
       "ACT_GUARD_AR88",
-      "ACT_SPEC_CLAW_AR176"
+      "ACT_SPEC_DRAIN_PP_FALLEN_VESSEL_2"
     ]
   },
   "CREATURE_FALLEN_VESSEL_3": {
@@ -162,7 +162,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR49",
       "ACT_GUARD_AR49",
       "ACT_GUARD_AR98",
-      "ACT_SPEC_CLAW_AR196"
+      "ACT_SPEC_INTERFERE_FALLEN_VESSEL_3"
     ]
   },
   "CREATURE_FALLEN_VESSEL_4": {
@@ -180,7 +180,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR53",
       "ACT_GUARD_AR53",
       "ACT_GUARD_AR106",
-      "ACT_SPEC_CLAW_AR212"
+      "ACT_SPEC_WALL_FALLEN_VESSEL_4"
     ]
   },
   "CREATURE_FALLEN_VESSEL_5": {
@@ -198,7 +198,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR57",
       "ACT_GUARD_AR57",
       "ACT_GUARD_AR114",
-      "ACT_SPEC_CLAW_AR228"
+      "ACT_SPEC_RUSH_FALLEN_VESSEL_5"
     ]
   },
   "CREATURE_FALLEN_VESSEL_6": {
@@ -216,7 +216,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR60",
       "ACT_GUARD_AR60",
       "ACT_GUARD_AR120",
-      "ACT_SPEC_CLAW_AR240"
+      "ACT_SPEC_DRAIN_VP_FALLEN_VESSEL_6"
     ]
   },
   "CREATURE_FALLEN_VESSEL_7": {
@@ -234,7 +234,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR63",
       "ACT_GUARD_AR63",
       "ACT_GUARD_AR126",
-      "ACT_SPEC_CLAW_AR252"
+      "ACT_SPEC_SLIP_FALLEN_VESSEL_7"
     ]
   },
   "CREATURE_FALLEN_VESSEL_8": {
@@ -252,7 +252,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR65",
       "ACT_GUARD_AR65",
       "ACT_GUARD_AR130",
-      "ACT_SPEC_CLAW_AR260"
+      "ACT_SPEC_CRUSH_FALLEN_VESSEL_8"
     ]
   },
   "CREATURE_FERRY_SHADE": {
@@ -270,7 +270,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR34",
       "ACT_GUARD_AR34",
       "ACT_GUARD_AR68",
-      "ACT_SPEC_CLAW_AR136"
+      "ACT_SPEC_DRAIN_VP_FERRY_SHADE"
     ]
   },
   "CREATURE_FLESH_BUD": {
@@ -288,7 +288,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR36",
       "ACT_GUARD_AR36",
       "ACT_GUARD_AR72",
-      "ACT_SPEC_CLAW_AR144"
+      "ACT_SPEC_WALL_FLESH_BUD"
     ]
   },
   "CREATURE_GATE_REMNANT": {
@@ -306,7 +306,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR38",
       "ACT_GUARD_AR38",
       "ACT_GUARD_AR76",
-      "ACT_SPEC_CLAW_AR152"
+      "ACT_SPEC_INTERFERE_GATE_REMNANT"
     ]
   },
   "CREATURE_HOLLOW_ARMOR": {
@@ -324,7 +324,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR9",
       "ACT_GUARD_AR9",
       "ACT_GUARD_AR18",
-      "ACT_SPEC_CLAW_AR36"
+      "ACT_SPEC_WALL_HOLLOW_ARMOR"
     ]
   },
   "CREATURE_HUNG_FOLLOWER": {
@@ -342,7 +342,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR28",
       "ACT_GUARD_AR28",
       "ACT_GUARD_AR56",
-      "ACT_SPEC_CLAW_AR112"
+      "ACT_SPEC_INTERFERE_HUNG_FOLLOWER"
     ]
   },
   "CREATURE_LISTENER": {
@@ -360,7 +360,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR6",
       "ACT_GUARD_AR6",
       "ACT_GUARD_AR12",
-      "ACT_SPEC_CLAW_AR24"
+      "ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER"
     ]
   },
   "CREATURE_REFLECTION": {
@@ -378,7 +378,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR67",
       "ACT_GUARD_AR67",
       "ACT_GUARD_AR134",
-      "ACT_SPEC_CLAW_AR268"
+      "ACT_SPEC_RUSH_REFLECTION"
     ]
   },
   "CREATURE_RIM_DEATH_1": {
@@ -396,7 +396,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR68",
       "ACT_GUARD_AR68",
       "ACT_GUARD_AR136",
-      "ACT_SPEC_CLAW_AR272"
+      "ACT_SPEC_INTERFERE_RIM_DEATH_1"
     ]
   },
   "CREATURE_RIM_DEATH_2": {
@@ -414,7 +414,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR136",
       "ACT_GUARD_AR136",
       "ACT_GUARD_AR272",
-      "ACT_SPEC_CLAW_AR544"
+      "ACT_SPEC_STRIP_AP_RIM_DEATH_2"
     ]
   },
   "CREATURE_RIM_DEATH_3": {
@@ -432,7 +432,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR204",
       "ACT_GUARD_AR204",
       "ACT_GUARD_AR408",
-      "ACT_SPEC_CLAW_AR816"
+      "ACT_SPEC_CRUSH_RIM_DEATH_3"
     ]
   },
   "CREATURE_ROTTED_FAMILIAR": {
@@ -468,7 +468,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR19",
       "ACT_GUARD_AR19",
       "ACT_GUARD_AR38",
-      "ACT_SPEC_CLAW_AR76"
+      "ACT_SPEC_WALL_ROYAL_GUARD"
     ]
   },
   "CREATURE_SAINT_IMAGE_1": {
@@ -486,7 +486,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR20",
       "ACT_GUARD_AR20",
       "ACT_GUARD_AR40",
-      "ACT_SPEC_CLAW_AR80"
+      "ACT_SPEC_CRUSH_SAINT_IMAGE_1"
     ]
   },
   "CREATURE_SAINT_IMAGE_2": {
@@ -504,7 +504,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR40",
       "ACT_GUARD_AR40",
       "ACT_GUARD_AR80",
-      "ACT_SPEC_CLAW_AR160"
+      "ACT_SPEC_THROW_SAINT_IMAGE_2"
     ]
   },
   "CREATURE_SHARD_ARM_1": {
@@ -522,7 +522,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR9",
       "ACT_GUARD_AR9",
       "ACT_GUARD_AR18",
-      "ACT_SPEC_CLAW_AR36"
+      "ACT_SPEC_STRIP_AP_SHARD_ARM_1"
     ]
   },
   "CREATURE_SHARD_ARM_2": {
@@ -540,7 +540,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR18",
       "ACT_GUARD_AR18",
       "ACT_GUARD_AR36",
-      "ACT_SPEC_CLAW_AR72"
+      "ACT_SPEC_INTERFERE_SHARD_ARM_2"
     ]
   },
   "CREATURE_SHARD_ARM_3": {
@@ -556,7 +556,7 @@ export const CREATURE_MASTERS = {
       "ACT_SLASH_AR54",
       "ACT_RUSH_AR27",
       "ACT_HEAVY_AR27",
-      "ACT_SPEC_CLAW_AR108"
+      "ACT_SPEC_CRUSH_SHARD_ARM_3"
     ]
   },
   "CREATURE_STITCHED": {
@@ -574,7 +574,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR4",
       "ACT_GUARD_AR4",
       "ACT_GUARD_AR8",
-      "ACT_SPEC_CLAW_AR16"
+      "ACT_SPEC_WALL_STITCHED"
     ]
   },
   "CREATURE_STONE_COURIER": {
@@ -592,7 +592,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR24",
       "ACT_GUARD_AR24",
       "ACT_GUARD_AR48",
-      "ACT_SPEC_CLAW_AR96"
+      "ACT_SPEC_SELFBUFF_STONE_COURIER"
     ]
   },
   "CREATURE_STROKE_SHADOW": {
@@ -610,7 +610,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR17",
       "ACT_GUARD_AR17",
       "ACT_GUARD_AR34",
-      "ACT_SPEC_CLAW_AR68"
+      "ACT_SPEC_RUSH_STROKE_SHADOW"
     ]
   },
 } as const satisfies Record<string, CreatureMasterRecord>;

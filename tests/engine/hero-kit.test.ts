@@ -6,7 +6,7 @@ import { createInitialRun } from '../../src/engine/run/newgame.js';
 import { MASTERS } from './game-fixtures.js';
 
 describe('[M-DATA-HERO-INIT] 初期使用回数の上書き', () => {
-  it('息吹と斬撃は30回、大振りは10回、拍止めと根源武技は無限', () => {
+  it('息吹と打ち込みは30回、大振りは10回、拍止めと根源武技は無限', () => {
     const kit = createInitialRun(MASTERS).hero_acts.map((act) => [act.master_ref, act.uses_initial, act.uses_left]);
     expect(kit).toEqual([
       ['ACT_MIND_AR3', 30, 30],

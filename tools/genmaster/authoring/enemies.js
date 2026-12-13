@@ -141,7 +141,7 @@ export const ENEMIES = [
         base: 'MARTIAL/BASIC',
         ar_mult: 400,
         class_id: 'ACT_SPEC_DRAIN_VP_ISH',
-        display_name: '破滅の旋律',
+        display_name: '萎えの旋律',
         extras: ['dmg_vp'],
         dmg_hp_rate: 70,
         override: { stun: false }, // ［特殊枠の欠点］武技：スタンなし
@@ -182,7 +182,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ASHAL',
-    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
@@ -217,6 +217,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_TARGA',
+    owned_display_names: { 'SUMMON/BASIC': '空鎧起こし' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'タルガ',
     role_name: '砕き',
     scene_id: 'SCENE_3_01',
@@ -238,6 +239,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_TEODOR',
+    owned_display_names: { 'SUMMON/BASIC': '侍祭の列呼び' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'テオドル',
     role_name: '聖務官',
     scene_id: 'SCENE_3_02',
@@ -259,6 +261,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_MAREN',
+    owned_display_names: { 'SUMMON/BASIC': '血の記帳' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'マレン',
     role_name: '典礼長',
     scene_id: 'SCENE_3_03',
@@ -280,6 +283,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ROUD',
+    owned_display_names: { 'SUMMON/BASIC': '太刀筋の写し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ロウド',
     role_name: '剣聖',
     scene_id: 'SCENE_3_04',
@@ -295,7 +299,7 @@ export const ENEMIES = [
         base: 'MARTIAL/HEAVY',
         ar_mult: 400,
         class_id: 'ACT_SPEC_BUFF_COST_PP_ROUD',
-        display_name: '剣聖の見切り',
+        display_name: '剣聖の省き手',
         // 与バフ量は [M-RESOLVE-ORDER] Step 3（FLAG_MIND）で解決されるため、本アクションは心気を内包する
         // 複合特殊アクションである（[M-BASE-AR-COMPOSITE]）。心気コンポーネントの基礎値を併せて取り込む。
         compose: { from: 'MIND/BASIC', keys: ['gain_vp', 'charge_pp'] },
@@ -305,6 +309,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ODERIK',
+    owned_display_names: { 'SUMMON/BASIC': '近衛の招集' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'オルデリク',
     role_name: 'エルデン王',
     scene_id: 'SCENE_3_05',
@@ -328,6 +333,7 @@ export const ENEMIES = [
   {
     // [M-GUARD-BREAKER] 4-01〜4-08 の壁割り担当（要求基礎攻撃力 110 以上）。
     enemy_id: 'ENEMY_ZEFAL',
+    owned_display_names: { ACT_SUMMON_AR20_ZEFAL: '聖像の顕し', ACT_SUMMON_AR40_ZEFAL: '光槍の顕し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ゼファル',
     role_name: '枢機卿',
     scene_id: 'SCENE_3_06',
@@ -361,6 +367,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_HAUSEN',
+    owned_display_names: { 'SUMMON/BASIC': '灰騎士の呼集' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ハウゼン',
     role_name: '初代討伐長',
     scene_id: 'SCENE_4_01',
@@ -385,6 +392,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_OREIN',
+    owned_display_names: { 'SUMMON/BASIC': '伝令の石起こし' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'オレイン',
     role_name: '囁きの伝令',
     scene_id: 'SCENE_4_02',
@@ -409,6 +417,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_SERG',
+    owned_display_names: { 'SUMMON/BASIC': '後続の吊り下ろし' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'セルグ',
     role_name: '逆さの森の守人',
     scene_id: 'SCENE_4_03',
@@ -436,6 +445,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_RIIN',
+    owned_display_names: { 'SUMMON/BASIC': '鐘の子呼び' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'リィン',
     role_name: '沈鐘の唱者',
     scene_id: 'SCENE_4_04',
@@ -459,6 +469,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_GRAVE',
+    owned_display_names: { 'SUMMON/BASIC': '渡しの影招き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'グレイヴ',
     role_name: '渡し守',
     scene_id: 'SCENE_4_05',
@@ -481,6 +492,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_VOD_RIA',
+    owned_display_names: { 'SUMMON/BASIC': '肉の芽ぐみ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ヴォド＝リア',
     role_name: '喰らう環',
     scene_id: 'SCENE_4_06',
@@ -502,6 +514,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ZOL_NA',
+    owned_display_names: { 'SUMMON/BASIC': '残骸の番立て' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ゾル＝ナ',
     role_name: '門前の三十一番',
     scene_id: 'SCENE_4_07',
@@ -524,6 +537,7 @@ export const ENEMIES = [
   {
     // [M-GUARD-BREAKER] 5-01〜5-10 の壁割り担当（要求基礎攻撃力 152 以上）。
     enemy_id: 'ENEMY_ZOL_VOD',
+    owned_display_names: { ACT_SUMMON_AR39_ZOL_VOD: '核の欠け落とし', ACT_SUMMON_AR78_ZOL_VOD: '核の塊起こし' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ゾル＝ヴォド',
     role_name: '虚穴の主',
     scene_id: 'SCENE_4_08',
@@ -556,6 +570,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_007',
+    owned_display_names: { 'SUMMON/BASIC': '第七の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第七のエルナ',
     role_name: '物言わぬ',
     scene_id: 'SCENE_5_01',
@@ -576,6 +591,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_019',
+    owned_display_names: { 'SUMMON/BASIC': '第十九の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第十九のエルナ',
     role_name: '数えるもの',
     scene_id: 'SCENE_5_02',
@@ -596,6 +612,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_044',
+    owned_display_names: { 'SUMMON/BASIC': '第四十四の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第四十四のエルナ',
     role_name: '手だけの',
     scene_id: 'SCENE_5_03',
@@ -616,6 +633,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_080',
+    owned_display_names: { 'SUMMON/BASIC': '第八十の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第八十のエルナ',
     role_name: '脱げぬ',
     scene_id: 'SCENE_5_04',
@@ -632,7 +650,7 @@ export const ENEMIES = [
         base: 'STANCE/BASIC',
         ar_mult: 400,
         class_id: 'ACT_SPEC_DEBUFF_WALL_ERNA_080',
-        display_name: '脱げぬ鎧',
+        display_name: '剥がれる鎧',
         compose: { from: 'MARTIAL/BASIC', keys: ['range', 'atk', 'dmg_hp', 'stun', 'strip_rate'] },
         override: { give_debuff: { decay_ap: DEC, deploy_ap: INC } },
       },
@@ -640,6 +658,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_130',
+    owned_display_names: { 'SUMMON/BASIC': '第百三十の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第百三十のエルナ',
     role_name: '息をする',
     scene_id: 'SCENE_5_05',
@@ -660,6 +679,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_200',
+    owned_display_names: { 'SUMMON/BASIC': '第二百の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第二百のエルナ',
     role_name: '名を呼ぶ',
     scene_id: 'SCENE_5_06',
@@ -680,6 +700,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_299',
+    owned_display_names: { 'SUMMON/BASIC': '第二百九十九の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第二百九十九のエルナ',
     role_name: '灰の',
     scene_id: 'SCENE_5_07',
@@ -701,6 +722,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ERNA_300',
+    owned_display_names: { 'SUMMON/BASIC': '第三百の器伏せ' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: '第三百のエルナ',
     role_name: '倣うもの',
     scene_id: 'SCENE_5_08',
@@ -723,6 +745,7 @@ export const ENEMIES = [
   {
     // [M-TMPL-ENEMY-MIRROR] 主人公初期キットの構成を倍率で写した専用構成。
     enemy_id: 'ENEMY_MIRROR_SEIN',
+    owned_display_names: { 'SUMMON/BASIC': '映り身の呼び出し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'セイン',
     role_name: '写し身',
     scene_id: 'SCENE_5_09',
@@ -745,6 +768,7 @@ export const ENEMIES = [
   {
     // [M-TMPL-ENEMY-FINAL] 全系統の最高峰AR技を搭載する。
     enemy_id: 'ENEMY_VEIN',
+    owned_display_names: { ACT_SUMMON_AR68_VEIN: '三度目の縁返り', ACT_SUMMON_AR136_VEIN: '六度目の縁返り', ACT_SUMMON_AR204_VEIN: '九度目の縁返り' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ヴェイン',
     role_name: '黒衣の巡礼者',
     scene_id: 'SCENE_5_10',

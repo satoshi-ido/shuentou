@@ -193,7 +193,7 @@ export function rootMartialRecord() {
   params.stun = true;
   return {
     class_id: 'ACT_ROOT_MARTIAL',
-    display_name: '終焉の太刀',
+    display_name: '終の一拍',
     // [I-PLAN-TEXT]［プレースホルダの書式］効果説明は未執筆。補間キーを持たない。
     description: placeholderText('ACT_ROOT_MARTIAL', []),
     base_uses: -1,
@@ -576,7 +576,7 @@ export function tieredName(name, arTenths) {
 export const VARIANT_DISPLAY = {
   'MIND/BASIC': '息吹',
   'MIND/MUSOU': '無想',
-  'MARTIAL/BASIC': '斬撃',
+  'MARTIAL/BASIC': '打ち込み',
   'MARTIAL/RUSH': '踏み込み',
   'MARTIAL/HEAVY': '大振り',
   'STANCE/BASIC': '受け構え',

@@ -32,6 +32,7 @@ import {
   buildSceneRecords,
   generateHeroInitActions,
   mergeActionRecords,
+  VARIANT_DISPLAY,
 } from './lib.js';
 import { expandCreature, expandEnemyTemplate } from './templates.js';
 
@@ -166,14 +167,19 @@ function main() {
   const heroInit = generateHeroInitActions();
   actionGroups.push(heroInit.records);
 
-  writeGenerated(
-    'action-masters.ts',
-    serializeRecordMap(
-      'ACTION_MASTERS',
-      'ActionMasterRecord',
-      applyActionDescriptions(mergeActionRecords(actionGroups), KIND_DESCRIPTIONS, ACTION_DESCRIPTIONS),
-    ),
-  );
+  const actionMasters = applyActionDescriptions(mergeActionRecords(actionGroups), KIND_DESCRIPTIONS, ACTION_DESCRIPTIONS);
+  // [M-STATE-ACTIONMASTER]［表示名の付け方］未命名のレコードを残さず、共有のレコードの変種の名を他のレコードに使わない。
+  const variantNames = Object.values(VARIANT_DISPLAY);
+  for (const record of Object.values(actionMasters)) {
+    if (record.display_name.startsWith('[')) {
+      throw new Error(`アクションの表示名が未命名：${record.class_id}`);
+    }
+    const stem = record.display_name.replace(/・[一二三四五六七八九]$/, '');
+    if (variantNames.includes(stem) && record.display_name === stem) {
+      throw new Error(`アクションの表示名「${record.display_name}」が共有のレコードの変種の名と重なる：${record.class_id}`);
+    }
+  }
+  writeGenerated('action-masters.ts', serializeRecordMap('ACTION_MASTERS', 'ActionMasterRecord', actionMasters));
   writeGenerated('enemy-masters.ts', serializeRecordMap('ENEMY_MASTERS', 'EnemyMasterRecord', enemyMasters));
   writeGenerated('creature-masters.ts', serializeRecordMap('CREATURE_MASTERS', 'CreatureMasterRecord', creatureMasters));
   writeGenerated('scene-masters.ts', serializeRecordMap('SCENE_MASTERS', 'SceneMasterRecord', buildSceneRecords(SCENES)));

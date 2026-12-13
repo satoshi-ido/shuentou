@@ -11,8 +11,6 @@ import {
   classId,
   componentParams,
   creatureMaxHp,
-  dmgApBase,
-  formatArSuffix,
   martialExtra,
   placeholderText,
   rootCounterRecord,
@@ -205,7 +203,9 @@ function expandBasicRow(row, level, ownerKey, summonIdOf, ownedNames = {}) {
     record: buildRecord(
       classIdValue,
       options.display_name ??
-        (classIdValue !== baseName ? (ownedNames[key] ?? placeholderText(classIdValue, [])) : sharedDisplayName(key, arTenths)),
+        (classIdValue !== baseName
+          ? (ownedNames[classIdValue] ?? ownedNames[key] ?? placeholderText(classIdValue, []))
+          : sharedDisplayName(key, arTenths)),
       baseUses,
       true,
       params,
@@ -360,10 +360,13 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
       .map(withVariantOverride)
       .map((row) => expandBasicRow(row, level, ownerKey, summonIdOf, entry.owned_display_names)),
   );
-  // [M-STATE-ACTIONMASTER]［表示名の付け方］同じ持ち主が同じ変種の持ち主ごとのレコードを複数持つときは段を添える。
+  // [M-STATE-ACTIONMASTER]［表示名の付け方］同じ持ち主が同じ変種の持ち主ごとのレコードを同じ名で複数持つときは段を添える。
+  // クラスIDごとに名を付けたレコード（呼ぶ仮身が違う召喚など）は段を添えない。
+  const byClass = (row) => entry.owned_display_names?.[row.classId];
   for (const row of basic) {
     const named = entry.owned_display_names?.[row.key];
-    if (row.owned && named !== undefined && basic.filter((other) => other.owned && other.key === row.key).length > 1) {
+    const sameName = (other) => other.owned && other.key === row.key && byClass(other) === undefined;
+    if (row.owned && byClass(row) === undefined && named !== undefined && basic.filter(sameName).length > 1) {
       row.record.display_name = tieredName(named, row.arTenths);
     }
   }
@@ -414,16 +417,11 @@ export function expandCreature(creatureId, displayName, arSummonTenths, special 
     };
   });
 
-  const specialArTenths = scaleArTenths(arSummonTenths, 400);
-  const specialParams = componentParams('MARTIAL/BASIC', specialArTenths, null);
-  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］武技の特殊はスタンを持たない。
-  const clawParams = { ...specialParams, dmg_ap: dmgApBase(specialArTenths), stun: false };
-  // [M-DATA-CLASSID]［特殊型］内容を表す語で命名し、ランク帯の作り分けをAR値で区別する。
-  const clawId = `ACT_SPEC_CLAW_${formatArSuffix(specialArTenths)}`;
-  const claw =
-    special === null
-      ? { classId: clawId, record: buildRecord(clawId, '爪牙（特殊）', USES_SPECIAL, true, clawParams) }
-      : expandCreatureSpecial(special, arSummonTenths);
+  // [M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］特殊枠は仮身ごとに定め、共通の型を置かない。
+  if (special === null) {
+    throw new Error('仮身の特殊枠が定められていない');
+  }
+  const claw = expandCreatureSpecial(special, arSummonTenths);
 
   const swap = swapSingleRecord();
   const acts = ['ACT_SWAP_SINGLE', ...rows.map((row) => row.classId), claw.classId];
