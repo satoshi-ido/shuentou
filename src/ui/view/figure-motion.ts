@@ -52,7 +52,7 @@ export const RUSH_BACK_MS = 200; // 戻りのコマを持たない画で、硬�
 export const DUST_GAP = 8; // 「土煙」立ち絵の向きの側の端から土煙を出す位置までの画素数
 export const DUST_MS = 400; // 「土煙」薄れて消える長さ
 export const HIT_STOP_MS = 80; // 「止めと揺れ」盤面の描画を止める長さ
-export const SHAKE = 2; // 「止めと揺れ」盤面全体を上下に揺らす画素数
+export const SHAKE = 2; // 「止めと揺れ」盤面の人物を上下に揺らす画素数
 export const SHAKE_MS = 200; // 「止めと揺れ」揺らす長さ
 
 // [M-UI-HUD]【立ち絵の動き】「崩れ落ち」消滅猶予状態へ移ってから elapsed（ms）の時点に示す崩れ落ちのコマ（0 始まり）。

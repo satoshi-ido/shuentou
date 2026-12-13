@@ -540,7 +540,7 @@ export class FigureMotion {
     }
   }
 
-  // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面全体を上下に SHAKE 画素、SHAKE_MS 揺らす。
+  // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面の人物を上下に SHAKE 画素、SHAKE_MS 揺らす。
   // 止めは一回の動きの時計を止めて行い、ステップの歩進を待たせない。演出の簡略化では揺らさない（止めは行う）。
   private hitStop(): void {
     this.hitStopping = true;
@@ -552,26 +552,29 @@ export class FigureMotion {
       if (this.simplify() || typeof document === 'undefined') {
         return;
       }
-      const board = document.querySelector<HTMLElement>('.board');
-      if (board === null || typeof board.animate !== 'function') {
-        return;
+      // 人物（各マスの .pose）だけを揺らし、名札・構えの表示・アクションリストは揺らさない。
+      // .pose の transform（左右の位置）と .shot の一回の動きを上書きしないよう、translate の性質で揺らす。
+      for (const pose of document.querySelectorAll<HTMLElement>('.board .pose')) {
+        if (typeof pose.animate !== 'function') {
+          continue;
+        }
+        const shake = pose.animate(
+          [
+            { translate: '0px 0px' },
+            { translate: `0px ${px(SHAKE)}`, offset: 0.25 },
+            { translate: `0px ${px(-SHAKE)}`, offset: 0.5 },
+            { translate: `0px ${px(SHAKE / 2)}`, offset: 0.75 },
+            { translate: '0px 0px' },
+          ],
+          { duration: SHAKE_MS, easing: STEP_EASING(4) },
+        );
+        // 一回の動きとして、静止中は途中で止める（「静止中」）
+        this.ghosts.add(shake);
+        if (this.motionResumedAt === null) {
+          shake.pause();
+        }
+        shake.addEventListener('finish', () => this.ghosts.delete(shake));
       }
-      const shake = board.animate(
-        [
-          { transform: 'translateY(0px)' },
-          { transform: `translateY(${px(SHAKE)})`, offset: 0.25 },
-          { transform: `translateY(${px(-SHAKE)})`, offset: 0.5 },
-          { transform: `translateY(${px(SHAKE / 2)})`, offset: 0.75 },
-          { transform: 'translateY(0px)' },
-        ],
-        { duration: SHAKE_MS, easing: STEP_EASING(4) },
-      );
-      // 一回の動きとして、静止中は途中で止める（「静止中」）
-      this.ghosts.add(shake);
-      if (this.motionResumedAt === null) {
-        shake.pause();
-      }
-      shake.addEventListener('finish', () => this.ghosts.delete(shake));
     }, HIT_STOP_MS);
   }
 
