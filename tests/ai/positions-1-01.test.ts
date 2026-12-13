@@ -39,7 +39,7 @@ describe('[V-TEST-POSITIONS] T-12 実行可能手なしの正常処理・自動�
   it('T-12: 既定の PASS 減点下で、敵は心気（無想）を撃たずパスする', () => {
     const { state, hero, enemy } = lefOpening();
     expect(executableActions(state, hero)).toEqual([]);
-    expect(executableActions(state, enemy).map((a) => a.master_ref)).toEqual(['ACT_MUSOU_AR3']);
+    expect(executableActions(state, enemy).map((a) => a.master_ref)).toEqual(['ACT_MUSOU_AR3', 'ACT_HEAVY_AR3_LEF']);
     expect(chosenClassId(state, enemy, defaultProfile())).toBe('PASS');
   });
 
@@ -77,11 +77,11 @@ describe('[V-TEST-POSITIONS] T-12 実行可能手なしの正常処理・自動�
     const enemy = findUnit(state, 'FOE');
     expect(enemy.last_act?.class_id).toBe('ACT_MIND_AR3');
     expect(findUnit(state, 'MINE').hp).toBe(60);
-    expect(enemy.hp).toBe(8);
+    expect(enemy.hp).toBe(10);
   });
 });
 
-describe('[V-TEST-POSITIONS] T-19 定跡 B-01 の消化後に PP を温存し、武技（重撃）へ応じる', () => {
+describe('[V-TEST-POSITIONS] T-19 定跡 B-01 の消化後に、溜めを断ち、PP の尽きた主人公へ大振りを撃つ', () => {
   // 敵は B-01①の心気（基本）AR3 の後、1-01 の実効プロファイル（狂乱、PASS 0）で探索する。主人公は開幕の心気で
   // PP2 を得て、以降は参照プレイヤーAI（[V-TEST-REFAI]、PASS −1200）が操作する。heavyAt を与えると、主人公は
   // 参照プレイヤーAIに代えて、そのステップに武技（重撃）AR7 を撃ち、以後はパスする。
@@ -124,33 +124,29 @@ describe('[V-TEST-POSITIONS] T-19 定跡 B-01 の消化後に PP を温存し、
     return { state, started, foeHp };
   }
 
-  it('T-19: 敵は心気の後に PP2 を温存し、主人公の武技（重撃）AR7 の溜めを返し刃で断ち、PP0 の主人公へ大振りを撃つ', { timeout: 600_000 }, () => {
-    const { started, foeHp } = play(600, null, 439);
-    // 主人公も PP2 を保って手を出さない（PPコスト2の武技AR6 を撃つと、大振りを断つ PP が残らない）。ステップ439に限り
-    // 武技（重撃）AR7（着弾593）を撃たせると、敵は心気（HP8→6）で PP を補い、返し刃（着弾513）で溜めを断つ。続けて
-    // PP0 の主人公へ武技（重撃）AR3（[M-TMPL-ENEMY-1-01]【温存を問う大振り】、発生180）を592に撃つ。
+  it('T-19: 敵は主人公の武技AR6 に武技AR6 で応じ、PP の尽きた主人公へ武技（重撃）AR3 を撃つ', { timeout: 600_000 }, () => {
+    const { started, foeHp, state } = play(600);
+    // 主人公（参照プレイヤーAI）はステップ204に武技AR6 を撃ち、敵は205に武技AR6 で応じて打ち合う（敵HP10→7）。
+    // 敵は PPコスト0 の武技（重撃）AR3（[M-TMPL-ENEMY-1-01]【温存を問う大振り】）を284に撃ち、着弾464に主人公の HP を大きく削る。
     expect(started).toEqual([
       '147:FOE:ACT_MIND_AR3',
-      '439:MINE:ACT_HEAVY_AR7',
-      '440:FOE:ACT_MIND_AR3',
-      '499:FOE:ACT_SPEC_RIPOSTE_LEF',
-      '592:FOE:ACT_HEAVY_AR3_LEF',
+      '204:MINE:ACT_SLASH_AR6',
+      '205:FOE:ACT_SLASH_AR6',
+      '284:FOE:ACT_HEAVY_AR3_LEF',
+      '421:MINE:ACT_MIND_AR3',
+      '464:MINE:ACT_HEAVY_AR7',
     ]);
-    expect(foeHp[439]).toBe(8);
-    expect(foeHp[440]).toBe(6); // 心気のHPコスト2
-    expect(foeHp[593]).toBe(6); // 断たれた武技（重撃）AR7 は着弾しない
-    expect(foeHp[599]).toBe(6);
+    expect(foeHp[311]).toBe(7);
+    expect(foeHp[599]).toBe(7);
+    expect(findUnit(state, 'MINE').hp).toBe(29);
   });
 
-  // 主人公がPPを得た直後（ステップ157）に武技（重撃）AR7（発生154、ステップ311に着弾）を撃つ局面。敵は思考中で、
-  // 必要思考0の手（体勢・武技（重撃）AR3）では間に合わない。武技（重撃）AR3（発生180）は着弾が遅れて無防備な溜めを
-  // 突かれる。敵は必要思考42・発生14の武技が実行可能となるステップ199まで待ち、発生中の溜めを中断する（着弾213）。
-  // 武技AR6 と返し刃は着弾と中断が同じであり、評価は同点となって、所持アクション配列インデックスの小さい武技AR6 を
-  // 選ぶ（[A-TIE-BREAK]。主人公HP58→55）。
-  it('T-19: 主人公がステップ157に撃つ武技（重撃）AR7 を、敵は武技AR6 で中断する', { timeout: 600_000 }, () => {
+  // 主人公がPPを得た直後（ステップ157）に武技（重撃）AR7（発生154、ステップ311に着弾）を撃ち、以後パスする局面。
+  // 敵は199に返し刃を撃って溜めを断つ（主人公HP58→49）。
+  it('T-19: 主人公がステップ157に撃つ武技（重撃）AR7 を、敵は返し刃で断つ', { timeout: 600_000 }, () => {
     const { started, foeHp, state } = play(320, 157);
-    expect(started).toEqual(['147:FOE:ACT_MIND_AR3', '157:MINE:ACT_HEAVY_AR7', '199:FOE:ACT_SLASH_AR6']);
-    expect(findUnit(state, 'MINE').hp).toBe(55);
-    expect(foeHp[311]).toBe(8); // 中断された武技（重撃）は着弾しない
+    expect(started).toEqual(['147:FOE:ACT_MIND_AR3', '157:MINE:ACT_HEAVY_AR7', '199:FOE:ACT_SPEC_RIPOSTE_LEF']);
+    expect(findUnit(state, 'MINE').hp).toBe(49);
+    expect(foeHp[311]).toBe(10);
   });
 });

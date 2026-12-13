@@ -160,7 +160,8 @@ export function evaluateLeafPosition(
     throw new Error('静止探索が決着を返さずにマスターが消滅した');
   }
   // 延長したステップ数 q。トレースは葉ノードを添字0として記録されている。
-  const inputs = { trace, level: quiet.scene_level, offset: trace.length - 1, cache: newTtkCache(), thoughtDeny: prof.thoughtDeny, landingWait: prof.landingWait };
+  const creatures = { MINE: creaturesOf(quiet, 'MINE'), FOE: creaturesOf(quiet, 'FOE') };
+  const inputs = { trace, level: quiet.scene_level, offset: trace.length - 1, cache: newTtkCache(), thoughtDeny: prof.thoughtDeny, landingWait: prof.landingWait, creatures };
   // [A-EVAL-TTK]［延長中の決定点からの計画］延長中に決定点を持った陣営は、その時点からの計画と比べて小さい方を採る。
   // 各陣営の攻撃計画の起点：静止局面と、延長中の最初の決定点（あれば）。
   const mineOrigins: { attacker: Unit; defender: Unit; inputs: TtkInputs }[] = [
@@ -201,4 +202,9 @@ export function evaluateLeafPosition(
     total += signedRoundDiv(effectiveWeight * x, SCALE);
   }
   return { value: clamp(total, INT32_MIN, INT32_MAX), refutableLoser: null, race: { tp, te } };
+}
+
+// [A-EVAL-TTK]［妨害補正］陣営の生存しているクリーチャー。
+function creaturesOf(state: BattleState, side: Side): Unit[] {
+  return state.units.filter((u): u is Unit => u !== null && u.side === side && u.unit_kind === 'CREATURE' && u.hp > 0);
 }

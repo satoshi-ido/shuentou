@@ -216,8 +216,9 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
 // executableActions（[M-PIPE-SUICIDE] を含む実行可否判定）をそのまま用いる。
 // waitMoves は実効プロファイルの waitMoves（敵軍AI・参照プレイヤーAIの双方で真）。
 export function generateMoves(state: BattleState, unit: Unit, waitMoves = false): readonly AiMove[] {
+  // [A-SEARCH-MOVEGEN]「再交代」[A-PROFILE-BONUS]［再交代の減点］の再交代に当たる隊列交代は選ばない。
   const actions = applyCounterRules(state, unit, executableActions(state, unit)).filter(
-    (action) => !isIdleMind(unit, action),
+    (action) => !isIdleMind(unit, action) && !isReswap(state, unit, { kind: 'ACT', action }),
   );
   // 拍止めが残るのは発射の時機に限られ、そのとき候補手は拍止めのみとする。
   const counter = counterOf(unit);
