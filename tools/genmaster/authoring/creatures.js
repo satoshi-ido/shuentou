@@ -64,7 +64,11 @@ export const CREATURE_OVERRIDES = {
       base_uses: 300,
     },
   },
-  CREATURE_SHARD_ARM_1: { max_hp: 30 },
+  // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］小腕の武技（基本）・急襲が小さく PP を削る。
+  CREATURE_SHARD_ARM_1: {
+    max_hp: 30,
+    strip: { extra: 'dmg_pp', dmg_hp_rate: 70, names: { 'MARTIAL/BASIC': '結晶の爪', 'MARTIAL/RUSH': '結晶の刺し' } },
+  },
   CREATURE_SHARD_ARM_2: { max_hp: 71 },
   // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚の特殊（虚穴の招来）が呼ぶ仮身は、心気と武技の2系統のみを持つ。
   CREATURE_SHARD_ARM_3: { systems: ['MIND', 'MARTIAL'] },

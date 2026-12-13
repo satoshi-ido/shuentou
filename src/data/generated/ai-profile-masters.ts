@@ -229,6 +229,8 @@ export const AI_PROFILE_MASTERS = {
       "impatience": 150
     },
     "action_bonus": {
+      "STRIP_PP": 900,
+      "STRIP_VP": 900,
       "SUMMON": 500
     },
     "dynamic_weight": null

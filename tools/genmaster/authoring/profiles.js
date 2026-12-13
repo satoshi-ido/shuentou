@@ -45,7 +45,8 @@ export const AI_PROFILES = [
     profile_id: 'PROFILE_SURGE',
     display_name: '波状',
     weight_mult: { board: '1.80', impatience: '1.50' },
-    action_bonus: { SUMMON: 500 },
+    // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP、仮身の小腕の PP を削る打撃を撃たせる。
+    action_bonus: { SUMMON: 500, STRIP_VP: 900, STRIP_PP: 900 },
     dynamic_weight: null,
   },
   {

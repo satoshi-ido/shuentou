@@ -182,7 +182,7 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ASHAL',
-    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
@@ -190,6 +190,9 @@ export const ENEMIES = [
     template: 'BOSS',
     ai_profile_id: 'PROFILE_SURGE',
     book_id: 'B-03',
+    // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］追加枠の武技（基本）・急襲が小さく VP を削る（仮身の小腕の PP と組み合わせる）。
+    extra_strip: 'dmg_vp',
+    strip_dmg_hp_rate: 70,
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {

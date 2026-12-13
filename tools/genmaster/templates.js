@@ -393,16 +393,24 @@ const CREATURE_SLOTS = [
 // 追加パラメータにAPダメージを持たせる（[M-BASE-AR-MARTIAL]［追加パラメータ］）。
 // special を与えたときは、特殊枠を召喚元に応じた個別定義に替える（[M-DATA-CREATUREID]［個別の上書き］）。
 // systems は所持する系統（[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚：呼ばれる仮身は1〜2系統のみ）。null は全系統。
-export function expandCreature(creatureId, displayName, arSummonTenths, special = null, systems = null) {
+// strip は武技（基本）・武技（急襲）に加える削る効果（{ extra, dmg_hp_rate, names }）。値が変わる行のクラスIDには仮身のキーを付ける。
+export function expandCreature(creatureId, displayName, arSummonTenths, special = null, systems = null, strip = null) {
+  const ownerKey = creatureId.replace(/^CREATURE_/, '');
   const rows = CREATURE_SLOTS.filter((row) => systems === null || systems.includes(row[0])).map((row) => {
     const [component, variant, arMultCenti] = row;
     const key = variantKey(component, variant);
     const arTenths = scaleArTenths(arSummonTenths, arMultCenti);
-    const params = componentParams(key, arTenths, null);
-    const classIdValue = classId(VARIANT_NAME[key], arTenths);
+    let params = componentParams(key, arTenths, null);
+    const baseName = classId(VARIANT_NAME[key], arTenths);
+    if (strip !== null && component === 'MARTIAL' && (variant === 'BASIC' || variant === 'RUSH')) {
+      params = { ...params, [strip.extra]: martialExtra(key, arTenths, strip.extra) };
+      params = { ...params, dmg_hp: roundDiv(params.dmg_hp * strip.dmg_hp_rate, 100) };
+      const owned = `${baseName}_${ownerKey}`;
+      return { classId: owned, record: buildRecord(owned, tieredName(strip.names[key], arTenths), BASE_USES[key], true, params) };
+    }
     return {
-      classId: classIdValue,
-      record: buildRecord(classIdValue, sharedDisplayName(key, arTenths), BASE_USES[key], true, params),
+      classId: baseName,
+      record: buildRecord(baseName, sharedDisplayName(key, arTenths), BASE_USES[key], true, params),
     };
   });
 
