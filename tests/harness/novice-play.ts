@@ -1,6 +1,7 @@
 // [V-TEST-REFAI]［初見と既知の軸］打ち方の軸「読まない」の 1.〜3.。
 // 1. 見えている脅威を避ける：選ぶ時点でアクション監視（[M-UI-WATCH]）が『スタン』未充足、または武技で『前列命中』
-//    『後列命中』のいずれも充足しない手は、判定のよい別の実行可能な手があれば選ばない。
+//    『後列命中』のいずれも充足しない手は、判定のよい別の実行可能な手があれば選ばない。避けて選び直した手が
+//    パスになるときは避けない。
 // 2. 断たれた手・外れた手の選び直し：発生中に断たれた手、どの敵にも当たらなかった武技は、選んだ決定点までアンドゥで戻り、
 //    断たれた（外れた）ステップまで候補から除いて選び直す（［供犠の誘いの検証］代理3の型）。同じバトルの中で同じ手が
 //    2度目に断たれ・外れたとき、および選び直しても同じステップに断たれ・外れたときは受け入れる。
@@ -154,9 +155,15 @@ export function novicePlay(standIn: DecisionProvider, session: GameSession, ctx:
       if (!others.some((act) => !visiblyBad(state, unit, act))) {
         break;
       }
+      const avoidedView = { ...view, acts: view.acts.filter((act) => act !== chosen) };
+      const retry = standIn(state, avoidedView);
+      // 避けた結果がパス（待機手を含む）になるときは避けない。避けても脅威は変わらず、局面だけが止まる。
+      if (retry.kind !== 'ACT') {
+        break;
+      }
       counts.avoided += 1;
-      view = { ...view, acts: view.acts.filter((act) => act !== chosen) };
-      decision = standIn(state, view);
+      view = avoidedView;
+      decision = retry;
     }
     return decision;
   };

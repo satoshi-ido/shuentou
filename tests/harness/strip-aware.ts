@@ -82,6 +82,11 @@ function rushTimings(rival: Unit): RushTiming[] {
 
 const byIndex = (unit: Unit) => (a: ActionInstance, b: ActionInstance) => unit.acts.indexOf(a) - unit.acts.indexOf(b);
 
+// 1.・3. の体勢：召喚を伴う特殊枠（死骸の盾など）を除く（［削る打撃の検証］既知の代理「召喚を伴う体勢を除く理由」）。
+function isPlainStance(action: ActionInstance): boolean {
+  return hasFlag(action.sys_flags, 'FLAG_STANCE') && action.base_params.summon_id === null;
+}
+
 // 1. 防ぐ：防げる体勢のうち、撃てる重撃を持つ仮身がいる間は展開APの最大（同値は PPコストの小さい順）、いない間は PPコストの最小（同値は展開APの大きい順）。さらに同値は所持アクション配列の順。
 function guard(
   state: BattleState,
@@ -97,7 +102,7 @@ function guard(
   }
   const blocking = executableActions(state, unit).filter(
     (action) =>
-      hasFlag(action.sys_flags, 'FLAG_STANCE') &&
+      isPlainStance(action) &&
       !excluded(action) &&
       landedAp(unit, action) >= atk &&
       (timing.thinking || effectiveStepStartup(unit, action) < timing.impact),
@@ -194,7 +199,7 @@ function stanceReserve(unit: Unit, rival: Unit): number | null {
   }
   const atk = Math.max(...rushAtks);
   const costs = unit.acts
-    .filter((action) => hasFlag(action.sys_flags, 'FLAG_STANCE') && action.uses_left !== 0 && landedAp(unit, action) >= atk)
+    .filter((action) => isPlainStance(action) && action.uses_left !== 0 && landedAp(unit, action) >= atk)
     .map((action) => effectiveCostPp(unit, action));
   return costs.length === 0 ? null : Math.min(...costs);
 }
