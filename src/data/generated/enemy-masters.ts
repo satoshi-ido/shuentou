@@ -61,7 +61,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_DORN",
     "display_name": "ドルン",
     "role_name": "辺境伯",
-    "max_hp": 31,
+    "max_hp": 28,
     "acts": [
       "ACT_MIND_AR4",
       "ACT_MUSOU_AR4",

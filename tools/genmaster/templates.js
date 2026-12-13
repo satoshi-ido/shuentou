@@ -3,7 +3,7 @@
 // 手続き（L の代入 → 基準式 → 個別上書き）でアクションマスタのレコードへ変換する。
 // 決定論層につき浮動小数演算・除算演算子を用いない（[I-ENV-TOOLING]［禁止事項の検査規則］）。
 
-import { floorDiv } from '../../src/num/helpers.ts';
+import { floorDiv, roundDiv } from '../../src/num/helpers.ts';
 import {
   blankParams,
   breakerDmgHp,
@@ -162,7 +162,8 @@ function applyOverride(params, override) {
     if (!(key in next)) {
       throw new Error(`未知の上書きキー: ${key}`);
     }
-    const value = override[key];
+    // 関数は基準式の値からの相対の上書き（［型から外れるアクションの利点と欠点］の行ごとに異なる増減）。
+    const value = typeof override[key] === 'function' ? override[key](next[key]) : override[key];
     if (JSON.stringify(next[key]) !== JSON.stringify(value)) {
       changed = true;
     }
@@ -182,8 +183,12 @@ function expandBasicRow(row, level, ownerKey, summonIdOf, ownedNames = {}) {
   for (const extra of options.extras ?? []) {
     base = { ...base, [extra]: martialExtra(key, arTenths, extra) };
   }
+  // [M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］dmg_hp_rate：HPダメージ係数に掛ける百分率（削る効果の欠点）。
+  if (options.dmg_hp_rate !== undefined) {
+    base = { ...base, dmg_hp: roundDiv(base.dmg_hp * options.dmg_hp_rate, 100) };
+  }
   const { params, changed: overridden } = applyOverride(base, options.override);
-  const changed = overridden || (options.extras ?? []).length > 0;
+  const changed = overridden || (options.extras ?? []).length > 0 || options.dmg_hp_rate !== undefined;
   const baseName = classId(VARIANT_NAME[key], arTenths);
   // [M-DATA-CLASSID]【召喚の分岐】召喚（基本）は summon_id が所持者ごとに異なるため、常に所持者のキーを付ける。
   const classIdValue = changed || component === 'SUMMON' ? `${baseName}_${ownerKey}` : baseName;
@@ -232,6 +237,10 @@ function expandSpecialRow(row, level, summonIdOf) {
     for (const key of row.compose.keys) {
       base = { ...base, [key]: other[key] };
     }
+  }
+  if (row.dmg_hp_rate !== undefined) {
+    // ［型から外れるアクションの利点と欠点］削る効果の欠点（basic 行の dmg_hp_rate と同じ）。
+    base = { ...base, dmg_hp: roundDiv(base.dmg_hp * row.dmg_hp_rate, 100) };
   }
   const { params } = applyOverride(base, row.override);
   return {
@@ -339,7 +348,12 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
     if (entry.extra_strip === undefined || component !== 'MARTIAL' || (variant !== 'BASIC' && variant !== 'RUSH')) {
       return row;
     }
-    return [component, variant, arMultCenti, { ...options, extras: [...(options.extras ?? []), entry.extra_strip] }];
+    return [
+      component,
+      variant,
+      arMultCenti,
+      { ...options, extras: [...(options.extras ?? []), entry.extra_strip], dmg_hp_rate: entry.strip_dmg_hp_rate },
+    ];
   };
   const basic = sortBasicRows(
     [...BASE_KIT, ...slots.map(withExtraStrip), ...(entry.overrides ?? [])]

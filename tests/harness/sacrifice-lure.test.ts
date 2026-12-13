@@ -10,7 +10,7 @@ import { impulsiveStandIn, responsiveStandIn } from './stand-ins.js';
 const KNOWN_EXEMPT = ['ACT_MUSOU_AR3', 'ACT_HEAVY_AR3_LEF'];
 
 // 初見の代理が供犠せずに 1-02 に勝ってよい継承（［供犠の誘いの検証］「目標」の「初見の例外」）。
-const NOVICE_EXEMPT = ['ACT_HEAVY_AR3_LEF'];
+const NOVICE_EXEMPT = ['ACT_GUARD_AR6'];
 
 function record(stand: string, outcome: LureOutcome): void {
   const out = process.env.LURE_OUT;

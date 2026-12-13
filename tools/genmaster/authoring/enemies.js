@@ -36,7 +36,7 @@ export const ENEMIES = [
     book_id: 'B-01',
     // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00・PPコストを0 とする。PP を残した主人公は
     // 溜めを見てから断て、使い切った主人公は心気で補ってからでは間に合わない。
-    heavy_override: { step_startup: 180, dmg_hp: 900, cost_pp: 0 },
+    heavy_override: { step_startup: 180, dmg_hp: 900, cost_pp: 0, atk: 12 }, // 欠点：低い攻撃力（［型から外れるアクションの利点と欠点］）
     // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
     owned_display_names: { 'MARTIAL/HEAVY': '爪落とし' },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -59,18 +59,18 @@ export const ENEMIES = [
     display_name: 'ドルン',
     role_name: '辺境伯',
     scene_id: 'SCENE_1_02',
-    max_hp: 31,
+    max_hp: 28,
     template: 'E1_02',
     ai_profile_id: 'PROFILE_ASSAULT',
     book_id: 'B-02',
     // [M-TMPL-ENEMY-1-02]【崩れる壁】体勢（基本）の AP減衰率を 0.70 とし、硬直明けの残りAPを主人公初期キットの
     // 武技（基本）AR6 の攻撃力8以下とする（硬直中の防御力は変えない）。
-    stance_override: { decay_ap: 70 },
+    stance_override: { decay_ap: 70, cost_pp: (pp) => Math.max(0, pp - 1) }, // 速い衰えの利点：PPコスト−1
     // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
     owned_display_names: { 'STANCE/BASIC': '崩れ構え', 'MARTIAL/RUSH': '号令突撃' },
     // [M-TMPL-ENEMY-1-02]【急襲の圧力】武技（急襲）の APコストを1・PPコストを0とし、崩れる壁の残りAPで体勢1回につき
     // 急襲を2回撃てるようにする。APコストを0にしないことで、APを持たないバトル開始時には撃てない。
-    rush_override: { cost_ap: 1, cost_pp: 0, base_uses: 1000 },
+    rush_override: { cost_ap: 1, cost_pp: 0, base_uses: 1000, dmg_hp: 50 }, // 欠点：軽いHPダメージ
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {
@@ -83,7 +83,7 @@ export const ENEMIES = [
         base_uses: 300,
         // 攻撃力は継承しうる体勢（レフの体勢 AR3・AR6）の硬直中の防御力 32・46 を上回る。
         // 溜めは主人公の武技（重撃）AR7 の発生154に応じて着弾が先立つ長さとし（応手は1歩遅れる）、打点を抑える。
-        override: { dmg_hp: 300, atk: 48, step_startup: 170 },
+        override: { dmg_hp: 300, atk: 48, step_startup: 170, step_recovery: 120 }, // 欠点：長い硬直
       },
     ],
   },
@@ -129,6 +129,7 @@ export const ENEMIES = [
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくVPを削る。
     extra_strip: 'dmg_vp',
+    strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
     // 同「急襲のAPコスト」体勢の展開APで撃つ（ドルンと同じ）。
     rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -141,6 +142,7 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_DRAIN_VP_ISH',
         display_name: '破滅の旋律',
         extras: ['dmg_vp'],
+        dmg_hp_rate: 70,
         base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」心気を重ねて溜める手を、バトルで繰り返し問う
       },
     ],
@@ -157,6 +159,7 @@ export const ENEMIES = [
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくPPを削る。
     extra_strip: 'dmg_pp',
+    strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
     // 同「急襲のAPコスト」
     rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -169,6 +172,7 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_DRAIN_PP_CALVA',
         display_name: '腐る術式',
         extras: ['dmg_pp'],
+        dmg_hp_rate: 70,
         base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」
       },
     ],

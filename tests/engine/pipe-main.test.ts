@@ -65,7 +65,7 @@ describe('[M-PIPE-MAIN][M-RESOLVE-ORDER] 1-01 祠守レフ戦のヘッドレス�
     expect(hero.pp).toBe(0);
     expect(hero.vp).toBe(0);
     expect(hero.state).toBe('THOUGHT');
-    expect(enemy.hp).toBe(10);
+    expect(enemy.hp).toBe(12);
     expect(enemy.pp).toBe(0);
     expect(enemy.vp).toBe(0);
     expect(enemy.state).toBe('THOUGHT');
@@ -92,7 +92,7 @@ describe('[M-PIPE-MAIN][M-RESOLVE-ORDER] 1-01 祠守レフ戦のヘッドレス�
     expect(hero.state).toBe('THOUGHT');
     expect(hero.pos_idx).toBe(1);
 
-    expect(enemy.hp).toBe(8);
+    expect(enemy.hp).toBe(10);
     expect(enemy.ap).toBe(0);
     expect(enemy.pp).toBe(2);
     expect(enemy.vp).toBe(2);
