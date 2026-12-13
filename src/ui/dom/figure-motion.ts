@@ -125,7 +125,7 @@ function px(pixels: number): string {
 }
 
 // 「系統の向き」発動の上下の動き。腰で分けた上の側の写しだけを dy 画素（正は下）動かして戻す。
-// 武技は踏み込みと同じ拍子で沈め、体勢は沈め、心気は持ち上げる。
+// 武技は踏み込みと同じ拍子で持ち上げ、大振りは踏み込みと同じ拍子で沈め、体勢は沈め、心気は持ち上げる。
 function thrustKeyframes(dy: number): Keyframe[] {
   const steps = Math.abs(dy);
   const moved = `translateY(${px(dy)})`;
@@ -139,6 +139,7 @@ function thrustKeyframes(dy: number): Keyframe[] {
 
 // 発動の上の側の動き（画素。正は下）。系統なしは動かさない。
 function thrustDy(thrust: Thrust): number {
+  if (thrust === 'RISING') return -STRIKE_DIP;
   if (thrust === 'DIAGONAL') return STRIKE_DIP;
   if (thrust === 'DOWN') return THRUST_LIFT;
   if (thrust === 'UP') return -THRUST_LIFT;
@@ -861,7 +862,7 @@ export class FigureMotion {
         tremble.pause();
       }
     }
-    // 「系統の向き」発生中の身構えの上下（武技・体勢は持ち上げ、心気は沈め）は、腰で分けた上の側だけに掛ける
+    // 「系統の向き」発生中の身構えの上下（大振り・体勢は持ち上げ、武技・心気は沈め）は、腰で分けた上の側だけに掛ける
     if (target.lift !== 0) {
       splitUpper(shot, Math.max(target.lift, 1))?.style.setProperty('translate', `0 ${px(-target.lift)}`);
     }

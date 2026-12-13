@@ -14,7 +14,7 @@ export const FIGURE_PIXEL = 2; // 立ち絵の実体の1画素（論理解像度
 export const LEAN_MAX = 3; // 発生中に身を引く最大の画素数（暫定値）
 export const LIFT_MAX = 2; // 発生中に上の側を持ち上げる・沈める最大の画素数（暫定値）
 export const THRUST_LIFT = 3; // 発動で上の側を沈める・持ち上げる画素数（体勢・心気。暫定値）
-export const STRIKE_DIP = 2; // 武技の発動で踏み込みつつ上の側を沈める画素数（暫定値）
+export const STRIKE_DIP = 2; // 武技・大振りの発動で踏み込みつつ上の側を動かす画素数（武技は持ち上げ、大振りは沈め。暫定値）
 export const RECOVERY_BRIGHTNESS = 0.8; // 硬直の始めの明るさ（暫定値）
 export const BREATH = 1; // 思考中の呼吸で上の側を持ち上げる画素数
 export const BREATH_PERIOD_MIN_MS = 2400; // 思考中の呼吸の周期の幅（暫定値）。分ける高さは style.css の --breath-cut
@@ -73,12 +73,13 @@ export interface FigurePose {
 
 export const NEUTRAL_POSE: FigurePose = { dx: 0, lift: 0, glow: 0, brightness: 1 };
 
-// 「系統の向き」発動の動きの向き。武技は後ろ上から前下（DIAGONAL）、体勢は真下、心気は真上。
+// 「系統の向き」発動の動きの向き。武技は後ろ下から前上（RISING）、大振りは後ろ上から前下（DIAGONAL）、体勢は真下、心気は真上。
 // 系統を持たないアクションは前への踏み込みだけとする（FORWARD）。
-export type Thrust = 'FORWARD' | 'DIAGONAL' | 'DOWN' | 'UP';
+export type Thrust = 'FORWARD' | 'RISING' | 'DIAGONAL' | 'DOWN' | 'UP';
 
 export function thrustOf(pose: AssetPose | null): Thrust {
-  if (pose === 'MARTIAL' || pose === 'HEAVY') return 'DIAGONAL'; // 大振りは武技として動かす
+  if (pose === 'MARTIAL') return 'RISING';
+  if (pose === 'HEAVY') return 'DIAGONAL';
   if (pose === 'STANCE') return 'DOWN';
   if (pose === 'MIND') return 'UP';
   return 'FORWARD';
@@ -86,7 +87,7 @@ export function thrustOf(pose: AssetPose | null): Thrust {
 
 // 発動の動きが前への踏み込みを持つか（武技と系統なし）。
 export function thrustsForward(thrust: Thrust): boolean {
-  return thrust === 'FORWARD' || thrust === 'DIAGONAL';
+  return thrust === 'FORWARD' || thrust === 'RISING' || thrust === 'DIAGONAL';
 }
 
 // 「向き」自軍は右、敵軍は左を向く。前へ踏み込む向きの符号。
@@ -298,7 +299,7 @@ export function progressOf(elapsed: number, required: number): number | null {
 }
 
 // 発生中・硬直中の姿勢。演出の簡略化では位置を変えず、光と明るさだけで進捗を示す。
-// 発生中は系統の向きと反対へ身構える（「系統の向き」）。武技は身を引きつつ上の側を持ち上げ、体勢は上の側を持ち上げ、
+// 発生中は系統の向きと反対へ身構える（「系統の向き」）。武技は身を引きつつ上の側を沈め、大振りは身を引きつつ上の側を持ち上げ、体勢は上の側を持ち上げ、
 // 心気は上の側を沈める。系統なしは身を引くだけとする。
 export function poseOf(running: RunningCardView | null, side: Side, simplify: boolean): FigurePose {
   if (running === null) {
@@ -322,7 +323,7 @@ export function poseOf(running: RunningCardView | null, side: Side, simplify: bo
     const lift = thrust === 'FORWARD' ? 0 : depth(LIFT_MAX);
     return {
       dx: lean === 0 ? 0 : -facingOf(side) * lean,
-      lift: lift === 0 ? 0 : thrust === 'UP' ? -lift : lift,
+      lift: lift === 0 ? 0 : thrust === 'UP' || thrust === 'RISING' ? -lift : lift,
       glow: running.muso ? 0 : progress, // 「無想の示し方」発生中の輪郭の光を付けない
       brightness: 1,
     };

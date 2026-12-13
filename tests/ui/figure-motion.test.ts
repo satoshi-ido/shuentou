@@ -76,7 +76,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('系統の向き：発動は武技が後ろ上から前下、系統なしが前、体勢が真下、心気が真上', () => {
-    expect(thrustOf('MARTIAL')).toBe('DIAGONAL');
+    expect(thrustOf('MARTIAL')).toBe('RISING');
     expect(thrustOf(null)).toBe('FORWARD');
     expect(thrustOf('STANCE')).toBe('DOWN');
     expect(thrustOf('MIND')).toBe('UP');
@@ -89,8 +89,8 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(mind).toEqual({ dx: 0, lift: -LIFT_MAX, glow: 1, brightness: 1 });
     expect(poseOf(running('STARTUP', 0, 170, 'MIND'), 'FOE', false).lift).toBe(0);
     expect(poseOf(running('STARTUP', 170, 170, null), 'MINE', false)).toEqual({ dx: -LEAN_MAX, lift: 0, glow: 1, brightness: 1 }); // 系統なしは引くだけ
-    // 武技は身を引きつつ上の側を持ち上げ、後ろ上へ構える
-    expect(poseOf(running('STARTUP', 170, 170, 'MARTIAL'), 'FOE', false)).toEqual({ dx: LEAN_MAX, lift: LIFT_MAX, glow: 1, brightness: 1 });
+    // 武技は身を引きつつ上の側を沈め、後ろ下へ構える（切り上げの反対）
+    expect(poseOf(running('STARTUP', 170, 170, 'MARTIAL'), 'FOE', false)).toEqual({ dx: LEAN_MAX, lift: -LIFT_MAX, glow: 1, brightness: 1 });
     for (let elapsed = 0; elapsed <= 170; elapsed += 1) {
       expect(Number.isInteger(poseOf(running('STARTUP', elapsed, 170, 'STANCE'), 'MINE', false).lift)).toBe(true);
     }
@@ -241,10 +241,12 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(poseOf(running('RECOVERY', 0, 40), 'MINE', true)).toEqual({ dx: 0, lift: 0, glow: 0, brightness: RECOVERY_BRIGHTNESS });
   });
 
-  it('大振りの重さ：溜めの力みは進捗 0.5 まで武技と同じに身構え、その後は引きを2倍まで深めて上の側を沈める', () => {
-    expect(thrustOf('HEAVY')).toBe('DIAGONAL'); // 大振りは武技として動かす
+  it('大振りの重さ：溜めの力みは進捗 0.5 まで武技と同じだけ身を引き（上下は逆）、その後は引きを2倍まで深めて上の側を沈める', () => {
+    expect(thrustOf('HEAVY')).toBe('DIAGONAL'); // 大振りは武技と逆の上下（後ろ上から前下）
     const heavy = (elapsed: number, simplify = false) => poseOf(running('STARTUP', elapsed, 170, 'HEAVY'), 'MINE', simplify);
-    expect(heavy(85)).toEqual(poseOf(running('STARTUP', 85, 170), 'MINE', false));
+    // 力みの前は武技と同じだけ身を引き、上の側は武技と逆に持ち上げる（後ろ上へ構える）
+    const martial = poseOf(running('STARTUP', 85, 170, 'MARTIAL'), 'MINE', false);
+    expect(heavy(85)).toEqual({ ...martial, lift: -martial.lift });
     expect(heavy(170)).toEqual({ dx: -HEAVY_LEAN_MAX, lift: -HEAVY_SINK, glow: 1, brightness: 1 });
     expect(poseOf(running('STARTUP', 170, 170, 'HEAVY'), 'FOE', false).dx).toBe(HEAVY_LEAN_MAX);
     for (let elapsed = 86; elapsed <= 170; elapsed += 1) {

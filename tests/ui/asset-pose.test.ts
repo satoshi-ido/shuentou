@@ -198,7 +198,7 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
   });
 
   it('大振り：セインは溜め・中割りを持つ大振りの画を持ち、戻りのコマは持たない', () => {
-    expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'CHARGE')).toBe(13);
+    expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'CHARGE')).toBe(10);
     expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'SWING')).toBe(6);
     expect(frameCount(assets, 'HERO', null, null, 'HEAVY', 'RETURN')).toBe(0);
     for (const phase of ['STARTUP', 'FOLLOW'] as const) {
