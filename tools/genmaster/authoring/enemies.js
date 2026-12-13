@@ -83,7 +83,7 @@ export const ENEMIES = [
         base_uses: 300,
         // 攻撃力は継承しうる体勢（レフの体勢 AR3・AR6）の硬直中の防御力 32・46 を上回る。
         // 溜めは主人公の武技（重撃）AR7 の発生154に応じて着弾が先立つ長さとし（応手は1歩遅れる）、打点を抑える。
-        override: { dmg_hp: 300, atk: 48, step_startup: 170, step_recovery: 120 }, // 欠点：長い硬直
+        override: { dmg_hp: 300, atk: 48, step_startup: 170, step_recovery: 120 }, // ［特殊枠の欠点］例外：スタンを残し、長い硬直
       },
     ],
   },
@@ -144,6 +144,7 @@ export const ENEMIES = [
         display_name: '破滅の旋律',
         extras: ['dmg_vp'],
         dmg_hp_rate: 70,
+        override: { stun: false }, // ［特殊枠の欠点］武技：スタンなし
         base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」心気を重ねて溜める手を、バトルで繰り返し問う
       },
     ],
@@ -174,6 +175,7 @@ export const ENEMIES = [
         display_name: '腐る術式',
         extras: ['dmg_pp'],
         dmg_hp_rate: 70,
+        override: { stun: false }, // ［特殊枠の欠点］武技：スタンなし
         base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」
       },
     ],
