@@ -116,7 +116,7 @@ const MOTIONS = {
   ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6, ret: 23 },
   ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },
-  ASSET_LEF_STANDING_MARTIAL: { charge: 8, swing: 5, ret: 27 }, // 切り上げの振りの GIF（12-13）。戻りは作り直すまで前の振りのもの
+  ASSET_LEF_STANDING_MARTIAL: { charge: 8, swing: 3, ret: 27 }, // 切り上げの振りの GIF（12-14）。戻りは作り直すまで前の振りのもの
   ASSET_LEF_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。構えは後ろ上へ振りかぶったコマ
   ASSET_LEF_STANDING_STANCE: { charge: 12, swing: 10, ret: 27 },
   ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },

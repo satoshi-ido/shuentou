@@ -15320,30 +15320,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 3
   },
-  "ASSET_LEF_STANDING_MARTIAL_SWING_4": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_SWING_4",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-swing-4.png",
-    "variant": "MARTIAL_SWING_4",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 4
-  },
-  "ASSET_LEF_STANDING_MARTIAL_SWING_5": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_SWING_5",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-swing-5.png",
-    "variant": "MARTIAL_SWING_5",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 5
-  },
   "ASSET_LEF_STANDING_MIND": {
     "asset_id": "ASSET_LEF_STANDING_MIND",
     "owner_kind": "ENEMY",
