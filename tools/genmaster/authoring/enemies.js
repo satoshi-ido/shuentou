@@ -113,7 +113,8 @@ export const ENEMIES = [
           from: 'STANCE/BASIC',
           keys: ['cost_pp', 'step_startup', 'step_recovery', 'def_efficiency', 'decay_ap', 'purify_rate', 'deploy_ap'],
         },
-        override: { target_scope: 'PARTY' },
+        // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］体勢B：必要硬直550。壁を長く保つ間、ヴォルグは動けず、起こした死骸が戦う。
+        override: { target_scope: 'PARTY', step_recovery: 550 },
       },
     ],
   },
@@ -196,6 +197,8 @@ export const ENEMIES = [
         ar_mult: 150,
         class_id: 'ACT_SPEC_PRAYER_ASHAL',
         display_name: '祈り',
+        // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］心気の特殊は PP充填効率0（VP だけを積み、召喚を賄う）。
+        override: { charge_pp: 0 },
       },
       {
         // 特殊枠の残り1枠は [A-PROFILE-TABLE] PROFILE_SURGE の action_bonus（SUMMON）に合わせる。

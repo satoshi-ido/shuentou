@@ -392,8 +392,9 @@ const CREATURE_SLOTS = [
 // 特殊枠は造形〈眷属〉の共通枠として武技（特殊）`AR ≒ ar_summon * 4.0` を置き、
 // 追加パラメータにAPダメージを持たせる（[M-BASE-AR-MARTIAL]［追加パラメータ］）。
 // special を与えたときは、特殊枠を召喚元に応じた個別定義に替える（[M-DATA-CREATUREID]［個別の上書き］）。
-export function expandCreature(creatureId, displayName, arSummonTenths, special = null) {
-  const rows = CREATURE_SLOTS.map((row) => {
+// systems は所持する系統（[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚：呼ばれる仮身は1〜2系統のみ）。null は全系統。
+export function expandCreature(creatureId, displayName, arSummonTenths, special = null, systems = null) {
+  const rows = CREATURE_SLOTS.filter((row) => systems === null || systems.includes(row[0])).map((row) => {
     const [component, variant, arMultCenti] = row;
     const key = variantKey(component, variant);
     const arTenths = scaleArTenths(arSummonTenths, arMultCenti);
@@ -407,7 +408,8 @@ export function expandCreature(creatureId, displayName, arSummonTenths, special 
 
   const specialArTenths = scaleArTenths(arSummonTenths, 400);
   const specialParams = componentParams('MARTIAL/BASIC', specialArTenths, null);
-  const clawParams = { ...specialParams, dmg_ap: dmgApBase(specialArTenths) };
+  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］武技の特殊はスタンを持たない。
+  const clawParams = { ...specialParams, dmg_ap: dmgApBase(specialArTenths), stun: false };
   // [M-DATA-CLASSID]［特殊型］内容を表す語で命名し、ランク帯の作り分けをAR値で区別する。
   const clawId = `ACT_SPEC_CLAW_${formatArSuffix(specialArTenths)}`;
   const claw =

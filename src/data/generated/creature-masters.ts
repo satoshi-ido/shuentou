@@ -556,8 +556,6 @@ export const CREATURE_MASTERS = {
       "ACT_SLASH_AR54",
       "ACT_RUSH_AR27",
       "ACT_HEAVY_AR27",
-      "ACT_GUARD_AR27",
-      "ACT_GUARD_AR54",
       "ACT_SPEC_CLAW_AR108"
     ]
   },

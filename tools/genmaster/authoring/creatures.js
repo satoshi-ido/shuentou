@@ -61,10 +61,12 @@ export const CREATURE_OVERRIDES = {
       display_name: '大振り',
       base: 'MARTIAL/HEAVY',
       ar_mult: 100,
-      override: { step_startup: 180, dmg_hp: 400 },
+      override: { step_startup: 180, dmg_hp: 400, stun: false },
       base_uses: 300,
     },
   },
   CREATURE_SHARD_ARM_1: { max_hp: 30 },
   CREATURE_SHARD_ARM_2: { max_hp: 71 },
+  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚の特殊（虚穴の招来）が呼ぶ仮身は、心気と武技の2系統のみを持つ。
+  CREATURE_SHARD_ARM_3: { systems: ['MIND', 'MARTIAL'] },
 };

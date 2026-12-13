@@ -14865,90 +14865,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_10": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-10.png",
-    "variant": "MARTIAL_CHARGE_10",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_11": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_11",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-11.png",
-    "variant": "MARTIAL_CHARGE_11",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_12": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_12",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-12.png",
-    "variant": "MARTIAL_CHARGE_12",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 12
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_13": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_13",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-13.png",
-    "variant": "MARTIAL_CHARGE_13",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 13
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_14": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_14",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-14.png",
-    "variant": "MARTIAL_CHARGE_14",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 14
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_15": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_15",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-15.png",
-    "variant": "MARTIAL_CHARGE_15",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 15
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_16": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_16",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-16.png",
-    "variant": "MARTIAL_CHARGE_16",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 16
-  },
   "ASSET_LEF_STANDING_MARTIAL_CHARGE_2": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_2",
     "owner_kind": "ENEMY",
@@ -15032,18 +14948,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "CHARGE",
     "frame": 8
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_9": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_9",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-9.png",
-    "variant": "MARTIAL_CHARGE_9",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 9
   },
   "ASSET_LEF_STANDING_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL_FOLLOW",
@@ -15427,6 +15331,18 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "SWING",
     "frame": 4
+  },
+  "ASSET_LEF_STANDING_MARTIAL_SWING_5": {
+    "asset_id": "ASSET_LEF_STANDING_MARTIAL_SWING_5",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_LEF",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/lef-martial-swing-5.png",
+    "variant": "MARTIAL_SWING_5",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 5
   },
   "ASSET_LEF_STANDING_MIND": {
     "asset_id": "ASSET_LEF_STANDING_MIND",
