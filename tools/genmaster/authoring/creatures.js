@@ -14,8 +14,12 @@ export const CREATURE_FORMS = {
   SCENE_2_01: one('CREATURE_STITCHED', '縫い合わせの使役体', 'CORPSE'),
   SCENE_2_02: one('CREATURE_LISTENER', '聴き手の影', 'MIASMA'),
   SCENE_2_03: one('CREATURE_ROTTED_FAMILIAR', '腐れた使い魔', 'MIASMA'),
-  // _3 は召喚（特殊）虚穴の招来が呼ぶ、常より大きな結晶の小腕。
-  SCENE_2_04: series('CREATURE_SHARD_ARM', 3, '結晶の小腕', 'CRYSTAL'),
+  // _3 は召喚（特殊）虚穴の招来が呼ぶ結晶の大腕。
+  SCENE_2_04: {
+    material: 'CRYSTAL',
+    ids: ['CREATURE_SHARD_ARM_1', 'CREATURE_SHARD_ARM_2', 'CREATURE_SHARD_ARM_3'],
+    names: ['結晶の小腕', '結晶の小腕', '結晶の大腕'],
+  },
   SCENE_3_01: one('CREATURE_HOLLOW_ARMOR', '空鎧の門衛', 'MIASMA'),
   SCENE_3_02: one('CREATURE_ACOLYTE', '列の侍祭', 'KI'),
   SCENE_3_03: one('CREATURE_BLOOD_SCRIBE', '血の書記', 'KI'),

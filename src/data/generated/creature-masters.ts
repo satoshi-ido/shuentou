@@ -545,7 +545,7 @@ export const CREATURE_MASTERS = {
   },
   "CREATURE_SHARD_ARM_3": {
     "creature_id": "CREATURE_SHARD_ARM_3",
-    "display_name": "結晶の小腕",
+    "display_name": "結晶の大腕",
     "material": "CRYSTAL",
     "max_hp": 261,
     "acts": [
