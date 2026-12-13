@@ -109,14 +109,14 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 // いずれも任意であり、ここに挙げた構えだけが持つ。asset_id・variant・path は構えの画に _CHARGE_<段>・_SWING_<順>・_RETURN_<順> を
 // 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
-  ASSET_HERO_STANDING_MARTIAL: { charge: 3, swing: 3, ret: 15 }, // 切り上げの振りの GIF と、その振り抜きから戻る戻りの GIF（12-12）
+  ASSET_HERO_STANDING_MARTIAL: { charge: 3, swing: 3, ret: 28 }, // 切り上げの振りの GIF と、振り抜きから前で下ろして戻る戻りの GIF（12-14）
   ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7, ret: 20 },
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
   ASSET_HERO_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。大振りは硬直を持たないため、戻りのコマを持たない
   ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6, ret: 23 },
   ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },
-  ASSET_LEF_STANDING_MARTIAL: { charge: 8, swing: 3, ret: 27 }, // 切り上げの振りの GIF（12-14）。戻りは作り直すまで前の振りのもの
+  ASSET_LEF_STANDING_MARTIAL: { charge: 8, swing: 3, ret: 28 }, // 切り上げの振りと戻りの GIF（12-14）
   ASSET_LEF_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。構えは後ろ上へ振りかぶったコマ
   ASSET_LEF_STANDING_STANCE: { charge: 12, swing: 10, ret: 27 },
   ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },

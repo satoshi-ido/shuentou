@@ -10408,6 +10408,54 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 15
   },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_16": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_16",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-16.png",
+    "variant": "MARTIAL_RETURN_16",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 16
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_17": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_17",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-17.png",
+    "variant": "MARTIAL_RETURN_17",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 17
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_18": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_18",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-18.png",
+    "variant": "MARTIAL_RETURN_18",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 18
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_19": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_19",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-19.png",
+    "variant": "MARTIAL_RETURN_19",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 19
+  },
   "ASSET_HERO_STANDING_MARTIAL_RETURN_2": {
     "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_2",
     "owner_kind": "HERO",
@@ -10419,6 +10467,114 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "RETURN",
     "frame": 2
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_20": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_20",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-20.png",
+    "variant": "MARTIAL_RETURN_20",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 20
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_21": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_21",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-21.png",
+    "variant": "MARTIAL_RETURN_21",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 21
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_22": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_22",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-22.png",
+    "variant": "MARTIAL_RETURN_22",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 22
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_23": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_23",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-23.png",
+    "variant": "MARTIAL_RETURN_23",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 23
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_24": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_24",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-24.png",
+    "variant": "MARTIAL_RETURN_24",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 24
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_25": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_25",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-25.png",
+    "variant": "MARTIAL_RETURN_25",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 25
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_26": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_26",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-26.png",
+    "variant": "MARTIAL_RETURN_26",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 26
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_27": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_27",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-27.png",
+    "variant": "MARTIAL_RETURN_27",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 27
+  },
+  "ASSET_HERO_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hero-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
   },
   "ASSET_HERO_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_3",
@@ -15199,6 +15355,18 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "RETURN",
     "frame": 27
+  },
+  "ASSET_LEF_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_LEF_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_LEF",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/lef-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
   },
   "ASSET_LEF_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL_RETURN_3",
