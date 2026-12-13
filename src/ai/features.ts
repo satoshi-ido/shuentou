@@ -136,6 +136,8 @@ function ceilDivPositive(a: number, b: number): number {
   return floorDiv(a + b - 1, b);
 }
 
+const VP_RESERVE_SHOTS = 3; // [A-EVAL-RESOURCE]［VP の蓄え（3回分）］
+
 // [A-EVAL-RESOURCE] x_vp。召喚コスト（未召喚時のみ）または「目標PPに必要なVP」のいずれか
 // 小さい方を分母とする（本項冒頭の注記を参照）。
 function vpSaturation(state: BattleState, unit: Unit): number {
@@ -152,7 +154,8 @@ function vpSaturation(state: BattleState, unit: Unit): number {
     candidates.push(ceilDivPositive(wantedPpCost * 100, bestRate));
   }
   const cost = candidates.length === 0 ? 0 : Math.min(...candidates);
-  const ratio = ratioToScale(unit.vp, Math.max(cost, 1), SCALE);
+  // [A-EVAL-RESOURCE]［VP の蓄え（3回分）］次の1回分を超える蓄えにも価値を持たせる。
+  const ratio = ratioToScale(unit.vp, Math.max(cost * VP_RESERVE_SHOTS, 1), SCALE);
   return Math.min(ratio, SCALE);
 }
 
