@@ -30,13 +30,13 @@ export const ENEMIES = [
     display_name: 'レフ',
     role_name: '祠守',
     scene_id: 'SCENE_1_01',
-    max_hp: 10,
+    max_hp: 12,
     template: 'E1_01',
     ai_profile_id: 'PROFILE_FRENZY',
     book_id: 'B-01',
-    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00 とする。PP を残した主人公は
+    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00・PPコストを0 とする。PP を残した主人公は
     // 溜めを見てから断て、使い切った主人公は心気で補ってからでは間に合わない。
-    heavy_override: { step_startup: 180, dmg_hp: 900 },
+    heavy_override: { step_startup: 180, dmg_hp: 900, cost_pp: 0 },
     // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
     owned_display_names: { 'MARTIAL/HEAVY': '爪落とし' },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -49,7 +49,7 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_RIPOSTE_LEF',
         display_name: '返し刃',
         base_uses: 300,
-        override: { dmg_hp: 300 },
+        override: { dmg_hp: 300, step_recovery: 120, def_efficiency: 0 }, // [M-TMPL-ENEMY-SPECIAL]［1-01・1-02 の特殊枠］弱み：長い硬直と防御効率0
       },
     ],
   },
@@ -59,7 +59,7 @@ export const ENEMIES = [
     display_name: 'ドルン',
     role_name: '辺境伯',
     scene_id: 'SCENE_1_02',
-    max_hp: 34,
+    max_hp: 31,
     template: 'E1_02',
     ai_profile_id: 'PROFILE_ASSAULT',
     book_id: 'B-02',
@@ -123,7 +123,7 @@ export const ENEMIES = [
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
-    max_hp: 16,
+    max_hp: 14,
     template: 'NORMAL',
     ai_profile_id: 'PROFILE_DRAIN_VP',
     book_id: null,
