@@ -61,6 +61,7 @@ const martial = (class_id, display_name, extra = {}) => ({
   ar_mult: 400,
   extras: extra.extras ?? [],
   override: { ...(extra.override ?? {}), ...NO_STUN },
+  cost_pp_basic: true,
 });
 // 体勢A：発生0・硬直1・AP減衰率1.0（すぐ張れるが壁はすぐ消える）。体勢B：硬直550（壁は長く保つが動けない）。
 const stanceA = (class_id, display_name, override = {}) => ({
@@ -69,6 +70,7 @@ const stanceA = (class_id, display_name, override = {}) => ({
   base: 'STANCE/BASIC',
   ar_mult: 400,
   override: { ...override, step_startup: 0, step_recovery: 1, decay_ap: 100 },
+  cost_pp_basic: true,
 });
 const stanceB = (class_id, display_name, override = {}) => ({
   class_id,
@@ -76,6 +78,7 @@ const stanceB = (class_id, display_name, override = {}) => ({
   base: 'STANCE/BASIC',
   ar_mult: 400,
   override: { ...override, step_recovery: 550 },
+  cost_pp_basic: true,
 });
 // 心気の欠点：PP充填効率0。
 const mind = (class_id, display_name, override = {}) => ({
@@ -88,7 +91,7 @@ const mind = (class_id, display_name, override = {}) => ({
 
 const SPECIALS = {
   CREATURE_STITCHED: stanceA('ACT_SPEC_WALL_STITCHED', '肉継ぎ', { target_scope: 'PARTY' }),
-  CREATURE_LISTENER: martial('ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER', '聞き咎め', { override: { give_debuff: { step_thought: DEC } } }),
+  CREATURE_LISTENER: martial('ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER', '聞き咎め', { override: { give_debuff: { step_thought: 15 } } }), // ［固有の特殊枠］「聞き咎めの幅」
   CREATURE_SHARD_ARM_1: martial('ACT_SPEC_STRIP_AP_SHARD_ARM_1', '棘撒き', { extras: ['dmg_ap'] }),
   CREATURE_SHARD_ARM_2: martial('ACT_SPEC_INTERFERE_SHARD_ARM_2', '鉤引き', { override: { range: 2, interfere_pos: 'PULL' } }),
   CREATURE_SHARD_ARM_3: martial('ACT_SPEC_CRUSH_SHARD_ARM_3', '圧し潰し', { base: 'MARTIAL/HEAVY' }),

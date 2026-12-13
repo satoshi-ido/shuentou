@@ -124,6 +124,7 @@ export const AI_PROFILE_MASTERS = {
     "display_name": "枯渇（VP）",
     "weight_mult": {},
     "action_bonus": {
+      "DEBUFF": 900,
       "STANCE": 1000,
       "STRIP_VP": 900
     },
@@ -229,6 +230,8 @@ export const AI_PROFILE_MASTERS = {
       "impatience": 150
     },
     "action_bonus": {
+      "INTERFERE": 900,
+      "STRIP_AP": 900,
       "STRIP_PP": 900,
       "STRIP_VP": 900,
       "SUMMON": 500

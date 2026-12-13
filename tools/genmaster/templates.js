@@ -269,6 +269,10 @@ function expandCreatureSpecial(special, arSummonTenths) {
     base = { ...base, [key]: martialExtra(special.base, arTenths, key) };
   }
   const { params } = applyOverride(base, special.override);
+  // [M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］PPコストは、仮身の心気1回で届くよう、仮身の武技（基本）（AR ×1.0）と同じとする。
+  if (special.cost_pp_basic) {
+    params.cost_pp = componentParams('MARTIAL/BASIC', arSummonTenths, null).cost_pp;
+  }
   return {
     classId: special.class_id,
     record: buildRecord(special.class_id, special.display_name, special.base_uses ?? USES_SPECIAL, true, params),
