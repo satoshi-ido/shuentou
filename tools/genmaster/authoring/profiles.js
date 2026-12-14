@@ -47,7 +47,7 @@ export const AI_PROFILES = [
     display_name: '波状',
     weight_mult: { board: '1.80', impatience: '1.50' },
     // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP、仮身の小腕の PP を削る打撃を撃たせる。
-    // STRIP_AP・INTERFERE：仮身の棘撒き・鉤引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
+    // STRIP_AP・INTERFERE：仮身の棘撒き・鉤の念引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
     action_bonus: { SUMMON: 500, STRIP_VP: 900, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900 },
     dynamic_weight: null,
   },
