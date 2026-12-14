@@ -56,6 +56,18 @@ export const SHAKE = 2; // 「止めと揺れ」盤面の人物を上下に揺�
 export const SHAKE_MS = 200; // 「止めと揺れ」揺らす長さ
 export const STUN_JOLT = 2; // 「命中の示し方」「スタン」対象の人物を左右にぐらつかせる画素数
 export const STUN_JOLT_MS = 150; // 「命中の示し方」「スタン」ぐらつかせる長さ
+// [M-UI-HUD]【立ち絵の動き】「根源の手の示し方」（値はいずれも暫定値）
+export const ROOT_COUNTER_ID = 'ACT_ROOT_COUNTER'; // 拍止め
+export const ROOT_MARTIAL_ID = 'ACT_ROOT_MARTIAL'; // 終の一拍
+export const ROOT_COUNTER_FREEZE_MS = 250; // 拍止め：対象の人物の色を抜いて止める長さ
+export const ROOT_MARTIAL_DIM_MS = 700; // 終の一拍：戦域の背景と打つ者の味方を暗くする長さ
+export const ROOT_MARTIAL_DIM = 0.45; // 終の一拍：暗くするときの明るさの倍率
+export const ROOT_HIT_STOP_MS = 200; // 終の一拍：「止めと揺れ」の止めの長さ（大振りより長い）
+
+// 根源の手（拍止め・終の一拍）か。
+export function isRootClass(classId: string): boolean {
+  return classId === ROOT_COUNTER_ID || classId === ROOT_MARTIAL_ID;
+}
 
 // [M-UI-HUD]【立ち絵の動き】「崩れ落ち」消滅猶予状態へ移ってから elapsed（ms）の時点に示す崩れ落ちのコマ（0 始まり）。
 // コマを合わせて FALL_MS で等分して順に示し、流し終えた後（およびコマを持たないとき）は Null（倒れの画を示す）。

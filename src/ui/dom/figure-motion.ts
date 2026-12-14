@@ -37,6 +37,12 @@ import {
   SHAKE_MS,
   STUN_JOLT,
   STUN_JOLT_MS,
+  ROOT_COUNTER_FREEZE_MS,
+  ROOT_COUNTER_ID,
+  ROOT_HIT_STOP_MS,
+  ROOT_MARTIAL_DIM,
+  ROOT_MARTIAL_DIM_MS,
+  ROOT_MARTIAL_ID,
   trembleIntervalOf,
   FADE_MS,
   APPEAR_MS,
@@ -495,6 +501,16 @@ export class FigureMotion {
     if (cue.kind === 'ACTION_TRIGGER' && isSpecialClass(cue.classId)) {
       this.specialFlash(cue.unitId); // 「特殊の示し方」発動の灯り（演出の簡略化でも行う）
     }
+    // 「根源の手の示し方」（色抜き・暗転は演出の簡略化でも行う）
+    if (cue.kind === 'ACTION_TRIGGER' && cue.classId === ROOT_MARTIAL_ID) {
+      this.rootDim(cue.unitId);
+    }
+    if (cue.kind === 'HIT' && cue.classId === ROOT_COUNTER_ID) {
+      this.rootFreeze(cue.unitId);
+    }
+    if (cue.kind === 'HIT' && cue.classId === ROOT_MARTIAL_ID) {
+      this.hitStop(ROOT_HIT_STOP_MS);
+    }
     if (cue.kind === 'ACTION_TRIGGER' && this.simplify()) {
       return; // 演出の簡略化では踏み込まない
     }
@@ -608,7 +624,7 @@ export class FigureMotion {
 
   // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面の人物を上下に SHAKE 画素、SHAKE_MS 揺らす。
   // 止めは一回の動きの時計を止めて行い、ステップの歩進を待たせない。演出の簡略化では揺らさない（止めは行う）。
-  private hitStop(): void {
+  private hitStop(stopMs: number = HIT_STOP_MS): void {
     this.hitStopping = true;
     this.applyMotionStop();
     setTimeout(() => {
@@ -641,7 +657,61 @@ export class FigureMotion {
         }
         shake.addEventListener('finish', () => this.ghosts.delete(shake));
       }
-    }, HIT_STOP_MS);
+    }, stopMs);
+  }
+
+  // 「根源の手の示し方」一つの要素の filter を一回の動きとして変える（静止中は途中で止める）。
+  private filterPulse(node: HTMLElement, keyframes: Keyframe[], duration: number): void {
+    if (typeof node.animate !== 'function') {
+      return;
+    }
+    const pulse = node.animate(keyframes, { duration, easing: 'linear' });
+    this.ghosts.add(pulse);
+    if (this.motionResumedAt === null) {
+      pulse.pause();
+    }
+    pulse.addEventListener('finish', () => this.ghosts.delete(pulse));
+  }
+
+  // 「拍止め」対象の人物の色を一瞬抜いて止める。人物の .pose は自前の filter を持つため、子の .shot に掛ける。
+  private rootFreeze(unitId: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const shot = document.querySelector<HTMLElement>(`.board .pose[data-unit-id="${unitId}"] .shot`);
+    if (shot === null) {
+      return;
+    }
+    const drained = 'grayscale(1) brightness(1.5)';
+    this.filterPulse(shot, [{ filter: drained }, { filter: drained, offset: 0.7 }, { filter: 'none' }], ROOT_COUNTER_FREEZE_MS);
+  }
+
+  // 「終の一拍」戦域の背景と打つ者の味方の人物を暗くし、打つ者と相手の陣を残す。
+  private rootDim(unitId: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const side = this.sides[unitId];
+    const dim = `brightness(${ROOT_MARTIAL_DIM})`;
+    const frames: Keyframe[] = [{ filter: 'none' }, { filter: dim, offset: 0.15 }, { filter: dim, offset: 0.75 }, { filter: 'none' }];
+    const targets: HTMLElement[] = [];
+    const background = document.querySelector<HTMLElement>('.field-bg');
+    if (background !== null) {
+      targets.push(background);
+    }
+    for (const pose of document.querySelectorAll<HTMLElement>('.board .pose')) {
+      const id = pose.dataset.unitId;
+      if (id === undefined || id === unitId || side === undefined || this.sides[id] !== side) {
+        continue;
+      }
+      const shot = pose.querySelector<HTMLElement>('.shot');
+      if (shot !== null) {
+        targets.push(shot);
+      }
+    }
+    for (const node of targets) {
+      this.filterPulse(node, frames, ROOT_MARTIAL_DIM_MS);
+    }
   }
 
   // 「画の最短の表示」発動の時点を記録し、段が替わる時刻に描き直しを求める。系統の無い発動は先の表示を除く。

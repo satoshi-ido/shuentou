@@ -28,6 +28,15 @@ describe('[M-DATA-AUDIO-CUE] 契機と資産の対応', () => {
     expect(seAssetOf({ kind: 'UNIT_DESTROY', unitId: 'U1', posIdx: 1 }, ASSET_MASTERS)).toBe('ASSET_SE_UNIT_DESTROY');
   });
 
+  it('根源の手の命中は専用の音を引き、実体が無ければ共通の命中の音に戻す（[M-UI-HUD]「根源の手の示し方」）', () => {
+    const rootHit = (classId: string): BattleCue => ({ kind: 'HIT', unitId: 'U1', posIdx: 1, classId, sysFlags: ['FLAG_MARTIAL'] });
+    expect(seAssetOf(rootHit('ACT_ROOT_COUNTER'), ASSET_MASTERS)).toBe('ASSET_SE_HIT_ROOT_COUNTER');
+    expect(seAssetOf(rootHit('ACT_ROOT_MARTIAL'), ASSET_MASTERS)).toBe('ASSET_SE_HIT_ROOT_MARTIAL');
+    expect(seAssetOf(rootHit('ACT_ROOT_MARTIAL'), ASSET_MASTERS, () => false)).toBe('ASSET_SE_HIT');
+    // 発動の音は系統の音のまま
+    expect(seAssetOf({ kind: 'ACTION_TRIGGER', unitId: 'U1', posIdx: 1, classId: 'ACT_ROOT_MARTIAL', sysFlags: ['FLAG_MARTIAL'] }, ASSET_MASTERS)).toBe('ASSET_SE_ACTION_MARTIAL');
+  });
+
   it('操作と自動時間停止の契機も資産を持つ', () => {
     expect(globalAssetOf('UI_CONFIRM', ASSET_MASTERS)).toBe('ASSET_SE_UI_CONFIRM');
     expect(globalAssetOf('UI_CANCEL', ASSET_MASTERS)).toBe('ASSET_SE_UI_CANCEL');

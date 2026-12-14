@@ -61,7 +61,18 @@ import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } 
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { isHeavy, isRush, isSpecialClass, isUnstruck, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
+import {
+  isHeavy,
+  isRush,
+  isSpecialClass,
+  isUnstruck,
+  poseOfAction,
+  poseOfFlags,
+  progressOf,
+  ROOT_COUNTER_ID,
+  ROOT_MARTIAL_ID,
+  stancePoseOf,
+} from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -159,6 +170,9 @@ screenRoot.className = 'screen-root';
 function hitStyleOf(cue: { readonly classId: string; readonly sysFlags: SysFlags }): HitStyle {
   const action = actions[cue.classId];
   const special = isSpecialClass(cue.classId);
+  if (cue.classId === ROOT_COUNTER_ID || cue.classId === ROOT_MARTIAL_ID) {
+    return { shape: cue.classId === ROOT_COUNTER_ID ? 'ROOT_COUNTER' : 'ROOT_MARTIAL', special: false }; // 「根源の手の示し方」
+  }
   if (action === undefined) {
     return { shape: 'BASIC', special };
   }
@@ -230,7 +244,7 @@ const battleDeps = {
   onCue: (cue: BattleCue): void => {
     effects.play(cue);
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
-    const assetId = seAssetOf(cue, ASSET_MASTERS);
+    const assetId = seAssetOf(cue, ASSET_MASTERS, (id) => assetUrlById(ASSET_MASTERS, id) !== null);
     if (assetId !== null) {
       audio.playSe(cue.kind, assetId);
     }

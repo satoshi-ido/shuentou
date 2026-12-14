@@ -39,6 +39,10 @@ describe('[M-DATA-AUDIO-CUE] 演出の選択', () => {
     });
     expect(strikeOf(hit({}, 1), { shape: 'RUSH', special: false })).toMatchObject({ className: 'fx-strike-rush', dir: -1 });
     expect(strikeOf(hit({ stunned: true }), { shape: 'UNSTRUCK', special: false })).toMatchObject({ className: 'fx-strike-unstruck', stunned: true });
+    // 「根源の手の示し方」拍止めは拍の輪、終の一拍は燈火の火の粉を持つ
+    expect(strikeOf(hit({ stunned: true }), { shape: 'ROOT_COUNTER', special: false })).toMatchObject({ className: 'fx-strike-root-counter', stunned: true });
+    expect(strikeOf(hit({ dmgHp: 999, maxHp: 60 }), { shape: 'ROOT_MARTIAL', special: false })).toMatchObject({ className: 'fx-strike-root-martial', tier: 3 });
+    expect(strikeOf(hit({}), { shape: 'ROOT_MARTIAL', special: false })?.pieces.length).toBe(5);
     // 重さ：最大HPに対する割合で3段（10%未満・25%未満・それ以上）
     expect([hitTierOf(0, 60), hitTierOf(6, 60), hitTierOf(15, 60), hitTierOf(999, 60)]).toEqual([1, 2, 3, 3]);
     // 特殊：表にある手は手ごとの印、無い手は特殊の色の輪

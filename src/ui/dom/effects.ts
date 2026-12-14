@@ -80,7 +80,7 @@ export interface EffectView {
 }
 
 // [M-UI-HUD]【立ち絵の動き】「命中の示し方」命中の印は手の性質（型・重さ・スタン）から決め、特殊だけ手ごとの印を持つ。
-export type HitShape = 'BASIC' | 'HEAVY' | 'RUSH' | 'UNSTRUCK';
+export type HitShape = 'BASIC' | 'HEAVY' | 'RUSH' | 'UNSTRUCK' | 'ROOT_COUNTER' | 'ROOT_MARTIAL'; // ROOT_*：「根源の手の示し方」
 export type SpecialMotif =
   | 'REBOUND'
   | 'SPLIT'
@@ -117,6 +117,8 @@ const STRIKE_PIECES: Readonly<Partial<Record<HitShape | SpecialMotif, readonly (
   WHISPER: [[-60, -30], [60, -40], [-10, -70]], // 頭へ寄る囁きの弧の出どころ
   THORNS: [[-56, -40], [-20, -66], [24, -62], [58, -30], [44, 22], [-48, 26]],
   CRYSTAL: [[-28, -110], [6, -130], [34, -100], [-4, -90]], // 落ちてくる結晶の出どころ
+  ROOT_COUNTER: [[0, 0]], // 外から内へ縮む拍の輪
+  ROOT_MARTIAL: [[-40, 86], [-14, 94], [14, 92], [40, 84], [0, 76]], // 足元から立つ燈火の火の粉
 };
 
 export interface StrikeView {
@@ -140,7 +142,7 @@ export function strikeOf(cue: BattleCue, style: HitStyle): StrikeView | null {
   }
   const key: HitShape | SpecialMotif = style.special ? (SPECIAL_MOTIF[cue.classId] ?? 'SPECIAL') : style.shape;
   return {
-    className: `fx-strike-${key.toLowerCase()}`,
+    className: `fx-strike-${key.toLowerCase().replace('_', '-')}`,
     tier: hitTierOf(cue.dmgHp ?? 0, cue.maxHp ?? 0),
     stunned: cue.stunned === true,
     posIdx: cue.posIdx,

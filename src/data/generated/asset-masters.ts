@@ -20554,6 +20554,22 @@ export const ASSET_MASTERS = {
     "cue": "HIT",
     "path": "art/audio/se-hit.mp3"
   },
+  "ASSET_SE_HIT_ROOT_COUNTER": {
+    "asset_id": "ASSET_SE_HIT_ROOT_COUNTER",
+    "owner_kind": "ACTION",
+    "owner_id": "ACT_ROOT_COUNTER",
+    "slot": "SE",
+    "cue": "HIT",
+    "path": "art/audio/se-hit-root-counter.mp3"
+  },
+  "ASSET_SE_HIT_ROOT_MARTIAL": {
+    "asset_id": "ASSET_SE_HIT_ROOT_MARTIAL",
+    "owner_kind": "ACTION",
+    "owner_id": "ACT_ROOT_MARTIAL",
+    "slot": "SE",
+    "cue": "HIT",
+    "path": "art/audio/se-hit-root-martial.mp3"
+  },
   "ASSET_SE_MISS": {
     "asset_id": "ASSET_SE_MISS",
     "owner_kind": "GLOBAL",

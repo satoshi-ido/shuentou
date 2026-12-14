@@ -16,7 +16,20 @@ const TRIGGER_ASSET: Readonly<Record<string, string>> = {
 };
 
 // 契機1件に対応する SE の資産ID。対応する資産がなければ鳴らさない。
-export function seAssetOf(cue: BattleCue, assets: Readonly<Record<string, AssetMasterRecord>>): string | null {
+// HIT は、発動元のアクションが専用の音（owner_kind ACTION）を持ち、その実体があれば優先する（根源の手）。
+export function seAssetOf(
+  cue: BattleCue,
+  assets: Readonly<Record<string, AssetMasterRecord>>,
+  available: (assetId: string) => boolean = () => true,
+): string | null {
+  if (cue.kind === 'HIT') {
+    const own = Object.values(assets).find(
+      (record) => record.slot === 'SE' && record.cue === 'HIT' && record.owner_kind === 'ACTION' && record.owner_id === cue.classId,
+    );
+    if (own !== undefined && available(own.asset_id)) {
+      return own.asset_id;
+    }
+  }
   if (cue.kind === 'ACTION_TRIGGER') {
     for (const flag of ['FLAG_MARTIAL', 'FLAG_MIND', 'FLAG_STANCE', 'FLAG_SUMMON', 'FLAG_SWAP'] as const) {
       if (hasFlag(cue.sysFlags, flag)) {
@@ -30,7 +43,7 @@ export function seAssetOf(cue: BattleCue, assets: Readonly<Record<string, AssetM
 
 // GLOBAL な契機（HIT・MISS・UNIT_DESTROY・WATCH_PAUSE・UI_CONFIRM・UI_CANCEL）の資産ID。
 export function globalAssetOf(cue: AudioCue, assets: Readonly<Record<string, AssetMasterRecord>>): string | null {
-  const found = Object.values(assets).find((record) => record.slot === 'SE' && record.cue === cue);
+  const found = Object.values(assets).find((record) => record.slot === 'SE' && record.cue === cue && record.owner_kind === 'GLOBAL');
   return found?.asset_id ?? null;
 }
 
