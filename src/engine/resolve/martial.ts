@@ -37,7 +37,7 @@ export interface InterferenceRequest {
 export interface MartialOutcome {
   readonly interferenceRequest: InterferenceRequest | null;
   readonly hitUnitIds: readonly string[]; // 命中した対象すべて（位置干渉の発火判定に用いる）
-  readonly missUnitIds: readonly string[]; // 射程内で回避した対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
+  readonly missUnitIds: readonly string[]; // 射程内で防壁の殻に受け止めた対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
   readonly stunHitUnitIds: readonly string[]; // うち stun 付き技が命中した対象（[M-PIPE-P2-APPLY]#4）
 }
 
@@ -133,7 +133,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
   for (const target of targets) {
     const targetDefense = ctx.defenseOf(target);
     if (effAtk < targetDefense) {
-      missUnitIds.push(target.unit_id); // 回避
+      missUnitIds.push(target.unit_id); // 受け止め（実効攻撃力 < 実効防御力）
       continue;
     }
     hitUnitIds.push(target.unit_id);
