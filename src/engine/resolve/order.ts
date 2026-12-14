@@ -31,6 +31,8 @@ export interface ResolveOutcome {
   readonly hitUnitIds: readonly string[];
   readonly missUnitIds: readonly string[];
   readonly stunHitUnitIds: readonly string[];
+  readonly stunLandedUnitIds: readonly string[]; // stun 付き技が命中した対象（即時型でも空にしない。[M-UI-HUD]「命中の示し方」）
+  readonly hpDamageByUnit: Readonly<Record<string, number>>;
   readonly interferenceRequest: InterferenceRequest | null; // NORMAL モードで未適用のまま返る場合のみ非Null
 }
 
@@ -79,6 +81,8 @@ export function resolveAction(
     hitUnitIds: martialOutcome.hitUnitIds,
     missUnitIds: martialOutcome.missUnitIds,
     stunHitUnitIds: remainingStunHitUnitIds,
+    stunLandedUnitIds: martialOutcome.stunHitUnitIds,
+    hpDamageByUnit: martialOutcome.hpDamageByUnit,
     interferenceRequest: remainingRequest,
   };
 }

@@ -31,6 +31,10 @@ export interface ActionCue {
   readonly classId: string; // 発動したアクション（HIT / MISS も発動元の武技）
   readonly sysFlags: SysFlags; // 系統（演出の選択に用いる）
   readonly effects?: readonly HitEffect[]; // HP以外の効果の種類（[M-UI-HUD]「効果の印」）。省略は効果なし
+  // [M-UI-HUD]「命中の示し方」HIT に限り、与えたHPダメージ・対象の最大HP・スタンを持つ命中かを添える。
+  readonly dmgHp?: number;
+  readonly maxHp?: number;
+  readonly stunned?: boolean;
 }
 
 // 消滅猶予状態（[M-CORE-GLOSSARY-TIME]）への遷移。発動元のアクションを伴わない。

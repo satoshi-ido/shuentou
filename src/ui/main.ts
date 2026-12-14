@@ -47,7 +47,7 @@ import type { GameMasters } from '../engine/run/masters.js';
 import type { BattleCue } from '../engine/cue.js';
 import { conditionReader, evaluateCondition } from '../engine/script/condition.js';
 import { scriptById, scriptsAt } from '../engine/script/select.js';
-import type { ActionInstance, BattleState, Unit, WatchKind } from '../engine/types.js';
+import type { ActionInstance, BattleState, SysFlags, Unit, WatchKind } from '../engine/types.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
 import { preloadFigures, setFigureLookup } from './dom/art.js';
@@ -59,9 +59,9 @@ import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
-import { EffectLayer } from './dom/effects.js';
+import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { isHeavy, isRush, isUnstruck, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
+import { isHeavy, isRush, isSpecialClass, isUnstruck, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -155,13 +155,34 @@ const stepDeps = {
 // 画面の再描画で消えない演出層。ステージ直下に常置し、画面本体とは別に差し替える。
 const screenRoot = document.createElement('div');
 screenRoot.className = 'screen-root';
-const effects = new EffectLayer(document.createElement('div'), () => config.simplifyEffects);
+// [M-UI-HUD]【立ち絵の動き】「命中の示し方」型の判定は構えの選択と同じ（打ち据えない手を先に見る）
+function hitStyleOf(cue: { readonly classId: string; readonly sysFlags: SysFlags }): HitStyle {
+  const action = actions[cue.classId];
+  const special = isSpecialClass(cue.classId);
+  if (action === undefined) {
+    return { shape: 'BASIC', special };
+  }
+  const shape = isUnstruck(cue.sysFlags, action.params)
+    ? 'UNSTRUCK'
+    : isHeavy(cue.sysFlags, action.params)
+      ? 'HEAVY'
+      : isRush(cue.sysFlags, action.params)
+        ? 'RUSH'
+        : 'BASIC';
+  return { shape, special };
+}
+const effects: EffectLayer = new EffectLayer(
+  document.createElement('div'),
+  () => config.simplifyEffects,
+  hitStyleOf,
+  (classId): number => figureMotion.impactDelay(classId),
+);
 // [M-UI-SCRIPT] 脚本の提示の層。文字送りのたびに画面本体を描き直さないよう、別の層に置く。
 const scriptRoot = document.createElement('div');
 scriptRoot.className = 'script-root';
 stageElement.append(screenRoot, effects.root, scriptRoot);
 // [M-UI-HUD]［立ち絵の動き］消滅猶予の残像は演出層に置く。演出の簡略化は設定を都度引く。
-const figureMotion = new FigureMotion(
+const figureMotion: FigureMotion = new FigureMotion(
   effects.root,
   () => config.simplifyEffects,
   () => render(),

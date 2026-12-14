@@ -39,6 +39,7 @@ export interface MartialOutcome {
   readonly hitUnitIds: readonly string[]; // 命中した対象すべて（位置干渉の発火判定に用いる）
   readonly missUnitIds: readonly string[]; // 射程内で防壁の殻に受け止めた対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
   readonly stunHitUnitIds: readonly string[]; // うち stun 付き技が命中した対象（[M-PIPE-P2-APPLY]#4）
+  readonly hpDamageByUnit: Readonly<Record<string, number>>; // 命中した対象ごとのHPダメージ（[M-UI-HUD]「命中の示し方」の通知に用いる）
 }
 
 function findActiveInstance(unit: Unit, instanceId: string): ActionInstance | undefined {
@@ -119,7 +120,7 @@ export interface MartialContext {
 // [M-RESOLVE-MARTIAL] Step 4 本体。
 export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionInstance): MartialOutcome {
   if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
-    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], stunHitUnitIds: [] };
+    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], stunHitUnitIds: [], hpDamageByUnit: {} };
   }
   const effRange = effectiveRange(actor, action);
   const effAtk = effectiveAtk(actor, action);
@@ -130,6 +131,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
   const hitUnitIds: string[] = [];
   const missUnitIds: string[] = [];
   const stunHitUnitIds: string[] = [];
+  const hpDamageByUnit: Record<string, number> = {};
   for (const target of targets) {
     const targetDefense = ctx.defenseOf(target);
     if (effAtk < targetDefense) {
@@ -145,6 +147,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
     const dmgVp = levelVpDamage(effectiveDmgVpCenti(actor, action));
     const dmgPp = levelPpDamage(effectiveDmgPpCenti(actor, action), ctx.level);
     const dmgAp = levelApDamage(effectiveDmgApCenti(actor, action));
+    hpDamageByUnit[target.unit_id] = dmgHp;
     target.hp = target.hp - dmgHp;
     target.vp = Math.max(target.vp - dmgVp, 0);
     target.pp = Math.max(target.pp - dmgPp, 0);
@@ -168,7 +171,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
   }
 
   const interferenceRequest = resolveInterferenceRequest(action, targets, hitUnitIds, actor.side);
-  return { interferenceRequest, hitUnitIds, missUnitIds, stunHitUnitIds };
+  return { interferenceRequest, hitUnitIds, missUnitIds, stunHitUnitIds, hpDamageByUnit };
 }
 
 function resolveInterferenceRequest(

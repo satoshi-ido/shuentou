@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionCue, BattleCue } from '../../src/engine/cue.js';
 import { effectsOfParams } from '../../src/engine/cue.js';
-import { effectMarksOf, effectOf } from '../../src/ui/dom/effects.js';
+import { effectMarksOf, effectOf, hitTierOf, strikeOf } from '../../src/ui/dom/effects.js';
 
 function cue(kind: ActionCue['kind'], flags: ActionCue['sysFlags'], posIdx = 2): BattleCue {
   return { kind, unitId: 'U0000', posIdx, classId: 'ACT_TEST', sysFlags: flags };
@@ -17,10 +17,30 @@ describe('[M-DATA-AUDIO-CUE] 演出の選択', () => {
     expect(effectOf(cue('ACTION_TRIGGER', []))).toBeNull(); // 系統を持たないアクション
   });
 
-  it('武技の命中は対象のマスに演出を置き、回避は印を重ねない（防壁の殻の受け止めの光で示す）', () => {
-    const hit = effectOf(cue('HIT', ['FLAG_MARTIAL'], 3));
-    expect(hit).toMatchObject({ className: 'fx fx-hit', posIdx: 3 });
+  it('武技の命中は命中の印で示し、回避は印を重ねない（防壁の殻の受け止めの光で示す）', () => {
+    expect(effectOf(cue('HIT', ['FLAG_MARTIAL'], 3))).toBeNull();
     expect(effectOf(cue('MISS', ['FLAG_MARTIAL'], 1))).toBeNull();
+    expect(strikeOf(cue('MISS', ['FLAG_MARTIAL'], 1), { shape: 'BASIC', special: false })).toBeNull();
+  });
+
+  it('命中の示し方：型・重さ・スタンから印を決め、特殊だけ手ごとの印を持つ', () => {
+    const hit = (extra: object, posIdx = 2): BattleCue => ({ ...cue('HIT', ['FLAG_MARTIAL'], posIdx), ...extra }) as BattleCue;
+    // 型と向き（敵陣の対象は左から打たれる）
+    expect(strikeOf(hit({ dmgHp: 3, maxHp: 60 }), { shape: 'HEAVY', special: false })).toMatchObject({
+      className: 'fx-strike-heavy',
+      tier: 1,
+      dir: 1,
+      stunned: false,
+    });
+    expect(strikeOf(hit({}, 1), { shape: 'RUSH', special: false })).toMatchObject({ className: 'fx-strike-rush', dir: -1 });
+    expect(strikeOf(hit({ stunned: true }), { shape: 'UNSTRUCK', special: false })).toMatchObject({ className: 'fx-strike-unstruck', stunned: true });
+    // 重さ：最大HPに対する割合で3段（10%未満・25%未満・それ以上）
+    expect([hitTierOf(0, 60), hitTierOf(6, 60), hitTierOf(15, 60), hitTierOf(999, 60)]).toEqual([1, 2, 3, 3]);
+    // 特殊：表にある手は手ごとの印、無い手は特殊の色の輪
+    const riposte = { ...cue('HIT', ['FLAG_MARTIAL']), classId: 'ACT_SPEC_RIPOSTE_LEF' } as BattleCue;
+    expect(strikeOf(riposte, { shape: 'BASIC', special: true })?.className).toBe('fx-strike-rebound');
+    const unknown = { ...cue('HIT', ['FLAG_MARTIAL']), classId: 'ACT_SPEC_BREAK_ZEFAL' } as BattleCue;
+    expect(strikeOf(unknown, { shape: 'BASIC', special: true })?.className).toBe('fx-strike-special');
   });
 
   it('効果の印：命中した対象に、HP以外の効果の種類ごとの印を出し、回避と発動には出さない', () => {

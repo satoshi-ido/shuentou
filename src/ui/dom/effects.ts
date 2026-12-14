@@ -79,13 +79,83 @@ export interface EffectView {
   readonly icon?: SystemIcon; // 発動の演出は系統アイコンの実体で示す
 }
 
+// [M-UI-HUD]【立ち絵の動き】「命中の示し方」命中の印は手の性質（型・重さ・スタン）から決め、特殊だけ手ごとの印を持つ。
+export type HitShape = 'BASIC' | 'HEAVY' | 'RUSH' | 'UNSTRUCK';
+export type SpecialMotif =
+  | 'REBOUND'
+  | 'SPLIT'
+  | 'RIPPLE'
+  | 'RUNE'
+  | 'WHISPER'
+  | 'MIRE'
+  | 'THORNS'
+  | 'HOOK'
+  | 'CRYSTAL'
+  | 'SPECIAL';
+export interface HitStyle {
+  readonly shape: HitShape;
+  readonly special: boolean;
+}
+// 「特殊の印」審査範囲の特殊。表に無い特殊は特殊の色の輪（SPECIAL）で示す。
+export const SPECIAL_MOTIF: Readonly<Record<string, SpecialMotif>> = {
+  ACT_SPEC_RIPOSTE_LEF: 'REBOUND', // 返し刃：跳ね返る弧
+  ACT_SPEC_CLEAVE_DORN: 'SPLIT', // 断ち割り：縦に深く走る割れ
+  ACT_SPEC_DRAIN_VP_ISH: 'RIPPLE', // 萎えの旋律：広がる音の波紋
+  ACT_SPEC_DRAIN_PP_CALVA: 'RUNE', // 腐る術式：回る術式の円
+  ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER: 'WHISPER', // 聞き咎め：頭へ寄る囁きの細い弧
+  ACT_SPEC_GREAT_SWING_FAMILIAR: 'MIRE', // 腐れの澱み：足元へ広がる暗い澱み
+  ACT_SPEC_STRIP_AP_SHARD_ARM_1: 'THORNS', // 棘撒き：外へ散る結晶の棘
+  ACT_SPEC_INTERFERE_SHARD_ARM_2: 'HOOK', // 鉤の念引き：攻め手の側へ引く鉤の線
+  ACT_SPEC_CRUSH_SHARD_ARM_3: 'CRYSTAL', // 結晶の重圧：上から落ちて砕ける結晶
+};
+// 「重さ」対象の最大HPに対するHPダメージの割合の段の境（暫定値、百分率）
+const HIT_TIER_BOUNDS: readonly number[] = [10, 25];
+// 印ごとの粒（i）の行き先（印の中心からの画素）。乱数を用いない。
+const STRIKE_PIECES: Readonly<Partial<Record<HitShape | SpecialMotif, readonly (readonly [number, number])[]>>> = {
+  HEAVY: [[-40, 84], [0, 92], [40, 84]], // 足元の土煙
+  RIPPLE: [[0, 0], [0, 0], [0, 0]], // 三重の波紋（遅れて広がる）
+  WHISPER: [[-60, -30], [60, -40], [-10, -70]], // 頭へ寄る囁きの弧の出どころ
+  THORNS: [[-56, -40], [-20, -66], [24, -62], [58, -30], [44, 22], [-48, 26]],
+  CRYSTAL: [[-28, -110], [6, -130], [34, -100], [-4, -90]], // 落ちてくる結晶の出どころ
+};
+
+export interface StrikeView {
+  readonly className: string; // fx-strike-<型または特殊の印>
+  readonly tier: 1 | 2 | 3;
+  readonly stunned: boolean;
+  readonly posIdx: number;
+  readonly dir: 1 | -1; // 攻め手から対象へ向かう向き（右へ 1）
+  readonly pieces: readonly (readonly [number, number])[];
+}
+
+export function hitTierOf(dmgHp: number, maxHp: number): 1 | 2 | 3 {
+  const percent = maxHp <= 0 ? 0 : (dmgHp * 100) / maxHp;
+  return percent < (HIT_TIER_BOUNDS[0] ?? 0) ? 1 : percent < (HIT_TIER_BOUNDS[1] ?? 0) ? 2 : 3;
+}
+
+// 命中の契機1件に対応する命中の印。命中以外は持たない。
+export function strikeOf(cue: BattleCue, style: HitStyle): StrikeView | null {
+  if (cue.kind !== 'HIT') {
+    return null;
+  }
+  const key: HitShape | SpecialMotif = style.special ? (SPECIAL_MOTIF[cue.classId] ?? 'SPECIAL') : style.shape;
+  return {
+    className: `fx-strike-${key.toLowerCase()}`,
+    tier: hitTierOf(cue.dmgHp ?? 0, cue.maxHp ?? 0),
+    stunned: cue.stunned === true,
+    posIdx: cue.posIdx,
+    dir: cue.posIdx >= COLUMNS / 2 ? 1 : -1, // 敵陣の対象は自陣（左）から打たれる
+    pieces: STRIKE_PIECES[key] ?? [],
+  };
+}
+
 // 契機1件に対応する演出。発動は系統別、武技の判定は命中・回避別に選ぶ。
 export function effectOf(cue: BattleCue): EffectView | null {
   if (cue.kind === 'UNIT_DESTROY') {
     return null; // 消滅は盤面の撤去そのもので示す（演出を重ねない）
   }
   if (cue.kind === 'HIT') {
-    return { className: 'fx fx-hit', glyph: '✹', posIdx: cue.posIdx };
+    return null; // 命中は「命中の示し方」の印で示す（strikeOf）
   }
   if (cue.kind === 'MISS') {
     return null; // 回避は防壁の殻の受け止めの光で示す（[M-UI-HUD]「防壁の殻」）。別の印を重ねない
@@ -101,11 +171,33 @@ export class EffectLayer {
   constructor(
     readonly root: HTMLElement,
     private readonly simplify: () => boolean = () => false,
+    private readonly hitStyleOf: (cue: { readonly classId: string; readonly sysFlags: SysFlags }) => HitStyle = () => ({ shape: 'BASIC', special: false }),
+    private readonly impactDelayOf: (classId: string) => number = () => 0,
   ) {
     root.className = 'effect-layer';
   }
 
   play(cue: BattleCue): void {
+    if (cue.kind === 'HIT') {
+      const strike = strikeOf(cue, this.hitStyleOf(cue));
+      const marks = effectMarksOf(cue);
+      // 「型」大振りの印は、溜めの末の打撃の時点に合わせて出す
+      const delay = this.impactDelayOf(cue.classId);
+      const show = (): void => {
+        if (strike !== null) {
+          this.strike(strike);
+        }
+        for (const mark of marks) {
+          this.mark(mark);
+        }
+      };
+      if (delay > 0) {
+        setTimeout(show, delay);
+      } else {
+        show();
+      }
+      return;
+    }
     for (const mark of effectMarksOf(cue)) {
       this.mark(mark);
     }
@@ -127,6 +219,43 @@ export class EffectLayer {
     node.style.top = `${FIELD_CENTER_Y}px`;
     node.addEventListener('animationend', () => node.remove());
     this.root.append(node);
+  }
+
+  // 「命中の示し方」演出の簡略化では印を動かさず、その場で薄れさせる（simple）。
+  private strike(view: StrikeView): void {
+    while (this.root.childElementCount >= MAX_EFFECTS - 1) {
+      this.root.firstElementChild?.remove();
+    }
+    const simple = this.simplify() ? ' simple' : '';
+    const node = document.createElement('div');
+    node.className = `fx-strike ${view.className} tier-${view.tier}${view.dir === -1 ? ' rev' : ''}${simple}`;
+    node.style.left = `${COLUMN_WIDTH * view.posIdx + COLUMN_WIDTH / 2}px`;
+    node.style.top = `${CHEST_Y}px`;
+    node.style.setProperty('--dir', String(view.dir));
+    view.pieces.forEach(([dx, dy], index) => {
+      const piece = document.createElement('i');
+      piece.style.setProperty('--dx', `${dx}px`);
+      piece.style.setProperty('--dy', `${dy}px`);
+      piece.style.setProperty('--k', String(index));
+      node.append(piece);
+    });
+    const removeOnEnd = (target: HTMLElement): void =>
+      target.addEventListener('animationend', (event) => {
+        if (event.target === target) {
+          target.remove();
+        }
+      });
+    removeOnEnd(node);
+    this.root.append(node);
+    if (view.stunned) {
+      // 「スタン」白く短い崩しの閃き
+      const flash = document.createElement('div');
+      flash.className = `fx-break${simple}`;
+      flash.style.left = node.style.left;
+      flash.style.top = node.style.top;
+      removeOnEnd(flash);
+      this.root.append(flash);
+    }
   }
 
   // 「効果の印」演出の簡略化では粒と欠片を動かさず、その場で薄れさせる（simple）。

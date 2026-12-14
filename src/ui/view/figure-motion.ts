@@ -54,6 +54,8 @@ export const DUST_MS = 400; // 「土煙」薄れて消える長さ
 export const HIT_STOP_MS = 80; // 「止めと揺れ」盤面の描画を止める長さ
 export const SHAKE = 2; // 「止めと揺れ」盤面の人物を上下に揺らす画素数
 export const SHAKE_MS = 200; // 「止めと揺れ」揺らす長さ
+export const STUN_JOLT = 2; // 「命中の示し方」「スタン」対象の人物を左右にぐらつかせる画素数
+export const STUN_JOLT_MS = 150; // 「命中の示し方」「スタン」ぐらつかせる長さ
 
 // [M-UI-HUD]【立ち絵の動き】「崩れ落ち」消滅猶予状態へ移ってから elapsed（ms）の時点に示す崩れ落ちのコマ（0 始まり）。
 // コマを合わせて FALL_MS で等分して順に示し、流し終えた後（およびコマを持たないとき）は Null（倒れの画を示す）。

@@ -45,18 +45,23 @@ export function emitMartialResult(
   if (onCue === undefined) {
     return;
   }
-  const posOf = (unitId: string): number | null =>
-    state.units.find((candidate) => candidate !== null && candidate.unit_id === unitId)?.pos_idx ?? null;
+  const unitOf = (unitId: string) => state.units.find((candidate) => candidate !== null && candidate.unit_id === unitId) ?? null;
   for (const [kind, unitIds] of [
     ['HIT', outcome.hitUnitIds],
     ['MISS', outcome.missUnitIds],
   ] as const) {
     for (const unitId of unitIds) {
-      const posIdx = posOf(unitId);
-      if (posIdx === null) {
+      const target = unitOf(unitId);
+      if (target === null) {
         continue; // 既に撤去された対象は通知しない
       }
-      onCue({ kind, unitId, posIdx, classId: action.master_ref, sysFlags: action.sys_flags, effects: effectsOfParams(action.base_params) });
+      const base = { kind, unitId, posIdx: target.pos_idx, classId: action.master_ref, sysFlags: action.sys_flags, effects: effectsOfParams(action.base_params) };
+      // [M-UI-HUD]「命中の示し方」命中の重さとスタンの有無を添える
+      onCue(
+        kind === 'HIT'
+          ? { ...base, dmgHp: outcome.hpDamageByUnit[unitId] ?? 0, maxHp: target.max_hp, stunned: outcome.stunLandedUnitIds.includes(unitId) }
+          : base,
+      );
     }
   }
 }

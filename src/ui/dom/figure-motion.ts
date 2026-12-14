@@ -35,6 +35,8 @@ import {
   progressOf,
   SHAKE,
   SHAKE_MS,
+  STUN_JOLT,
+  STUN_JOLT_MS,
   trembleIntervalOf,
   FADE_MS,
   APPEAR_MS,
@@ -485,6 +487,10 @@ export class FigureMotion {
       } else if (cue.kind === 'HIT' && this.isUnstruckHeavyOf(cue.classId, cue.sysFlags)) {
         this.hitStop(); // 「打ち据えない手の示し方」心気の構えで示す大振りは、命中の時点に止めて揺らす
       }
+      if (cue.kind === 'HIT' && cue.stunned === true) {
+        // 「命中の示し方」「スタン」大振りは打撃の時点に合わせる
+        this.schedule(Math.max(impact ?? 0, this.motionNow()), () => this.stunJolt(cue.unitId));
+      }
     }
     if (cue.kind === 'ACTION_TRIGGER' && isSpecialClass(cue.classId)) {
       this.specialFlash(cue.unitId); // 「特殊の示し方」発動の灯り（演出の簡略化でも行う）
@@ -567,6 +573,37 @@ export class FigureMotion {
       flash.pause();
     }
     flash.addEventListener('finish', () => this.ghosts.delete(flash));
+  }
+
+  // 「命中の示し方」大振りの打撃の時点までの実時間（ミリ秒）。打撃の時点を持たない手は 0。
+  impactDelay(classId: string): number {
+    const impact = this.impacts[classId];
+    return impact === undefined ? 0 : Math.max(0, impact - this.motionNow());
+  }
+
+  // 「命中の示し方」「スタン」対象の人物を左右に一瞬ぐらつかせる。演出の簡略化では行わない。
+  private stunJolt(unitId: string): void {
+    if (this.simplify() || typeof document === 'undefined') {
+      return;
+    }
+    const pose = document.querySelector<HTMLElement>(`.board .pose[data-unit-id="${unitId}"]`);
+    if (pose === null || typeof pose.animate !== 'function') {
+      return;
+    }
+    const jolt = pose.animate(
+      [
+        { translate: '0px 0px' },
+        { translate: `${px(STUN_JOLT)} 0px`, offset: 0.25 },
+        { translate: `${px(-STUN_JOLT)} 0px`, offset: 0.6 },
+        { translate: '0px 0px' },
+      ],
+      { duration: STUN_JOLT_MS, easing: STEP_EASING(4) },
+    );
+    this.ghosts.add(jolt);
+    if (this.motionResumedAt === null) {
+      jolt.pause();
+    }
+    jolt.addEventListener('finish', () => this.ghosts.delete(jolt));
   }
 
   // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面の人物を上下に SHAKE 画素、SHAKE_MS 揺らす。
