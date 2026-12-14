@@ -3,7 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionCue, BattleCue } from '../../src/engine/cue.js';
 import { effectsOfParams } from '../../src/engine/cue.js';
-import { effectMarksOf, effectOf, hitTierOf, strikeOf } from '../../src/ui/dom/effects.js';
+import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
+import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
+import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
+import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
+import { deriveSysFlags } from '../../src/engine/flags.js';
+import { effectMarksOf, effectOf, hitTierOf, SPECIAL_MOTIF, strikeOf } from '../../src/ui/dom/effects.js';
 
 function cue(kind: ActionCue['kind'], flags: ActionCue['sysFlags'], posIdx = 2): BattleCue {
   return { kind, unitId: 'U0000', posIdx, classId: 'ACT_TEST', sysFlags: flags };
@@ -53,5 +58,31 @@ describe('[M-DATA-AUDIO-CUE] 演出の選択', () => {
     expect(effectMarksOf({ ...cue('MISS', ['FLAG_MARTIAL'], 1), effects } as BattleCue)).toEqual([]);
     expect(effectMarksOf({ ...cue('ACTION_TRIGGER', ['FLAG_MARTIAL'], 1), effects } as BattleCue)).toEqual([]);
     expect(effectMarksOf(cue('HIT', ['FLAG_MARTIAL'], 1))).toEqual([]); // 効果を持たない武技
+  });
+});
+
+describe('[M-UI-HUD]【立ち絵の動き】「命中の示し方」「特殊の印」', () => {
+  it('審査範囲の敵マスターとその仮身が持つ、当たる特殊（武技を含む特殊枠）は、すべて手ごとの印を持つ', () => {
+    const actionOf = (classId: string) => ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS];
+    const owned = new Set<string>();
+    for (const scene of Object.values(SCENE_MASTERS)) {
+      const enemy = ENEMY_MASTERS[scene.enemy_id as keyof typeof ENEMY_MASTERS];
+      if (scene.act > 2 || enemy === undefined) {
+        continue;
+      }
+      for (const classId of enemy.acts) {
+        owned.add(classId);
+        const summonId = actionOf(classId)?.params.summon_id;
+        const creature = summonId === null || summonId === undefined ? undefined : CREATURE_MASTERS[summonId as keyof typeof CREATURE_MASTERS];
+        for (const creatureAct of creature?.acts ?? []) {
+          owned.add(creatureAct);
+        }
+      }
+    }
+    const striking = [...owned].filter(
+      (classId) => classId.startsWith('ACT_SPEC_') && deriveSysFlags(actionOf(classId).params).includes('FLAG_MARTIAL'),
+    );
+    expect(striking.length).toBe(9);
+    expect(striking.filter((classId) => SPECIAL_MOTIF[classId] === undefined)).toEqual([]);
   });
 });

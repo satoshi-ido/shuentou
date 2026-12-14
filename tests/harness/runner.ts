@@ -649,7 +649,7 @@ export function chooseMindRefill(pool: readonly InheritTarget[]): InheritTarget 
       continue;
     }
     const yieldCenti = mindYieldCenti(target.class_id);
-    if (yieldCenti < 0) {
+    if (yieldCenti <= 0) {
       continue;
     }
     if (best === null || yieldCenti > best.yieldCenti) {
@@ -695,7 +695,7 @@ export function mindShort(
 // 心気の1歩あたりの PP の比較に用いる、1回の PP（centi）と1回に要する歩数。心気1回の PP を持たないものは null。
 function mindRateOf(classId: string): { yieldCenti: number; steps: number } | null {
   const yieldCenti = mindYieldCenti(classId);
-  if (yieldCenti <= 0) {
+  if (yieldCenti < 0) {
     return null;
   }
   const { params } = ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS];

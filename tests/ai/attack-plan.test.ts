@@ -73,6 +73,15 @@ describe('[A-EVAL-TTK]［攻撃計画の構成］補充回数', () => {
     onlyFast.hp = 30;
     expect(buildAttackPlan(onlyFast, actionOf(onlyFast, 'HEAVY'), 1, TTK_MAX)).toBeNull();
   });
+
+  it('PP充填効率0の心気（祈り）は、フルサイクルが最短でも補充サイクルに選ばない', () => {
+    // フルサイクル12・PP充填効率0 の心気。VPだけを積み、PPを上げない（[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］）。
+    const prayer = makeAction('PRAYER', { gain_vp: 4, charge_pp: 0, step_thought: 10, step_startup: 2, step_recovery: 0 });
+    const unit = hero(4, 4, [prayer, MIND, HEAVY]);
+    expect(buildAttackPlan(unit, actionOf(unit, 'HEAVY'), 1, TTK_MAX)?.finalLanding).toBe(157 + 105);
+    const onlyPrayer = hero(4, 4, [prayer, HEAVY]);
+    expect(buildAttackPlan(onlyPrayer, actionOf(onlyPrayer, 'HEAVY'), 1, TTK_MAX)).toBeNull();
+  });
 });
 
 describe('[A-EVAL-TTK]［妨害補正］', () => {
