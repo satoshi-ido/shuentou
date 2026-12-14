@@ -61,8 +61,8 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.step_thought).toBe(0);
     expect(action.params.step_startup).toBe(180);
     expect(action.params.step_recovery).toBe(0);
-    expect(action.params.atk).toBe(24);
-    expect(action.params.cost_pp).toBe(1);
+    expect(action.params.atk).toBe(12); // 欠点：低い攻撃力（[M-TMPL-ENEMY-1-01]「基礎攻撃力の根拠」）
+    expect(action.params.cost_pp).toBe(0); // [M-TMPL-ENEMY-1-01]「PPコストの根拠」
   });
 
   it('体勢（基本）AR3', () => {
@@ -81,8 +81,8 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.cost_pp).toBe(2);
   });
 
-  it('敵マスターは HP10、[A-BOOK-TABLE] B-01・[A-PROFILE-TABLE] PROFILE_FRENZY を参照する', () => {
-    expect(record.max_hp).toBe(10);
+  it('敵マスターは HP12、[A-BOOK-TABLE] B-01・[A-PROFILE-TABLE] PROFILE_FRENZY を参照する', () => {
+    expect(record.max_hp).toBe(12);
     expect(record.book_id).toBe('B-01');
     expect(record.ai_profile_id).toBe('PROFILE_FRENZY');
   });

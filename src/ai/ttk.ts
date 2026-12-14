@@ -96,10 +96,12 @@ export function planContext(unit: Unit, level: number): PlanContext {
     if (hasFlag(action.sys_flags, 'FLAG_PURIFY') && (purify === null || metricAt(action).cycle < metricAt(purify).cycle)) {
       purify = action;
     }
-    // 心気は実効HPコストが現在HP未満のもの（[M-PIPE-SUICIDE] により実行できるもの）に限る。
+    // 心気は実効HPコストが現在HP未満のもの（[M-PIPE-SUICIDE] により実行できるもの）で、
+    // 実効PP充填効率が0より大きいもの（PPを上げない祈りを補充に用いない）に限る。
     if (
       hasFlag(action.sys_flags, 'FLAG_MIND') &&
       metricAt(action).costHp < unit.hp &&
+      metricAt(action).chargePp > 0 &&
       (mind === null || metricAt(action).cycle < metricAt(mind).cycle)
     ) {
       mind = action;
