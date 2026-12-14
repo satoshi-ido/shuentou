@@ -15,7 +15,8 @@ protocol.registerSchemesAsPrivileged([
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
-    height: 800,
+    height: 720,
+    useContentSize: true, // [M-UI-VIEWPORT]「デスクトップ版の窓」内側を 1280×720 で開く
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

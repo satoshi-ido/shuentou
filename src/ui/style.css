@@ -334,6 +334,13 @@ button:focus-visible {
 .lane-label-foe .lane-dot { background: var(--miasma); }
 .lane-label-empty { opacity: 0.4; }
 
+/* [M-UI-VIEWPORT]「空きの枠」空きのレーンは半分の高さとし、空いた高さをドックのアクション一覧へ回す。 */
+.lane-labels > .lane-label-empty,
+.lane-empty {
+  height: calc(var(--lane-height) / 2);
+  font-size: 9px;
+}
+
 .grid {
   position: relative;
   overflow: hidden;
@@ -520,7 +527,7 @@ button:focus-visible {
 
 .bcol-empty .dock-slot,
 .bcol-empty .blist {
-  opacity: 0.35;
+  opacity: 0.2;
 }
 
 .cell {
@@ -582,7 +589,12 @@ button:focus-visible {
 }
 
 .stamp .sub {
-  font-size: 9.5px;
+  display: inline-block;
+  max-width: 100%;
+  /* [M-UI-HUD]［判定プレビュー］札の小さな行は暗い地に載せ、立ち絵に重なっても読めるようにする。 */
+  padding: 0 5px;
+  background: rgba(10, 8, 13, 0.78);
+  font-size: 10px;
   color: #c79a6a;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -799,6 +811,7 @@ button:focus-visible {
   place-items: center;
   font-size: 11px;
   color: var(--miss);
+  opacity: 0.45;
   padding-bottom: 6px;
 }
 
@@ -1017,10 +1030,10 @@ button:focus-visible {
 .blist {
   overflow-y: auto; /* 所持アクション数が表示枠を超えた場合に縦スクロールを有効化する */
   background: var(--bg-deep);
-  padding: 4px;
+  padding: 3px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-height: 0;
 }
 
@@ -1038,10 +1051,10 @@ button:focus-visible {
   position: relative;
   border: 1px solid var(--line);
   background: linear-gradient(180deg, #17141d, #121017);
-  padding: 4px 6px;
+  padding: 3px 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   cursor: pointer;
   overflow: hidden;
   /* 表示枠が縮んでもカードを押し潰さず、[M-UI-SCROLL] の縦スクロールへ回す。 */
@@ -1191,7 +1204,7 @@ button:focus-visible {
   gap: 4px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px; /* [M-UI-VIEWPORT]「読み取る数値の字の大きさ」 */
   color: var(--muted);
   line-height: 1.2;
 }
@@ -1296,6 +1309,13 @@ button:focus-visible {
 }
 
 /* [M-STATE-ACTIONMASTER] 効果説明。空いた幅いっぱいを使い、あふれる分は省略する。 */
+.ibox-foot .act-desc:empty::before {
+  /* [M-UI-HUD]［判定プレビュー］「何も注目していないとき」 */
+  content: 'カードに乗せると、発動の見込みと効果の説明が出る';
+  color: var(--muted);
+  opacity: 0.6;
+}
+
 .ibox-foot .act-desc {
   flex: 1 1 auto;
   min-width: 0;
@@ -2195,6 +2215,44 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 
 .screen-title,
+/* [M-UI-SCREENS]「バトル開始前演出の画面の構成」敵マスターを右の地面に立たせ、足元に役割名と名を置く。 */
+.screen-pre-battle { position: relative; }
+.pre-foe {
+  position: absolute;
+  right: 18%;
+  bottom: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.pre-foe .pre-foe-figure.figure-img {
+  height: calc(var(--figure-dots, 96) * 300px / 96);
+  max-width: none;
+  filter: drop-shadow(0 0 14px rgba(144, 112, 200, 0.35));
+}
+.pre-foe-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 14px;
+  background: rgba(10, 8, 13, 0.72);
+  border-top: 1px solid var(--miasma);
+}
+.pre-foe-role {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #c4a6e4;
+}
+.pre-foe .enemy {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+
 .screen-pre-battle {
   background:
     linear-gradient(180deg, rgba(8, 7, 11, 0.35), rgba(8, 7, 11, 0.7)),
@@ -2316,3 +2374,11 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .script-screen.lowered .script-page { top: 420px; gap: 8px; }
 .script-screen.lowered .script-wait { bottom: 18px; }
+
+/* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3a3444; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #564d66; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }

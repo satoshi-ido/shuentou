@@ -1341,6 +1341,8 @@ function renderScreen(): HTMLElement {
           sceneName: scene.display_name,
           sceneNumber: sceneNumberOf(scene.scene_id),
           enemyName: enemies[scene.enemy_id]?.display_name ?? '─',
+          enemyRole: enemies[scene.enemy_id]?.role_name ?? null,
+          enemyFigure: figureOf('ENEMY', scene.enemy_id),
           firstSightHelpIds: firstSightHelps(scene, helps, meta.help_seen),
         },
         (helpId) => resolveHelp(helps[helpId], commonKeys()).title,
