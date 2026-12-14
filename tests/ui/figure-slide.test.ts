@@ -29,7 +29,7 @@ function fakePose(): { pose: HTMLElement; slides: string[]; classes: Set<string>
 }
 
 function plate(unitId: string, posIdx: number): PlateView {
-  const running = { instanceId: null, name: '', phase: 'STARTUP', system: null, muso: false, stateLabel: '発生中', steps: '', elapsed: 0, required: 10, atk: 0, defense: 0 };
+  const running = { instanceId: null, name: '', phase: 'STARTUP', system: null, muso: false, special: false, effects: [], stateLabel: '発生中', steps: '', elapsed: 0, required: 10, atk: 0, defense: 0 };
   return { unitId, side: 'FOE', posIdx, isCreature: false, material: null, running } as unknown as PlateView;
 }
 

@@ -26,6 +26,7 @@ import type {
   WatchToggleView,
 } from '../view/battle-view.js';
 import type { ActionPreview } from '../view/preview.js';
+import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline, TimelineSegment } from '../../engine/timeline.js';
 
@@ -521,6 +522,9 @@ interface ColumnNodes {
   readonly plate: HTMLElement | null; // 見込み値の反映で差し替えるユニットプレート
 }
 
+// [M-UI-HUD]【立ち絵の動き】「効果の印」「溜めの予告」効果の種類ごとの短い字。
+const EFFECT_OMEN_LABEL: Readonly<Record<HitEffect, string>> = { VP: 'VP', PP: 'PP', AP: 'AP', DEBUFF: '弱', SLIP: '灼', SEAL: '封' };
+
 function renderColumn(
   column: BoardColumnView,
   selectedInstanceId: string | null,
@@ -589,7 +593,24 @@ function renderColumn(
     }
     cell.querySelector('.pose, .figure')?.after(...shells);
   }
-  cell.append(element('div', 'ground'));
+  // [M-UI-HUD]【立ち絵の動き】「効果の印」足元に、弱体・スリップの続く間の印と、発生中のアクションの効果の予告を置く。
+  const ground = element('div', 'ground');
+  if (plate !== null) {
+    if (plate.chips.some((chip) => chip.kind === 'DEBUFF')) {
+      ground.append(element('div', 'aura aura-debuff'));
+    }
+    if (plate.chips.some((chip) => chip.kind === 'SLIP')) {
+      ground.append(element('div', 'aura aura-slip'));
+    }
+    if (plate.running?.phase === 'STARTUP' && plate.running.effects.length > 0) {
+      const omen = element('div', 'fx-omen');
+      for (const effect of plate.running.effects) {
+        omen.append(element('span', `fx-omen-mark fx-omen-${effect.toLowerCase()}`, EFFECT_OMEN_LABEL[effect]));
+      }
+      ground.append(omen);
+    }
+  }
+  cell.append(ground);
   const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);
   cell.append(plateNode);
   box.append(cell);

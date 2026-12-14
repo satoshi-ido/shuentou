@@ -20,6 +20,7 @@ import {
   effectiveStepThought,
 } from '../../engine/effective.js';
 import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
+import { effectsOfParams, type HitEffect } from '../../engine/cue.js';
 import { hasFlag } from '../../engine/flags.js';
 import { PARAM_IDS, type ParamId } from '../../engine/params.js';
 import type { StepDeps } from '../../engine/pipeline/step.js';
@@ -30,7 +31,7 @@ import { evaluateActionWatch, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatHp, formatSteps, formatUses, PARAM_LABEL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { isMuso, poseOfAction } from './figure-motion.js';
+import { isMuso, isSpecialClass, poseOfAction } from './figure-motion.js';
 import { previewOf, type ActionPreview } from './preview.js';
 import { activationRank, sortedActions } from './sort.js';
 
@@ -47,6 +48,8 @@ export interface RunningCardView {
   readonly phase: 'STARTUP' | 'RECOVERY';
   readonly system: AssetPose | null; // 実行中のアクションの系統（[M-UI-HUD]【立ち絵の動き】「系統の向き」）
   readonly muso: boolean; // 実行中のアクションが無想であること（[M-UI-HUD]【立ち絵の動き】「無想の示し方」）
+  readonly special: boolean; // 実行中のアクションが特殊枠のアクションであること（同「特殊の示し方」）
+  readonly effects: readonly HitEffect[]; // 実行中のアクションが持つHP以外の効果（同「効果の印」「溜めの予告」）
   readonly stateLabel: '発生中' | '硬直中';
   readonly steps: string; // 経過 / 基準（残N）
   readonly elapsed: number;
@@ -191,6 +194,8 @@ function runningOf(unit: Unit, actionName: (action: ActionInstance) => string): 
     phase: startup ? 'STARTUP' : 'RECOVERY',
     system: unit.last_act === null ? null : poseOfAction(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
     muso: unit.last_act !== null && isMuso(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
+    special: unit.last_act !== null && isSpecialClass(unit.last_act.class_id),
+    effects: action === undefined ? [] : effectsOfParams(action.base_params),
     stateLabel: startup ? '発生中' : '硬直中',
     steps: formatSteps(elapsed, required),
     elapsed,

@@ -22,6 +22,10 @@ import {
   HEAVY_STAY_MS,
   HEAVY_STEP,
   MUSO_SATURATION,
+  SPECIAL_FLASH,
+  SPECIAL_FLASH_MS,
+  SPECIAL_GLOW_RGB,
+  isSpecialClass,
   RUSH_BACK_MS,
   RUSH_MS,
   RUSH_STEP,
@@ -299,6 +303,8 @@ export class FigureMotion {
     // 発動したアクションが示す構え（大振りは HEAVY：[M-DATA-ASSETMASTER]［構えの選択］「大振り」）
     private readonly actionPoseOf: (classId: string, flags: SysFlags) => AssetPose | null = (_, flags) => poseOfFlags(flags),
     private readonly isRushOf: (classId: string, flags: SysFlags) => boolean = () => false,
+    // 大振りを基とし、打ち据えない手として心気の構えで示すアクション（「打ち据えない手の示し方」：止めと揺れだけを残す）
+    private readonly isUnstruckHeavyOf: (classId: string, flags: SysFlags) => boolean = () => false,
   ) {
     this.motionResumedAt = this.now();
   }
@@ -476,7 +482,12 @@ export class FigureMotion {
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
       if (impact !== undefined) {
         this.schedule(Math.max(impact, this.motionNow()), () => this.hitStop());
+      } else if (cue.kind === 'HIT' && this.isUnstruckHeavyOf(cue.classId, cue.sysFlags)) {
+        this.hitStop(); // 「打ち据えない手の示し方」心気の構えで示す大振りは、命中の時点に止めて揺らす
       }
+    }
+    if (cue.kind === 'ACTION_TRIGGER' && isSpecialClass(cue.classId)) {
+      this.specialFlash(cue.unitId); // 「特殊の示し方」発動の灯り（演出の簡略化でも行う）
     }
     if (cue.kind === 'ACTION_TRIGGER' && this.simplify()) {
       return; // 演出の簡略化では踏み込まない
@@ -538,6 +549,24 @@ export class FigureMotion {
         grain.remove();
       });
     }
+  }
+
+  // 「特殊の示し方」発動の時点に輪郭の光を特殊の色で SPECIAL_FLASH まで灯し、SPECIAL_FLASH_MS で薄れさせる。一回の動きとして扱う。
+  private specialFlash(unitId: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const shot = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
+    if (shot === null || !canAnimate(shot)) {
+      return;
+    }
+    const glow = (strength: number): string => `drop-shadow(0 0 ${px(strength * 10)} rgba(${SPECIAL_GLOW_RGB}, ${strength * 0.9}))`;
+    const flash = shot.animate([{ filter: glow(SPECIAL_FLASH) }, { filter: glow(0) }], { duration: SPECIAL_FLASH_MS, easing: 'ease-out' });
+    this.ghosts.add(flash);
+    if (this.motionResumedAt === null) {
+      flash.pause();
+    }
+    flash.addEventListener('finish', () => this.ghosts.delete(flash));
   }
 
   // 「大振りの重さ」「止めと揺れ」盤面の描画を HIT_STOP_MS 止め、その後に盤面の人物を上下に SHAKE 画素、SHAKE_MS 揺らす。
@@ -835,6 +864,12 @@ export class FigureMotion {
     pose.style.setProperty('--pose-bright', String(target.brightness));
     // 「無想の示し方」彩度は動きではなく種類の提示であるため、演出の簡略化でも落とす
     pose.style.setProperty('--pose-sat', String(plate.running?.muso === true ? MUSO_SATURATION : 1));
+    // 「特殊の示し方」輪郭の光の色を特殊の色とする。色は種類の提示であるため、演出の簡略化でも行う
+    if (plate.running?.special === true) {
+      pose.style.setProperty('--glow-rgb', SPECIAL_GLOW_RGB);
+    } else {
+      pose.style.removeProperty('--glow-rgb');
+    }
 
     const shot = pose.querySelector<HTMLElement>('.shot');
     if (shot === null || !canAnimate(shot)) {
@@ -1351,6 +1386,7 @@ function applyStill(pose: HTMLElement): void {
   pose.style.setProperty('--pose-glow', '0');
   pose.style.setProperty('--pose-bright', '1');
   pose.style.setProperty('--pose-sat', '1');
+  pose.style.removeProperty('--glow-rgb');
 }
 
 // 倒れの画の立ち絵。空いたマスにも置くため、陣営の縁の光と大きさは器によらず画に持たせる（style.css）。

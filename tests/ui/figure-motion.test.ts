@@ -18,6 +18,8 @@ import {
   LEAN_MAX,
   LIFT_MAX,
   isMuso,
+  isSpecialClass,
+  poseOfAction,
   NEUTRAL_POSE,
   poseOf,
   progressOf,
@@ -41,6 +43,8 @@ function running(
     phase,
     system,
     muso: false,
+    special: false,
+    effects: [],
     stateLabel: phase === 'STARTUP' ? '発生中' : '硬直中',
     steps: '',
     elapsed,
@@ -276,5 +280,24 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     const mind = poseOf(running('STARTUP', 170, 170, 'MIND'), 'MINE', false);
     expect(poseOf(muso, 'MINE', false)).toEqual({ ...mind, glow: 0 });
     expect(poseOf({ ...running('RECOVERY', 20, 40, 'MIND'), muso: true }, 'MINE', false)).toEqual(poseOf(running('RECOVERY', 20, 40, 'MIND'), 'MINE', false));
+  });
+
+  it('特殊の示し方：クラスIDが ACT_SPEC_ で始まるアクションだけを特殊とし、姿勢（位置・光の強さ）は基とする型と同じ', () => {
+    expect(isSpecialClass('ACT_SPEC_RIPOSTE_LEF')).toBe(true);
+    expect(isSpecialClass('ACT_MARTIAL_AR6')).toBe(false);
+    expect(isSpecialClass('ACT_ROOT_MARTIAL')).toBe(false);
+    const special = { ...running('STARTUP', 85, 170, 'MARTIAL'), special: true };
+    expect(poseOf(special, 'FOE', false)).toEqual(poseOf(running('STARTUP', 85, 170, 'MARTIAL'), 'FOE', false));
+  });
+
+  it('打ち据えない手の示し方：スタンを持たない武技（大振り・急襲を基とするものを含む）と自陣全体の体勢は心気の構えを示す', () => {
+    const base = { step_thought: 30, def_efficiency: 100 };
+    expect(poseOfAction(['FLAG_MARTIAL'], { ...base, stun: true })).toBe('MARTIAL');
+    expect(poseOfAction(['FLAG_MARTIAL'], { ...base, stun: false })).toBe('MIND');
+    expect(poseOfAction(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: false })).toBe('MIND'); // 大振りを基とする
+    expect(poseOfAction(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: true })).toBe('HEAVY');
+    expect(poseOfAction(['FLAG_STANCE'], { ...base, target_scope: 'PARTY' })).toBe('MIND');
+    expect(poseOfAction(['FLAG_STANCE'], { ...base, target_scope: 'SELF' })).toBe('STANCE');
+    expect(poseOfAction(['FLAG_MARTIAL'], base)).toBe('MARTIAL'); // スタンの値を持たない場合は打ち据える手とみなす
   });
 });

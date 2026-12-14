@@ -23,7 +23,7 @@ function fakePose(): { pose: HTMLElement; clips: string[] } {
 
 function plate(unitId: string, material: CreatureMaterial | null, isCreature = true): PlateView {
   // 発生中（進捗0）とし、思考中の呼吸（DOM を要する）を掛けない
-  const running = { instanceId: null, name: '', phase: 'STARTUP', system: null, muso: false, stateLabel: '発生中', steps: '', elapsed: 0, required: 10, atk: 0, defense: 0 };
+  const running = { instanceId: null, name: '', phase: 'STARTUP', system: null, muso: false, special: false, effects: [], stateLabel: '発生中', steps: '', elapsed: 0, required: 10, atk: 0, defense: 0 };
   return { unitId, side: 'FOE', posIdx: 3, isCreature, material, running } as unknown as PlateView;
 }
 

@@ -1,7 +1,7 @@
 // [M-DATA-AUDIO-CUE] 発火契機の通知。受け口が与えられていない場合は何もしない。
 // 通知はステートを変更せず、遷移にも関与しない（[M-CORE-DETERMINISM] の対象外）。
 
-import type { CueSink } from '../cue.js';
+import { effectsOfParams, type CueSink } from '../cue.js';
 import type { ResolveOutcome } from '../resolve/order.js';
 import type { ActionInstance, BattleState, Unit } from '../types.js';
 
@@ -30,6 +30,7 @@ export function emitTrigger(onCue: CueSink | undefined, unit: Unit, action: Acti
     posIdx: unit.pos_idx,
     classId: action.master_ref,
     sysFlags: action.sys_flags,
+    effects: effectsOfParams(action.base_params),
   });
 }
 
@@ -55,7 +56,7 @@ export function emitMartialResult(
       if (posIdx === null) {
         continue; // 既に撤去された対象は通知しない
       }
-      onCue({ kind, unitId, posIdx, classId: action.master_ref, sysFlags: action.sys_flags });
+      onCue({ kind, unitId, posIdx, classId: action.master_ref, sysFlags: action.sys_flags, effects: effectsOfParams(action.base_params) });
     }
   }
 }

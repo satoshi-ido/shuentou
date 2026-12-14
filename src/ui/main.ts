@@ -61,7 +61,7 @@ import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } 
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
-import { isRush, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
+import { isHeavy, isRush, isUnstruck, poseOfAction, poseOfFlags, progressOf, stancePoseOf } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
 import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
@@ -155,7 +155,7 @@ const stepDeps = {
 // 画面の再描画で消えない演出層。ステージ直下に常置し、画面本体とは別に差し替える。
 const screenRoot = document.createElement('div');
 screenRoot.className = 'screen-root';
-const effects = new EffectLayer(document.createElement('div'));
+const effects = new EffectLayer(document.createElement('div'), () => config.simplifyEffects);
 // [M-UI-SCRIPT] 脚本の提示の層。文字送りのたびに画面本体を描き直さないよう、別の層に置く。
 const scriptRoot = document.createElement('div');
 scriptRoot.className = 'script-root';
@@ -177,7 +177,11 @@ const figureMotion = new FigureMotion(
   },
   (classId, flags) => {
     const action = actions[classId];
-    return action !== undefined && isRush(flags, action.params);
+    return action !== undefined && isRush(flags, action.params) && !isUnstruck(flags, action.params); // 打ち据えない手は一歩を踏み出さない
+  },
+  (classId, flags) => {
+    const action = actions[classId];
+    return action !== undefined && isHeavy(flags, action.params) && isUnstruck(flags, action.params);
   },
 );
 
@@ -1491,6 +1495,7 @@ function render(): void {
     return; // 「倒れの画」勝利の決着の盤面を残す間は組み直さない
   }
   syncBgm(); // [M-DATA-AUDIO-CUE] BGM は段に従う
+  stageElement.classList.toggle('simplify-effects', config.simplifyEffects); // [M-UI-HUD]「効果の印」続く間の印を脈打たせない
   syncTimeStop();
   syncBgmSilence();
   presentIntro(); // [S-SCRIPT-TRIGGER] SCENE_INTRO。初出の解説は開幕の脚本を終えてから提示する。

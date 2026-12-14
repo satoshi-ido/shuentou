@@ -112,6 +112,149 @@ body {
   100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
 }
 
+/* [M-UI-HUD]【立ち絵の動き】「効果の印」命中した対象のマスに、HP以外の効果の種類ごとの印を一度出す。
+   色は名札の値と同じ。粒（i）は --dx・--dy へ散る。.simple（演出の簡略化）は動かさずにその場で薄れさせる。 */
+.fx-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --mark-c: var(--ink);
+  color: var(--mark-c);
+  animation: fx-mark-life 0.7s linear forwards;
+}
+.fx-mark-vp { --mark-c: var(--vp); }
+.fx-mark-pp { --mark-c: var(--pp); }
+.fx-mark-ap { --mark-c: var(--ap); }
+.fx-mark-debuff { --mark-c: var(--miasma); }
+.fx-mark-slip { --mark-c: var(--ember); }
+.fx-mark-seal { --mark-c: #e2626d; }
+.fx-mark i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mark-c);
+  box-shadow: 0 0 8px var(--mark-c);
+  animation: fx-mark-spark 0.6s ease-out forwards;
+}
+.fx-mark-ap i {
+  width: 7px;
+  height: 4px;
+  border-radius: 1px;
+  box-shadow: none;
+  animation: fx-mark-shard 0.6s ease-in forwards;
+}
+.fx-mark-slip i {
+  width: 4px;
+  height: 4px;
+}
+.fx-mark-debuff::before {
+  content: '';
+  position: absolute;
+  left: -56px;
+  top: -12px;
+  width: 112px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--mark-c);
+  box-shadow: 0 0 12px var(--mark-c);
+  animation: fx-mark-bind 0.6s ease-in forwards;
+}
+.fx-mark-seal {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1;
+  text-shadow: 0 0 14px var(--mark-c);
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: auto;
+}
+.fx-mark.simple i,
+.fx-mark.simple::before {
+  animation: none;
+  transform: translate(calc(var(--dx, 0px) * 0.4), calc(var(--dy, 0px) * 0.4));
+}
+
+@keyframes fx-mark-life {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes fx-mark-spark {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+}
+@keyframes fx-mark-shard {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(160deg); opacity: 0; }
+}
+@keyframes fx-mark-bind {
+  0% { transform: scale(1.5); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+
+/* [M-UI-HUD]【立ち絵の動き】「効果の印」「続く間の印」弱体は瘴気の色の薄い輪、スリップは燈火の色の燻りを足元に残す。
+   「溜めの予告」発生中のアクションが持つ効果の種類を、足元に色の点と短い字で並べる。 */
+.aura {
+  position: absolute;
+  inset: -3px -6px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.aura-debuff {
+  border: 2px solid rgba(144, 112, 200, 0.55);
+  box-shadow: 0 0 10px rgba(144, 112, 200, 0.45);
+  animation: aura-pulse 1.6s ease-in-out infinite;
+}
+.aura-slip {
+  background: radial-gradient(ellipse at center, rgba(255, 138, 43, 0.45), transparent 70%);
+  animation: aura-pulse 1.1s ease-in-out infinite;
+}
+.simplify-effects .aura { animation: none; }
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.fx-omen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.fx-omen-mark {
+  --mark-c: var(--ink);
+  font-size: 10px;
+  line-height: 1;
+  padding: 1px 4px 1px 3px;
+  border-radius: 6px;
+  color: var(--mark-c);
+  background: rgba(14, 12, 19, 0.85);
+  border: 1px solid var(--mark-c);
+  white-space: nowrap;
+}
+.fx-omen-mark::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--mark-c);
+  vertical-align: 1px;
+}
+.fx-omen-vp { --mark-c: var(--vp); }
+.fx-omen-pp { --mark-c: var(--pp); }
+.fx-omen-ap { --mark-c: var(--ap); }
+.fx-omen-debuff { --mark-c: var(--miasma); }
+.fx-omen-slip { --mark-c: var(--ember); }
+.fx-omen-seal { --mark-c: #e2626d; }
+
 /* 画面を包む器。高さの百分率が途切れると画面下端（下段の帯）が枠外へ押し出されるため、
    ステージの高さをそのまま伝える。 */
 .screen-host {
@@ -501,6 +644,7 @@ button:focus-visible {
 }
 
 .ground {
+  position: relative;
   width: 96px;
   height: 14px;
   margin-top: 2px;

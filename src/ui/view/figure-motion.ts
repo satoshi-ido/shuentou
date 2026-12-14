@@ -116,12 +116,34 @@ export function isRush(flags: SysFlags, params: Pick<ActionParams, 'step_thought
 // [M-UI-HUD]【立ち絵の動き】「無想の示し方」FLAG_MIND を含み、FLAG_MARTIAL を含まず、必要思考ステップ数とVP加算量の
 // 基礎値がいずれも0のアクション。発生中から硬直の終わりまで彩度を MUSO_SATURATION 倍に落とし、発生中の輪郭の光を付けない。
 export const MUSO_SATURATION = 0.3; // 暫定値
+
 export function isMuso(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'gain_vp'>): boolean {
   return hasFlag(flags, 'FLAG_MIND') && !hasFlag(flags, 'FLAG_MARTIAL') && params.step_thought === 0 && params.gain_vp === 0;
 }
 
-// アクションが示す構え。大振りは HEAVY、それ以外は系統による（poseOfFlags）。
-export function poseOfAction(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'>): AssetPose | null {
+// [M-UI-HUD]【立ち絵の動き】「特殊の示し方」クラスIDが ACT_SPEC_ で始まるアクション。輪郭の光を特殊の色とし、発動の時点に一度灯す。
+export const SPECIAL_GLOW_RGB = '235, 50, 70'; // 暫定値（深紅）
+export const SPECIAL_FLASH = 1; // 暫定値（発動の灯りの光の強さ）
+export const SPECIAL_FLASH_MS = 300; // 暫定値
+export function isSpecialClass(classId: string): boolean {
+  return classId.startsWith('ACT_SPEC_');
+}
+
+// [M-DATA-ASSETMASTER]［構えの選択］「打ち据えない手」スタンを持たない武技（大振り・急襲を基とするものを含む）と、武技を含まず
+// 自陣全体を対象とする体勢。心気の構えと動きで示す（[M-UI-HUD]【立ち絵の動き】「打ち据えない手の示し方」）。
+type UnstruckParams = Partial<Pick<ActionParams, 'stun' | 'target_scope'>>;
+export function isUnstruck(flags: SysFlags, params: UnstruckParams): boolean {
+  if (hasFlag(flags, 'FLAG_MARTIAL')) {
+    return params.stun === false;
+  }
+  return hasFlag(flags, 'FLAG_STANCE') && params.target_scope === 'PARTY';
+}
+
+// アクションが示す構え。打ち据えない手は MIND、大振りは HEAVY、それ以外は系統による（poseOfFlags）。
+export function poseOfAction(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'> & UnstruckParams): AssetPose | null {
+  if (isUnstruck(flags, params)) {
+    return 'MIND';
+  }
   return isHeavy(flags, params) ? 'HEAVY' : poseOfFlags(flags);
 }
 
