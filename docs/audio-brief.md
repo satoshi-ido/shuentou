@@ -58,7 +58,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
-## 4. SE（11件）
+## 4. SE（13件）
 
 - **長さ**：0.2〜1.5秒。頭に無音を入れない。
 - **用途**：バトル中に頻繁に重なって鳴るため、耳に刺さる高音を避け、短く切る。
@@ -67,6 +67,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | :---- | :---- | :---- |
 | `ASSET_SE_HIT` | 武技が命中した | 剣が鎧ごと相手を打つ、短く重い打撃音。0.4秒程度。 |
 | `ASSET_SE_MISS` | 武技が防壁の殻に止められた | 刃が見えない壁に当たって止まる、鈍く重い衝撃に、硬い膜が震えるような短い余韻を添えた音。金属同士の甲高い音ではない。命中の音より軽く、0.3〜0.4秒程度。 |
+| `ASSET_SE_HIT_ROOT_COUNTER` | 拍止めが命中した（相手の溜めを断った） | 大きな心臓の鼓動のような低い一打に、張った弦が断ち切られる乾いた音を重ねた、短い音。打撃の重さは控えめにし、「断たれた」ことが耳で分かるようにする。0.4秒程度。 |
+| `ASSET_SE_HIT_ROOT_MARTIAL` | 終の一拍が命中した（決着の一撃） | 重い刃が一息に振り抜かれ、深く響く鐘のような低い余韻が残る音。命中の音よりはっきり重く、戦いの終わりを告げるように。1.2秒程度。 |
 | `ASSET_SE_UNIT_DESTROY` | ユニットが倒れた | 人が崩れ落ち、灰が舞うような、低く短い音。1秒程度。 |
 | `ASSET_SE_WATCH_PAUSE` | 監視の条件が成り立ち、時間が止まった | 時間が止まったことを知らせる、澄んだ小さな鈴の一打と、残響。0.8秒程度。 |
 | `ASSET_SE_UI_CONFIRM` | 指示を確定した | 小さな鉄の留め金が掛かるような、乾いた短い決定音。0.2秒程度。 |
@@ -116,7 +118,9 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | asset_id | Prompt |
 | :---- | :---- |
 | `ASSET_SE_HIT` | Sword striking armor and flesh, short heavy impact, single hit, game sound effect, no music |
-| `ASSET_SE_MISS` | Blade cutting through empty air, short whoosh, single swing, game sound effect, no music |
+| `ASSET_SE_HIT_ROOT_COUNTER` | Single low heartbeat-like thump layered with the dry snap of a taut string being cut, short, restrained impact, starts immediately with no silence, game sound effect, no music |
+| `ASSET_SE_HIT_ROOT_MARTIAL` | One heavy blade swept through in a single stroke, followed by a deep resonant bell-like low tail, clearly heavier than a normal hit, about 1.2 seconds, starts immediately with no silence, game sound effect, no music |
+| `ASSET_SE_MISS` | Blade stopped dead by an invisible barrier, dull heavy impact with a short trembling resonance like a taut membrane, not a high metallic clang, lighter than a hit, game sound effect, no music |
 | `ASSET_SE_UNIT_DESTROY` | Low short thud of heavy armor hitting a stone floor right at the start, then a soft whoosh of dust and ash, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_WATCH_PAUSE` | Single clear small bell chime with soft reverb, time stops, game UI sound effect, no music |
 | `ASSET_SE_UI_CONFIRM` | Small iron latch clicking shut, short dry click, game UI sound effect, no music |
