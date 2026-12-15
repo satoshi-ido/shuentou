@@ -67,7 +67,8 @@ export const ENEMIES = [
     book_id: 'B-02',
     // [M-TMPL-ENEMY-1-02]【崩れる壁】体勢（基本）の AP減衰率を 0.70 とし、硬直明けの残りAPを主人公初期キットの
     // 武技（基本）AR6 の攻撃力8以下とする（硬直中の防御力は変えない）。
-    stance_override: { decay_ap: 70, cost_pp: (pp) => Math.max(0, pp - 1) }, // 速い衰えの利点：PPコスト−1
+    // 速い衰えの利点は、AR4 では必要硬直の短縮、AR8 では PPコスト−1 とする（使用回数が有限のアクションは PPコストを0 にしない）。
+    stance_override: [{ decay_ap: 70 }, { ar_mult: 100, step_recovery: (recovery) => recovery - 25 }, { ar_mult: 200, cost_pp: (pp) => pp - 1 }],
     // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
     owned_display_names: { 'STANCE/BASIC': '崩れ構え', 'MARTIAL/RUSH': '号令突撃' },
     // [M-TMPL-ENEMY-1-02]【急襲の圧力】武技（急襲）の APコストを1・PPコストを0とし、崩れる壁の残りAPで体勢1回につき

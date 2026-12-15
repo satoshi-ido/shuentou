@@ -88,3 +88,18 @@ describe('[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］', () => {
     expect(AI_PROFILE_MASTERS.PROFILE_SURGE.action_bonus).toMatchObject({ STRIP_AP: 900, INTERFERE: 900 });
   });
 });
+
+describe('[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］使用回数が有限のアクションのコスト', () => {
+  it('使用回数が有限のアクションは、PP・AP・VP・HP のいずれかのコストを持つ（撃たれない ACT_REMNANT を除く）', () => {
+    const costless = Object.entries(ACTION_MASTERS)
+      .filter(([classId, record]) => record.base_uses > 0 && classId !== 'ACT_REMNANT')
+      .filter(([, record]) => [record.params.cost_pp, record.params.cost_ap, record.params.cost_vp, record.params.cost_hp].every((cost) => cost === 0))
+      .map(([classId]) => classId);
+    expect(costless).toEqual([]);
+  });
+
+  it('ドルンの崩れ構え：AR4 は必要硬直を短くし、AR8 は PPコストを1少なくする', () => {
+    expect([params('ACT_GUARD_AR4_DORN').cost_pp, params('ACT_GUARD_AR4_DORN').step_recovery]).toEqual([1, 77]);
+    expect(params('ACT_GUARD_AR8_DORN').cost_pp).toBe(2);
+  });
+});
