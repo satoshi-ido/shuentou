@@ -344,7 +344,7 @@ export const ENEMY_MASTERS = {
       "ACT_MIND_AR3",
       "ACT_MUSOU_AR3",
       "ACT_SLASH_AR3",
-      "ACT_SLASH_AR6",
+      "ACT_SLASH_AR6_LEF",
       "ACT_HEAVY_AR3_LEF",
       "ACT_GUARD_AR3",
       "ACT_GUARD_AR6",
@@ -353,7 +353,7 @@ export const ENEMY_MASTERS = {
       "ACT_ROOT_MARTIAL"
     ],
     "ai_profile_id": "PROFILE_FRENZY",
-    "book_id": "B-01",
+    "book_id": null,
     "fixed_cycle": null,
     "audit_exempt": false
   },

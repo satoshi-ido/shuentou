@@ -12,7 +12,8 @@ export const HERO_INIT_ACTIONS = [
 export const HERO_INIT_USES = {
   "ACT_MIND_AR3": 30,
   "ACT_SLASH_AR3": 30,
-  "ACT_SLASH_AR6": 30
+  "ACT_SLASH_AR6": 30,
+  "ACT_HEAVY_AR7": 12
 } as const satisfies Readonly<Record<string, number>>;
 
 export const HERO_INIT_UNIT = {

@@ -76,6 +76,6 @@ describe('[V-TEST-REFAI]「パスへの減点」', () => {
   it('「着手の無い区間の減点」1-01 で膠着せずに勝利する', { timeout: 600_000 }, () => {
     const { session, ctx } = createRun();
     const outcome = playScene(session, ctx, 'BALANCE');
-    expect(outcome).toMatchObject({ scene_id: 'SCENE_1_01', result: 'WIN', steps: 674, within: true });
+    expect(outcome).toMatchObject({ scene_id: 'SCENE_1_01', result: 'WIN', steps: 1127, within: true });
   });
 });

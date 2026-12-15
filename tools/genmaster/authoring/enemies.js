@@ -33,12 +33,14 @@ export const ENEMIES = [
     max_hp: 12,
     template: 'E1_01',
     ai_profile_id: 'PROFILE_FRENZY',
-    book_id: 'B-01',
-    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00・PPコストを0 とする。PP を残した主人公は
-    // 溜めを見てから断て、使い切った主人公は心気で補ってからでは間に合わない。
-    heavy_override: { step_startup: 180, dmg_hp: 900, cost_pp: 0, atk: 12 }, // 欠点：低い攻撃力（［型から外れるアクションの利点と欠点］）
+    book_id: null, // [A-BOOK-TABLE] B-01 は欠番（開幕の手を定跡で固定しない）
+    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】武技（重撃）の必要発生を180・HPダメージ係数を9.00・PPコストを1 とする。PP を残した主人公は
+    // 溜めを見てから断て、使い切った主人公は心気で補ってからでは間に合わない。PPコスト1 では、PP0 で始まるレフは開幕に撃てない。
+    heavy_override: { step_startup: 180, dmg_hp: 900, cost_pp: 1, atk: 12 }, // 欠点：低い攻撃力（［型から外れるアクションの利点と欠点］）
+    // [M-TMPL-ENEMY-1-01]【温存を問う大振り】「掠め爪」武技（基本）の PPコストを1 とし、溜めを断った後にも大振りの PP を残す。
+    martial_override: { ar_mult: 200, cost_pp: 1, dmg_hp: 80 }, // AR6 の行だけ。欠点：低いHPダメージ係数（［型から外れるアクションの利点と欠点］）
     // [M-STATE-ACTIONMASTER]［表示名の付け方］持ち主ごとのレコードの名（キーは変種）。
-    owned_display_names: { 'MARTIAL/HEAVY': '爪落とし' },
+    owned_display_names: { 'MARTIAL/HEAVY': '爪落とし', 'MARTIAL/BASIC': '掠め爪' },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {

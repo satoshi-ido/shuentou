@@ -102,8 +102,8 @@ function rowAfter(classIdOrPass: string): Row {
 describe('[V-NUM-STEP157] 候補手評価（定跡無効）', () => {
   it.each([
     { move: 'ACT_GUARD_AR3', label: '体勢 AR3（AP16）', expected: { te: 745, tp: 505, xSurvivalMilli: -816, total: -3266 } },
-    { move: 'ACT_GUARD_AR6', label: '体勢 AR6（AP23）', expected: { te: 734, tp: 494, xSurvivalMilli: -517, total: -2066 } },
-    { move: 'ACT_HEAVY_AR3_LEF', label: '武技（重撃）AR3', expected: { te: 866, tp: 672, xSurvivalMilli: -17, total: -66 } },
+    { move: 'ACT_GUARD_AR6', label: '体勢 AR6（AP23）', expected: { te: 734, tp: 494, xSurvivalMilli: -816, total: -3266 } },
+    { move: 'ACT_HEAVY_AR3_LEF', label: '武技（重撃）AR3', expected: { te: 754, tp: 672, xSurvivalMilli: -366, total: -1465 } },
     { move: 'PASS', label: 'パス', expected: { te: 705, tp: 491, xSurvivalMilli: -517, total: -2066 } },
   ])('$label', ({ move, expected }) => {
     expect(rowAfter(move)).toEqual(expected);

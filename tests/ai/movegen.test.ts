@@ -228,6 +228,19 @@ describe('[A-SEARCH-MOVEGEN] 拍止め', () => {
     expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'PASS']);
   });
 
+  it('待っても間に合わないとき、通る中断があれば実行可能アクションを通る中断のみとする（撃ち切り）', () => {
+    const STUN = martialAction('ACT_STUN', { atk: 10, range: 2, stun: true, step_thought: 0, step_startup: 20, step_recovery: 200 });
+    const state = createDuel({ heroMaxHp: 10, heroActs: [ROOT], enemyMaxHp: 10, enemyActs: [SHORT, LONG, STUN, COUNTER] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    hero.elapsed_thought = 400; // 残り 151 < 301：拍止めは待っても間に合わない
+    foe.elapsed_thought = 0;
+    hero.ap = 10;
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_STUN', 'PASS']);
+    hero.ap = 11; // 通らなければ撃ち切りにせず、通常どおりすべての手を候補とする
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'ACT_STUN', 'PASS']);
+  });
+
   it('相手のマスターが思考中でなければ拍止めを含めず、温存もしない', () => {
     const { state, hero, foe } = duel(100, 300);
     hero.state = 'STARTUP';

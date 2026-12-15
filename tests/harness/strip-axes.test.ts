@@ -16,6 +16,8 @@ function playAct2(policy: (typeof REF_POLICIES)[number], proxy: StripProxy): Laz
     LAST_TURN,
     (sceneId, session, ctx) => installProxy(session, ctx, sceneId, proxy),
     proxy === 'AWARE' ? 'KNOW' : 'UNKNOWN',
+    undefined,
+    true, // ［削る打撃の検証］「アクト1の供犠」
   );
 }
 

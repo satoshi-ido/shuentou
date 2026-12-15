@@ -10,6 +10,7 @@ import {
   effectiveDecayApRateCenti,
   effectiveStepRecovery,
 } from '../effective.js';
+import { hasFlag } from '../flags.js';
 import { INFINITE_USES } from '../params.js';
 import { resolveAction } from '../resolve/order.js';
 import type { CueSink } from '../cue.js';
@@ -97,6 +98,11 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     appliedInterferenceSides: [],
   });
 
+  // [M-RESOLVE-SWAP]#4 敵陣営のクリーチャーの隊列交代で待機中の敵マスターの経過思考が0へ戻ったときは、
+  // 定跡待機時経過思考を0とする（[A-BOOK-SEMANTICS]「is_permanently_blocked の判定条件」4 をスタンと取り違えない）。
+  if (state.book_wait_elapsed !== null && hasFlag(action.sys_flags, 'FLAG_SWAP') && unit.side === 'FOE' && unit.unit_kind !== 'MASTER') {
+    state.book_wait_elapsed = 0;
+  }
   // [M-DATA-AUDIO-CUE] HIT / MISS：武技の命中判定の確定時。
   emitMartialResult(deps.onCue, state, unit, action, resolveOutcome);
   emitDestroyed(deps.onCue, state, destroyedBefore);

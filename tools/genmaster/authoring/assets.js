@@ -113,7 +113,7 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 // 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
   ASSET_HERO_STANDING_MARTIAL: { charge: 3, swing: 3, ret: 28 }, // 切り上げの振りの GIF と、振り抜きから前で下ろして戻る戻りの GIF（12-14）
-  ASSET_HERO_STANDING_STANCE: { charge: 12, swing: 7, ret: 20 },
+  ASSET_HERO_STANDING_STANCE: { charge: 6, swing: 7, ret: 20 }, // 受けへまっすぐ入る振り（溜めで刃を起こし、振りで垂らす）と顔を隠す受けの戻りの GIF（12-15）
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
   ASSET_HERO_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。大振りは硬直を持たないため、戻りのコマを持たない
   ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 14, swing: 6, ret: 23 },
@@ -123,7 +123,8 @@ const MOTIONS = {
   ASSET_LEF_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。構えは後ろ上へ振りかぶったコマ
   ASSET_LEF_STANDING_STANCE: { charge: 12, swing: 10, ret: 27 },
   ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },
-  ASSET_DORN_STANDING_MARTIAL: { charge: 21, swing: 7, ret: 28 },
+  ASSET_DORN_STANDING_MARTIAL: { charge: 11, swing: 3, ret: 28 }, // 切り上げの振りと戻りの GIF（12-14）
+  ASSET_DORN_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-14）。止めでは竿を前へ傾ける
   ASSET_DORN_STANDING_STANCE: { charge: 12, swing: 7, ret: 28 },
   ASSET_DORN_STANDING_MIND: { charge: 17, swing: 9, ret: 28 },
   ASSET_VOLG_STANDING_MARTIAL: { charge: 14, swing: 6, ret: 22 },

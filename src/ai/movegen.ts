@@ -195,6 +195,13 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
       }
       result = result.filter((action) => action !== counter);
     }
+    // 【温存】「通る中断の撃ち切り」：待っても拍止めが間に合わないとき、通る中断があればそれのみとする。
+    if (unit.state === 'THOUGHT' && !counterInTime(unit, counter, left)) {
+      const interrupts = result.filter((action) => interruptsRoot(state, unit, action, left));
+      if (interrupts.length > 0) {
+        return interrupts;
+      }
+    }
     if (counterInTime(unit, counter, left)) {
       result = result.filter(
         (action) =>

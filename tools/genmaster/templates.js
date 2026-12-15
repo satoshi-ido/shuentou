@@ -319,21 +319,26 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
     throw new Error(`未知のテンプレート種別: ${entry.template}`);
   }
   const ownerKey = entry.enemy_id.replace(/^ENEMY_/, '');
-  // stance_override・rush_override・heavy_override：当該敵マスターの体勢（基本）・武技（急襲）・武技（重撃）の全行
+  // stance_override・martial_override・rush_override・heavy_override：当該敵マスターの体勢（基本）・武技（基本）・武技（急襲）・武技（重撃）の全行
   // （共通基底・追加枠）に重ねる個別定義（[M-TMPL-ENEMY-1-01]【温存を問う大振り】・[M-TMPL-ENEMY-1-02]）。base_uses は基礎使用回数を、その他のキーはパラメータを上書きする。
-  // 値が変わる行のクラスIDには所持者のキーが付く（[M-DATA-CLASSID]）。
+  // 値が変わる行のクラスIDには所持者のキーが付く（[M-DATA-CLASSID]）。ar_mult を挙げた定義は、その AR倍率（百分率）の行だけに重ねる
+  // （レフの掠め爪は武技（基本）AR6 だけを変え、AR3 は基本型のまま継承させる）。
   const variantOverrides = [
     ['STANCE', 'BASIC', entry.stance_override],
+    ['MARTIAL', 'BASIC', entry.martial_override],
     ['MARTIAL', 'RUSH', entry.rush_override],
     ['MARTIAL', 'HEAVY', entry.heavy_override],
   ];
   const withVariantOverride = (row) => {
-    const hit = variantOverrides.find(([c, v, o]) => o !== undefined && row[0] === c && row[1] === v);
+    const hit = variantOverrides.find(
+      ([c, v, o]) => o !== undefined && row[0] === c && row[1] === v && (o.ar_mult === undefined || o.ar_mult === row[2]),
+    );
     if (hit === undefined) {
       return row;
     }
     const [component, variant, arMultCenti, options = {}] = row;
-    const { base_uses: baseUses, ...override } = hit[2];
+    const { base_uses: baseUses, ...rest } = hit[2];
+    const override = Object.fromEntries(Object.entries(rest).filter(([key]) => key !== 'ar_mult'));
     return [
       component,
       variant,

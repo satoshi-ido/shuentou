@@ -7,6 +7,7 @@ import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import type { BookMasterRecord } from '../../src/data/types.js';
 import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
+import { runInstant } from '../../src/engine/pipeline/instant.js';
 import { advanceStep } from '../../src/engine/pipeline/step.js';
 import { createScene } from '../../src/engine/setup.js';
 import { lookupBook } from '../../src/ai/book.js';
@@ -16,7 +17,7 @@ import { decideActionDetailed } from '../../src/ai/search.js';
 import { buildBookRecord } from '../../tools/genmaster/lib.js';
 import { expandEnemyTemplate } from '../../tools/genmaster/templates.js';
 import { ENEMIES } from '../../tools/genmaster/authoring/enemies.js';
-import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS } from './fixtures.js';
+import { createDuel, findUnit, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit } from './fixtures.js';
 
 const MIND = makeAction('FOE_MIND', { gain_vp: 3, charge_pp: 100, step_thought: 20, step_startup: 5, step_recovery: 5 });
 const HIT = martialAction('FOE_HIT', { atk: 10, dmg_hp: 300, cost_pp: 2, step_startup: 5, step_recovery: 5 });
@@ -93,18 +94,36 @@ describe('[A-BOOK-SEMANTICS] lookup の状態遷移', () => {
     expect(lookupBook(state, enemy, book('FOE_MIND')).progress.book_aborted).toBe(true);
   });
 
+  it('敵陣営のクリーチャーの隊列交代で経過思考が0へ戻った場合は破棄しない（[M-RESOLVE-SWAP]#4）', () => {
+    const SWAP = makeAction('FOE_SWAP', { is_swap: true, step_startup: 0, step_recovery: 0 });
+    const { state, enemy } = duel();
+    moveUnit(state, enemy, 3);
+    const creature = placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 2, maxHp: 10, acts: [SWAP], counter: { instance_id_seq: 50 } });
+    state.book_wait_elapsed = 12;
+    enemy.elapsed_thought = 13;
+    runInstant(state, creature, creature.acts[0], NO_SUMMON_DEPS);
+    expect(enemy.elapsed_thought).toBe(0);
+    expect(state.book_wait_elapsed).toBe(0);
+    expect(lookupBook(state, enemy, book('FOE_MIND')).kind).toBe('PASS_MOVE');
+  });
+
   it('定跡は敵マスターの手のみを拘束し、定跡を持たないプロファイルでは参照しない', () => {
     const { state, enemy } = duel();
     const hero = findUnit(state, 'MINE');
-    expect(decideActionDetailed(state, hero, { ...defaultProfile(), bookId: 'B-01' }, NO_SUMMON_DEPS).decision.book).toBeUndefined();
+    expect(decideActionDetailed(state, hero, { ...defaultProfile(), bookId: 'B-02' }, NO_SUMMON_DEPS).decision.book).toBeUndefined();
     expect(decideActionDetailed(state, enemy, defaultProfile(), NO_SUMMON_DEPS).decision.book).toBeUndefined();
   });
 });
 
 describe('[A-BOOK-SCHEMA] セレクタの展開', () => {
-  it('B-01 は祠守レフの構成テンプレートから 心気（基本）AR3 に展開される', () => {
-    expect(BOOK_MASTERS['B-01'].steps.map((step) => step.class_id)).toEqual(['ACT_MIND_AR3']);
-    expect(ENEMY_MASTERS.ENEMY_LEF.book_id).toBe('B-01');
+  it('B-02 は辺境伯ドルンの構成テンプレートから 心気・体勢・急襲 に展開される', () => {
+    expect(BOOK_MASTERS['B-02'].steps.map((step) => step.class_id)).toEqual(['ACT_MIND_AR4', 'ACT_GUARD_AR4_DORN', 'ACT_RUSH_AR4_DORN']);
+    expect(ENEMY_MASTERS.ENEMY_DORN.book_id).toBe('B-02');
+  });
+
+  it('B-01 は欠番で、祠守レフは定跡を持たない', () => {
+    expect(Object.keys(BOOK_MASTERS)).not.toContain('B-01');
+    expect(ENEMY_MASTERS.ENEMY_LEF.book_id).toBeNull();
   });
 
   it('照合結果が一意でないセレクタはオーサリングエラーとして棄却する', () => {
@@ -115,9 +134,10 @@ describe('[A-BOOK-SCHEMA] セレクタの展開', () => {
   });
 });
 
-describe('[A-BOOK-TABLE] B-01 の実戦（1-01）', () => {
-  // 定跡の消化後は探索に委ねる。狂乱プロファイル（PASS 0）の下で、敵は PP2 を温存して主人公の手を待つ。
-  it('敵は定跡どおり心気（基本）AR3 を撃ち、以後は PP2 を温存してステップ196まで行動しない', () => {
+describe('[A-BOOK-TABLE] B-01 の欠番（1-01）', () => {
+  // レフは定跡を持たず、開幕から探索で選ぶ。狂乱プロファイル（PASS 0）の下で、敵は自ら心気（基本）AR3 を撃ち、
+  // PP2 を温存して主人公の手を待つ（旧 B-01①と同じ流れ）。武技（重撃）は PPコスト1 のため開幕には撃てない。
+  it('定跡なしでも敵は心気（基本）AR3 を撃ち、以後は PP2 を温存してステップ196まで行動しない', () => {
     const state = createScene({
       sceneLevel: 3,
       heroMaxHp: 60,
@@ -126,7 +146,7 @@ describe('[A-BOOK-TABLE] B-01 の実戦（1-01）', () => {
       enemyRecord: ENEMY_MASTERS.ENEMY_LEF,
       actionMasters: ACTION_MASTERS,
     });
-    const foe = createAiDecisionProvider({ ...defaultProfile(), bookId: 'B-01', actionBonus: { PASS: 0 } }, NO_SUMMON_DEPS);
+    const foe = createAiDecisionProvider({ ...defaultProfile(), bookId: null, actionBonus: { PASS: 0 } }, NO_SUMMON_DEPS);
     const heroMind: DecisionProvider = (s, u) => {
       const mind = executableActions(s, u).find((a) => a.master_ref === 'ACT_MIND_AR3');
       return mind === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: mind.instance_id };
@@ -143,8 +163,6 @@ describe('[A-BOOK-TABLE] B-01 の実戦（1-01）', () => {
       }
     }
     expect(started).toEqual(['147:ACT_MIND_AR3']);
-    expect(state.book_index).toBe(1);
-    expect(state.book_aborted).toBe(false);
     expect(findUnit(state, 'FOE').pp).toBe(2);
   });
 });

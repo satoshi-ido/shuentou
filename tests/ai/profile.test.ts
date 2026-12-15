@@ -23,7 +23,7 @@ describe('[A-PROFILE-RESOLVE] 構築の手順', () => {
       deferredDecision: false,
       evalMask: ['board', 'survival', 'tempo'],
       expectedLength: 800,
-      bookId: 'B-01',
+      bookId: null, // [A-BOOK-TABLE] B-01 は欠番
       waitMoves: true,
       thoughtDeny: true,
       landingWait: true,

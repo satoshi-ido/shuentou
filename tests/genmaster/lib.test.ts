@@ -29,6 +29,7 @@ function findAction(records: ReadonlyArray<{ class_id: string }>, classId: strin
       atk: number;
       cost_pp: number;
       deploy_ap: number;
+      dmg_hp: number;
     };
   };
 }
@@ -46,13 +47,15 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.cost_pp).toBe(1);
   });
 
-  it('武技（基本）AR6', () => {
-    const action = findAction(actions, 'ACT_SLASH_AR6');
+  // [M-TMPL-ENEMY-1-01]【温存を問う大振り】「掠め爪」の個別定義（AR6 の行だけ。AR3 は基本型のまま）。
+  it('武技（基本）AR6（掠め爪）', () => {
+    const action = findAction(actions, 'ACT_SLASH_AR6_LEF');
     expect(action.params.step_thought).toBe(42);
     expect(action.params.step_startup).toBe(14);
     expect(action.params.step_recovery).toBe(56);
     expect(action.params.atk).toBe(8);
-    expect(action.params.cost_pp).toBe(2);
+    expect(action.params.cost_pp).toBe(1); // 利点：低いPPコスト（基本型は2）
+    expect(action.params.dmg_hp).toBe(80); // 欠点：低いHPダメージ係数（［型から外れるアクションの利点と欠点］）
   });
 
   // [M-TMPL-ENEMY-1-01]【温存を問う大振り】の個別定義。
@@ -62,7 +65,7 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.step_startup).toBe(180);
     expect(action.params.step_recovery).toBe(0);
     expect(action.params.atk).toBe(12); // 欠点：低い攻撃力（[M-TMPL-ENEMY-1-01]「基礎攻撃力の根拠」）
-    expect(action.params.cost_pp).toBe(0); // [M-TMPL-ENEMY-1-01]「PPコストの根拠」
+    expect(action.params.cost_pp).toBe(1); // [M-TMPL-ENEMY-1-01]「PPコストの根拠」：PP0 で始まるレフは開幕に撃てない
   });
 
   it('体勢（基本）AR3', () => {
@@ -81,9 +84,9 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
     expect(action.params.cost_pp).toBe(2);
   });
 
-  it('敵マスターは HP12、[A-BOOK-TABLE] B-01・[A-PROFILE-TABLE] PROFILE_FRENZY を参照する', () => {
+  it('敵マスターは HP12、定跡を持たず（[A-BOOK-TABLE] B-01 は欠番）、[A-PROFILE-TABLE] PROFILE_FRENZY を参照する', () => {
     expect(record.max_hp).toBe(12);
-    expect(record.book_id).toBe('B-01');
+    expect(record.book_id).toBeNull();
     expect(record.ai_profile_id).toBe('PROFILE_FRENZY');
   });
 });

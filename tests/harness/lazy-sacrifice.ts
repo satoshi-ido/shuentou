@@ -36,6 +36,9 @@ export interface LazyOutcome {
   readonly replays: number; // 戦い直しの回数
 }
 
+// 固定編成の従者01（リナ）。［削る打撃の検証］「アクト1の供犠」でのみ供犠の対象とする。
+const FIXED_VICTIM = 'ATTENDANT_01';
+
 function actOf(sceneId: string): number {
   return SCENE_MASTERS[sceneId as keyof typeof SCENE_MASTERS].act;
 }
@@ -47,6 +50,9 @@ export function playLazySacrifice(
   foresight: Foresight = 'KNOW',
   // [V-TEST-REFAI]［重み摂動プロファイル群］摂動した重みで通す場合に与える。省略時は無摂動。
   playerProfile?: EffectiveProfile,
+  // [V-TEST-REFAI]［削る打撃の検証］「アクト1の供犠」：アクト1で戦い直すとき、［供犠の実行］の対象がなければ
+  // 従者01（リナ）を供犠する。省略時は［供犠の実行］のとおりリナを供犠しない。
+  fixedVictimInAct1 = false,
 ): LazyOutcome {
   const plan = new Map<number, string>(); // インターミッション（直前のシーンの turn）→ 供犠した従者
   const snapshots: string[] = []; // turn のシーンをクリアした直後（インターミッション前）の周回データ
@@ -100,7 +106,11 @@ export function playLazySacrifice(
         return { completed: false, failedScene: sceneId, sacrifices: listOf(plan, sceneOfTurn), scenes: records.slice(0, turn + 1), replays };
       }
       const restored = createRun(JSON.parse(snapshots[back]!) as SaveData);
-      const victim = sacrificeTarget(restored.session.data.run);
+      const victim =
+        sacrificeTarget(restored.session.data.run) ??
+        (fixedVictimInAct1 && act === 1 && restored.session.data.run.party.some((member) => member.attendant_id === FIXED_VICTIM)
+          ? FIXED_VICTIM
+          : null);
       if (victim === null) {
         return { completed: false, failedScene: sceneId, sacrifices: listOf(plan, sceneOfTurn), scenes: records.slice(0, turn + 1), replays };
       }

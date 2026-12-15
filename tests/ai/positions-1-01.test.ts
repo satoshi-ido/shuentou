@@ -39,26 +39,23 @@ describe('[V-TEST-POSITIONS] T-12 実行可能手なしの正常処理・自動�
   it('T-12: 既定の PASS 減点下で、敵は心気（無想）を撃たずパスする', () => {
     const { state, hero, enemy } = lefOpening();
     expect(executableActions(state, hero)).toEqual([]);
-    expect(executableActions(state, enemy).map((a) => a.master_ref)).toEqual(['ACT_MUSOU_AR3', 'ACT_HEAVY_AR3_LEF']);
+    // 武技（重撃）AR3 は PPコスト1 のため、PP0 の開幕には実行できない（[M-TMPL-ENEMY-1-01]「PPコストの根拠」）。
+    expect(executableActions(state, enemy).map((a) => a.master_ref)).toEqual(['ACT_MUSOU_AR3']);
     expect(chosenClassId(state, enemy, defaultProfile())).toBe('PASS');
   });
 
-  // 1-01 では定跡 B-01①の待機がパスを与える（[V-NUM-OPENING]）。PASS 0 は既定の −400 より緩く、
-  // 定跡を無効にした探索も効果ゼロの心気（無想）を選ばない。
-  it('T-12: 狂乱プロファイルの PASS 0 の下で、定跡の有無によらずパスする', () => {
+  // レフは定跡を持たない（[A-BOOK-TABLE] B-01 は欠番）。PASS 0 は既定の −400 より緩く、探索は効果ゼロの
+  // 心気（無想）を選ばない（[V-NUM-OPENING]）。
+  it('T-12: 狂乱プロファイルの PASS 0 の下で、定跡なしでパスする', () => {
     const { state, enemy } = lefOpening();
-    const frenzy: EffectiveProfile = {
-      ...defaultProfile(),
-      bookId: ENEMY_MASTERS.ENEMY_LEF.book_id,
-      actionBonus: { PASS: FRENZY_PASS },
-    };
+    expect(ENEMY_MASTERS.ENEMY_LEF.book_id).toBeNull();
+    const frenzy: EffectiveProfile = { ...defaultProfile(), bookId: null, actionBonus: { PASS: FRENZY_PASS } };
     expect(chosenClassId(state, enemy, frenzy)).toBe('PASS');
-    expect(chosenClassId(state, enemy, { ...frenzy, bookId: null })).toBe('PASS');
   });
 
   // 再探索抑制（[A-SEARCH-REUSE]）を通さず全ステップで探索するため実行時間が長い。
-  // ステップ147の心気は 1-01 の定跡 B-01①が与える（[A-BOOK-TABLE]）。定跡を無効にした探索は、拍止めの
-  // 評価と候補手の規則（[A-EVAL-TTK]・[A-SEARCH-MOVEGEN]）のもとで心気を撃たずにパスする（[V-NUM-OPENING]）。
+  // 定跡を持たないレフの探索は、心気の思考が明けるステップ147まで、拍止めの評価と候補手の規則
+  // （[A-EVAL-TTK]・[A-SEARCH-MOVEGEN]）のもとで手を打たない（[V-NUM-OPENING]）。
   it('T-12: バトル開始から敵軍AIを通して自動進行し、ステップ147まで行動が発生しない', { timeout: 120_000 }, () => {
     const ctx = {
       ...createContext({ saves: [] }),
@@ -81,8 +78,8 @@ describe('[V-TEST-POSITIONS] T-12 実行可能手なしの正常処理・自動�
   });
 });
 
-describe('[V-TEST-POSITIONS] T-19 定跡 B-01 の消化後に、溜めを断ち、PP の尽きた主人公へ大振りを撃つ', () => {
-  // 敵は B-01①の心気（基本）AR3 の後、1-01 の実効プロファイル（狂乱、PASS 0）で探索する。主人公は開幕の心気で
+describe('[V-TEST-POSITIONS] T-19 溜めを断ち、PP の尽きた主人公へ大振りを撃つ', () => {
+  // 敵は定跡を持たず（[A-BOOK-TABLE] B-01 は欠番）、1-01 の実効プロファイル（狂乱、PASS 0）で探索する。主人公は開幕の心気で
   // PP2 を得て、以降は参照プレイヤーAI（[V-TEST-REFAI]、PASS −1200）が操作する。heavyAt を与えると、主人公は
   // 参照プレイヤーAIに代えて、そのステップに武技（重撃）AR7 を撃ち、以後はパスする。
   // forcedHeavyAt を与えると、主人公はそのステップに限り参照プレイヤーAIに代えて武技（重撃）AR7 を撃つ。
@@ -124,29 +121,37 @@ describe('[V-TEST-POSITIONS] T-19 定跡 B-01 の消化後に、溜めを断ち�
     return { state, started, foeHp };
   }
 
-  it('T-19: 敵は主人公の武技AR6 に武技AR6 で応じ、PP の尽きた主人公へ武技（重撃）AR3 を撃つ', { timeout: 600_000 }, () => {
+  it('T-19: 敵は主人公の武技AR3 に返し刃で応じ、PP を残す主人公には大振りを撃たない', { timeout: 600_000 }, () => {
     const { started, foeHp, state } = play(600);
-    // 主人公（参照プレイヤーAI）はステップ204に武技AR6 を撃ち、敵は205に武技AR6 で応じて打ち合う（敵HP10→7）。
-    // 敵は PPコスト0 の武技（重撃）AR3（[M-TMPL-ENEMY-1-01]【温存を問う大振り】）を284に撃ち、着弾464に主人公の HP を大きく削る。
+    // 敵は定跡なしでも147に心気（基本）AR3 を撃つ。主人公（参照プレイヤーAI）は216に武技AR3（PPコスト1）を撃ち、
+    // 敵は217に返し刃で応じる。主人公は PP1 を残すため、敵は大振りを撃たず心気（無想）で PP を補う（HP10→8→6）。
     expect(started).toEqual([
       '147:FOE:ACT_MIND_AR3',
-      '204:MINE:ACT_SLASH_AR6',
-      '205:FOE:ACT_SLASH_AR6',
-      '284:FOE:ACT_HEAVY_AR3_LEF',
-      '421:MINE:ACT_MIND_AR3',
-      '464:MINE:ACT_HEAVY_AR7',
+      '216:MINE:ACT_SLASH_AR3',
+      '217:FOE:ACT_SPEC_RIPOSTE_LEF',
+      '351:FOE:ACT_MUSOU_AR3',
+      '462:MINE:ACT_MIND_AR3',
+      '531:MINE:ACT_SLASH_AR3',
     ]);
-    expect(foeHp[311]).toBe(7);
-    expect(foeHp[599]).toBe(7);
-    expect(findUnit(state, 'MINE').hp).toBe(29);
+    expect(foeHp[311]).toBe(10);
+    expect(foeHp[599]).toBe(6);
+    expect(findUnit(state, 'MINE').hp).toBe(47);
   });
 
   // 主人公がPPを得た直後（ステップ157）に武技（重撃）AR7（発生154、ステップ311に着弾）を撃ち、以後パスする局面。
-  // 敵は199に返し刃を撃って溜めを断つ（主人公HP58→49）。
-  it('T-19: 主人公がステップ157に撃つ武技（重撃）AR7 を、敵は返し刃で断つ', { timeout: 600_000 }, () => {
-    const { started, foeHp, state } = play(320, 157);
-    expect(started).toEqual(['147:FOE:ACT_MIND_AR3', '157:MINE:ACT_HEAVY_AR7', '199:FOE:ACT_SPEC_RIPOSTE_LEF']);
-    expect(findUnit(state, 'MINE').hp).toBe(49);
+  // 敵は199に掠め爪（PPコスト1）を撃って溜めを断ち（主人公HP58→56）、PP1 を残して、PP を使い切った主人公へ
+  // 武技（重撃）AR3 を278に撃つ（着弾458、主人公HP56→29）。
+  it('T-19: 主人公がステップ157に撃つ武技（重撃）AR7 を、敵は掠め爪で断ち、大振りを撃つ', { timeout: 600_000 }, () => {
+    const { started, foeHp, state } = play(470, 157);
+    expect(started).toEqual([
+      '147:FOE:ACT_MIND_AR3',
+      '157:MINE:ACT_HEAVY_AR7',
+      '199:FOE:ACT_SLASH_AR6_LEF',
+      '278:FOE:ACT_HEAVY_AR3_LEF',
+      '458:FOE:ACT_MUSOU_AR3',
+    ]);
+    expect(findUnit(state, 'MINE').hp).toBe(29);
+    expect(findUnit(state, 'MINE').pp).toBe(0);
     expect(foeHp[311]).toBe(10);
   });
 });

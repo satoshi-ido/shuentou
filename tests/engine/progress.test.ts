@@ -107,14 +107,21 @@ describe('[M-INHERIT-POOL] [M-INHERIT-MERGE] 継承', () => {
 
   it('従者特性係数を基礎値へ乗算し、統合は減少型に最小値を採る', () => {
     const { session, ctx } = clearFirstScene();
-    session.data.run.party = [{ attendant_id: 'ATTENDANT_03', inherit_state: 'UNUSED' }];
-    const before = actOf(session, 'ACT_SLASH_AR6');
+    // 1-01 のプールで主人公と同じ class_id を持ち PPコスト2 のものは体勢（基本）AR6 である（レフの武技（基本）AR6 は掠め爪で、
+    // 持ち主のキーが付く：[M-TMPL-ENEMY-1-01]【温存を問う大振り】）。従者01で先に新規追加し、従者03で統合する。
+    session.data.run.party = [
+      { attendant_id: 'ATTENDANT_01', inherit_state: 'UNUSED' },
+      { attendant_id: 'ATTENDANT_03', inherit_state: 'UNUSED' },
+    ];
+    confirmInherit(session, ctx, 'ATTENDANT_01', { kind: 'ACTION', class_id: 'ACT_GUARD_AR6' });
+    const before = actOf(session, 'ACT_GUARD_AR6');
     expect(before.base_params.cost_pp).toBe(2);
-    confirmInherit(session, ctx, 'ATTENDANT_03', { kind: 'ACTION', class_id: 'ACT_SLASH_AR6' });
-    const after = actOf(session, 'ACT_SLASH_AR6');
+    expect(before.uses_left).toBe(45); // round(10.00 × 4.50)
+    confirmInherit(session, ctx, 'ATTENDANT_03', { kind: 'ACTION', class_id: 'ACT_GUARD_AR6' });
+    const after = actOf(session, 'ACT_GUARD_AR6');
     expect(after.base_params.cost_pp).toBe(1); // min(2, round(2 × 0.67))
     expect(after.merge_params.cost_pp).toBe(2); // 統合キーは再算出しない
-    expect(after.uses_left).toBe(30); // max(10, round(10.00 × 3.00))
+    expect(after.uses_left).toBe(45); // max(45, round(10.00 × 3.00))
   });
 
   it('最大HP加算は hpAddRate を乗じて最大HP基礎値へ累積し、現在HPは据え置く', () => {

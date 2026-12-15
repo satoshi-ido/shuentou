@@ -59,7 +59,7 @@ describe('[I-ENV-WORKER] 探索ワーカーとの往復', () => {
     expect(result).toBe('PAUSED');
     expect(responses()).toBeGreaterThan(0);
     const state = session.data.run.battle_state!;
-    expect(state.step).toBe(147); // [A-BOOK-TABLE] B-01① 心気（基本）AR3 の発生遷移で時間停止する
+    expect(state.step).toBe(147); // 敵の心気（基本）AR3 の発生遷移で時間停止する（レフは定跡を持たず探索で選ぶ）
     expect(findUnit(state, 'FOE').last_act?.class_id).toBe('ACT_MIND_AR3');
   });
 
