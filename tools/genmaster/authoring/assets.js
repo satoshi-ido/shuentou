@@ -131,7 +131,8 @@ const MOTIONS = {
   ASSET_VOLG_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-15）。構えは肩越しに振りかぶったコマ
   ASSET_VOLG_STANDING_STANCE: { charge: 16, swing: 6, ret: 26 },
   ASSET_VOLG_STANDING_MIND: { charge: 8, swing: 16, ret: 23 },
-  ASSET_STITCHED_STANDING_MARTIAL: { charge: 17, swing: 8, ret: 27 },
+  ASSET_STITCHED_STANDING_MARTIAL: { charge: 8, swing: 2, ret: 27 }, // 拳のアッパーカットの振りと戻りの GIF（12-16）
+  ASSET_STITCHED_STANDING_HEAVY: { charge: 6, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-16）。構えは握り合わせた両腕を後ろ低くへ引いたコマ
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
   ASSET_ISH_STANDING_MARTIAL: { charge: 16, swing: 11, ret: 27 },
