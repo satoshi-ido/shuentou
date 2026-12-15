@@ -155,11 +155,15 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heldPoseOf({ pose: 'MARTIAL', phase: 'FOLLOW' }, direct, 0)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 1 });
   });
 
-  it('画の最短の表示：発生中・やられへ移ったときは、移った先の画に直ちに替える', () => {
-    const hold = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: true, swing: 0 } as const;
-    expect(heldPoseOf({ pose: 'STANCE', phase: 'STARTUP' }, hold, 50)).toEqual({ pose: 'STANCE', phase: 'STARTUP' });
+  it('画の最短の表示：やられへ移ったときは直ちに替え、発生中へ移ったときは表示を示し切ってから替える', () => {
+    const hold = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: true, swing: 3 } as const;
     expect(heldPoseOf({ pose: 'STAGGER', phase: null }, hold, 200)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf({ pose: 'MARTIAL', phase: 'CHARGE' }, hold, 150)).toEqual({ pose: 'MARTIAL', phase: 'CHARGE' });
+    // 必要硬直0の発動の直後に思考0の手の発生へ移っても、構え・中割り・振り抜きを順に示す
+    const next = { pose: 'STANCE', phase: 'STARTUP' } as const;
+    expect(heldPoseOf(next, hold, 50)).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
+    expect(heldPoseOf(next, hold, STANCE_FLASH_MS)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 1 });
+    expect(heldPoseOf({ pose: 'MARTIAL', phase: 'CHARGE' }, hold, STANCE_FLASH_MS + 3 * SWING_FRAME_MS)).toEqual({ pose: 'MARTIAL', phase: 'FOLLOW' });
+    expect(heldPoseOf(next, hold, STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS)).toEqual(next);
   });
 
   it('被弾のやられ：思考中・発生中の被弾は、被弾の動きの間だけやられを示して戻る', () => {

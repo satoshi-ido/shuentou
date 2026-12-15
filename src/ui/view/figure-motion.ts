@@ -274,7 +274,7 @@ function shortHitPoseOf(hold: PoseHold & { kind: 'HIT' }, now: number): StancePo
 }
 
 // ステートから定めた画（current）に、契機の表示を重ねる。
-// 「画の最短の表示」発生中・やられへ移ったときは直ちに移った先の画とする（ステートより古い姿を示し続けない）。
+// 「画の最短の表示」スタン中断のやられへ移ったときは直ちに移った先の画とし、発生中へ移ったときは表示を終えてから替える。
 // 表示の間は、思考中や硬直中でも、構え（flash のとき）・中割り・振り抜きの順に示す。
 // 「被弾のやられ」被弾の動きの間はステートによらずやられを示し、硬直中の被弾は硬直の終わりまで示す。
 // やられの画は被弾した時点から示す。硬直の終わりまで示すやられ（スタン中断・硬直中の被弾）は、硬直の後半に起き上がりのコマを示す。
@@ -296,7 +296,8 @@ export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, no
     }
     return hold.rise > 0 ? shortHitPoseOf(hold, now) : STAGGER_POSE;
   }
-  if (isStartupPose(current) || current?.pose === 'STAGGER' || now >= holdEndOf(hold)) {
+  // 発生中へ移っても表示を示し切る（必要硬直0の発動の直後に思考0の手へ移ると、中割りと振り抜きが1枚も示されないため）
+  if (current?.pose === 'STAGGER' || now >= holdEndOf(hold)) {
     return base;
   }
   const swingStart = swingStartOf(hold);
