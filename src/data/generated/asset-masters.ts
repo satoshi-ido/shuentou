@@ -14747,18 +14747,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_LEF_STANDING_HEAVY_CHARGE_10": {
-    "asset_id": "ASSET_LEF_STANDING_HEAVY_CHARGE_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-heavy-charge-10.png",
-    "variant": "HEAVY_CHARGE_10",
-    "pose": "HEAVY",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
   "ASSET_LEF_STANDING_HEAVY_CHARGE_2": {
     "asset_id": "ASSET_LEF_STANDING_HEAVY_CHARGE_2",
     "owner_kind": "ENEMY",
@@ -14902,42 +14890,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 3
   },
-  "ASSET_LEF_STANDING_HEAVY_SWING_4": {
-    "asset_id": "ASSET_LEF_STANDING_HEAVY_SWING_4",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-heavy-swing-4.png",
-    "variant": "HEAVY_SWING_4",
-    "pose": "HEAVY",
-    "pose_phase": "SWING",
-    "frame": 4
-  },
-  "ASSET_LEF_STANDING_HEAVY_SWING_5": {
-    "asset_id": "ASSET_LEF_STANDING_HEAVY_SWING_5",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-heavy-swing-5.png",
-    "variant": "HEAVY_SWING_5",
-    "pose": "HEAVY",
-    "pose_phase": "SWING",
-    "frame": 5
-  },
-  "ASSET_LEF_STANDING_HEAVY_SWING_6": {
-    "asset_id": "ASSET_LEF_STANDING_HEAVY_SWING_6",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-heavy-swing-6.png",
-    "variant": "HEAVY_SWING_6",
-    "pose": "HEAVY",
-    "pose_phase": "SWING",
-    "frame": 6
-  },
   "ASSET_LEF_STANDING_MARTIAL": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL",
     "owner_kind": "ENEMY",
@@ -15032,18 +14984,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "CHARGE",
     "frame": 7
-  },
-  "ASSET_LEF_STANDING_MARTIAL_CHARGE_8": {
-    "asset_id": "ASSET_LEF_STANDING_MARTIAL_CHARGE_8",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-martial-charge-8.png",
-    "variant": "MARTIAL_CHARGE_8",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 8
   },
   "ASSET_LEF_STANDING_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL_FOLLOW",
@@ -29136,6 +29076,126 @@ export const ASSET_MASTERS = {
     "pose": "HEAVY",
     "pose_phase": "STARTUP"
   },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_1": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_1",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-1.png",
+    "variant": "HEAVY_CHARGE_1",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 1
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_10": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_10",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-10.png",
+    "variant": "HEAVY_CHARGE_10",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 10
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_2": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_2",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-2.png",
+    "variant": "HEAVY_CHARGE_2",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 2
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_3": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_3",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-3.png",
+    "variant": "HEAVY_CHARGE_3",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 3
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_4": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_4",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-4.png",
+    "variant": "HEAVY_CHARGE_4",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 4
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_5": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_5",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-5.png",
+    "variant": "HEAVY_CHARGE_5",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 5
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_6": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_6",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-6.png",
+    "variant": "HEAVY_CHARGE_6",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 6
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_7": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_7",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-7.png",
+    "variant": "HEAVY_CHARGE_7",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 7
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_8": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_8",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-8.png",
+    "variant": "HEAVY_CHARGE_8",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 8
+  },
+  "ASSET_VOLG_STANDING_HEAVY_CHARGE_9": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_CHARGE_9",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-charge-9.png",
+    "variant": "HEAVY_CHARGE_9",
+    "pose": "HEAVY",
+    "pose_phase": "CHARGE",
+    "frame": 9
+  },
   "ASSET_VOLG_STANDING_HEAVY_FOLLOW": {
     "asset_id": "ASSET_VOLG_STANDING_HEAVY_FOLLOW",
     "owner_kind": "ENEMY",
@@ -29146,6 +29206,66 @@ export const ASSET_MASTERS = {
     "variant": "HEAVY_FOLLOW",
     "pose": "HEAVY",
     "pose_phase": "FOLLOW"
+  },
+  "ASSET_VOLG_STANDING_HEAVY_SWING_1": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_SWING_1",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-swing-1.png",
+    "variant": "HEAVY_SWING_1",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 1
+  },
+  "ASSET_VOLG_STANDING_HEAVY_SWING_2": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_SWING_2",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-swing-2.png",
+    "variant": "HEAVY_SWING_2",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 2
+  },
+  "ASSET_VOLG_STANDING_HEAVY_SWING_3": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_SWING_3",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-swing-3.png",
+    "variant": "HEAVY_SWING_3",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 3
+  },
+  "ASSET_VOLG_STANDING_HEAVY_SWING_4": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_SWING_4",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-swing-4.png",
+    "variant": "HEAVY_SWING_4",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 4
+  },
+  "ASSET_VOLG_STANDING_HEAVY_SWING_5": {
+    "asset_id": "ASSET_VOLG_STANDING_HEAVY_SWING_5",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-heavy-swing-5.png",
+    "variant": "HEAVY_SWING_5",
+    "pose": "HEAVY",
+    "pose_phase": "SWING",
+    "frame": 5
   },
   "ASSET_VOLG_STANDING_MARTIAL": {
     "asset_id": "ASSET_VOLG_STANDING_MARTIAL",
@@ -29181,54 +29301,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "CHARGE",
     "frame": 10
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_CHARGE_11": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_CHARGE_11",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-charge-11.png",
-    "variant": "MARTIAL_CHARGE_11",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_CHARGE_12": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_CHARGE_12",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-charge-12.png",
-    "variant": "MARTIAL_CHARGE_12",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 12
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_CHARGE_13": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_CHARGE_13",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-charge-13.png",
-    "variant": "MARTIAL_CHARGE_13",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 13
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_CHARGE_14": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_CHARGE_14",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-charge-14.png",
-    "variant": "MARTIAL_CHARGE_14",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 14
   },
   "ASSET_VOLG_STANDING_MARTIAL_CHARGE_2": {
     "asset_id": "ASSET_VOLG_STANDING_MARTIAL_CHARGE_2",
@@ -29517,6 +29589,78 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 22
   },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_23": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_23",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-23.png",
+    "variant": "MARTIAL_RETURN_23",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 23
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_24": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_24",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-24.png",
+    "variant": "MARTIAL_RETURN_24",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 24
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_25": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_25",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-25.png",
+    "variant": "MARTIAL_RETURN_25",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 25
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_26": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_26",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-26.png",
+    "variant": "MARTIAL_RETURN_26",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 26
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_27": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_27",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-27.png",
+    "variant": "MARTIAL_RETURN_27",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 27
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
+  },
   "ASSET_VOLG_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "ENEMY",
@@ -29624,54 +29768,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "SWING",
     "frame": 2
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_SWING_3": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_3",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-swing-3.png",
-    "variant": "MARTIAL_SWING_3",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 3
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_SWING_4": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_4",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-swing-4.png",
-    "variant": "MARTIAL_SWING_4",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 4
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_SWING_5": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_5",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-swing-5.png",
-    "variant": "MARTIAL_SWING_5",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 5
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_SWING_6": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_6",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-swing-6.png",
-    "variant": "MARTIAL_SWING_6",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 6
   },
   "ASSET_VOLG_STANDING_MIND": {
     "asset_id": "ASSET_VOLG_STANDING_MIND",
