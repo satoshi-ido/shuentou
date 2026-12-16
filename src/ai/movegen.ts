@@ -117,8 +117,8 @@ function interruptsRoot(state: BattleState, unit: Unit, action: ActionInstance, 
   );
 }
 
-// [A-SEARCH-MOVEGEN]「拍止め」【温存】通る中断の「先に当たる打撃」：相手陣営のユニットの発生中のスタン付与の武技で、
-// 所持するマスターを射程に収め、当該武技の発生中の防御力を破り、当該武技の着弾より前のステップに着弾するもの。
+// [A-SEARCH-MOVEGEN]「先に当たる打撃」：相手陣営のユニットの発生中のスタン付与の武技で、実行者を射程に収め、
+// 当該武技の発生中の防御力を破り、当該武技の着弾より前のステップに着弾するもの。
 function preempted(state: BattleState, unit: Unit, action: ActionInstance): boolean {
   const startup = effectiveStepStartup(unit, action);
   const defense = defenseFromApAndEfficiency(unit.ap, action.base_params.def_efficiency);
@@ -247,9 +247,11 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
 // waitMoves は実効プロファイルの waitMoves（敵軍AI・参照プレイヤーAIの双方で真）。
 export function generateMoves(state: BattleState, unit: Unit, waitMoves = false): readonly AiMove[] {
   // [A-SEARCH-MOVEGEN]「再交代」[A-PROFILE-BONUS]［再交代の減点］の再交代に当たる隊列交代は選ばない。
-  const actions = applyCounterRules(state, unit, executableActions(state, unit)).filter(
+  const allowed = applyCounterRules(state, unit, executableActions(state, unit)).filter(
     (action) => !isIdleMind(unit, action) && !isReswap(state, unit, { kind: 'ACT', action }),
   );
+  // [A-SEARCH-MOVEGEN]「先に当たる打撃」がある武技は、候補手からも待機手からも除く。
+  const actions = allowed.filter((action) => !(hasFlag(action.sys_flags, 'FLAG_MARTIAL') && preempted(state, unit, action)));
   // 拍止めが残るのは発射の時機に限られ、そのとき候補手は拍止めのみとする。
   const counter = counterOf(unit);
   if (counter !== undefined && actions.includes(counter)) {
@@ -259,7 +261,7 @@ export function generateMoves(state: BattleState, unit: Unit, waitMoves = false)
   const sorted = [...actions].sort((a, b) => categoryRank(a) - categoryRank(b));
   const moves: AiMove[] = sorted.map((action) => ({ kind: 'ACT', action }));
   if (waitMoves) {
-    for (const action of waitableActions(state, unit, actions).filter((candidate) => !isIdleMind(unit, candidate))) {
+    for (const action of waitableActions(state, unit, allowed).filter((candidate) => !isIdleMind(unit, candidate))) {
       moves.push({ kind: 'WAIT', action });
     }
   }
