@@ -125,7 +125,7 @@ const MOTIONS = {
   ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },
   ASSET_DORN_STANDING_MARTIAL: { charge: 11, swing: 3, ret: 28 }, // 切り上げの振りと戻りの GIF（12-14）
   ASSET_DORN_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-14）。止めでは竿を前へ傾ける
-  ASSET_DORN_STANDING_STANCE: { charge: 12, swing: 7, ret: 28 },
+  ASSET_DORN_STANDING_STANCE: { charge: 7, swing: 6, ret: 28 }, // 受けへ入る振り（溜めで手を胸へ上げ、振りで顔の前へ上げて刃を垂らす）と戻りの GIF（12-16）
   ASSET_DORN_STANDING_MIND: { charge: 17, swing: 9, ret: 28 },
   ASSET_VOLG_STANDING_MARTIAL: { charge: 10, swing: 2, ret: 28 }, // 切り上げの振りと戻りの GIF（12-15）
   ASSET_VOLG_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-15）。構えは肩越しに振りかぶったコマ
