@@ -5501,6 +5501,18 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 28
   },
+  "ASSET_DORN_STANDING_MARTIAL_RETURN_29": {
+    "asset_id": "ASSET_DORN_STANDING_MARTIAL_RETURN_29",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_DORN",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/dorn-martial-return-29.png",
+    "variant": "MARTIAL_RETURN_29",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 29
+  },
   "ASSET_DORN_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_DORN_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "ENEMY",
