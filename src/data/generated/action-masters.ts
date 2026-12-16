@@ -12252,7 +12252,7 @@ export const ACTION_MASTERS = {
       "is_swap": false,
       "summon_id": null,
       "deploy_ap": 0,
-      "gain_vp": 4,
+      "gain_vp": 6,
       "charge_pp": 0,
       "purify_rate": 50,
       "give_buff": {},

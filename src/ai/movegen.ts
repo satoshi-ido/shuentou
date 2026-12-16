@@ -5,6 +5,7 @@
 
 import { ACTION_MASTERS } from '../data/generated/action-masters.js';
 import { executableActions, isInstant } from '../engine/decision.js';
+import { defenseFromApAndEfficiency } from '../engine/calc.js';
 import { currentDefense } from '../engine/defense.js';
 import {
   effectiveAtk,
@@ -111,8 +112,30 @@ function interruptsRoot(state: BattleState, unit: Unit, action: ActionInstance, 
     !isRootAction(action) &&
     effectiveAtk(unit, action) >= currentDefense(rival) &&
     Math.abs(rival.pos_idx - unit.pos_idx) <= effectiveRange(unit, action) &&
-    effectiveStepStartup(unit, action) < left
+    effectiveStepStartup(unit, action) < left &&
+    !preempted(state, unit, action)
   );
+}
+
+// [A-SEARCH-MOVEGEN]「拍止め」【温存】通る中断の「先に当たる打撃」：相手陣営のユニットの発生中のスタン付与の武技で、
+// 所持するマスターを射程に収め、当該武技の発生中の防御力を破り、当該武技の着弾より前のステップに着弾するもの。
+function preempted(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const startup = effectiveStepStartup(unit, action);
+  const defense = defenseFromApAndEfficiency(unit.ap, action.base_params.def_efficiency);
+  return state.units.some((other) => {
+    if (other === null || other.side === unit.side || other.state !== 'STARTUP') {
+      return false;
+    }
+    const current = other.acts.find((owned) => owned.instance_id === other.last_act?.instance_id);
+    return (
+      current !== undefined &&
+      hasFlag(current.sys_flags, 'FLAG_MARTIAL') &&
+      current.base_params.stun &&
+      Math.abs(other.pos_idx - unit.pos_idx) <= effectiveRange(other, current) &&
+      effectiveAtk(other, current) >= defense &&
+      effectiveStepStartup(other, current) - other.elapsed_startup < startup
+    );
+  });
 }
 
 // [A-SEARCH-MOVEGEN]「拍止め」【温存】「通る中断の補充」：PPだけが足りずに撃てない通る中断を持つとき、

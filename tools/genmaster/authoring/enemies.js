@@ -206,7 +206,8 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_PRAYER_ASHAL',
         display_name: '祈り',
         // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］心気の特殊は PP充填効率0（VP だけを積み、召喚を賄う）。
-        override: { charge_pp: 0 },
+        // ［2-04 の特殊枠］VP獲得は基準式の4に代えて6（祈り1回で虚穴の招来の VP 6 を賄う）。
+        override: { charge_pp: 0, gain_vp: 6 },
       },
       {
         // 特殊枠の残り1枠は [A-PROFILE-TABLE] PROFILE_SURGE の action_bonus（SUMMON）に合わせる。

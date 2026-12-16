@@ -68,10 +68,21 @@ export function xTempo(state: BattleState): number {
 }
 
 // [A-EVAL-BOARD]
+// 盤面量：生存ユニット1体を1と数え、マスターでない体には min(2, 最大HP / 同じ側のマスターの最大HP) を足す。
+const BOARD_HP_CAP = 2 * SCALE;
+function boardWeight(state: BattleState, side: Side): number {
+  const master = masterOfSide(state, side);
+  let total = 0;
+  for (const unit of livingUnitsOfSide(state, side)) {
+    total += SCALE;
+    if (unit.unit_kind !== 'MASTER' && master !== undefined) {
+      total += Math.min(BOARD_HP_CAP, floorDiv(unit.max_hp * SCALE, master.max_hp));
+    }
+  }
+  return total;
+}
 export function xBoard(state: BattleState): number {
-  const foe = livingUnitsOfSide(state, 'FOE').length;
-  const mine = livingUnitsOfSide(state, 'MINE').length;
-  return signedRoundDiv((foe - mine) * SCALE, 2);
+  return signedRoundDiv(boardWeight(state, 'FOE') - boardWeight(state, 'MINE'), 2);
 }
 
 function maxMartialRange(state: BattleState, side: Side): number {
