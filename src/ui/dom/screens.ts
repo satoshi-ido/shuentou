@@ -5,6 +5,7 @@ import type { HelpMasterRecord } from '../../data/types.js';
 import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { WatchDefaultMode } from '../../engine/watch.js';
 import { WATCH_DEFAULT_MODES, type DisplayConfig, type PlaybackSpeed, type TextSpeed } from '../config.js';
+import { roundDiv } from '../../num/helpers.js';
 import { PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
 import { figureNode, figureUrl } from './art.js';
 import { renderLantern } from './lantern.js';
@@ -322,6 +323,38 @@ function partyMember(slot: PartySlotView, selected: boolean, handlers: ScreenHan
   return node;
 }
 
+const FIELD_WIDTH = 1280; // 論理解像度の場の横幅
+const MASTER_CLEARANCE = 100; // [M-UI-INTERMISSION]「並び」「従者」セインと倒れた敵の左右に従者を置かない幅（暫定値）
+
+// [M-UI-INTERMISSION]「並び」「従者」場の横幅から、セインと倒れた敵の左右を除いた残りの幅に、従者を等間隔に置く x。
+export function attendantXs(count: number, heroX: number, foeX: number): number[] {
+  const blocked = [heroX, foeX]
+    .map((center) => [Math.max(0, center - MASTER_CLEARANCE), Math.min(FIELD_WIDTH, center + MASTER_CLEARANCE)] as const)
+    .sort((left, right) => left[0] - right[0]);
+  const free: (readonly [number, number])[] = [];
+  let cursor = 0;
+  for (const [start, end] of blocked) {
+    if (start > cursor) {
+      free.push([cursor, start]);
+    }
+    cursor = Math.max(cursor, end);
+  }
+  if (cursor < FIELD_WIDTH) {
+    free.push([cursor, FIELD_WIDTH]);
+  }
+  const total = free.reduce((sum, [start, end]) => sum + end - start, 0);
+  return Array.from({ length: count }, (_, index) => {
+    let offset = roundDiv(total * (2 * index + 1), 2 * count); // 残りの幅を等分した各枠の中心
+    for (const [start, end] of free) {
+      if (offset <= end - start) {
+        return start + offset;
+      }
+      offset -= end - start;
+    }
+    return FIELD_WIDTH;
+  });
+}
+
 // [S-BG-INTERMISSION]「名札」場の下の帯に、立ち絵の真下へ置く名札。クリックで同じ従者を選ぶ。
 function partyPlate(slot: PartySlotView, selected: boolean, handlers: ScreenHandlers): HTMLElement {
   const plate = element('div', `pmp${selected ? ' sel' : ''}`);
@@ -367,17 +400,19 @@ export function renderIntermission(
   const hero = element('div', 'im-hero');
   hero.style.left = `${view.heroX}px`;
   hero.append(figureNode('figure figure-im-hero', view.heroFigure));
-  // 立ち絵と名札は同じ数の等幅の枠に並べ、名札を立ち絵の真下に揃える。
-  const columns = `repeat(${Math.max(view.slots.length, 1)}, minmax(0, 1fr))`;
+  // 立ち絵と名札は同じ x に置き、名札を立ち絵の真下に揃える。
+  const xs = attendantXs(view.slots.length, view.heroX, view.foeX);
   const party = element('div', 'party');
-  party.style.gridTemplateColumns = columns;
   const plates = element('div', 'implates-party');
-  plates.style.gridTemplateColumns = columns;
-  for (const slot of view.slots) {
+  view.slots.forEach((slot, index) => {
     const selected = slot.attendantId === view.selectedAttendantId;
-    party.append(partyMember(slot, selected, handlers));
-    plates.append(partyPlate(slot, selected, handlers));
-  }
+    const member = partyMember(slot, selected, handlers);
+    const plate = partyPlate(slot, selected, handlers);
+    member.style.left = `${xs[index] ?? 0}px`;
+    plate.style.left = `${xs[index] ?? 0}px`;
+    party.append(member);
+    plates.append(plate);
+  });
   if (view.noAttendant) {
     // [M-PROG-NOATTENDANT] 同行従者0人では継承・供犠を行えない。
     plates.append(element('div', 'pm-empty', strings('STR_LOCK_NO_ATTENDANT')));

@@ -1951,16 +1951,16 @@ button:focus-visible {
 }
 .im-hero .figure-img { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
 
-/* 従者の立ち絵と名札は、同じ数の等幅の枠（列の指定は描画側が与える）に置き、名札を立ち絵の真下に揃える。 */
+/* [M-UI-INTERMISSION]「並び」「従者」従者の立ち絵と名札は、描画側が与える同じ x を中心に置き、名札を立ち絵の真下に揃える。 */
 .party {
   position: absolute;
   inset: 0 0 4px;
-  display: grid;
-  align-items: end;
-  justify-items: center;
 }
 
 .pm {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1971,7 +1971,7 @@ button:focus-visible {
 .pm.sel .figure .head,
 .pm.sel .figure .body { border-color: var(--ember); box-shadow: 0 0 26px -6px rgba(255, 138, 43, 0.75); }
 
-/* [M-UI-INTERMISSION]「名札」場のすぐ下の帯。従者の立ち絵と同じ等分の枠に、立ち絵の真下へ並べる。 */
+/* [M-UI-INTERMISSION]「名札」場のすぐ下の帯。各従者の立ち絵の真下へ並べる。 */
 .implates {
   display: grid;
   grid-template-columns: 1fr;
@@ -1980,9 +1980,14 @@ button:focus-visible {
   background: var(--bg-sunken);
 }
 .implates-party {
-  display: grid;
-  justify-items: center;
-  align-items: start;
+  position: relative;
+  height: 43px;
+}
+.implates-party > .pmp {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 .implates .pmp {
   border: 1px solid var(--line);
@@ -2000,8 +2005,8 @@ button:focus-visible {
 
 
 .pm-empty {
-  grid-column: 1 / -1;
-  align-self: center;
+  text-align: center;
+  line-height: 43px;
   font-size: 12px;
   color: var(--miss);
 }
