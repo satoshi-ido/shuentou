@@ -46,8 +46,16 @@ function soot(group: SVGElement, x: number, view: LanternView): void {
   }
 }
 
+const LANTERN_FLICKER_MS = 2400; // 暫定値（style.css の lantern-flicker の周期と揃える）
+
 export function renderLantern(view: LanternView): SVGElement {
-  const root = svg('svg', { class: 'im-lantern', viewBox: '0 0 160 200', 'aria-hidden': 'true' });
+  // [M-UI-SCREENS]［常の動き］「燈の揺らぎ」描き直しても揺らぎを途切れさせないよう、位相を時計に揃える。
+  const root = svg('svg', {
+    class: 'im-lantern',
+    viewBox: '0 0 160 200',
+    'aria-hidden': 'true',
+    style: `--flicker-delay: ${-Math.round(performance.now() % LANTERN_FLICKER_MS)}ms`,
+  });
   const defs = svg('defs', {});
   const glow = svg('radialGradient', { id: 'lantern-glow' });
   glow.append(svg('stop', { offset: '0%', 'stop-color': 'rgba(255, 150, 60, 0.55)' }));
@@ -56,7 +64,7 @@ export function renderLantern(view: LanternView): SVGElement {
   root.append(defs);
 
   // 光の滲み・取っ手・笠・枠と雲母の窓・台座
-  root.append(svg('circle', { cx: 80, cy: 120, r: 78, fill: 'url(#lantern-glow)' }));
+  root.append(svg('circle', { cx: 80, cy: 120, r: 78, fill: 'url(#lantern-glow)', class: 'lantern-halo' }));
   root.append(svg('circle', { cx: 80, cy: 16, r: 10, fill: 'none', stroke: '#5a5262', 'stroke-width': 3 }));
   root.append(svg('path', { d: 'M58 26 H102 L110 38 H50 Z', fill: '#1b1820', stroke: '#5a5262', 'stroke-width': 1.5 }));
   root.append(svg('rect', { x: 48, y: 38, width: 64, height: 128, fill: 'rgba(255, 176, 96, 0.07)', stroke: '#5a5262', 'stroke-width': 2.5 }));
@@ -70,8 +78,8 @@ export function renderLantern(view: LanternView): SVGElement {
   root.append(svg('ellipse', { cx: 80, cy: 155, rx: 15, ry: 2.6, fill: '#c2491d', opacity: 0.9 }));
 
   // 燈火（熾の上に立つ）
-  root.append(svg('path', { d: flame(80, 150, 46, 13), fill: '#ff8a2b', opacity: 0.92 }));
-  root.append(svg('path', { d: flame(80, 148, 28, 6), fill: '#ffd28a' }));
+  root.append(svg('path', { d: flame(80, 150, 46, 13), fill: '#ff8a2b', opacity: 0.92, class: 'lantern-flame' }));
+  root.append(svg('path', { d: flame(80, 148, 28, 6), fill: '#ffd28a', class: 'lantern-flame' }));
 
   // 受け口と芯
   socketStates(view).forEach((state, index) => {

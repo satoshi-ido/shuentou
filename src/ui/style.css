@@ -2763,3 +2763,34 @@ button:disabled { opacity: 0.4; cursor: default; }
 ::-webkit-scrollbar-thumb:hover { background: #564d66; }
 ::-webkit-scrollbar-button { display: none; }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* [M-UI-SCREENS]［常の動き］灰と火の粉の置き場。常置のキャンバス（dom/ambient.ts）を付け替える。背景の上、人物の後ろ。 */
+.ambient-slot { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ambient-slot > .ambient { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.screen.screen-title,
+.screen.screen-ending { position: relative; isolation: isolate; }
+.screen > .ambient-slot { z-index: -1; }
+.refill-field { isolation: isolate; }
+.refill-field > .ambient-slot { z-index: -1; }
+/* 「立ち姿の呼吸」脚本と継承の場の立ち絵。盤面のマスターと同じ倍率で、腰の高さで分ける。 */
+.idle-shot { position: relative; }
+.idle-shot > * {
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * 198px / 96);
+}
+/* 「燈の揺らぎ」光の滲みと燈火の明暗。明るさだけの変化であり、演出の簡略化でも行う。 */
+@keyframes lantern-flicker {
+  0%, 100% { opacity: 1; }
+  35% { opacity: 0.72; }
+  60% { opacity: 0.9; }
+  80% { opacity: 0.78; }
+}
+.im-lantern .lantern-halo,
+.im-lantern .lantern-flame { animation: lantern-flicker 2.4s ease-in-out var(--flicker-delay, 0ms) infinite; }
+/* 「バトルの静止中」実行を指示できる自軍のアクションの縁を明滅させ、手を待っていることを示す。 */
+@keyframes ready-card {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0) inset; }
+  50% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.6) inset, 0 0 8px -2px rgba(255, 138, 43, 0.55); }
+}
+.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.sel):not(.pause-focus) {
+  animation: ready-card 2.4s ease-in-out infinite;
+}

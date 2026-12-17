@@ -3,6 +3,7 @@
 // 配置は 予兆線（上段）／戦域・行動統合盤（中段）／判定プレビューと再生操作（下段）の3段構成とする。
 
 import type { SystemIcon } from '../assets/placeholder.js';
+import { ambientSlot } from './ambient.js';
 import { figureBodyOf, figureNode, figureReachOf } from './art.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
 import { live, reuseOrBuild } from './morph.js';
@@ -1203,6 +1204,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   background.append(element('div', 'ash'));
   background.append(element('div', 'horizon'));
   background.append(element('div', 'border-mark'));
+  background.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］静止中は止める（main.ts）
   boardWrap.append(background);
   const board = element('div', 'board');
   for (const column of view.columns) {

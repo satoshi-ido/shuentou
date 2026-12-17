@@ -50,6 +50,7 @@ import { scriptById, scriptsAt } from '../engine/script/select.js';
 import type { ActionInstance, BattleState, SysFlags, Unit, WatchKind } from '../engine/types.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
+import { AmbientLayer } from './dom/ambient.js';
 import { preloadFigures, setFigureLookup } from './dom/art.js';
 import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-select.js';
 import { lanternView } from './view/lantern-view.js';
@@ -200,6 +201,13 @@ scriptRoot.className = 'script-root';
 const bridgeRoot = document.createElement('div');
 bridgeRoot.className = 'bridge-root';
 stageElement.append(screenRoot, effects.root, scriptRoot, bridgeRoot);
+// [M-UI-SCREENS]［常の動き］灰と火の粉・立ち姿の呼吸。バトルの静止中は粒を止める。
+const ambient = new AmbientLayer({
+  roots: [scriptRoot, screenRoot],
+  request: (callback) => window.requestAnimationFrame(callback),
+  simplify: () => config.simplifyEffects,
+  frozen: () => isTimeStopped(),
+});
 // [M-UI-HUD]［立ち絵の動き］消滅猶予の残像は演出層に置く。演出の簡略化は設定を都度引く。
 const valueChanges = new ValueChanges(); // [M-UI-HUD]「値の変化の示し方」
 const figureMotion: FigureMotion = new FigureMotion(
@@ -753,6 +761,7 @@ function drawScript(): void {
       },
     }),
   );
+  ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した脚本へ粒の層と呼吸を移す
 }
 
 function finishScript(): void {
@@ -1723,6 +1732,7 @@ function render(): void {
     return;
   }
   screenRoot.replaceChildren(materialize(screenNode), ...(overlayNode === null ? [] : [overlayNode]));
+  ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した画面へ粒の層と呼吸を移す
 }
 
 // [M-UI-PLAYBACK] 歩進は描画フレーム同期。時間停止中・応答待ちの間はステップを進めない。

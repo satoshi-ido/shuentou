@@ -2,6 +2,7 @@
 // 行の立ち絵（figures）は、背景の上、本文の背後に、盤面と同じ並び・倍率・足元で描く（【画面の構成】「立ち絵」）。
 
 import type { ScriptView } from '../script-player.js';
+import { ambientSlot, idle } from './ambient.js';
 import { figureNode } from './art.js';
 import type { LanternView } from '../view/lantern-view.js';
 import { renderLantern } from './lantern.js';
@@ -59,7 +60,8 @@ function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
     }
     const slot = element('div', `script-figure ${figure.side.toLowerCase()}${figure.downed === true ? ' downed' : ''}`);
     slot.style.left = `${center}px`;
-    slot.append(figureNode('figure', figure.url));
+    const node = figureNode('figure', figure.url);
+    slot.append(figure.downed === true ? node : idle(node, figure.url ?? '')); // [M-UI-SCREENS]［常の動き］倒れた姿は呼吸させない
     layer.append(slot);
   }
   return layer;
@@ -73,6 +75,7 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
     background.style.setProperty('--script-image', `url("${backdrop.url}")`);
   }
   root.append(background);
+  root.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
   if (backdrop.figures !== undefined && backdrop.figures.length > 0) {
     root.append(renderFigures(backdrop.figures));
   }

@@ -138,7 +138,9 @@ function morphNode(to: Node, from: Node): void {
   }
   syncAttributes(toElement, fromElement);
   syncListeners(toElement, fromElement);
-  morphChildren(toElement, fromElement);
+  if (!fromElement.hasAttribute('data-mhold')) {
+    morphChildren(toElement, fromElement); // data-mhold の子は組み立ての外の層が持つ（dom/ambient.ts の常置のキャンバス）
+  }
   liveOf.set(from, to);
 }
 

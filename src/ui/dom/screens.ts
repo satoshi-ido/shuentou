@@ -7,6 +7,7 @@ import type { WatchDefaultMode } from '../../engine/watch.js';
 import { WATCH_DEFAULT_MODES, type DisplayConfig, type PlaybackSpeed, type TextSpeed } from '../config.js';
 import { roundDiv } from '../../num/helpers.js';
 import { PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
+import { ambientSlot, idle } from './ambient.js';
 import { figureNode, figureUrl } from './art.js';
 import { renderLantern } from './lantern.js';
 import type { LanternView } from '../view/lantern-view.js';
@@ -86,6 +87,7 @@ function overlayBar(handlers: ScreenHandlers): HTMLElement {
 
 export function renderTitle(view: TitleView, strings: (id: string) => string, handlers: ScreenHandlers): HTMLElement {
   const root = screenRoot('title', '終焉燈');
+  root.prepend(ambientSlot('SPARKS')); // [M-UI-SCREENS]［常の動き］
   root.append(button('primary', 'ニューゲーム', handlers.onNewGame));
   root.append(button('primary', 'つづきから', handlers.onContinue, !view.hasSave || view.runClosed));
   if (view.runClosed) {
@@ -318,7 +320,7 @@ function attendantFigure(attendantId: string): HTMLElement {
 function partyMember(slot: PartySlotView, selected: boolean, handlers: ScreenHandlers): HTMLElement {
   const node = element('div', `pm${selected ? ' sel' : ''}`);
   node.dataset['attendantId'] = slot.attendantId; // 継承と供犠の演出（[M-UI-INTERMISSION]）が対象の立ち絵を引く
-  node.append(attendantFigure(slot.attendantId));
+  node.append(idle(attendantFigure(slot.attendantId), slot.attendantId)); // [M-UI-SCREENS]［常の動き］「立ち姿の呼吸」
   node.addEventListener('click', () => handlers.onSelectAttendant(slot.attendantId));
   return node;
 }
@@ -397,9 +399,10 @@ export function renderIntermission(
   // [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスに手前に置き、従者を場の横幅を等分してその奥に並べる。
   // 全員を盤面のマスターと同じ倍率で描く。
   const stage = element('div', 'imstage');
+  stage.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
   const hero = element('div', 'im-hero');
   hero.style.left = `${view.heroX}px`;
-  hero.append(figureNode('figure figure-im-hero', view.heroFigure));
+  hero.append(idle(figureNode('figure figure-im-hero', view.heroFigure), 'HERO'));
   // 立ち絵と名札は同じ x に置き、名札を立ち絵の真下に揃える。
   const xs = attendantXs(view.slots.length, view.heroX, view.foeX);
   const party = element('div', 'party');
@@ -582,6 +585,7 @@ export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern
 
   // 壇：左に継続する生存従者・空きの遺芯枠・主人公、右に補充候補。操作の正はカード側にある。
   const field = element('div', 'refill-field');
+  field.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］
   field.append(renderLantern(lantern)); // 燈は背景に描き込まず別の層として重ねる
   const stage = element('div', 'refill-stage');
   const party = element('div', 'rstage-col');
@@ -681,6 +685,7 @@ export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern
 export function renderEnding(handlers: ScreenHandlers): HTMLElement {
   // [M-END-SEQUENCE]・[S-EPILOGUE] の演出は脚本マスタの投入後に接続する。
   const root = screenRoot('ending', 'エンディング');
+  root.prepend(ambientSlot('SPARKS')); // [M-UI-SCREENS]［常の動き］
   root.append(element('p', 'notice', '［エンディング演出は脚本マスタの投入後に接続する］'));
   root.append(overlayBar(handlers));
   return root;
