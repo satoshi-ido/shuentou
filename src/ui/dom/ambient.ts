@@ -12,11 +12,20 @@ const DOT = 2; // 画の1画素（px）。灰は1〜2画素、火の粉は2画�
 const MAX_FRAME_MS = 100; // 窓を隠した後などの長い間は一度に進めない
 
 // 粒ごとの値。乱数を用いず、番号から定まる値とする（描き直しても同じ粒が同じ所にある）。
+const FLOW_SWELL = 0.8; // 流れの速さの増減（平均に対する割合）
+
 function unit(index: number, salt: number): number {
   let hash = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b);
   hash = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
   hash = Math.imul(hash ^ (hash >>> 12), 0x297a2d39);
   return ((hash ^ (hash >>> 15)) >>> 0) / 0x100000000;
+}
+
+// [M-UI-SCREENS]［動きの緩急］「続けて流れる動き」平均の速さ speed（px/秒）で流れた距離。一定の速さにせず、
+// 周期 period 秒のゆるやかな揺らぎで速さを増減させる（増減は平均の 0.8 倍まで。向きは反転しない）。
+function flowed(seconds: number, speed: number, period: number, phase: number): number {
+  const angle = 2 * Math.PI * (seconds / period + phase);
+  return speed * seconds + ((FLOW_SWELL * speed * period) / (2 * Math.PI)) * (Math.sin(angle) - Math.sin(2 * Math.PI * phase));
 }
 
 function wrap(value: number, span: number): number {
@@ -41,7 +50,7 @@ export function motesAt(t: number, width: number, height: number, kind: AmbientK
       const fall = 8 + unit(i, 2) * 10; // px/秒
       const swayAmp = 6 + unit(i, 4) * 10;
       const swayPeriod = 4 + unit(i, 5) * 4;
-      const y = wrap(unit(i, 3) * height + moving * fall, height + 8) - 4;
+      const y = wrap(unit(i, 3) * height + flowed(moving, fall, 4 + unit(i, 18) * 3, unit(i, 19)), height + 8) - 4;
       const x = wrap(unit(i, 1) * width + Math.sin(2 * Math.PI * (moving / swayPeriod + unit(i, 6))) * swayAmp, width);
       const base = 0.28 + unit(i, 7) * 0.3;
       const alpha = still ? base * (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (seconds / (3 + unit(i, 8) * 3) + unit(i, 9))))) : base;
@@ -51,7 +60,7 @@ export function motesAt(t: number, width: number, height: number, kind: AmbientK
   for (let i = 0; i < SPARK_COUNT; i += 1) {
     const rise = 14 + unit(i, 12) * 12;
     const span = height + 8;
-    const travelled = wrap(unit(i, 13) * span + moving * rise, span);
+    const travelled = wrap(unit(i, 13) * span + flowed(moving, rise, 4 + unit(i, 20) * 3, unit(i, 21)), span);
     const y = height + 4 - travelled;
     const x = wrap(unit(i, 11) * width + Math.sin(2 * Math.PI * (moving / (3 + unit(i, 14) * 3) + unit(i, 15))) * 5, width);
     const flicker = 0.5 + 0.5 * Math.sin(2 * Math.PI * (seconds / (0.8 + unit(i, 16) * 1.2) + unit(i, 17)));

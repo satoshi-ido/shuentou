@@ -43,13 +43,14 @@ const BACKGROUND_SIZE = { width: 640, height: 360 };
 // 構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）。得物を伸ばした構え・振りかぶった構えのために、枠をここまで広げてよい。
 // 高さの上限は、盤面のマスの立ち絵の上の余白（style.css の --cell-height）に収まる大きさとする。
 const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN|AWAKE)$/; // AWAKE は従者の目覚めの画（[M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」）
-// 幅の上限は、1.12 倍で描くマスターの立ち絵が盤面のマスの幅（320px = 160 ドット）に収まる値（[S-LOOK-PRINCIPLE]【盤面の大きさ】）。
-const POSE_MAX = { width: 142, height: 104 };
-// 倒れの画（DOWN）の上限。崩れ落ちのコマ（POSE_MAX）と同じとし、倒れの画だけが縮められて跳ばないようにする（[S-LOOK-PRINCIPLE]【盤面の構え】「倒れ」）。
-const DOWN_MAX = POSE_MAX;
+// 幅の上限は、1ドット 2.5px で描くマスターの立ち絵が盤面のマスの幅（320px = 128 ドット）に収まる値（[I-PLAN-POSES]【盤面の大きさ】）。
+const POSE_MAX = { width: 128, height: 104 };
+// 倒れの画（DOWN）と崩れ落ちのコマ（DOWN_FALL）の上限。同じ上限とし、倒れの画だけが縮められて跳ばないようにする。
+// 幅の上限を越えてよく、越えた分は隣のマスへはみ出して描く（[M-UI-HUD]【立ち絵の動き】「マスの縁で切らない」）。
+const DOWN_MAX = { width: 142, height: 104 };
 // 中割りの画（<構えの画のID>_SWING_<順>）は、発動の時点に短く流し、盤面では隣のマスへはみ出して描くため、幅をマスの幅の
 // 1.5 倍まで広げてよい（[S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」）。高さの上限は変えない。
-const SWING_MAX = { width: 214, height: POSE_MAX.height };
+const SWING_MAX = { width: 192, height: POSE_MAX.height };
 
 // 背景を除いた画素と、不透明な範囲。
 function cutOut(source) {
@@ -304,7 +305,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
 function placeFrames(gif, outputs, windows, keyRatio) {
   return outputs.map(([id, index], order) => {
     const w = windows[order];
-    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : POSE_MAX;
+    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : /_DOWN_FALL_\d+$/.test(id) ? DOWN_MAX : POSE_MAX;
     const ratio = Math.min(keyRatio, max.width / w.width, max.height / w.height);
     if (ratio < keyRatio) {
       console.log(`枠を越えるため、元の画の ${Math.round((100 * ratio) / keyRatio)}% に縮める：${id}（コマ ${index}）`);

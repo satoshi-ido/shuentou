@@ -680,7 +680,8 @@ function renderColumn(
   const side = plate === null ? 'empty' : plate.side.toLowerCase();
   const box = element('div', `bcol bcol-${side}${plate?.isMaster === true ? ' master' : ''}`);
 
-  const cell = element('div', 'cell');
+  // [M-UI-HUD]［立ち絵の動き］「マスの縁で切らない」発生中・硬直中のユニットの立ち絵を、思考中の隣の立ち絵より手前に重ねる。
+  const cell = element('div', plate?.running != null ? 'cell acting' : 'cell');
   const stamps = element('div', 'stamps');
   cell.append(stamps);
   const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);

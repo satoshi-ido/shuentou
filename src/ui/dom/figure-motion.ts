@@ -75,6 +75,7 @@ import {
   thrustOf,
   thrustsForward,
 } from '../view/figure-motion.js';
+import { EASE_IN_OUT, easedSteps } from './easing.js';
 
 type ShotKind = 'LUNGE' | 'HIT';
 
@@ -125,7 +126,7 @@ function shotMs(shot: Shot): number {
   return shot.heavy?.end ?? SHOT_MS[shot.kind];
 }
 const HIT_TINT = 'sepia(0.9) saturate(4) hue-rotate(-35deg)'; // 被弾の赤み
-const STEP_EASING = (steps: number): string => `steps(${steps}, end)`; // 「画素に揃える」
+const STEP_EASING = easedSteps; // 「画素に揃える」1画素ずつの段を緩急の曲線に沿った時刻に置く（[M-UI-SCREENS]［動きの緩急］）
 
 // 描画環境が Web Animations を持たない場合（検査環境など）は動かさない。
 function canAnimate(node: HTMLElement): boolean {
@@ -1162,7 +1163,7 @@ export class FigureMotion {
         { left: `${middle}px`, width: '0px', opacity: 1, offset: 0.5 },
         { left: `${left}px`, width: `${width}px`, opacity: 0 },
       ],
-      { duration: SLIDE_MS, fill: 'forwards' },
+      { duration: SLIDE_MS, fill: 'forwards', easing: EASE_IN_OUT },
     );
     animation.currentTime = now - Math.min(first.start, second.start);
     animation.addEventListener('finish', () => thread.remove());
@@ -1446,7 +1447,7 @@ function moteOf(material: CreatureMaterial, index: number, facing: number, rise:
     return {
       size: 4,
       ms: 800,
-      easing: 'linear',
+      easing: EASE_IN_OUT,
       frames: [
         { dx: 0, dy: 0, opacity: 1, color: flesh },
         { dx: drift, dy: rise, opacity: 1, color: flesh, offset: 0.4 },
@@ -1458,7 +1459,7 @@ function moteOf(material: CreatureMaterial, index: number, facing: number, rise:
   return {
     size: 4,
     ms: 800,
-    easing: 'linear',
+    easing: EASE_IN_OUT,
     frames: [
       { dx: 0, dy: 0, opacity: 1, color: shard },
       { dx: drift, dy: rise, opacity: 1, color: shard, offset: 0.4 },

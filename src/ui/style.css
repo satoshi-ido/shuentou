@@ -28,14 +28,18 @@
      越えて伸びる余白を持つ（art/import.js の POSE_MAX）。 */
   --lane-height: 36px; /* 陣ごとに 18px。同じ陣の2体を段に分けても、各段 9px に帯と頭文字が収まる */
   --cell-height: 240px;
+  /* [I-PLAN-POSES]【盤面の大きさ】「描く倍率」立ち絵の1ドットを描く大きさ。マスターは 2.5px（96 ドットで 240px）、
+     そのほかのユニットはマスターとの比 192:198 を保つ。盤面・脚本・継承の場で同じ値を使い、画面を移っても人物の大きさを変えない。 */
+  --master-dot: 2.5px;
+  --unit-dot: calc(var(--master-dot) * 192 / 198);
   /* [M-UI-VIEWPORT]「戦域の高さ」戦域はタイムライン（目盛り 16px・レーン・下の線）の下端から y 345 まで。
      戦域の下端と足元の線（y 325）はタイムラインの高さによらず変えない。 */
   --battle-field-top: calc(16px + 1px + var(--lane-height) + 1px);
   --battle-cell-height: calc(345px - var(--battle-field-top));
   /* 背景の画（1280×720）の上端の画面の y。戦域・脚本・継承の場で揃え、足元の線（画の上から 393px）を y 325 に置く。 */
   --image-top: -68px;
-  /* [S-BG-INTERMISSION]「画面の上の位置」継承の場の場の上端。見出しと目的表示の帯をこの高さに収める。 */
-  --im-field-top: 105px;
+  /* [S-BG-INTERMISSION]「画面の上の位置」継承の場の場の上端。戦域と同じ高さとし、見出し（1行）と目的表示の帯をこの高さに収める。 */
+  --im-field-top: var(--battle-field-top);
 }
 
 html,
@@ -836,13 +840,15 @@ button:focus-visible {
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 100%;
   min-height: 0;
 }
 
 .bcol {
   display: grid;
+  /* 立ち絵をマスの縁で切らないため、画の幅がマスの幅を押し広げないよう列の幅を固定する */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--battle-cell-height) 26px 1fr;
   min-height: 0;
   min-width: 0;
@@ -871,13 +877,13 @@ button:focus-visible {
   justify-content: flex-end;
   align-items: center;
   padding-bottom: 4px;
-  overflow: hidden;
-}
-/* [M-UI-HUD]［立ち絵の動き］「中割りのはみ出し」中割りの画を示す間は、マスの縁で切らず、隣のマスより手前に描く。 */
-.cell:has(.figure-swing) {
   overflow: visible;
-  z-index: 3;
 }
+/* [M-UI-HUD]［立ち絵の動き］「マスの縁で切らない」立ち絵はマスの縁で切らず、隣のマスへ重ねて描く。
+   重なりは、中割りの画、倒れと崩れ落ちの画、発生中・硬直中のユニット、思考中のユニットの順に手前とする。 */
+.cell.acting { z-index: 1; }
+.cell:has(img.figure-img[src*="-down"]) { z-index: 2; }
+.cell:has(.figure-swing) { z-index: 3; }
 
 /* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。 */
 .stamps {
@@ -1033,7 +1039,7 @@ button:focus-visible {
    1ドットの大きさ（--dot）はマスターの立ち絵の倍率に合わせる。
    「重なり」立ち絵と同じ層（z-index 1）で立ち絵より後に置き、立ち絵の手前・プレートの文字（z-index 2）の奥に描く。 */
 .wall-shell {
-  --dot: 2px;
+  --dot: var(--unit-dot);
   --wall-foot: 20px;
   --wall-base: 48px;
   --wall-gap: 6px;
@@ -1057,7 +1063,7 @@ button:focus-visible {
      最も明るい所でも背景が透ける濃さに留める。 */
   filter: blur(1.2px) drop-shadow(0 0 5px rgba(var(--wall-rgb), 0.5)) drop-shadow(0 0 12px rgba(var(--wall-rgb), 0.25));
 }
-.bcol.master .wall-shell { --dot: calc(198px / 96); } /* マスターの立ち絵の倍率（.bcol.master .figure-img） */
+.bcol.master .wall-shell { --dot: var(--master-dot); } /* マスターの立ち絵の倍率（.bcol.master .figure-img） */
 .bcol-foe .wall-shell {
   --wall-rgb: 160, 128, 220;
   left: auto;
@@ -1114,10 +1120,10 @@ button:focus-visible {
    上の側の写し（.breath-upper）だけを動かす。下の側は境から --seam（持ち上げる画素の分）上まで描き、持ち上げで空く行を埋める。
    境は立ち絵の画素に揃える。 */
 .shot > * {
-  --breath-cut: round(down, calc((var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55) * 2px), 2px);
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--unit-dot));
 }
 .bcol.master .shot > * {
-  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * 198px / 96);
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--master-dot));
 }
 .shot.breathing { position: relative; }
 .breath-lower { clip-path: inset(calc(var(--breath-cut) - var(--seam, 2px)) 0 0 0); }
@@ -1891,7 +1897,7 @@ button:focus-visible {
   display: grid;
   /* 場はバトル画面の戦域と同じ高さで、画面の上でも戦域と同じ位置から描く（[S-BG-INTERMISSION]「画面の上の位置」）。
      見出しと目的表示（25px）の帯を合わせて --im-field-top に収める。その下に名札の帯。 */
-  grid-template-rows: calc(var(--im-field-top) - 25px) 25px var(--cell-height) auto 1fr;
+  grid-template-rows: calc(var(--im-field-top) - 25px) 25px calc(345px - var(--im-field-top)) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
@@ -1902,7 +1908,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px;
+  padding: 0 18px;
+  min-height: 0;
+  overflow: hidden;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -1961,7 +1969,7 @@ button:focus-visible {
 }
 .im-hero .figure-img,
 .im-fallen-foe .figure-img {
-  height: calc(var(--figure-dots, 96) * 198px / 96);
+  height: calc(var(--figure-dots, 96) * var(--master-dot));
   max-width: none;
   margin-bottom: 16px;
 }
@@ -2578,24 +2586,24 @@ button:disabled { opacity: 0.4; cursor: default; }
 .figure-img {
   display: block;
   width: auto;
-  height: calc(var(--figure-dots, 96) * 2px);
+  height: calc(var(--figure-dots, 96) * var(--unit-dot));
   max-width: 100%;
   object-fit: contain;
   object-position: bottom center;
   pointer-events: none;
   user-select: none;
 }
-.bcol.master .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); transform: none; }
+.bcol.master .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); transform: none; }
 /* 盤面の立ち絵は、96 ドットを越える構えの画も元の立ち絵と同じ倍率で上へ伸び、足元は揃う（art.ts が目録の高さを与える）。 */
 .cell .figure-img { max-width: none; }
 .bcol-mine .figure-img { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
 .bcol-foe .figure-img { filter: drop-shadow(0 0 10px rgba(144, 112, 200, 0.4)); }
 /* [M-UI-HUD]［立ち絵の動き］「倒れの画」撤去の後の空いたマスにも置くため、マスターの倍率と陣営の縁の光を画に持たせる。 */
-.cell .figure-img.figure-downed { height: calc(var(--figure-dots, 96) * 198px / 96); transform: none; }
+.cell .figure-img.figure-downed { height: calc(var(--figure-dots, 96) * var(--master-dot)); transform: none; }
 .figure-img.figure-downed.mine { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
 .figure-img.figure-downed.foe { filter: drop-shadow(0 0 10px rgba(144, 112, 200, 0.4)); }
 /* 従者はマスターと同じ倍率で、足元をマスターより 12px 奥へ上げ、後ろの列として並べる（[S-BG-INTERMISSION]「並び」）。 */
-.pm .figure-img { width: auto; height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; margin-bottom: 28px; }
+.pm .figure-img { width: auto; height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; margin-bottom: 28px; }
 /* [S-BG-INTERMISSION]「同行の従者」壇の従者の立ち絵は燈に宿る魂として半透明で描く。名札は不透明のまま。 */
 .pm .figure-img { opacity: 0.6; }
 .pm.sel .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
@@ -2740,7 +2748,7 @@ button:disabled { opacity: 0.4; cursor: default; }
    （背景の画の上端を画面の上端から 68px 上へはみ出させて置き、足元は画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
 .script-figure { position: absolute; top: 0; height: calc(393px + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
-.script-figure .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; filter: brightness(0.85); }
+.script-figure .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; filter: brightness(0.85); }
 
 /* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 325）より下に積み、
    足元の線から下へ背景をさらに暗くする。枠は描かない。1頁は6行まで（script-player.ts）。 */
@@ -2775,7 +2783,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* 「立ち姿の呼吸」脚本と継承の場の立ち絵。盤面のマスターと同じ倍率で、腰の高さで分ける。 */
 .idle-shot { position: relative; }
 .idle-shot > * {
-  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * 198px / 96);
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--master-dot));
 }
 /* 「燈の揺らぎ」光の滲みと燈火の明暗。明るさだけの変化であり、演出の簡略化でも行う。 */
 @keyframes lantern-flicker {

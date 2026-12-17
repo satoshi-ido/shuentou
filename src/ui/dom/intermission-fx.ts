@@ -1,6 +1,7 @@
 // [M-UI-INTERMISSION]「継承の演出」「供犠の演出」「セインの燈の位置」
 // インターミッションの場（.imfield）の上に重ねる層へ、光の糸と粒を描く。従者もセインも動かさない。乱数を用いない。
 import { setFigureSource } from './art.js';
+import { easeInOut, easedSteps } from './easing.js';
 
 export const INHERIT_THREAD_MS = 400; // 倒れた敵から従者へ光の糸を引く
 export const INHERIT_GLOW_MS = 300; // 従者を燈火の色で一度灯す
@@ -86,7 +87,7 @@ function foeChestOf(stage: Stage): Point {
   }
   const side = document.querySelector<HTMLElement>('.imfield .im-fallen-foe') ?? stage.field;
   const rect = side.getBoundingClientRect();
-  return local(stage, rect.left + rect.width / 2, rect.bottom - (16 + 198 * 0.62) * stage.scale);
+  return local(stage, rect.left + rect.width / 2, rect.bottom - (16 + 240 * 0.62) * stage.scale);
 }
 
 function lanternOf(stage: Stage): Point {
@@ -167,7 +168,7 @@ export function playInherit(attendantId: string, simplify: boolean): void {
       stage,
       thread.animate(
         [
-          { transform: `${rotate} scaleX(0)`, opacity: 1, easing: `steps(${Math.max(1, Math.round(length / 4))}, end)` },
+          { transform: `${rotate} scaleX(0)`, opacity: 1, easing: easedSteps(Math.max(1, Math.round(length / 4))) },
           { transform: `${rotate} scaleX(1)`, opacity: 1, offset: INHERIT_THREAD_MS / (INHERIT_THREAD_MS + INHERIT_GLOW_MS) },
           { transform: `${rotate} scaleX(1)`, opacity: 0 },
         ],
@@ -230,7 +231,7 @@ export function playSacrifice(attendantId: string, awakeUrl: string | null, simp
     const dots = image.naturalHeight > 0 ? image.naturalHeight : 96;
     track(
       stage,
-      image.animate([{ clipPath: 'inset(0 0 0 0)', easing: `steps(${dots}, end)` }, { clipPath: 'inset(0 0 100% 0)' }], {
+      image.animate([{ clipPath: 'inset(0 0 0 0)', easing: easedSteps(dots) }, { clipPath: 'inset(0 0 100% 0)' }], {
         duration: BURN_MS,
         delay: AWAKE_HOLD_MS,
         fill: 'forwards',
@@ -261,7 +262,7 @@ export function playSacrifice(attendantId: string, awakeUrl: string | null, simp
       stage,
       edge.animate(
         [
-          { transform: 'translateY(0px)', opacity: 1, easing: `steps(${dots}, end)` },
+          { transform: 'translateY(0px)', opacity: 1, easing: easedSteps(dots) },
           { transform: `translateY(${-height}px)`, opacity: 1 },
         ],
         { duration: BURN_MS, delay: AWAKE_HOLD_MS },
@@ -270,7 +271,7 @@ export function playSacrifice(attendantId: string, awakeUrl: string | null, simp
     const lantern = lanternOf(stage);
     BURN_XS.forEach((fraction, index) => {
       const at = ((index + 0.5) * BURN_MS) / BURN_XS.length; // 燃える境がこの粒の高さを過ぎる時刻
-      const from = { x: bottom.x + fraction * width * 0.6, y: bottom.y - (at / BURN_MS) * height };
+      const from = { x: bottom.x + fraction * width * 0.6, y: bottom.y - easeInOut(at / BURN_MS) * height }; // 境は緩急を付けて昇る（[M-UI-SCREENS]［動きの緩急］）
       const node = mote(stage, from, index % 3 === 0 ? 6 : 4);
       const dx = lantern.x - from.x;
       const dy = lantern.y - from.y;
