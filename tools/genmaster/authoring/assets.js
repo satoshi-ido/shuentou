@@ -137,7 +137,7 @@ const MOTIONS = {
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
   ASSET_ISH_STANDING_MARTIAL: { charge: 16, swing: 11, ret: 27 },
-  ASSET_ISH_STANDING_STANCE: { charge: 17, swing: 10, ret: 22 },
+  ASSET_ISH_STANDING_STANCE: { charge: 8, swing: 6, ret: 22 }, // 受けへまっすぐ入る振りと顔を隠す受けの戻りの GIF（(d)、12-17）
   ASSET_ISH_STANDING_MIND: { charge: 11, swing: 15, ret: 20 },
   ASSET_LISTENER_STANDING_MARTIAL: { charge: 11, swing: 8, ret: 18 },
   ASSET_LISTENER_STANDING_STANCE: { charge: 13, swing: 7, ret: 14 },

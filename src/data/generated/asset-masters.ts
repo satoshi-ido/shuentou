@@ -13851,102 +13851,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_10": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-10.png",
-    "variant": "STANCE_CHARGE_10",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_11": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_11",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-11.png",
-    "variant": "STANCE_CHARGE_11",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_12": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_12",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-12.png",
-    "variant": "STANCE_CHARGE_12",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 12
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_13": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_13",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-13.png",
-    "variant": "STANCE_CHARGE_13",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 13
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_14": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_14",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-14.png",
-    "variant": "STANCE_CHARGE_14",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 14
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_15": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_15",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-15.png",
-    "variant": "STANCE_CHARGE_15",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 15
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_16": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_16",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-16.png",
-    "variant": "STANCE_CHARGE_16",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 16
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_17": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_17",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-17.png",
-    "variant": "STANCE_CHARGE_17",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 17
-  },
   "ASSET_ISH_STANDING_STANCE_CHARGE_2": {
     "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_2",
     "owner_kind": "ENEMY",
@@ -14030,18 +13934,6 @@ export const ASSET_MASTERS = {
     "pose": "STANCE",
     "pose_phase": "CHARGE",
     "frame": 8
-  },
-  "ASSET_ISH_STANDING_STANCE_CHARGE_9": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_CHARGE_9",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-charge-9.png",
-    "variant": "STANCE_CHARGE_9",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 9
   },
   "ASSET_ISH_STANDING_STANCE_FOLLOW": {
     "asset_id": "ASSET_ISH_STANDING_STANCE_FOLLOW",
@@ -14330,18 +14222,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 1
   },
-  "ASSET_ISH_STANDING_STANCE_SWING_10": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_SWING_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-swing-10.png",
-    "variant": "STANCE_SWING_10",
-    "pose": "STANCE",
-    "pose_phase": "SWING",
-    "frame": 10
-  },
   "ASSET_ISH_STANDING_STANCE_SWING_2": {
     "asset_id": "ASSET_ISH_STANDING_STANCE_SWING_2",
     "owner_kind": "ENEMY",
@@ -14401,42 +14281,6 @@ export const ASSET_MASTERS = {
     "pose": "STANCE",
     "pose_phase": "SWING",
     "frame": 6
-  },
-  "ASSET_ISH_STANDING_STANCE_SWING_7": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_SWING_7",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-swing-7.png",
-    "variant": "STANCE_SWING_7",
-    "pose": "STANCE",
-    "pose_phase": "SWING",
-    "frame": 7
-  },
-  "ASSET_ISH_STANDING_STANCE_SWING_8": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_SWING_8",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-swing-8.png",
-    "variant": "STANCE_SWING_8",
-    "pose": "STANCE",
-    "pose_phase": "SWING",
-    "frame": 8
-  },
-  "ASSET_ISH_STANDING_STANCE_SWING_9": {
-    "asset_id": "ASSET_ISH_STANDING_STANCE_SWING_9",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ISH",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/ish-stance-swing-9.png",
-    "variant": "STANCE_SWING_9",
-    "pose": "STANCE",
-    "pose_phase": "SWING",
-    "frame": 9
   },
   "ASSET_KAI_STANDING": {
     "asset_id": "ASSET_KAI_STANDING",
