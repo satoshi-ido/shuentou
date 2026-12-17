@@ -56,6 +56,8 @@ function intermission(): IntermissionView {
     })),
     fallenFoe: null,
     heroFigure: null,
+    heroX: 480,
+    foeX: 800,
     selectedAttendantId: attendantId,
     hero: heroView(run, HERO_INIT_UNIT.display_name, actionName),
     inheritDone: false,

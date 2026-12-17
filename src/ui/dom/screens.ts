@@ -98,14 +98,24 @@ export function renderTitle(view: TitleView, strings: (id: string) => string, ha
 }
 
 // [M-UI-SCREENS]［開発用のシーン選択］選んだシーンのバトル開始前演出から始める。
+// foeHpOne は「敵マスターの HP を1にして始める」の切り替え（onToggleFoeHpOne で反転する）。
 export function renderSceneSelectOverlay(
   entries: readonly { readonly sceneId: string; readonly label: string }[],
   onPick: (sceneId: string) => void,
   handlers: ScreenHandlers,
+  foeHpOne = false,
+  onToggleFoeHpOne: () => void = () => undefined,
 ): HTMLElement {
   const root = element('div', 'overlay overlay-scene-select');
   root.append(element('h2', 'overlay-title', '開発用：シーン選択'));
   root.append(element('p', 'notice', '主人公は初期の能力のまま、従者はそのアクトまでに加わる者を定員まで入れて始める。今のセーブは上書きされる。'));
+  const toggle = element('label', 'scene-select-toggle');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = foeHpOne;
+  box.addEventListener('change', onToggleFoeHpOne);
+  toggle.append(box, document.createTextNode(' 敵マスターの HP を1にして始める（勝利の後の移りを確かめる）'));
+  root.append(toggle);
   const grid = element('div', 'scene-select-grid');
   for (const entry of entries) {
     grid.append(button('scene-select-item', entry.label, () => onPick(entry.sceneId)));
@@ -351,11 +361,12 @@ export function renderIntermission(
 
   // [S-BG-INTERMISSION]「寄りの燈」継承だけのインターミッションでは燈の数が動かないため、寄りの燈を置かない。
   const field = element('div', 'imfield');
-  // [S-BG-INTERMISSION]「並び」左からセイン・従者・倒れた敵。セインと倒れた敵は盤面のマスターと同じ倍率で描く。
+  // [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスに手前に置き、従者を場の横幅を等分してその奥に並べる。
+  // 全員を盤面のマスターと同じ倍率で描く。
   const stage = element('div', 'imstage');
   const hero = element('div', 'im-hero');
+  hero.style.left = `${view.heroX}px`;
   hero.append(figureNode('figure figure-im-hero', view.heroFigure));
-  stage.append(hero);
   // 立ち絵と名札は同じ数の等幅の枠に並べ、名札を立ち絵の真下に揃える。
   const columns = `repeat(${Math.max(view.slots.length, 1)}, minmax(0, 1fr))`;
   const party = element('div', 'party');
@@ -372,8 +383,10 @@ export function renderIntermission(
     plates.append(element('div', 'pm-empty', strings('STR_LOCK_NO_ATTENDANT')));
   }
   stage.append(party);
-  // [S-BG-INTERMISSION]「倒れた敵」背景の一部として敵陣の側に暗く置き、選べる対象にはしない。
+  stage.append(hero);
+  // [M-UI-INTERMISSION]「倒れた敵」背景の一部として置き、選べる対象にはしない。
   const foe = element('div', 'im-fallen-foe');
+  foe.style.left = `${view.foeX}px`;
   if (view.fallenFoe !== null) {
     foe.append(figureNode('figure figure-fallen-foe', view.fallenFoe));
   }
@@ -381,7 +394,7 @@ export function renderIntermission(
   field.append(stage);
   root.append(field);
   const plateBand = element('div', 'implates');
-  plateBand.append(element('div', ''), plates, element('div', ''));
+  plateBand.append(plates);
   root.append(plateBand);
 
   const grid = element('div', 'imgrid');

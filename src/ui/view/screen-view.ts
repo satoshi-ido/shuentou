@@ -135,6 +135,9 @@ export interface IntermissionView {
   readonly fallenFoe: string | null;
   // [S-BG-INTERMISSION]「並び」自陣の側に置くセインの立ち絵。実体が無ければ Null（プレースホルダ）。
   readonly heroFigure: string | null;
+  // [M-UI-INTERMISSION]「並び」セインと倒れた敵を置くマスの中心（論理解像度の px）。決着の時点のマスから求める。
+  readonly heroX: number;
+  readonly foeX: number;
   // 壇で選択中の従者。継承先・供犠の対象となる。
   readonly selectedAttendantId: string | null;
   readonly hero: HeroView;

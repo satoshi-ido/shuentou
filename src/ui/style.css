@@ -28,6 +28,9 @@
      越えて伸びる余白を持つ（art/import.js の POSE_MAX）。 */
   --lane-height: 22px;
   --cell-height: 240px;
+  /* 戦域の画面の上の位置（タイムラインの下端）。脚本（[M-UI-SCRIPT]「画面の上の位置」）と継承の場
+     （[S-BG-INTERMISSION]「画面の上の位置」）は、背景をこの高さに合わせて描く。タイムラインの高さを変えたら合わせる。 */
+  --field-top: 105px;
 }
 
 html,
@@ -834,7 +837,8 @@ button:focus-visible {
   border-right: 1px solid var(--line);
 }
 
-.bcol-empty .figure {
+/* 空きマスの人形は薄く描く。撤去されたマスターの倒れの画（[M-UI-HUD]「倒れの画」）は元の明るさのまま示すため除く。 */
+.bcol-empty .figure:not(.figure-downed) {
   opacity: 0.18;
   filter: grayscale(1);
 }
@@ -1869,7 +1873,9 @@ button:focus-visible {
 /* ── インターミッション（[M-INHERIT-POOL]・[M-UI-OBJECTIVE]）。UIプロトタイプの構成に倣う ── */
 .screen.screen-intermission {
   display: grid;
-  grid-template-rows: auto auto var(--cell-height) auto 1fr; /* 場はバトル画面の戦域と同じ高さ、その下に名札の帯（[S-BG-INTERMISSION]） */
+  /* 場はバトル画面の戦域と同じ高さで、画面の上でも戦域と同じ位置から描く（[S-BG-INTERMISSION]「画面の上の位置」）。
+     見出しと目的表示（25px）の帯を合わせて --field-top に収める。その下に名札の帯。 */
+  grid-template-rows: calc(var(--field-top) - 25px) 25px var(--cell-height) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
@@ -1878,7 +1884,7 @@ button:focus-visible {
 
 .imhead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--line);
@@ -1904,6 +1910,7 @@ button:focus-visible {
   background: rgba(255, 138, 43, 0.05);
   border-bottom: 1px solid var(--line);
   min-height: 24px;
+  height: 25px;
 }
 
 .objbar-idle { color: transparent; }
@@ -1916,22 +1923,24 @@ button:focus-visible {
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
 }
 
-/* [S-BG-INTERMISSION]「並び」盤面の4つのマスに倣い、左の1マスにセイン、中の2マスに従者、右の1マスに倒れた敵を置く。 */
+/* [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスの中心（描画側が left を与える）に手前に置き、
+   従者は場の横幅を等分してその奥に並べる。 */
 .imstage {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  align-items: end;
+  position: relative;
   height: 100%;
-  padding: 0 0 4px;
 }
 
 /* セインと倒れた敵は、盤面のマスターと同じ倍率で、盤面と同じ足元の高さ（戦域の下端から 20px）に置く。 */
 .im-hero,
 .im-fallen-foe {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  z-index: 1;
+  transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: 100%;
   pointer-events: none;
 }
 .im-hero .figure-img,
@@ -1944,10 +1953,11 @@ button:focus-visible {
 
 /* 従者の立ち絵と名札は、同じ数の等幅の枠（列の指定は描画側が与える）に置き、名札を立ち絵の真下に揃える。 */
 .party {
+  position: absolute;
+  inset: 0 0 4px;
   display: grid;
   align-items: end;
   justify-items: center;
-  height: 100%;
 }
 
 .pm {
@@ -1961,10 +1971,10 @@ button:focus-visible {
 .pm.sel .figure .head,
 .pm.sel .figure .body { border-color: var(--ember); box-shadow: 0 0 26px -6px rgba(255, 138, 43, 0.75); }
 
-/* [S-BG-INTERMISSION]「名札」場のすぐ下の帯。盤面の4つのマスに倣い、中の2マスに名札を並べる。 */
+/* [M-UI-INTERMISSION]「名札」場のすぐ下の帯。従者の立ち絵と同じ等分の枠に、立ち絵の真下へ並べる。 */
 .implates {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-columns: 1fr;
   padding: 4px 0;
   border-bottom: 1px solid var(--line);
   background: var(--bg-sunken);
@@ -2415,6 +2425,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* [M-UI-SCRIPT] 脚本の提示。暗くした背景の中央に本文を行ごとに積む。 */
 .script-screen {
+  /* 【画面の構成】「画面の上の位置」背景と立ち絵を戦域と同じ高さに描く。戦域の上端（タイムラインの下端 y 105）から
+     画の上 173px を切り出す置き方に合わせ、画の上端を 68px 上へはみ出させる。戦域の位置を変えたら同じだけ変える。 */
+  --script-shift: calc(var(--field-top) - 173px);
   position: absolute;
   inset: 0;
   cursor: pointer;
@@ -2501,27 +2514,30 @@ button:disabled { opacity: 0.4; cursor: default; }
 @keyframes script-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes script-wait-blink { to { visibility: hidden; } }
 /* [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」（全体 0.6 秒）。本文を消し、背景と立ち絵を
-   戦域の切り出し（--bridge-shift）まで滑らせ、背景の暗さを戦域の明るさ（開幕は静止中の演出を含む）へ戻してから溶かす。
+   背景の暗さを戦域の明るさ（開幕は静止中の演出を含む）へ戻してから溶かす。背景と立ち絵は戦域と同じ位置にあり、動かさない。
    明るさは、脚本の暗さ（およそ 0.33 倍）を戦域の暗さと静止中の演出（およそ 0.64 倍）へ寄せる値とする。 */
-/* 盤面のプレート・カード・重ねて開いた解説（z-index 20）より上に置き、溶けるまでバトル画面を覆う。 */
-.script-root > .script-screen.to-battle { z-index: 30; pointer-events: none; cursor: default; animation: script-bridge-out 0.6s linear forwards; }
+/* 盤面のプレート・カード・重ねて開いた解説（z-index 20）と脚本の層（30）より上の層（.bridge-root）に置き、溶けるまで覆う。 */
+.bridge-root { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.bridge-root > * { pointer-events: none !important; }
+.bridge-root > .script-screen.to-battle { cursor: default; animation: script-bridge-out 0.6s linear forwards; }
+/* ［バトルからインターミッションへのつなぎ］決着の盤面の写しは、そのまま溶かす。 */
+.bridge-root > .bridge-board { position: absolute; inset: 0; animation: bridge-board-out 0.6s linear forwards; }
+@keyframes bridge-board-out { to { opacity: 0; } }
+/* 継承の場へ移るときは静止中の演出を持たず、戦域の明るさ（およそ 0.75 倍）へ寄せる。 */
+.script-screen.to-battle.to-scene .script-bg { animation-name: script-bridge-light-scene; }
+@keyframes script-bridge-light-scene { to { filter: brightness(2.3); } }
 .script-screen.to-battle .script-page,
 .script-screen.to-battle .script-title-card,
 .script-screen.to-battle .script-wait,
 .script-screen.to-battle .script-skip,
 .script-screen.to-battle .script-ground-shade { animation: script-bridge-text 0.15s linear forwards; }
-.script-screen.to-battle .script-figures { animation: script-bridge-slide 0.4s ease-in-out forwards; }
-.script-screen.to-battle .script-bg {
-  animation:
-    script-bridge-slide 0.4s ease-in-out forwards,
-    script-bridge-light 0.4s ease-in-out forwards;
-}
+.script-screen.to-battle .script-bg { animation: script-bridge-light 0.4s ease-in-out forwards; }
 @keyframes script-bridge-out { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes script-bridge-text { to { opacity: 0; } }
-@keyframes script-bridge-slide { to { transform: translateY(var(--bridge-shift, 0px)); } }
 @keyframes script-bridge-light { to { filter: grayscale(0.6) brightness(1.9); } }
 /* 脚本の層は空のときクリックを遮らない。提示中は .script-screen が入力を受ける。 */
-.script-root { position: absolute; inset: 0; pointer-events: none; }
+/* 脚本は盤面のプレート・カード・重ねて開いた解説（z-index 20）より手前に重ねる（[M-UI-SCRIPT]）。 */
+.script-root { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
 .script-root > * { pointer-events: auto; }
 
 /* ── [I-PLAN-ASSETS]【実体の投入】表示アセットの実体 ──
@@ -2620,7 +2636,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .script-bg {
   background:
     linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.72)),
-    var(--script-image, none) center / cover no-repeat,
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat,
+    linear-gradient(transparent calc(100% + var(--script-shift)), #050406 0), /* はみ出した分の下端は暗い地とする */
     radial-gradient(ellipse at 50% 70%, hsl(var(--script-hue) 30% 26%), hsl(var(--script-hue) 24% 9%) 70%);
 }
 
@@ -2667,6 +2684,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dev-scene-select { margin-top: 12px; opacity: 0.7; }
 .scene-select-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
 .scene-select-item { text-align: left; padding: 6px 10px; }
+.scene-select-toggle { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
 
 
 /* [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」材の粒（大きさと色は figure-motion.ts が与える）。 */
@@ -2699,23 +2717,23 @@ button:disabled { opacity: 0.4; cursor: default; }
 .swap-thread-foe { background: #d8c4ff; box-shadow: 0 0 6px 1px rgba(196, 160, 255, 0.85); }
 
 /* [M-UI-SCRIPT]【画面の構成】「立ち絵」背景の上、本文の背後に、盤面と同じ倍率で、足元を盤面の地面の帯の高さに置く
-   （戦域は背景の画を上から 173px 切り出し、足元はその 220px 下。合わせて画の上から 393px）。背景ほど暗くしない。 */
+   （戦域は背景の画を上から 173px 切り出し、足元はその 220px 下。合わせて画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
-.script-figure { position: absolute; top: 0; height: 393px; transform: translateX(-50%); display: flex; align-items: flex-end; }
+.script-figure { position: absolute; top: 0; height: calc(393px + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
 .script-figure .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; filter: brightness(0.85); }
 
-/* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 393）より下に積み、
+/* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 325）より下に積み、
    足元の線から下へ背景をさらに暗くする。枠は描かない。1頁は6行まで（script-player.ts）。 */
 .script-ground-shade {
   position: absolute;
   left: 0;
   right: 0;
-  top: 393px;
+  top: calc(393px + var(--script-shift));
   bottom: 0;
   pointer-events: none;
   background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55) 40px, rgba(0, 0, 0, 0.7));
 }
-.script-screen.lowered .script-page { top: 420px; gap: 8px; }
+.script-screen.lowered .script-page { top: calc(420px + var(--script-shift)); gap: 8px; }
 .script-screen.lowered .script-wait { bottom: 18px; }
 
 /* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */

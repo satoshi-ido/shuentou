@@ -37,6 +37,9 @@ export interface ScriptBackdrop {
 export interface ScriptFigure {
   readonly url: string;
   readonly side: 'MINE' | 'FOE';
+  // 置くマスの中心（論理解像度の px）。与えたときは「並び」によらずここに置く（[M-UI-SCRIPT]「勝利の後の二人」）。
+  readonly x?: number;
+  readonly downed?: boolean; // 倒れの画
 }
 
 // 「並び」各陣の内で、挙げた順に中央の側から外側へ置くマスの中心（論理解像度の px。盤面の4つのマスと同じ）。
@@ -46,12 +49,15 @@ function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
   const layer = element('div', 'script-figures');
   const counts = { MINE: 0, FOE: 0 };
   for (const figure of figures) {
-    const center = FIGURE_CENTERS[figure.side][counts[figure.side]];
-    counts[figure.side] += 1;
+    let center = figure.x;
+    if (center === undefined) {
+      center = FIGURE_CENTERS[figure.side][counts[figure.side]];
+      counts[figure.side] += 1;
+    }
     if (center === undefined) {
       continue; // 各陣に置けるのは盤面のマスの数まで（脚本マスタの生成が検査する）
     }
-    const slot = element('div', `script-figure ${figure.side.toLowerCase()}`);
+    const slot = element('div', `script-figure ${figure.side.toLowerCase()}${figure.downed === true ? ' downed' : ''}`);
     slot.style.left = `${center}px`;
     slot.append(figureNode('figure', figure.url));
     layer.append(slot);
