@@ -222,7 +222,7 @@ const figureMotion: FigureMotion = new FigureMotion(
   (unitId, pose) => returnFramesOf(unitId, pose),
   (classId, flags) => {
     const action = actions[classId];
-    return action === undefined ? poseOfFlags(flags) : poseOfAction(flags, action.params);
+    return action === undefined ? poseOfFlags(flags) : poseOfAction(classId, flags, action.params);
   },
   (classId, flags) => {
     const action = actions[classId];

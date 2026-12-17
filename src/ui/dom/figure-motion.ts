@@ -482,7 +482,11 @@ export class FigureMotion {
       // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
       if (impact !== undefined) {
-        this.schedule(Math.max(impact, this.motionNow()), () => this.hitStop());
+        // 終の一拍は大振りの構えで示し、打撃の時点の止めを根源の手の長さで1回だけ行う（「根源の手の示し方」）
+        const stopMs = cue.classId === ROOT_MARTIAL_ID ? ROOT_HIT_STOP_MS : HIT_STOP_MS;
+        this.schedule(Math.max(impact, this.motionNow()), () => this.hitStop(stopMs));
+      } else if (cue.kind === 'HIT' && cue.classId === ROOT_MARTIAL_ID) {
+        this.hitStop(ROOT_HIT_STOP_MS); // 打撃の時点を求められなかったときは、命中の時点に止める
       } else if (cue.kind === 'HIT' && this.isUnstruckHeavyOf(cue.classId, cue.sysFlags)) {
         this.hitStop(); // 「打ち据えない手の示し方」心気の構えで示す大振りは、命中の時点に止めて揺らす
       }
@@ -500,9 +504,6 @@ export class FigureMotion {
     }
     if (cue.kind === 'HIT' && cue.classId === ROOT_COUNTER_ID) {
       this.rootFreeze(cue.unitId);
-    }
-    if (cue.kind === 'HIT' && cue.classId === ROOT_MARTIAL_ID) {
-      this.hitStop(ROOT_HIT_STOP_MS);
     }
     if (cue.kind === 'ACTION_TRIGGER' && this.simplify()) {
       return; // 演出の簡略化では踏み込まない

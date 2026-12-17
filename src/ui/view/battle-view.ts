@@ -196,7 +196,7 @@ function runningOf(unit: Unit, actionName: (action: ActionInstance) => string): 
     instanceId: unit.last_act?.instance_id ?? null,
     name: action === undefined ? (unit.last_act?.class_id ?? '─') : actionName(action),
     phase: startup ? 'STARTUP' : 'RECOVERY',
-    system: unit.last_act === null ? null : poseOfAction(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
+    system: unit.last_act === null ? null : poseOfAction(unit.last_act.class_id, unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
     muso: unit.last_act !== null && isMuso(unit.last_act.sys_flags, action?.base_params ?? unit.last_act.params),
     special: unit.last_act !== null && isSpecialClass(unit.last_act.class_id),
     effects: action === undefined ? [] : effectsOfParams(action.base_params),

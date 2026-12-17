@@ -153,12 +153,13 @@ export function isUnstruck(flags: SysFlags, params: UnstruckParams): boolean {
   return hasFlag(flags, 'FLAG_STANCE') && params.target_scope === 'PARTY';
 }
 
-// アクションが示す構え。打ち据えない手は MIND、大振りは HEAVY、それ以外は系統による（poseOfFlags）。
-export function poseOfAction(flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'> & UnstruckParams): AssetPose | null {
+// アクションが示す構え。打ち据えない手は MIND、大振りと終の一拍は HEAVY、それ以外は系統による（poseOfFlags）。
+// 終の一拍は決着の一打であるため、大振りの構えで示す（[M-UI-HUD]【立ち絵の動き】「根源の手の示し方」）。拍止めは武技の構えのまま。
+export function poseOfAction(classId: string, flags: SysFlags, params: Pick<ActionParams, 'step_thought' | 'def_efficiency'> & UnstruckParams): AssetPose | null {
   if (isUnstruck(flags, params)) {
     return 'MIND';
   }
-  return isHeavy(flags, params) ? 'HEAVY' : poseOfFlags(flags);
+  return isHeavy(flags, params) || classId === ROOT_MARTIAL_ID ? 'HEAVY' : poseOfFlags(flags);
 }
 
 // [M-DATA-ASSETMASTER]［構えの選択］ユニットが示す構えと構えの段。発生中は構え（STARTUP）、溜めを持つ構えは進捗に従い溜めの段（CHARGE）、発動した後の硬直は
@@ -176,7 +177,7 @@ export function stancePoseOf(unit: Unit, chargeStagesOf: (pose: AssetPose) => nu
     return { pose: 'STAGGER', phase: null };
   }
   const params = action?.base_params ?? unit.last_act.params;
-  const pose = poseOfAction(unit.last_act.sys_flags, params);
+  const pose = poseOfAction(unit.last_act.class_id, unit.last_act.sys_flags, params);
   if (pose === null) {
     return null;
   }

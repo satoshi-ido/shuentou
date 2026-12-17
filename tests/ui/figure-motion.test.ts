@@ -296,12 +296,18 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
 
   it('打ち据えない手の示し方：スタンを持たない武技（大振り・急襲を基とするものを含む）と自陣全体の体勢は心気の構えを示す', () => {
     const base = { step_thought: 30, def_efficiency: 100 };
-    expect(poseOfAction(['FLAG_MARTIAL'], { ...base, stun: true })).toBe('MARTIAL');
-    expect(poseOfAction(['FLAG_MARTIAL'], { ...base, stun: false })).toBe('MIND');
-    expect(poseOfAction(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: false })).toBe('MIND'); // 大振りを基とする
-    expect(poseOfAction(['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: true })).toBe('HEAVY');
-    expect(poseOfAction(['FLAG_STANCE'], { ...base, target_scope: 'PARTY' })).toBe('MIND');
-    expect(poseOfAction(['FLAG_STANCE'], { ...base, target_scope: 'SELF' })).toBe('STANCE');
-    expect(poseOfAction(['FLAG_MARTIAL'], base)).toBe('MARTIAL'); // スタンの値を持たない場合は打ち据える手とみなす
+    expect(poseOfAction('ACT_X', ['FLAG_MARTIAL'], { ...base, stun: true })).toBe('MARTIAL');
+    expect(poseOfAction('ACT_X', ['FLAG_MARTIAL'], { ...base, stun: false })).toBe('MIND');
+    expect(poseOfAction('ACT_X', ['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: false })).toBe('MIND'); // 大振りを基とする
+    expect(poseOfAction('ACT_X', ['FLAG_MARTIAL'], { step_thought: 0, def_efficiency: 0, stun: true })).toBe('HEAVY');
+    expect(poseOfAction('ACT_X', ['FLAG_STANCE'], { ...base, target_scope: 'PARTY' })).toBe('MIND');
+    expect(poseOfAction('ACT_X', ['FLAG_STANCE'], { ...base, target_scope: 'SELF' })).toBe('STANCE');
+    expect(poseOfAction('ACT_X', ['FLAG_MARTIAL'], base)).toBe('MARTIAL'); // スタンの値を持たない場合は打ち据える手とみなす
+  });
+
+  it('根源の手の示し方：終の一拍は大振りの構え、拍止めは武技の構えで示す', () => {
+    const root = { step_thought: 550, def_efficiency: 100, stun: true };
+    expect(poseOfAction('ACT_ROOT_MARTIAL', ['FLAG_MARTIAL'], root)).toBe('HEAVY');
+    expect(poseOfAction('ACT_ROOT_COUNTER', ['FLAG_MARTIAL'], { ...root, step_thought: 313 })).toBe('MARTIAL');
   });
 });
