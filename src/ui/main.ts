@@ -61,6 +61,7 @@ import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } 
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
+import { ValueChanges } from './dom/value-change.js';
 import {
   isHeavy,
   isRush,
@@ -196,6 +197,7 @@ const scriptRoot = document.createElement('div');
 scriptRoot.className = 'script-root';
 stageElement.append(screenRoot, effects.root, scriptRoot);
 // [M-UI-HUD]［立ち絵の動き］消滅猶予の残像は演出層に置く。演出の簡略化は設定を都度引く。
+const valueChanges = new ValueChanges(); // [M-UI-HUD]「値の変化の示し方」
 const figureMotion: FigureMotion = new FigureMotion(
   effects.root,
   () => config.simplifyEffects,
@@ -275,6 +277,14 @@ let script: {
   readonly awakening: boolean;
 } | null = null;
 let introShown = false; // 現在の PRE_BATTLE で開幕の脚本を提示したか。PRE_BATTLE を離れると戻す。
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」に用いる、直前の脚本の提示の控え。
+let scriptSkipped = false; // 「飛ばす」で終えたか
+let lastScriptNode: HTMLElement | null = null; // 終えた時点の提示
+let lastScriptBackground: string | null = null; // 最後に描いた背景の参照先
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の静止」ステップ0の進行の結果をまだ見ていないか。
+let openingHold = false;
+// 同「初出の解説」バトル画面に入った直後の初出の自動提示が残っているか。
+let openingHelps = false;
 const cueTracker = new BattleCueTracker();
 let dueCues: string[] = []; // [S-SCRIPT-TRIGGER]【バトル中の契機】成立して再生を待つ契機の anchor
 
@@ -687,12 +697,14 @@ function drawScript(): void {
   if (script === null) {
     return;
   }
+  const backgroundUrl = absoluteUrl(assetUrlById(ASSET_MASTERS, script.player.view().background) ?? sceneBackgroundUrl(script.sceneId));
+  lastScriptBackground = backgroundUrl;
   scriptRoot.append(
     renderScriptScreen(
       script.player.view(),
       {
         hue: script.hue,
-        url: absoluteUrl(assetUrlById(ASSET_MASTERS, script.player.view().background) ?? sceneBackgroundUrl(script.sceneId)),
+        url: backgroundUrl,
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && session !== null ? lanternView(session.data.run, masters, session.data.meta.total_rewind_count) : null,
         figures: scriptFiguresOf(script.player.view().figures),
@@ -704,6 +716,7 @@ function drawScript(): void {
       },
       onSkip: () => {
         if (script !== null) {
+          scriptSkipped = true;
           runDirectives(script.player.skip());
         }
         afterScriptInput();
@@ -715,6 +728,7 @@ function drawScript(): void {
 function finishScript(): void {
   const finished = script;
   script = null;
+  lastScriptNode = scriptRoot.firstElementChild instanceof HTMLElement ? scriptRoot.firstElementChild : null;
   scriptRoot.replaceChildren();
   finished?.onDone();
 }
@@ -770,6 +784,7 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
     onDone();
     return;
   }
+  scriptSkipped = false;
   script = { player, hue: sceneHue(sceneId), sceneId, onDone, awakening };
   runDirectives(player.currentDirectives);
   drawScript();
@@ -787,7 +802,43 @@ function presentIntro(): void {
   }
   introShown = true;
   const sceneId = session.data.run.current_scene_id;
-  playScript([triggerSegment('SCENE_INTRO', sceneId)], sceneId, () => render());
+  // 開幕の脚本が無いときは、呼び出し元の描画がそのままバトルを開始する（描画を入れ子にしない）。
+  let immediate = true;
+  playScript([triggerSegment('SCENE_INTRO', sceneId)], sceneId, () => {
+    if (immediate) {
+      return;
+    }
+    const finished = scriptSkipped ? null : lastScriptNode;
+    const sameBackground = lastScriptBackground !== null && lastScriptBackground === absoluteUrl(sceneBackgroundUrl(sceneId));
+    render();
+    if (finished !== null) {
+      bridgeToBattle(finished, sameBackground);
+    }
+  });
+  immediate = false;
+}
+
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」終えた脚本の提示を、描いたバトル画面の上に
+// 残し、背景と立ち絵を戦域の切り出しへ滑らせてから溶かす。入力は下のバトル画面が受ける（CSS が層を素通しにする）。
+// 戦闘背景は戦域の上端から 173px 上を画の上端として描く（.field-bg）。脚本は画の上端を画面の上端に置く。
+const FIELD_IMAGE_OFFSET = 173;
+function bridgeToBattle(node: HTMLElement, slide: boolean): void {
+  const field = screenRoot.querySelector('.field-bg');
+  if (session?.data.run.phase !== 'BATTLE' || field === null) {
+    return;
+  }
+  const stageRect = stageElement.getBoundingClientRect();
+  const ratio = stageRect.height > 0 ? stageElement.offsetHeight / stageRect.height : 1; // 拡縮を論理座標へ戻す
+  const fieldTop = (field.getBoundingClientRect().top - stageRect.top) * ratio;
+  node.style.setProperty('--bridge-shift', `${slide ? Math.round(fieldTop - FIELD_IMAGE_OFFSET) : 0}px`);
+  node.classList.remove('fade-in');
+  node.classList.add('to-battle');
+  node.addEventListener('animationend', (event) => {
+    if (event.target === node) {
+      node.remove();
+    }
+  });
+  scriptRoot.append(node);
 }
 
 // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。成立した契機は再生済みとして控え、再生を待たせる。
@@ -879,26 +930,53 @@ function startScene(): void {
   attachClient(scene.scene_id);
   resultText = '';
   cueTracker.reset(); // ステップ0の生成
+  loop.speed = config.defaultPlaybackSpeed;
+  openingHold = true;
+  openingHelps = true;
+  // ステップ0の結果を見るため、1回の進行で越えるステップ境界は1つに限る。
   runAdvance(() =>
     startBattle(requireSession(), ctx, {
-      ...advanceOptions(stepsPerFrame(config.defaultPlaybackSpeed)),
+      ...advanceOptions(1),
       watchDefault: config.watchDefault,
     }),
   );
-  loop.speed = config.defaultPlaybackSpeed;
   loop.start();
   render();
 }
 
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の静止」ステップ0で時間停止が成立せず進み始めたら、
+// 再生速度を PAUSE として静止させる。余白のクリック・再生の選択で既定の再生速度に戻る。応答待ち・脚本の契機は結果を待つ。
+function holdOpening(result: BattleResult): void {
+  if (!openingHold || result === 'AWAIT_FOE' || result === 'CUE') {
+    return;
+  }
+  openingHold = false;
+  if (result === 'RUNNING' && loop.speed !== 'PAUSE') {
+    lastPlaySpeed = loop.speed;
+    loop.speed = 'PAUSE';
+  }
+}
+
 // [M-DATA-HELPMASTER]［初出キー］未読の初出解説が残っていれば、次の1件を重ねて提示する。
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「初出の解説」バトル画面に入った直後に重ねる。
 function presentFirstSight(): void {
-  if (session === null || session.data.run.phase !== 'PRE_BATTLE' || overlay !== 'NONE' || script !== null) {
+  if (!openingHelps || session === null || session.data.run.phase !== 'BATTLE' || overlay !== 'NONE' || script !== null) {
     return;
   }
   const { run, meta } = session.data;
   const next = firstSightHelps(scenes[run.current_scene_id], helps, meta.help_seen)[0] ?? null;
   firstSightHelpId = next;
   overlay = next === null ? 'NONE' : 'FIRST_SIGHT';
+  openingHelps = next !== null;
+}
+
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］開幕の脚本を終えたら（無ければ直ちに）バトルを開始する。
+function startAfterIntro(): boolean {
+  if (session === null || session.data.run.phase !== 'PRE_BATTLE' || !introShown || script !== null || overlay !== 'NONE') {
+    return false;
+  }
+  startScene();
+  return true;
 }
 
 const screenHandlers: ScreenHandlers = {
@@ -982,7 +1060,6 @@ const screenHandlers: ScreenHandlers = {
     overlay = 'DICTIONARY';
     render();
   },
-  onStartBattle: () => startScene(),
   onInherit: (attendantId, target: InheritTarget) => {
     // 結果の提示は継承の見込み（適用前）から組む（[M-DATA-STRINGS]）。
     notice = inheritDoneText(attendantId, target);
@@ -1077,6 +1154,7 @@ const screenHandlers: ScreenHandlers = {
     undo(requireSession(), ctx);
     // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
     figureMotion.clear();
+    valueChanges.clear();
     const restored = requireSession().data.run.battle_state;
     if (restored !== null) {
       cueTracker.rewindTo(restored.step); // 巻き戻した先より後に再生した契機は、再び通過すれば再生する
@@ -1149,6 +1227,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
   const enemy = session === null ? undefined : enemies[scenes[sceneId]?.enemy_id ?? ''];
   const result = advance();
   battleResult = result;
+  holdOpening(result);
   if (result === 'CUE') {
     playDueCues();
     return result;
@@ -1167,6 +1246,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
       notice = text;
       holdFallenFoe(() => {
         figureMotion.clear(); // 倒れの画を次のバトルへ持ち越さない
+        valueChanges.clear();
         playClearScripts(sceneId);
         render();
       });
@@ -1218,6 +1298,7 @@ function leaveBattle(): void {
   focusedInstanceId = null;
   effects.clear();
   figureMotion.clear();
+  valueChanges.clear();
 }
 
 
@@ -1333,6 +1414,7 @@ function renderBattle(): HTMLElement | null {
       resultText,
       selectedInstanceId,
       figureMotion,
+      valueChanges,
       focusedInstanceId,
       speed: loop.speed,
       stopped: battleResult === 'PAUSED',
@@ -1371,18 +1453,8 @@ function renderScreen(): HTMLElement {
   const scene = scenes[run.current_scene_id];
   switch (screenOf(run)) {
     case 'PRE_BATTLE':
-      return renderPreBattle(
-        {
-          sceneName: scene.display_name,
-          sceneNumber: sceneNumberOf(scene.scene_id),
-          enemyName: enemies[scene.enemy_id]?.display_name ?? '─',
-          enemyRole: enemies[scene.enemy_id]?.role_name ?? null,
-          enemyFigure: figureOf('ENEMY', scene.enemy_id),
-          firstSightHelpIds: firstSightHelps(scene, helps, meta.help_seen),
-        },
-        (helpId) => resolveHelp(helps[helpId], commonKeys()).title,
-        screenHandlers,
-      );
+      // [M-UI-SCREENS]［バトル開始前の画面を置かない］開幕の脚本の下地のみ。脚本を終えるとバトルへ移る。
+      return renderPreBattle({ sceneName: scene.display_name, sceneNumber: sceneNumberOf(scene.scene_id) });
     case 'BATTLE':
       return renderBattle() ?? renderEnding(screenHandlers);
     case 'INTERMISSION': {
@@ -1519,8 +1591,6 @@ function syncTimeStop(): void {
   screenRoot.classList.toggle('time-stopped', stopped);
   // 思考中の呼吸は世界が動く間（敵軍の応答待ちを含む）だけ進める。決着後は止める。
   figureMotion.setStopped(stopped || (battleResult !== 'RUNNING' && battleResult !== 'AWAIT_FOE'));
-  // [M-UI-HUD]【立ち絵の動き】「静止中」一回の動きは静止の間だけ止める（決着の後の崩れ落ちと決着の一打は流し切る）。
-  figureMotion.setMotionStopped(stopped);
   if (stopped !== timeStopped) {
     timeStopped = stopped;
     audio.muffleLayers(stopped);
@@ -1535,8 +1605,11 @@ function render(): void {
   stageElement.classList.toggle('simplify-effects', config.simplifyEffects); // [M-UI-HUD]「効果の印」続く間の印を脈打たせない
   syncTimeStop();
   syncBgmSilence();
-  presentIntro(); // [S-SCRIPT-TRIGGER] SCENE_INTRO。初出の解説は開幕の脚本を終えてから提示する。
-  presentFirstSight(); // [M-DATA-HELPMASTER] 初出の自動提示はバトル開始前演出の提示に先んじる。
+  presentIntro(); // [S-SCRIPT-TRIGGER] SCENE_INTRO。初出の解説は開幕の脚本を終えてバトル画面に入ってから提示する。
+  if (startAfterIntro()) {
+    return; // バトルの開始が描き直す
+  }
+  presentFirstSight(); // [M-DATA-HELPMASTER] 初出の自動提示はバトル画面の描画に先んじる。
   const screenNode = captureListeners(renderScreen);
   const backgroundUrl = screenBackgroundUrl();
   if (backgroundUrl !== null) {

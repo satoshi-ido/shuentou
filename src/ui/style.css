@@ -1219,6 +1219,52 @@ button:focus-visible {
 .pinfo .res .ap b { color: var(--ap); }
 .pinfo .res b.chg-self { color: var(--ember); }
 .pinfo .res b.chg-damage { color: var(--hp); }
+/* [M-UI-HUD]「値の変化の示し方」変わった数字を一瞬明るくし（0.5 秒）、増減を上に浮かべて消す（0.8 秒）。
+   減りはダメージの色、増えはその値の色（HP と防御力は明るい白）。描き直しても続きから示すよう、経過を負の遅れで与える。 */
+.val-chg { position: relative; --val-c: #f4efe6; }
+.val-chg.up.vp { --val-c: var(--vp); }
+.val-chg.up.pp { --val-c: var(--pp); }
+.val-chg.up.ap { --val-c: var(--ap); }
+.val-chg.down { --val-c: var(--hp); }
+.val-chg > b,
+.val-chg.hp,
+.think-slot .def-val.val-chg { animation: val-chg-glow 0.5s ease-out var(--val-chg-delay, 0ms) both; }
+.val-float {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 2;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(8, 7, 11, 0.82);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--val-c);
+  animation: val-float 0.8s ease-out var(--val-chg-delay, 0ms) both;
+}
+/* VP・PP・AP の下段は、上の HP の行と重ならないよう、数字そのものの位置から浮かべる。 */
+.pinfo .res .val-float { bottom: auto; top: -1px; animation-name: val-float-res; }
+@keyframes val-chg-glow {
+  from { color: var(--val-c); text-shadow: 0 0 6px var(--val-c), 0 0 12px var(--val-c); }
+}
+@keyframes val-float-res {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes val-float {
+  0% { opacity: 0; transform: translateY(2px); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+/* 演出の簡略化：増減を浮かべず、数字を明るくするだけで示す。 */
+.simplify-effects .val-float { display: none; }
 
 /* ［実行中カード］1行のドックスロット */
 .dock-slot {
@@ -2197,8 +2243,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .attendant-name { font-family: var(--font-serif); font-size: 14px; }
 .inherit-state { font-size: 11px; color: var(--muted); }
 .inherit-pool,
-.im-actions,
-.first-sight { display: flex; gap: 6px; flex-wrap: wrap; }
+.im-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ── 従者補充画面（[M-PROG-REFILL]）。見出し・壇・（移行の決済／補充候補）の3段。 ── */
 .screen.screen-refill {
@@ -2455,6 +2500,26 @@ button:disabled { opacity: 0.4; cursor: default; }
 .script-screen.fade-in .script-title-card { animation: script-fade-in 0.8s ease-out; }
 @keyframes script-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes script-wait-blink { to { visibility: hidden; } }
+/* [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」（全体 0.6 秒）。本文を消し、背景と立ち絵を
+   戦域の切り出し（--bridge-shift）まで滑らせ、背景の暗さを戦域の明るさ（開幕は静止中の演出を含む）へ戻してから溶かす。
+   明るさは、脚本の暗さ（およそ 0.33 倍）を戦域の暗さと静止中の演出（およそ 0.64 倍）へ寄せる値とする。 */
+/* 盤面のプレート・カード・重ねて開いた解説（z-index 20）より上に置き、溶けるまでバトル画面を覆う。 */
+.script-root > .script-screen.to-battle { z-index: 30; pointer-events: none; cursor: default; animation: script-bridge-out 0.6s linear forwards; }
+.script-screen.to-battle .script-page,
+.script-screen.to-battle .script-title-card,
+.script-screen.to-battle .script-wait,
+.script-screen.to-battle .script-skip,
+.script-screen.to-battle .script-ground-shade { animation: script-bridge-text 0.15s linear forwards; }
+.script-screen.to-battle .script-figures { animation: script-bridge-slide 0.4s ease-in-out forwards; }
+.script-screen.to-battle .script-bg {
+  animation:
+    script-bridge-slide 0.4s ease-in-out forwards,
+    script-bridge-light 0.4s ease-in-out forwards;
+}
+@keyframes script-bridge-out { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes script-bridge-text { to { opacity: 0; } }
+@keyframes script-bridge-slide { to { transform: translateY(var(--bridge-shift, 0px)); } }
+@keyframes script-bridge-light { to { filter: grayscale(0.6) brightness(1.9); } }
 /* 脚本の層は空のときクリックを遮らない。提示中は .script-screen が入力を受ける。 */
 .script-root { position: absolute; inset: 0; pointer-events: none; }
 .script-root > * { pointer-events: auto; }
@@ -2529,43 +2594,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 
 .screen-title,
-/* [M-UI-SCREENS]「バトル開始前演出の画面の構成」敵マスターを右の地面に立たせ、足元に役割名と名を置く。 */
 .screen-pre-battle { position: relative; }
-.pre-foe {
-  position: absolute;
-  right: 18%;
-  bottom: 112px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-}
-.pre-foe .pre-foe-figure.figure-img {
-  height: calc(var(--figure-dots, 96) * 300px / 96);
-  max-width: none;
-  filter: drop-shadow(0 0 14px rgba(144, 112, 200, 0.35));
-}
-.pre-foe-plate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 14px;
-  background: rgba(10, 8, 13, 0.72);
-  border-top: 1px solid var(--miasma);
-}
-.pre-foe-role {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: #c4a6e4;
-}
-.pre-foe .enemy {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  letter-spacing: 0.24em;
-  color: var(--ink);
-}
 
 .screen-pre-battle {
   background:

@@ -52,15 +52,10 @@ export function titleView(save: SaveData | null): TitleView {
   return { hasSave: save !== null, runClosed: save !== null && save.run.phase === 'ENDING' };
 }
 
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］開幕の脚本の下地に添えるシーン名。
 export interface PreBattleView {
   readonly sceneName: string;
   readonly sceneNumber: string;
-  readonly enemyName: string;
-  // [M-UI-SCREENS]「バトル開始前演出の画面の構成」敵マスターの役割名と立ち絵（構えの基本の画）。
-  readonly enemyRole: string | null;
-  readonly enemyFigure: string | null;
-  // [M-DATA-HELPMASTER] 初出キーに対応する解説を、バトル開始前演出フェーズで1度だけ自動提示する。
-  readonly firstSightHelpIds: readonly string[];
 }
 
 export function sceneNumberOf(sceneId: string): string {

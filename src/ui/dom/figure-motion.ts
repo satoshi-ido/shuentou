@@ -1,8 +1,8 @@
 // [M-UI-HUD]［立ち絵の動き］盤面の立ち絵を動かす。画面は歩進のたびに組み直されるため、思考中の呼吸と
 // 一回の動き（発動・被弾・消滅猶予）の進み具合と、マスターの倒れの画をここに持ち、組み直した要素へ同じ時点から掛け直す。
 // 「画の最短の表示」発動の後に示す構え・振り抜きの画も、実時刻とともにここに持つ。
-// 一回の動きは実時間で再生し、ステップの歩進を待たせない。静止中は止め、静止が明けた後に続きを流す（「静止中」）。
-// そのため一回の動きの時刻は、静止の間だけ止まる動きの時計（motionNow）で測る。
+// 一回の動きは実時間で再生し、ステップの歩進を待たせない。静止中も止めずに流し切る（「静止中」）。
+// 一回の動きの時刻は、「止めと揺れ」の止めの間だけ止まる動きの時計（motionNow）で測る。
 // 演出は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である（[M-UI-HUD]［更新と決定論］）。
 
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
@@ -181,7 +181,7 @@ function splitUpper(shot: HTMLElement, seam: number): HTMLElement | null {
 
 // 一回の動きを、その経過の時点から掛ける。前への踏み込みと被弾は立ち絵の器へ、上下の動きは上の側の写しへ掛ける。
 // 武技は両方を同じ拍子で掛け、後ろ上から前下へ打ち込む動きとする。
-// paused は静止中であること（「静止中」）。経過の時点の姿で止めて掛ける。
+// paused は「止めと揺れ」の止めの間であること。経過の時点の姿で止めて掛ける。
 function playShot(shot: HTMLElement, side: Side, entry: Shot, elapsed: number, simplify: boolean, paused: boolean): void {
   if (entry.heavy !== undefined) {
     playHeavy(shot, side, entry.heavy, elapsed, paused);
@@ -266,14 +266,14 @@ export class FigureMotion {
   private frozenTimers: number[] = []; // 止めた盤面で画を替える予約
   private clock = 0; // 世界が動いていた時間の累計（ms）。思考中の呼吸の位相に用いる
   private resumedAt: number | null = null; // 動き始めた実時刻。静止中は Null
-  // 「静止中」一回の動きの時計。静止の間だけ止まる（決着の後は止めない。勝利の決着の再生と崩れ落ちを流し切るため）。
+  // 一回の動きの時計。「止めと揺れ」の止めの間だけ止まる（静止中は止めない。「静止中」）。
   private motionClock = 0;
   private motionResumedAt: number | null;
-  // 動きの時計の時刻（at）に行う、画の替えの予約。静止に入ったら実時間の予約を解き、明けたら残りの時間で予約し直す。
+  // 動きの時計の時刻（at）に行う、画の替えの予約。止めに入ったら実時間の予約を解き、明けたら残りの時間で予約し直す。
   private deadlines: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null }[] = [];
   private ghosts = new Set<Animation>(); // 薄れている残像（「消滅猶予」）の動き
-  private stoppedAt: number | null = null; // 静止に入った実時刻。動いている間は Null
-  private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 静止中に最短の表示を追いつかせる描き直しの予約
+  private stoppedAt: number | null = null; // 止めに入った実時刻。動いている間は Null
+  private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 止めの間に最短の表示を追いつかせる描き直しの予約
   // 「戻りのコマ」硬直の明けた後に続けて示す残りの戻りのコマ（構え・始めた時刻（followNow の時計）・最初のコマ・枚数）
   private tails: Record<string, { pose: AssetPose; start: number; from: number; count: number }> = {};
   // 「大振りの重さ」「止めと揺れ」大振りの打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
@@ -289,7 +289,6 @@ export class FigureMotion {
   private sides: Record<string, Side> = {};
   private swapSides = new Set<Side>();
   private slides: Record<string, { readonly start: number; readonly from: number; readonly front: boolean }> = {}; // from は画素（ドット）
-  private userStopped = false; // 静止中であること（setMotionStopped）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
@@ -317,12 +316,12 @@ export class FigureMotion {
     this.motionResumedAt = this.now();
   }
 
-  // 「静止中」一回の動きの時計の時刻（ms）。
+  // 一回の動きの時計の時刻（ms）。
   private motionNow(): number {
     return this.motionClock + (this.motionResumedAt === null ? 0 : this.now() - this.motionResumedAt);
   }
 
-  // 動きの時計の時刻 at に run を行う。静止中は予約だけ覚え、明けたときに実時間で予約する。
+  // 動きの時計の時刻 at に run を行う。止めの間は予約だけ覚え、明けたときに実時間で予約する。
   private schedule(at: number, run: () => void): void {
     const deadline: { at: number; run: () => void; timer: ReturnType<typeof setTimeout> | null } = { at, run, timer: null };
     this.deadlines.push(deadline);
@@ -342,21 +341,14 @@ export class FigureMotion {
     );
   }
 
-  // 「静止中」一回の動きを、静止に入った時点の姿のまま止め、明けたら残りを続けて流す。入口は画面を組み直す前に伝える
-  // （組み直した立ち絵へ、止めた時点の姿で掛ける）。
-  setMotionStopped(stopped: boolean): void {
-    this.userStopped = stopped;
-    this.applyMotionStop();
-  }
-
-  // 静止中、または「止めと揺れ」の止めの間は、一回の動きの時計を止める。
+  // 「止めと揺れ」の止めの間は、一回の動きの時計を止める。
   private applyMotionStop(): void {
-    const stopped = this.userStopped || this.hitStopping;
+    const stopped = this.hitStopping;
     if (stopped && this.motionResumedAt !== null) {
       this.motionClock = this.motionNow();
       this.motionResumedAt = null;
       this.stoppedAt = this.now();
-      // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、静止中もそのまま順に示し、
+      // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、止めの間もそのまま順に示し、
       // ステートから定まる姿に達した時点で止める（figurePose）。コマが替わる時刻ごとに実時間で描き直させる。
       for (const hold of Object.values(this.holds)) {
         if (hold.kind !== 'FOLLOW') {
@@ -384,7 +376,7 @@ export class FigureMotion {
       }
       this.ghosts.forEach((ghost) => ghost.pause());
     } else if (!stopped && this.motionResumedAt === null) {
-      // 静止中に追いつく途中だった最短の表示は、静止中に進めた分だけ始まりを早め、続きから流す
+      // 止めの間に追いつく途中だった最短の表示は、止めの間に進めた分だけ始まりを早め、続きから流す
       const caughtUp = this.stoppedAt === null ? 0 : this.now() - this.stoppedAt;
       for (const [unitId, hold] of Object.entries(this.holds)) {
         if (hold.kind === 'FOLLOW') {
@@ -407,7 +399,7 @@ export class FigureMotion {
     this.stoppedAt = null;
   }
 
-  // 「静止中」最短の表示（FOLLOW の表示）を測る時刻。静止中も、ステートの姿に追いつくまで実時間で進める。
+  // 最短の表示（FOLLOW の表示）を測る時刻。止めの間も、ステートの姿に追いつくまで実時間で進める。
   private followNow(): number {
     return this.stoppedAt === null ? this.motionNow() : this.motionClock + (this.now() - this.stoppedAt);
   }
@@ -650,7 +642,7 @@ export class FigureMotion {
           ],
           { duration: SHAKE_MS, easing: STEP_EASING(4) },
         );
-        // 一回の動きとして、静止中は途中で止める（「静止中」）
+        // 一回の動きとして、「止めと揺れ」の止めの間は途中で止める
         this.ghosts.add(shake);
         if (this.motionResumedAt === null) {
           shake.pause();
@@ -660,7 +652,7 @@ export class FigureMotion {
     }, stopMs);
   }
 
-  // 「根源の手の示し方」一つの要素の filter を一回の動きとして変える（静止中は途中で止める）。
+  // 「根源の手の示し方」一つの要素の filter を一回の動きとして変える（「止めと揺れ」の止めの間は途中で止める）。
   private filterPulse(node: HTMLElement, keyframes: Keyframe[], duration: number): void {
     if (typeof node.animate !== 'function') {
       return;
@@ -842,7 +834,7 @@ export class FigureMotion {
     const view = { progress: recoveryProgress, frames: rise, returns };
     const hold = this.holds[unitId] ?? null;
     const pose = heldPoseOf(current, hold, hold?.kind === 'FOLLOW' ? this.followNow() : this.motionNow(), view);
-    // 「静止中」最短の表示がステートから定まる姿に達したら、そこで止める（以後はステートの姿を示す）
+    // 止めの間、最短の表示がステートから定まる姿に達したら、そこで止める（以後はステートの姿を示す）
     if (this.stoppedAt !== null && hold?.kind === 'FOLLOW' && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
       delete this.holds[unitId];
     }
@@ -1167,7 +1159,7 @@ export class FigureMotion {
   // （battle-screen.ts）。勝利の決着では画面を組み直さずに止めるため、その場の替えがそのまま残る。
   // 「崩れ落ち」崩れ落ちのコマを持てば、移った時点から流し、コマが替わる時刻ごとにそのマスの画をその場で替える
   // （止めた盤面も組み直した盤面も同じく替わる）。崩れ落ちは動きであるため、演出の簡略化では流さない。
-  // 一回の動きとして実時間で流し、静止中は途中で止める（「静止中」）。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
+  // 一回の動きとして実時間で流し、静止中も止めない（「静止中」）。「止めと揺れ」の止めの間は途中で止める。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
   private fall(unitId: string, posIdx: number, down: DownedFigure): void {
     this.downed[posIdx] = down;
     delete this.holds[unitId];
@@ -1284,7 +1276,7 @@ export class FigureMotion {
     for (const animation of unravels) {
       this.ghosts.add(animation);
       if (this.motionResumedAt === null) {
-        animation.pause(); // 「静止中」ほどけの途中で止める
+        animation.pause(); // 「止めと揺れ」の止めの間は、ほどけの途中で止める
       }
       animation.addEventListener('finish', () => this.ghosts.delete(animation));
     }
@@ -1380,7 +1372,7 @@ export class FigureMotion {
     const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
     this.ghosts.add(animation);
     if (this.motionResumedAt === null) {
-      animation.pause(); // 「静止中」薄れの途中で止める
+      animation.pause(); // 「止めと揺れ」の止めの間は、薄れの途中で止める
     }
     animation.addEventListener('finish', () => {
       this.ghosts.delete(animation);

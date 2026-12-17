@@ -30,7 +30,6 @@ export interface ScreenHandlers {
   readonly onCloseOverlay: () => void;
   readonly onConfigChange: (config: DisplayConfig) => void;
   readonly onShowHelp: (helpId: string) => void;
-  readonly onStartBattle: () => void;
   readonly onInherit: (attendantId: string, target: InheritTarget) => void;
   readonly onSacrifice: (attendantId: string) => void;
   readonly onSelectAttendant: (attendantId: string) => void;
@@ -116,29 +115,9 @@ export function renderSceneSelectOverlay(
   return root;
 }
 
-// [S-SCRIPT-TRIGGER] SCENE_INTRO の脚本再生は脚本マスタの投入後に接続する。
-export function renderPreBattle(view: PreBattleView, helpTitle: (helpId: string) => string, handlers: ScreenHandlers): HTMLElement {
-  const root = screenRoot('pre-battle', `${view.sceneNumber} ${view.sceneName}`);
-  // [M-UI-SCREENS]「バトル開始前演出の画面の構成」これから戦う相手の姿・名・役割名を示す。
-  const foe = element('div', 'pre-foe');
-  foe.append(figureNode('pre-foe-figure', view.enemyFigure));
-  const plate = element('div', 'pre-foe-plate');
-  if (view.enemyRole !== null) {
-    plate.append(element('span', 'pre-foe-role', view.enemyRole));
-  }
-  plate.append(element('p', 'enemy', view.enemyName));
-  foe.append(plate);
-  root.append(foe);
-  if (view.firstSightHelpIds.length > 0) {
-    const helps = element('div', 'first-sight');
-    for (const helpId of view.firstSightHelpIds) {
-      helps.append(button('help', helpTitle(helpId), () => handlers.onShowHelp(helpId)));
-    }
-    root.append(helps);
-  }
-  root.append(button('primary', 'バトル開始', handlers.onStartBattle));
-  root.append(overlayBar(handlers));
-  return root;
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］バトル開始前演出フェーズは開幕の脚本の下地のみを描く。
+export function renderPreBattle(view: PreBattleView): HTMLElement {
+  return screenRoot('pre-battle', `${view.sceneNumber} ${view.sceneName}`);
 }
 
 // [M-INHERIT-MERGE]［UI要件］確定前のプレビュー。統合後の実効値と改善項目を示す。

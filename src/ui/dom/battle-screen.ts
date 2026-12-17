@@ -29,6 +29,7 @@ import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline, TimelineSegment } from '../../engine/timeline.js';
+import { type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
   readonly onSelect: (instanceId: string) => void;
@@ -238,6 +239,27 @@ function previewValue(className: string, label: string, current: number, after: 
   return node;
 }
 
+// [M-UI-HUD]「値の変化の示し方」描いている画面の値の変化の器。renderBattleScreen が描画のたびに差し替える。
+let valueChanges: ValueChanges | null = null;
+
+// 数字を一瞬明るくし、増減を数字の上に浮かべる。描き直しても続きから示すよう、経過の分だけ動きを先へ進める。
+function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLElement {
+  const change = valueChanges?.changeOf(unitId, key) ?? null;
+  if (change === null) {
+    return node;
+  }
+  // 遅れはインラインの animation-delay で与える。差分の書き換え（morph.ts）は、これを持つ要素を丸ごと置き換えるため、
+  // 残った要素の動きに遅れを重ねて先へ進めてしまうことがない。
+  const delay = `${-Math.round(change.elapsedMs)}ms`;
+  node.classList.add('val-chg', change.amount < 0 ? 'down' : 'up');
+  node.style.setProperty('--val-chg-delay', delay);
+  node.style.animationDelay = delay;
+  const float = element('i', 'val-float num', change.amount < 0 ? `\u2212${-change.amount}` : `+${change.amount}`);
+  float.style.animationDelay = delay;
+  node.append(float);
+  return node;
+}
+
 function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   const box = element('div', 'plate');
   box.dataset.unitId = plate.unitId;
@@ -253,7 +275,7 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
     hp.append(element('span', 'arrow', '→'));
     hp.append(element('b', `chg ${tone}`, ` ${delta.hp}`));
   }
-  name.append(hp);
+  name.append(markChange(hp, plate.unitId, 'HP'));
   box.append(name);
 
   const info = element('div', 'pinfo');
@@ -263,9 +285,9 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   }
   info.append(chips);
   const res = element('div', 'res num');
-  res.append(previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone));
-  res.append(previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone));
-  res.append(previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone));
+  res.append(markChange(previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone), plate.unitId, 'VP'));
+  res.append(markChange(previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone), plate.unitId, 'PP'));
+  res.append(markChange(previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone), plate.unitId, 'AP'));
   info.append(res);
   box.append(info);
   return box;
@@ -278,7 +300,7 @@ function renderThinkSlot(plate: PlateView): HTMLElement {
   state.append(element('b', 'num', String(plate.thought)));
   state.append(document.createTextNode('）'));
   think.append(state);
-  think.append(element('span', 'def-val num', `${SYMBOL.defense} ${plate.defense}`));
+  think.append(markChange(element('span', 'def-val num', `${SYMBOL.defense} ${plate.defense}`), plate.unitId, 'DEF'));
   return think;
 }
 
@@ -305,7 +327,7 @@ function dockContent(plate: PlateView | null, pausedInstanceId: string | null = 
   const right = element('div', 'dock-inline-right num');
   right.append(valueSpan('', SYMBOL.remaining, String(Math.max(running.required - running.elapsed, 0))));
   right.append(valueSpan('atk-val', SYMBOL.atk, String(running.atk)));
-  right.append(valueSpan('def-val', SYMBOL.defense, String(running.defense)));
+  right.append(markChange(valueSpan('def-val', SYMBOL.defense, String(running.defense)), plate.unitId, 'DEF'));
   card.append(right);
   return card;
 }
@@ -936,6 +958,8 @@ export interface BattleScreenState {
   readonly lockText: (stringId: string, unitId: string | null) => string;
   // [M-UI-HUD]［立ち絵の動き］再描画をまたいで立ち絵の動きを保つ器。無ければ立ち絵を動かさない。
   readonly figureMotion?: FigureMotion;
+  // [M-UI-HUD]「値の変化の示し方」再描画をまたいで値の増減を保つ器。無ければ変化を示さない。
+  readonly valueChanges?: ValueChanges;
 }
 
 
@@ -953,6 +977,8 @@ export function resetActionListScroll(): void {
 
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
   const { view } = screen;
+  valueChanges = screen.valueChanges ?? null;
+  valueChanges?.observe(view.step, view.plates);
   cardKeys = nextCardKeys;
   nextCardKeys = {};
   stage.replaceChildren();

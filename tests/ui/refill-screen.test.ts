@@ -26,7 +26,6 @@ const handlers = {
   onCloseOverlay: () => undefined,
   onConfigChange: () => undefined,
   onShowHelp: () => undefined,
-  onStartBattle: () => undefined,
   onInherit: () => undefined,
   onSacrifice: () => undefined,
   onSelectAttendant: () => undefined,

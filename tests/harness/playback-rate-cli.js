@@ -110,8 +110,6 @@ async function enterBattle(evaluate, label) {
       if (document.querySelector('.ttl-step') !== null) return 'battle';
       const skip = document.querySelector('.script-skip');
       if (skip !== null) { pr.press(skip); return 'script'; }
-      const start = pr.button('バトル開始');
-      if (start !== null) { pr.press(start); start.click(); return 'pre'; }
       const item = pr.buttonStarting(${JSON.stringify(`${label} `)});
       if (item !== null) { pr.press(item); item.click(); return 'pick'; }
       const open = pr.button('開発用：シーン選択');
