@@ -5,6 +5,7 @@
 import type { SystemIcon } from '../assets/placeholder.js';
 import { ambientSlot } from './ambient.js';
 import { figureBodyOf, figureNode, figureReachOf } from './art.js';
+import { FACE_DOTS, faceOrigin, faceShifts } from './faces.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
 import { live, reuseOrBuild } from './morph.js';
 
@@ -211,7 +212,11 @@ function sideRows(items: TimelineItems, side: 'MINE' | 'FOE', unitOrder: readonl
 export interface TimelineNames {
   readonly unitName: (unitId: string) => string;
   readonly actionName: (instanceId: string | null) => string;
+  readonly faceOf?: (unitId: string) => string | null; // 基準の立ち絵の URL（「顔の印」）
+  readonly iconOf?: (instanceId: string | null) => SystemIcon | null; // アクションの系統（顔の縁の色）
 }
+
+const LANE_PX = 1280 - 132; // レーンの横幅（px。論理解像度の幅から見出しの欄を除く）
 
 // [M-UI-TIMELINE] 目盛りの下に1本のレーンを置き、上半分に自軍、下半分に敵軍の発動の印と硬直の帯を描く。
 // base を与えると仮定展開の表示となり、素の展開との差分を際立たせる。highlight のユニットを明るくし、他を沈める。
@@ -269,15 +274,33 @@ function renderTimeline(
       place(node, band.unitId);
       half.append(node);
     }
+    const faced: { readonly node: HTMLElement; readonly step: number; readonly beyond: boolean }[] = [];
     const markNode = (mark: TimelineMark, extra: string): HTMLElement => {
       const node = element('div', `tl-mark${mark.beyond ? ' beyond' : ''}${extra}`);
-      node.append(element('span', 'tl-mark-name', names.unitName(mark.unitId).slice(0, 1)));
+      // 「顔の印」基準の立ち絵から頭を切り抜き、系統の色の縁で囲む。実体の無いユニットは頭文字とする。
+      const faceUrl = names.faceOf?.(mark.unitId) ?? null;
+      if (faceUrl === null) {
+        node.append(element('span', 'tl-mark-name', names.unitName(mark.unitId).slice(0, 1)));
+      } else {
+        const icon = names.iconOf?.(mark.instanceId) ?? null;
+        const face = element('span', `tl-face${icon === null ? '' : ` ${SYSTEM_CLASS[icon]}`}`);
+        const [x, y] = faceOrigin(faceUrl, null);
+        face.style.backgroundImage = `url("${faceUrl}")`;
+        face.style.backgroundPosition = `${-x}px ${-y}px`;
+        node.append(face);
+        node.classList.add('faced');
+        faced.push({ node, step: mark.step, beyond: mark.beyond });
+      }
       node.style.left = `${percent(mark.step)}%`;
       node.style.width = `${100 / span}%`;
       node.title = mark.beyond
         ? `${names.unitName(mark.unitId)} ${names.actionName(mark.instanceId)} 発動 歩${timeline.start + span}以降`
         : `${names.unitName(mark.unitId)} ${names.actionName(mark.instanceId)} 発動 歩${mark.step}`;
       place(node, mark.unitId);
+      if (faceUrl !== null) {
+        node.style.top = '0%'; // 「顔の重なり」顔は段に分けない
+        node.style.height = '100%';
+      }
       return node;
     };
     for (const mark of items.marks.filter((candidate) => candidate.side === side)) {
@@ -290,6 +313,25 @@ function renderTimeline(
         half.append(markNode(mark, ' tl-gone'));
       }
     }
+    // 「顔の重なり」同じ陣の顔が重なるときは、後の顔を顔の幅の半分ずつ右へずらす。
+    // 枠の外の顔は右端に並ぶため、レーンの内へ向けて左へずらす。
+    const stepPx = LANE_PX / span;
+    const inside = faced.filter((entry) => !entry.beyond).sort((left, right) => left.step - right.step);
+    faceShifts(
+      inside.map((entry) => (entry.step - timeline.start + 0.5) * stepPx),
+      FACE_DOTS,
+    ).forEach((shift, index) => {
+      if (shift > 0) {
+        inside[index]?.node.style.setProperty('--face-shift', String(shift));
+      }
+    });
+    faced
+      .filter((entry) => entry.beyond)
+      .forEach((entry, index) => {
+        if (index > 0) {
+          entry.node.style.setProperty('--face-shift', String(-index));
+        }
+      });
     lane.append(half);
   }
   grid.append(lane);
@@ -1068,6 +1110,8 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const timelineNames: TimelineNames = {
     unitName: (unitId) => view.plates.find((plate) => plate.unitId === unitId)?.name ?? '',
     actionName: (instanceId) => allCards.find((card) => card.instanceId === instanceId)?.name ?? '',
+    faceOf: (unitId) => view.plates.find((plate) => plate.unitId === unitId)?.standing ?? null,
+    iconOf: (instanceId) => allCards.find((card) => card.instanceId === instanceId)?.icon ?? null,
   };
   // [M-UI-TIMELINE]「ユニットの強調」「注目中のアクションの仮定展開」描いている展開を覚え、強調の変化で描き直す。
   let shownTimeline: { readonly timeline: Timeline; readonly base: Timeline | null } = { timeline: view.timeline, base: null };

@@ -2794,3 +2794,36 @@ button:disabled { opacity: 0.4; cursor: default; }
 .screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.sel):not(.pause-focus) {
   animation: ready-card 2.4s ease-in-out infinite;
 }
+
+/* [M-UI-TIMELINE]「顔の印」基準の立ち絵から切り抜いた頭（16 ドット四方を 16px）。縁は系統の色、系統の無い手は陣の色。 */
+.tl-face {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background-repeat: no-repeat;
+  background-color: #120e16;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgb(var(--side-rgb));
+  transform: translateX(calc(var(--face-shift, 0) * 8px));
+}
+.tl-face.mind { box-shadow: 0 0 0 1px var(--vp); }
+.tl-face.martial { box-shadow: 0 0 0 1px var(--hp); }
+.tl-face.stance { box-shadow: 0 0 0 1px var(--ap); }
+.tl-face.summon { box-shadow: 0 0 0 1px var(--miasma); }
+.tl-face.swap { box-shadow: 0 0 0 1px var(--pp); }
+.tl-mark.faced { overflow: visible; }
+.tl-mark.faced:not(.beyond) .tl-face { margin-left: 2px; } /* 縦線の右に置く */
+.tl-mark.beyond.faced { justify-content: flex-end; }
+.tl-mark.beyond .tl-face { opacity: 0.75; margin-right: 11px; } /* 右に「»」を置く */
+.tl-mark.beyond.faced::after { right: 2px; }
+.tl-mark.hl .tl-face { outline: 1px solid #fff; outline-offset: 1px; }
+.tl-mark.tl-new .tl-face { outline: 1px solid var(--ember); outline-offset: 1px; filter: drop-shadow(0 0 4px var(--ember)); }
+/* 打ち消した印：色を抜き、斜線で打ち消す。 */
+.tl-mark.tl-gone .tl-face { opacity: 1; filter: grayscale(1) brightness(0.75); outline: 1px dashed rgb(var(--side-rgb)); outline-offset: 1px; }
+.tl-mark.tl-gone .tl-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent calc(50% - 1px), rgb(var(--side-rgb)) calc(50% - 1px), rgb(var(--side-rgb)) calc(50% + 1px), transparent calc(50% + 1px));
+}
