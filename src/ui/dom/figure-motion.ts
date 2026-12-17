@@ -1337,14 +1337,17 @@ export class FigureMotion {
       node.style.opacity = '0'; // 出す時点（ほどけ）まで、または動きを終えた後は見せない
       this.ghostLayer.append(node);
       const frames = mode === 'SCATTER' ? mote.frames : [...mote.frames].reverse().map((frame) => ({ ...frame, offset: frame.offset === undefined ? undefined : 1 - frame.offset }));
+      // [M-UI-SCREENS]［動きの緩急］緩急は区間ごとに付ける。途中で止まる粒（屍・結晶）を、動き全体の緩急で速いまま止めないため
+      const easing = mode === 'SCATTER' ? mote.easing : 'ease-out';
       const animation = node.animate(
         frames.map(({ dx, dy, opacity, color, offset }) => ({
           transform: `translate(${dx}px, ${dy}px)`,
           opacity,
           backgroundColor: color,
+          easing,
           ...(offset === undefined ? {} : { offset }),
         })),
-        { duration: mote.ms, delay: mode === 'SCATTER' ? at : at - mote.ms, easing: mode === 'SCATTER' ? mote.easing : 'ease-out', fill: mode === 'SCATTER' ? 'none' : 'backwards' },
+        { duration: mote.ms, delay: mode === 'SCATTER' ? at : at - mote.ms, fill: mode === 'SCATTER' ? 'none' : 'backwards' },
       );
       this.ghosts.add(animation);
       if (this.motionResumedAt === null) {
