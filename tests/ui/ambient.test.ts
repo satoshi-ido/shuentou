@@ -32,3 +32,35 @@ describe('motesAt', () => {
     expect(after.some((mote, index) => mote.alpha !== before[index]?.alpha)).toBe(true);
   });
 });
+
+describe('[M-UI-SCREENS]［動きの緩急］「続けて流れる動き」', () => {
+  it('灰と火の粉の流れの速さは一定でなく、平均の 0.2〜1.8 倍の間で増減し、向きを反転させない', () => {
+    const width = 1280;
+    const height = 720;
+    const dt = 50;
+    const ratios: number[] = [];
+    let prev = motesAt(0, width, height, 'FULL', false);
+    const speeds: number[][] = prev.map(() => []);
+    for (let t = dt; t <= 20000; t += dt) {
+      const next = motesAt(t, width, height, 'FULL', false);
+      next.forEach((mote, i) => {
+        const dy = mote.y - prev[i].y;
+        if (Math.abs(dy) < height / 2) {
+          speeds[i].push(Math.abs(dy) / (dt / 1000)); // 端で巻き戻る区間を除く
+          expect(Math.sign(dy) === 0 || Math.sign(dy) === (mote.spark ? -1 : 1)).toBe(true);
+        }
+      });
+      prev = next;
+    }
+    for (const list of speeds) {
+      const center = (Math.min(...list) + Math.max(...list)) / 2; // 平均の速さ（増減の中心）
+      const min = Math.min(...list) / center;
+      const max = Math.max(...list) / center;
+      ratios.push(max / min);
+      expect(min).toBeGreaterThan(0.15);
+      expect(min).toBeLessThan(0.3);
+      expect(max).toBeLessThan(1.85);
+    }
+    expect(Math.min(...ratios)).toBeGreaterThan(3); // どの粒も速さがはっきり増減する
+  });
+});
