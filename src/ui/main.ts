@@ -1571,7 +1571,7 @@ function renderScreen(): HTMLElement {
           foeX: cellCenterX(victoryStage?.foePos ?? DEFAULT_FOE_POS),
           // 選択が失われた場合（供犠・決済）は先頭の従者へ戻す。
           selectedAttendantId: selected,
-          hero: heroView(run, HERO_INIT_UNIT.display_name, actionName),
+          hero: heroView(run, HERO_INIT_UNIT.display_name, actionName, masters),
           // 継承権を使い切った（または継承できる資質がない）時点で供犠を選べるようにする。
           inheritDone: run.party.every((slot) => slot.inherit_state !== 'UNUSED') || inheritPool(run, masters).length === 0,
           pool: inheritOptions(run, masters, selected, HERO_INIT_UNIT.display_name, actionName, (label) =>

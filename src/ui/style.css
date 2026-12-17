@@ -2827,3 +2827,38 @@ button:disabled { opacity: 0.4; cursor: default; }
   inset: 0;
   background: linear-gradient(135deg, transparent calc(50% - 1px), rgb(var(--side-rgb)) calc(50% - 1px), rgb(var(--side-rgb)) calc(50% + 1px), transparent calc(50% + 1px));
 }
+
+/* [M-UI-INTERMISSION]「資質の詳細」系統の印（アクションカードと同じ色と形）と、乗せている手の説明の帯。 */
+.sys-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  border-radius: 2px;
+  color: #0b0a0e;
+  vertical-align: -2px;
+  flex: none;
+}
+.sys-mark .sys-icon { width: 11px; height: 11px; }
+.sys-mark.mind { background: var(--vp); }
+.sys-mark.martial { background: var(--hp); }
+.sys-mark.stance { background: var(--ap); }
+.sys-mark.summon { background: var(--miasma); }
+.sys-mark.swap { background: var(--pp); }
+.im-detail {
+  position: sticky;
+  bottom: -12px; /* 欄の下の余白まで貼り付け、資質の一覧が長くても見える所に置く */
+  margin-top: 10px;
+  padding: 7px 10px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: #120f16;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.im-detail.shown { color: var(--ink); border-color: rgba(255, 138, 43, 0.45); }
+.im-detail-name { margin-right: 10px; color: var(--ember); font-weight: 700; }
+.im-detail-name:empty { display: none; }

@@ -14,12 +14,21 @@ const SYMBOL_ID: Readonly<Record<SystemIcon, string>> = {
   SWAP: 'swap',
 };
 
+// シンボル集合の絶対 URL。文書の基準の URL を持たない環境（テストの仮の DOM）では相対のまま返す。
+function spriteUrl(): string {
+  try {
+    return new URL(SPRITE, document.baseURI).href;
+  } catch {
+    return SPRITE;
+  }
+}
+
 export function systemIconNode(icon: SystemIcon): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'sys-icon');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `${new URL(SPRITE, document.baseURI).href}#${SYMBOL_ID[icon]}`);
+  use.setAttribute('href', `${spriteUrl()}#${SYMBOL_ID[icon]}`);
   svg.append(use);
   return svg;
 }

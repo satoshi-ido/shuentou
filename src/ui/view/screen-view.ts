@@ -5,6 +5,7 @@ import type { AttendantMasterRecord, HelpMasterRecord, SceneMasterRecord } from 
 import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { SaveData } from '../../engine/meta/types.js';
 import type { RunState } from '../../engine/run/state.js';
+import type { SystemIcon } from '../assets/placeholder.js';
 
 export type ScreenKind = 'TITLE' | 'PRE_BATTLE' | 'BATTLE' | 'INTERMISSION' | 'REFILL' | 'ENDING';
 export type OverlayKind = 'NONE' | 'CONFIG' | 'DICTIONARY' | 'CONFIRM' | 'ROLLBACK' | 'FIRST_SIGHT' | 'SCENE_SELECT';
@@ -101,6 +102,9 @@ export interface InheritOptionView {
   // [M-INHERIT-MERGE]［UI要件］受け継いだ後の主人公と、変化する所持アクション。
   readonly heroAfter: HeroView;
   readonly changedInstanceId: string | null;
+  // [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明。
+  readonly icon: SystemIcon | null;
+  readonly detail: string | null;
 }
 
 // 主人公の変化のうち、所持アクションのインスタンスIDでは指せないものを指す擬似ID。
@@ -116,6 +120,8 @@ export interface HeroActionView {
   readonly range: number | null;
   readonly atk: number | null;
   readonly uses: string; // 残り / 実効初期（無限は ∞）
+  readonly icon?: SystemIcon | null; // [M-UI-INTERMISSION]「資質の詳細」
+  readonly detail?: string | null;
 }
 
 export interface HeroView {

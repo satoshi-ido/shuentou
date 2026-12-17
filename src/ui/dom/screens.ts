@@ -9,8 +9,10 @@ import { roundDiv } from '../../num/helpers.js';
 import { PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
 import { ambientSlot, idle } from './ambient.js';
 import { figureNode, figureUrl } from './art.js';
+import { systemIconNode } from './icons.js';
 import { renderLantern } from './lantern.js';
 import type { LanternView } from '../view/lantern-view.js';
+import type { SystemIcon } from '../assets/placeholder.js';
 import { HERO_MAX_HP_CHANGE } from '../view/screen-view.js';
 import type {
   DictionaryEntry,
@@ -156,6 +158,26 @@ const INHERIT_KIND_LABEL: Readonly<Record<InheritOptionView['kind'], string>> = 
 };
 
 // 主人公の現状（または受け継いだ後の姿）。changedInstanceId の行を強調する。
+// [M-UI-INTERMISSION]「資質の詳細」「系統の印」アクションカードと同じ系統の印。系統の無い手は置かない。
+const SYSTEM_MARK_CLASS: Readonly<Record<SystemIcon, string>> = {
+  MIND: 'mind',
+  MARTIAL: 'martial',
+  STANCE: 'stance',
+  SUMMON: 'summon',
+  SWAP: 'swap',
+};
+
+function systemMark(icon: SystemIcon | null | undefined): HTMLElement | null {
+  if (icon === null || icon === undefined) {
+    return null;
+  }
+  const mark = element('b', `sys-mark ${SYSTEM_MARK_CLASS[icon]}`);
+  mark.append(systemIconNode(icon));
+  return mark;
+}
+
+const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';
+
 function heroBodyContent(hero: HeroView, changedInstanceId: string | null): HTMLElement[] {
   const rows = element('div', 'imrows');
   const hp = element('div', `imrow${changedInstanceId === HERO_MAX_HP_CHANGE ? ' changed' : ''}`);
@@ -170,7 +192,12 @@ function heroBodyContent(hero: HeroView, changedInstanceId: string | null): HTML
   const acts = element('div', 'hero-acts');
   for (const act of hero.acts) {
     const card = element('div', `hero-act${act.instanceId === changedInstanceId ? ' changed' : ''}`);
+    card.dataset.instanceId = act.instanceId;
     const head = element('div', 'hero-act-head');
+    const heroMark = systemMark(act.icon);
+    if (heroMark !== null) {
+      head.append(heroMark);
+    }
     head.append(element('b', 'nm', act.name));
     head.append(element('span', 'uses num', `${SYMBOL.remaining} ${act.uses}`));
     card.append(head);
@@ -206,6 +233,10 @@ function inheritOption(
   const card = element('div', `inherit-card${enabled ? '' : ' disabled'}`);
   card.dataset.index = String(index);
   const head = element('div', 'inherit-head');
+  const mark = systemMark(option.icon);
+  if (mark !== null) {
+    head.append(mark);
+  }
   head.append(element('b', 'nm', option.label));
   if (option.uses !== null) {
     head.append(element('span', `uses num${improved('uses')}`, `${SYMBOL.remaining} ${option.uses}`));
@@ -460,6 +491,17 @@ export function renderIntermission(
     }
     leftColumn.append(pool);
   }
+  // [M-UI-INTERMISSION]「資質の詳細」「説明の帯」乗せている手の名と効果の説明。
+  const detailBand = element('div', 'im-detail');
+  const detailName = element('b', 'im-detail-name');
+  const detailText = element('span', 'im-detail-text', DETAIL_HINT);
+  detailBand.append(detailName, detailText);
+  leftColumn.append(detailBand);
+  const showDetail = (name: string | null, text: string | null | undefined): void => {
+    detailName.textContent = name ?? '';
+    detailText.textContent = name === null ? DETAIL_HINT : (text ?? '（説明なし）');
+    detailBand.className = name === null ? 'im-detail' : 'im-detail shown';
+  };
   grid.append(leftColumn);
 
   const heroColumn = element('div', 'imcol');
@@ -467,42 +509,7 @@ export function renderIntermission(
   heroColumn.append(heroHead);
   const heroBody = element('div', 'hero-body');
   heroColumn.append(heroBody);
-  const heroRows = element('div', 'imrows');
-  const heroHp = element('div', 'imrow');
-  heroHp.append(element('span', 'k', SYMBOL.hp));
-  heroHp.append(element('span', 'v num', `${view.hero.hp} / ${view.hero.maxHp}`));
-  heroRows.append(heroHp);
-  const heroCount = element('div', 'imrow');
-  heroCount.append(element('span', 'k', '所持アクション'));
-  heroCount.append(element('span', 'v num', String(view.hero.acts.length)));
-  heroRows.append(heroCount);
-  heroBody.append(heroRows);
-
-  const heroActs = element('div', 'hero-acts');
-  for (const act of view.hero.acts) {
-    const card = element('div', 'hero-act');
-    const head = element('div', 'hero-act-head');
-    head.append(element('b', 'nm', act.name));
-    head.append(element('span', 'uses num', `${SYMBOL.remaining} ${act.uses}`));
-    card.append(head);
-    const metrics = element('div', 'hero-act-metrics num');
-    metrics.append(
-      element(
-        'span',
-        'st-flow',
-        `${SYMBOL.stepThought}${act.steps.thought} ${STEP_ARROW} ${SYMBOL.stepStartup}${act.steps.startup} ${STEP_ARROW} ${SYMBOL.stepRecovery}${act.steps.recovery}`,
-      ),
-    );
-    for (const cost of act.costs) {
-      metrics.append(element('span', 'cst', `${cost.label} ${cost.value}`));
-    }
-    if (act.range !== null) {
-      metrics.append(element('span', 'rng', `${SYMBOL.range} ${act.range} / ${SYMBOL.atk} ${act.atk ?? 0}`));
-    }
-    card.append(metrics);
-    heroActs.append(card);
-  }
-  heroBody.append(heroActs);
+  heroBody.append(...heroBodyContent(view.hero, null));
 
   if (view.noticeText !== '') {
     heroColumn.append(element('p', 'notice', view.noticeText));
@@ -527,9 +534,22 @@ export function renderIntermission(
   pool?.addEventListener('mousemove', (event) => {
     const target = event.target instanceof Element ? event.target.closest('.inherit-card') : null;
     const index = target instanceof HTMLElement ? Number(target.dataset.index ?? '-1') : -1;
-    showHero(view.pool[index] ?? null);
+    const option = view.pool[index] ?? null;
+    showHero(option);
+    showDetail(option?.label ?? null, option?.detail);
   });
-  pool?.addEventListener('mouseleave', () => showHero(null));
+  pool?.addEventListener('mouseleave', () => {
+    showHero(null);
+    showDetail(null, null);
+  });
+  // 右欄の所持アクション：統合先の今の手と受け継ぐ手を見比べられるよう、同じ帯に説明を出す。
+  heroBody.addEventListener('mousemove', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('.hero-act') : null;
+    const id = target instanceof HTMLElement ? (target.dataset.instanceId ?? null) : null;
+    const act = view.hero.acts.find((candidate) => candidate.instanceId === id) ?? null;
+    showDetail(act?.name ?? null, act?.detail);
+  });
+  heroBody.addEventListener('mouseleave', () => showDetail(null, null));
   return root;
 }
 

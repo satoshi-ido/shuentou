@@ -7,6 +7,9 @@ import { attendantOf, sceneByOrder, sceneOf, type GameMasters } from '../../engi
 import { canSettleIntermission, refillCapacity, refillPool } from '../../engine/progress/refill.js';
 import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
+import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
+import type { SystemIcon } from '../assets/placeholder.js';
+import { hitExtrasOf, iconOfFlags } from './battle-view.js';
 import {
   HERO_MAX_HP_CHANGE,
   NEW_SLOT_INSTANCE_ID,
@@ -29,8 +32,24 @@ function costsOf(params: ActionParams): { readonly label: string; readonly value
   })).filter((entry) => entry.value !== 0); // ［数値書式］8 既定値の非描画
 }
 
+// [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明（効果説明と、ダメージを除く命中時の効果）。
+export function actionDetailOf(
+  masters: GameMasters | undefined,
+  classId: string,
+  params: ActionParams,
+): { readonly icon: SystemIcon | null; readonly detail: string | null } {
+  const flags = deriveSysFlags(params);
+  const description = masters?.actions[classId]?.description ?? null;
+  const extras = hasFlag(flags, 'FLAG_MARTIAL') ? hitExtrasOf(params) : [];
+  const hit = extras.length === 0 ? null : `命中時：${extras.join('・')}`;
+  const text = [description, hit].filter((part) => part !== null && part !== '').join('　');
+  return { icon: iconOfFlags(flags), detail: text === '' ? null : text };
+}
+
+const MAX_HP_DETAIL = '主人公の最大HPに加算する。アクションとしては加わらない。';
+
 // インターミッションでは補正が存在しないため、所持アクションは基礎値をそのまま示す。
-export function heroView(run: RunState, heroName: string, actionName: ActionNaming): HeroView {
+export function heroView(run: RunState, heroName: string, actionName: ActionNaming, masters?: GameMasters): HeroView {
   return {
     name: heroName,
     hp: run.hero_hp,
@@ -45,6 +64,7 @@ export function heroView(run: RunState, heroName: string, actionName: ActionNami
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
         uses: formatUses(action.uses_left, action.uses_initial),
+        ...actionDetailOf(masters, action.master_ref, params),
       };
     }),
   };
@@ -55,6 +75,7 @@ export function heroAfterOf(
   base: HeroView,
   preview: InheritPreview,
   label: string,
+  detail: { readonly icon: SystemIcon | null; readonly detail: string | null } = { icon: null, detail: null },
 ): { readonly hero: HeroView; readonly changedInstanceId: string | null } {
   if (preview.kind === 'MAX_HP') {
     return { hero: { ...base, maxHp: preview.maxHpAfter }, changedInstanceId: HERO_MAX_HP_CHANGE };
@@ -72,6 +93,7 @@ export function heroAfterOf(
     atk: params.range > 0 ? params.atk : null,
     // 統合後も残り回数は初期値まで戻らないが、見込みでは実効初期使用回数を示す。
     uses: `${preview.usesInitial} / ${preview.usesInitial}`,
+    ...detail,
   };
   if (preview.kind === 'NEW_SLOT') {
     return { hero: { ...base, acts: [...base.acts, view] }, changedInstanceId: view.instanceId };
@@ -94,14 +116,25 @@ export function inheritOptions(
   if (attendantId === null) {
     return [];
   }
-  const base = heroView(run, heroName, actionName);
+  const base = heroView(run, heroName, actionName, masters);
   return inheritPool(run, masters)
     .filter((target) => canInherit(run, masters, attendantId, target))
     .map((target) => {
       const preview = previewInherit(run, masters, attendantId, target);
       const label = target.kind === 'MAX_HP' ? '最大HP加算' : actionName(target.class_id);
-      const after = heroAfterOf(base, preview, label);
-      const common = { target, label, heroAfter: after.hero, changedInstanceId: after.changedInstanceId, noImproveText: '' };
+      const detail =
+        target.kind === 'MAX_HP' || preview.kind === 'MAX_HP' || preview.kind === 'VANISH'
+          ? { icon: null, detail: target.kind === 'MAX_HP' ? MAX_HP_DETAIL : null }
+          : actionDetailOf(masters, target.class_id, preview.params);
+      const after = heroAfterOf(base, preview, label, detail);
+      const common = {
+        target,
+        label,
+        heroAfter: after.hero,
+        changedInstanceId: after.changedInstanceId,
+        noImproveText: '',
+        ...detail,
+      };
       if (preview.kind === 'MAX_HP') {
         return {
           ...common,

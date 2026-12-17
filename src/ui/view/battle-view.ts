@@ -153,7 +153,11 @@ export interface BattleView {
 }
 
 function iconOf(action: ActionInstance): SystemIcon | null {
-  const flags = action.sys_flags;
+  return iconOfFlags(action.sys_flags);
+}
+
+// 系統フラグから系統の印（[M-UI-INTERMISSION]「資質の詳細」も同じ印を用いる）。
+export function iconOfFlags(flags: ActionInstance['sys_flags']): SystemIcon | null {
   if (hasFlag(flags, 'FLAG_MARTIAL')) return 'MARTIAL';
   if (hasFlag(flags, 'FLAG_STANCE')) return 'STANCE';
   if (hasFlag(flags, 'FLAG_MIND')) return 'MIND';
@@ -288,6 +292,14 @@ function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): s
       parts.push(`${label} −${value}`);
     }
   }
+  parts.push(...hitExtrasOf(params));
+  return parts.length === 0 ? null : parts.join('・');
+}
+
+// 命中時の効果のうち、ダメージを除く部分（スタン・封印・スリップ・デバフ・剥奪・コピー・位置干渉）。
+// ダメージはシーンのレベルで変わるため、バトルの外（[M-UI-INTERMISSION]「資質の詳細」）ではこれだけを示す。
+export function hitExtrasOf(params: ActionInstance['base_params']): string[] {
+  const parts: string[] = [];
   if (params.stun) {
     parts.push('スタン');
   }
@@ -312,7 +324,7 @@ function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): s
   if (params.interfere_pos !== 'NONE') {
     parts.push(INTERFERE_LABEL[params.interfere_pos]);
   }
-  return parts.length === 0 ? null : parts.join('・');
+  return parts;
 }
 
 function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {

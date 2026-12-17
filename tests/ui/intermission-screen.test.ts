@@ -125,8 +125,13 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
 
     expect(heroCard()?.text()).toContain('45 / 45');
     expect(heroCard()?.className).toContain('changed');
+    // [M-UI-INTERMISSION]「資質の詳細」「説明の帯」乗せた資質の名と効果の説明を示す。
+    expect(merge?.detail).toBeTruthy();
+    expect(root.find('im-detail')?.text()).toContain('息吹・一');
+    expect(root.find('im-detail')?.text()).toContain(merge?.detail ?? '');
 
     root.find('pool')?.dispatch('mouseleave', {});
     expect(heroCard()?.text()).toContain('30 / 30');
+    expect(root.find('im-detail')?.text()).not.toContain('息吹・一');
   });
 });
