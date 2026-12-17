@@ -28,7 +28,7 @@ import type {
 import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
-import type { Timeline, TimelineSegment } from '../../engine/timeline.js';
+import type { Timeline } from '../../engine/timeline.js';
 import { type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
@@ -108,20 +108,8 @@ function valueSpan(className: string, label: string, value: string): HTMLElement
 
 // ── 上段：未来予測タイムライン（[M-UI-TIMELINE]） ──
 
-function segmentLabel(segment: TimelineSegment): string {
-  if (segment.kind === 'THOUGHT') {
-    if (segment.elapsedAtStart > 0) {
-      return `${SYMBOL.stepThought} ${segment.elapsedAtStart}+`;
-    }
-    return segment.length <= 2 ? `${SYMBOL.stepThought}復帰` : `${SYMBOL.stepThought} 0→${segment.length}`;
-  }
-  const required = segment.required ?? 0;
-  const symbol = segment.kind === 'STARTUP' ? SYMBOL.stepStartup : SYMBOL.stepRecovery;
-  const rest = Math.max(required - segment.elapsedAtStart, 0);
-  return segment.elapsedAtStart > 0
-    ? `${symbol} ${segment.elapsedAtStart}/${required}（${SYMBOL.remaining}${rest}）`
-    : `${symbol} 0/${required}`;
-}
+// [M-UI-TIMELINE]「ユニットの強調」マウスを乗せているユニット。歩進の再描画をまたいで保つ。
+let hoveredUnitId: string | null = null;
 
 // 表示枠の幅は目盛の反復回数そのものであるため、描画側でも整数・正数へ丸めて用いる
 // （[M-UI-TIMELINE] の SPAN は 20〜60 にクランプされるが、描画は与えられた値を信用しない）。
@@ -146,74 +134,164 @@ function renderRuler(start: number, span: number): HTMLElement {
   return ruler;
 }
 
-// 仮定展開の区間が、素の展開に無い（または位置・長さが変わった）ものかどうか。
-function isNewSegment(base: Timeline | null, unitId: string, segment: TimelineSegment): boolean {
-  if (base === null) {
-    return false;
-  }
-  const lane = base.lanes.find((candidate) => candidate.unitId === unitId);
-  if (lane === undefined) {
-    return true;
-  }
-  return !lane.segments.some(
-    (candidate) =>
-      candidate.kind === segment.kind &&
-      candidate.start === segment.start &&
-      candidate.length === segment.length &&
-      candidate.instanceId === segment.instanceId,
-  );
+// [M-UI-TIMELINE]「描くもの」発動の印と硬直期間の帯。
+interface TimelineMark {
+  readonly unitId: string;
+  readonly side: 'MINE' | 'FOE';
+  readonly instanceId: string | null;
+  readonly step: number; // 発動するステップ。枠の外へ続く印は枠の末尾
+  readonly beyond: boolean; // 発動が表示枠の末尾より後
+}
+interface TimelineBand {
+  readonly unitId: string;
+  readonly side: 'MINE' | 'FOE';
+  readonly instanceId: string | null;
+  readonly start: number;
+  readonly length: number;
+}
+interface TimelineItems {
+  readonly marks: readonly TimelineMark[];
+  readonly bands: readonly TimelineBand[];
 }
 
-// base を与えると仮定展開の表示となり、差分を持つレーンだけを際立たせる（[M-UI-TIMELINE]）。
+export function timelineItems(timeline: Timeline, span: number): TimelineItems {
+  const end = timeline.start + span;
+  const marks: TimelineMark[] = [];
+  const bands: TimelineBand[] = [];
+  for (const lane of timeline.lanes) {
+    const side = lane.side;
+    for (const segment of lane.segments) {
+      if (segment.kind === 'RECOVERY') {
+        bands.push({ unitId: lane.unitId, side, instanceId: segment.instanceId, start: segment.start, length: segment.length });
+        continue;
+      }
+      if (segment.kind !== 'STARTUP' || segment.required === null) {
+        continue; // 思考中の区間は描かない
+      }
+      const fireStep = segment.start + segment.length;
+      const reaches = segment.elapsedAtStart + segment.length >= segment.required;
+      if (fireStep >= end) {
+        // 枠の末尾で切り詰めた発生中の区間：発動は枠の外。
+        marks.push({ unitId: lane.unitId, side, instanceId: segment.instanceId, step: end - 1, beyond: true });
+      } else if (reaches) {
+        marks.push({ unitId: lane.unitId, side, instanceId: segment.instanceId, step: fireStep, beyond: false });
+      } // 必要発生に達せずに終わった（中断など）発生中の区間は発動しない
+    }
+  }
+  return { marks, bands };
+}
+
+const sameMark = (left: TimelineMark, right: TimelineMark): boolean =>
+  left.unitId === right.unitId && left.instanceId === right.instanceId && left.step === right.step && left.beyond === right.beyond;
+const sameBand = (left: TimelineBand, right: TimelineBand): boolean =>
+  left.unitId === right.unitId && left.start === right.start && left.length === right.length;
+
+// [M-UI-TIMELINE]「レーン」同じ陣のユニットの印と帯が重なるときは、陣の半分をユニットごとの段に分ける。
+function sideRows(items: TimelineItems, side: 'MINE' | 'FOE', unitOrder: readonly string[]): Record<string, number> {
+  const extents: { unitId: string; from: number; to: number }[] = [];
+  for (const unitId of unitOrder) {
+    const steps = [
+      ...items.marks.filter((mark) => mark.side === side && mark.unitId === unitId).map((mark) => [mark.step, mark.step + 1]),
+      ...items.bands.filter((band) => band.side === side && band.unitId === unitId).map((band) => [band.start, band.start + band.length]),
+    ];
+    if (steps.length > 0) {
+      extents.push({ unitId, from: Math.min(...steps.map((pair) => pair[0] ?? 0)), to: Math.max(...steps.map((pair) => pair[1] ?? 0)) });
+    }
+  }
+  const overlaps = extents.some((left, index) => extents.slice(index + 1).some((right) => left.from < right.to && right.from < left.to));
+  const rows: Record<string, number> = {};
+  extents.forEach((extent, index) => {
+    rows[extent.unitId] = overlaps ? index : 0;
+  });
+  rows['__count'] = overlaps ? extents.length : 1;
+  return rows;
+}
+
+export interface TimelineNames {
+  readonly unitName: (unitId: string) => string;
+  readonly actionName: (instanceId: string | null) => string;
+}
+
+// [M-UI-TIMELINE] 目盛りの下に1本のレーンを置き、上半分に自軍、下半分に敵軍の発動の印と硬直の帯を描く。
+// base を与えると仮定展開の表示となり、素の展開との差分を際立たせる。highlight のユニットを明るくし、他を沈める。
 function renderTimeline(
   timeline: Timeline,
-  columns: readonly BoardColumnView[],
+  names: TimelineNames,
   base: Timeline | null = null,
+  highlight: string | null = null,
 ): HTMLElement {
-  const box = element('div', `timeline${base === null ? '' : ' has-plan'}`);
+  const box = element('div', `timeline${base === null ? '' : ' has-plan'}${highlight === null ? '' : ' has-hl'}`);
   const lanes = element('div', 'lanes');
-
   const span = drawSpan(timeline.span);
-  const labels = element('div', 'lane-labels');
-  labels.append(element('div', 'hd', 'ユニット'));
-  const grid = element('div', 'grid');
-  const ruler = renderRuler(timeline.start, span);
-  grid.append(ruler);
+  const items = timelineItems(timeline, span);
+  const baseItems = base === null ? null : timelineItems(base, span);
 
-  for (const column of columns) {
-    const plate = column.plate;
-    const side = plate === null ? 'empty' : plate.side.toLowerCase();
+  const labels = element('div', 'lane-labels');
+  labels.append(element('div', 'hd', '歩'));
+  const sideLabels = element('div', 'lane-sides');
+  for (const [side, text] of [['mine', '自軍'], ['foe', '敵軍']] as const) {
     const label = element('div', `lane-label lane-label-${side}`);
     label.append(element('span', 'lane-dot'));
-    label.append(document.createTextNode(plate === null ? '（空き枠）' : plate.name));
-    labels.append(label);
-
-    const lane = element('div', `lane lane-${side}`);
-    const laneData = timeline.lanes.find((candidate) => candidate.posIdx === column.posIdx);
-    let laneChanged = false;
-    for (const segment of laneData?.segments ?? []) {
-      // 表示枠の末尾で切り詰めた区間は、右端を破線で示す（思考中区間は終端を持たないため常に切り詰め）。
-      const overflow =
-        segment.start + segment.length >= timeline.start + span &&
-        (segment.required === null || segment.elapsedAtStart + segment.length < segment.required);
-      const changed = laneData !== undefined && isNewSegment(base, laneData.unitId, segment);
-      laneChanged = laneChanged || changed;
-      const seg = element(
-        'div',
-        `seg seg-${segment.kind.toLowerCase()}${overflow ? ' overflow-right' : ''}${changed ? ' seg-new' : ''}`,
-        segmentLabel(segment),
-      );
-      const left = ((segment.start - timeline.start) * 100) / span;
-      seg.style.left = `${left}%`;
-      seg.style.width = `${(segment.length * 100) / span}%`;
-      lane.append(seg);
-    }
-    if (laneChanged) {
-      lane.classList.add('has-diff');
-    }
-    grid.append(lane);
+    label.append(document.createTextNode(text));
+    sideLabels.append(label);
   }
+  labels.append(sideLabels);
 
+  const grid = element('div', 'grid');
+  grid.append(renderRuler(timeline.start, span));
+  const lane = element('div', 'lane');
+  const unitOrder = timeline.lanes.map((candidate) => candidate.unitId);
+  const percent = (step: number): number => ((step - timeline.start) * 100) / span;
+  for (const side of ['MINE', 'FOE'] as const) {
+    const half = element('div', `lane-half lane-half-${side.toLowerCase()}`);
+    const rows = sideRows(items, side, unitOrder);
+    const rowCount = rows['__count'] ?? 1;
+    if (rowCount > 1) {
+      half.classList.add('split');
+    }
+    const place = (node: HTMLElement, unitId: string): void => {
+      const row = rows[unitId] ?? 0;
+      node.style.top = `${(row * 100) / rowCount}%`;
+      node.style.height = `${100 / rowCount}%`;
+      node.dataset.unitId = unitId;
+      // 仮定展開の差分（新たに生じる・消える印と帯）は、強調で沈めない。
+      if (highlight !== null && (unitId === highlight || (!node.classList.contains('tl-new') && !node.classList.contains('tl-gone')))) {
+        node.classList.add(unitId === highlight ? 'hl' : 'dim');
+      }
+    };
+    for (const band of items.bands.filter((candidate) => candidate.side === side)) {
+      const changed = baseItems !== null && !baseItems.bands.some((candidate) => sameBand(candidate, band));
+      const node = element('div', `tl-band${changed ? ' tl-new' : ''}`);
+      node.style.left = `${percent(band.start)}%`;
+      node.style.width = `${(band.length * 100) / span}%`;
+      node.title = `${names.unitName(band.unitId)} ${names.actionName(band.instanceId)} 硬直 歩${band.start}〜${band.start + band.length - 1}`;
+      place(node, band.unitId);
+      half.append(node);
+    }
+    const markNode = (mark: TimelineMark, extra: string): HTMLElement => {
+      const node = element('div', `tl-mark${mark.beyond ? ' beyond' : ''}${extra}`);
+      node.append(element('span', 'tl-mark-name', names.unitName(mark.unitId).slice(0, 1)));
+      node.style.left = `${percent(mark.step)}%`;
+      node.style.width = `${100 / span}%`;
+      node.title = mark.beyond
+        ? `${names.unitName(mark.unitId)} ${names.actionName(mark.instanceId)} 発動 歩${timeline.start + span}以降`
+        : `${names.unitName(mark.unitId)} ${names.actionName(mark.instanceId)} 発動 歩${mark.step}`;
+      place(node, mark.unitId);
+      return node;
+    };
+    for (const mark of items.marks.filter((candidate) => candidate.side === side)) {
+      const changed = baseItems !== null && !baseItems.marks.some((candidate) => sameMark(candidate, mark));
+      half.append(markNode(mark, changed ? ' tl-new' : ''));
+    }
+    // 仮定展開で消える発動の印は、元の位置に打ち消した姿で残す。
+    for (const mark of baseItems?.marks.filter((candidate) => candidate.side === side) ?? []) {
+      if (!items.marks.some((candidate) => sameMark(candidate, mark))) {
+        half.append(markNode(mark, ' tl-gone'));
+      }
+    }
+    lane.append(half);
+  }
+  grid.append(lane);
   grid.append(element('div', 'nowline'));
   lanes.append(labels);
   lanes.append(grid);
@@ -985,7 +1063,18 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const root = element('div', 'battle');
 
   const timelineHost = element('div', 'timeline-host');
-  timelineHost.append(renderTimeline(view.timeline, view.columns));
+  const allCards = view.columns.flatMap((column) => column.cards);
+  const timelineNames: TimelineNames = {
+    unitName: (unitId) => view.plates.find((plate) => plate.unitId === unitId)?.name ?? '',
+    actionName: (instanceId) => allCards.find((card) => card.instanceId === instanceId)?.name ?? '',
+  };
+  // [M-UI-TIMELINE]「ユニットの強調」「注目中のアクションの仮定展開」描いている展開を覚え、強調の変化で描き直す。
+  let shownTimeline: { readonly timeline: Timeline; readonly base: Timeline | null } = { timeline: view.timeline, base: null };
+  const paintTimeline = (timeline: Timeline, base: Timeline | null): void => {
+    shownTimeline = { timeline, base };
+    live(timelineHost).replaceChildren(renderTimeline(timeline, timelineNames, base, hoveredUnitId));
+  };
+  timelineHost.append(renderTimeline(view.timeline, timelineNames, null, hoveredUnitId));
   root.append(timelineHost);
 
   const inspector = renderInspector(view);
@@ -1043,7 +1132,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     }
     paintStamps(selectedCard === undefined || selectedFocus === null ? null : { unitId: selectedCard.unitId, stamps: selectedFocus.stamps });
     paintPlates(view.previewDeltas);
-    live(timelineHost).replaceChildren(renderTimeline(view.timeline, view.columns));
+    paintTimeline(view.timeline, null);
   };
 
   // 注目を解いたときの姿：選択中のアクションがあればその見込み、なければ実行中カードそのもの。
@@ -1083,11 +1172,11 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     paintStamps({ unitId: card.unitId, stamps: focus.stamps });
     paintPlates(focus.deltas);
     // [M-UI-TIMELINE]「注目中のアクションの仮定展開」素の展開との差分を際立たせて描く。
-    live(timelineHost).replaceChildren(
-      focus.timeline === null
-        ? renderTimeline(view.timeline, view.columns)
-        : renderTimeline(focus.timeline, view.columns, view.timeline),
-    );
+    if (focus.timeline === null) {
+      paintTimeline(view.timeline, null);
+    } else {
+      paintTimeline(focus.timeline, view.timeline);
+    }
   };
 
   // 注目（ホバー）の適用。判定プレビューの対象でないカード、およびカードの外は注目を解く。
@@ -1148,11 +1237,25 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   }
 
   // カードの上にカーソルがある間だけ注目する。再描画で要素が入れ替わっても、次の移動で復帰する。
+  // [M-UI-TIMELINE]「ユニットの強調」ユニットプレートまたはアクションカードの上にある間、そのユニットを強調する。
+  const hover = (unitId: string | null): void => {
+    if (unitId === hoveredUnitId) {
+      return;
+    }
+    hoveredUnitId = unitId;
+    paintTimeline(shownTimeline.timeline, shownTimeline.base);
+  };
   root.addEventListener('mousemove', (event) => {
     const target = event.target instanceof Element ? event.target.closest('.action-card') : null;
-    applyFocus(target instanceof HTMLElement ? (target.dataset.instanceId ?? null) : null);
+    const instanceId = target instanceof HTMLElement ? (target.dataset.instanceId ?? null) : null;
+    applyFocus(instanceId);
+    const plate = event.target instanceof Element ? event.target.closest<HTMLElement>('.plate') : null;
+    hover(plate?.dataset.unitId ?? allCards.find((card) => card.instanceId === instanceId)?.unitId ?? null);
   });
-  root.addEventListener('mouseleave', () => applyFocus(null));
+  root.addEventListener('mouseleave', () => {
+    applyFocus(null);
+    hover(null);
+  });
 
   root.addEventListener('contextmenu', (event) => {
     event.preventDefault();

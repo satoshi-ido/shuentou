@@ -26,11 +26,16 @@
 
   /* 予兆線のレーンを詰め、空いた高さを戦域へ回す。戦域は立ち絵（高さ 192px）の上に、構えの画が 96 ドットを
      越えて伸びる余白を持つ（art/import.js の POSE_MAX）。 */
-  --lane-height: 22px;
+  --lane-height: 36px; /* 陣ごとに 18px。同じ陣の2体を段に分けても、各段 9px に帯と頭文字が収まる */
   --cell-height: 240px;
-  /* 戦域の画面の上の位置（タイムラインの下端）。脚本（[M-UI-SCRIPT]「画面の上の位置」）と継承の場
-     （[S-BG-INTERMISSION]「画面の上の位置」）は、背景をこの高さに合わせて描く。タイムラインの高さを変えたら合わせる。 */
-  --field-top: 105px;
+  /* [M-UI-VIEWPORT]「戦域の高さ」戦域はタイムライン（目盛り 16px・レーン・下の線）の下端から y 345 まで。
+     戦域の下端と足元の線（y 325）はタイムラインの高さによらず変えない。 */
+  --battle-field-top: calc(16px + 1px + var(--lane-height) + 1px);
+  --battle-cell-height: calc(345px - var(--battle-field-top));
+  /* 背景の画（1280×720）の上端の画面の y。戦域・脚本・継承の場で揃え、足元の線（画の上から 393px）を y 325 に置く。 */
+  --image-top: -68px;
+  /* [S-BG-INTERMISSION]「画面の上の位置」継承の場の場の上端。見出しと目的表示の帯をこの高さに収める。 */
+  --im-field-top: 105px;
 }
 
 html,
@@ -620,23 +625,31 @@ button:focus-visible {
   background: #0d0b11;
 }
 
-.lane-labels > div {
+.lane-labels .hd {
+  height: 16px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
+}
+
+.lane-sides {
   height: var(--lane-height);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.lane-label {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  font-size: 11px;
-  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.lane-labels .hd {
-  height: 16px;
-  font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  white-space: nowrap;
   color: var(--muted);
 }
 
@@ -649,14 +662,6 @@ button:focus-visible {
 
 .lane-label-mine .lane-dot { background: var(--ember); }
 .lane-label-foe .lane-dot { background: var(--miasma); }
-.lane-label-empty { opacity: 0.4; }
-
-/* [M-UI-VIEWPORT]「空きの枠」空きのレーンは半分の高さとし、空いた高さをドックのアクション一覧へ回す。 */
-.lane-labels > .lane-label-empty,
-.lane-empty {
-  height: calc(var(--lane-height) / 2);
-  font-size: 9px;
-}
 
 .grid {
   position: relative;
@@ -685,81 +690,92 @@ button:focus-visible {
   font-weight: 700;
 }
 
+/* [M-UI-TIMELINE]「レーン」1本のレーン。上半分を自軍、下半分を敵軍とする。 */
 .lane {
   height: var(--lane-height);
-  position: relative;
-  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.lane-half { position: relative; }
+.lane-half-mine { border-bottom: 1px solid rgba(43, 39, 51, 0.7); --side-rgb: 255, 138, 43; --side-ink: #ffc28a; }
+.lane-half-foe { --side-rgb: 176, 140, 216; --side-ink: #d6bdf2; }
+
+/* 硬直期間の帯 */
+.tl-band {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 3px 0;
+  background-clip: content-box;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(var(--side-rgb), 0.38),
+    rgba(var(--side-rgb), 0.38) 3px,
+    rgba(var(--side-rgb), 0.12) 3px,
+    rgba(var(--side-rgb), 0.12) 6px
+  );
+  min-width: 2px;
 }
 
-.lane-empty { opacity: 0.35; }
-
-.seg {
+/* 発動の印：発動するステップの枠に、陣の色の縦線とユニットの頭文字を置く。 */
+.tl-mark {
   position: absolute;
-  top: 2px;
-  height: 15px;
   display: flex;
   align-items: center;
-  padding: 0 4px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 4px;
-  border: 1px solid;
+  justify-content: center;
+  z-index: 1;
+}
+.tl-mark::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgb(var(--side-rgb));
+  box-shadow: 0 0 6px rgba(var(--side-rgb), 0.8);
+}
+.tl-mark-name {
+  position: relative;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 0 2px;
+  color: #120e16;
+  background: rgb(var(--side-rgb));
   border-radius: 2px;
+  font-weight: 700;
 }
+/* 同じ陣を段に分けたとき：帯の上下の余白と頭文字を詰め、9px の段に収める。 */
+.lane-half.split .tl-band { padding: 2px 0; }
+.lane-half.split .tl-mark-name { font-size: 8px; padding: 0 1px; }
+.lane-half.split .tl-mark.beyond::after { font-size: 8px; }
 
-.seg-startup {
-  background: rgba(255, 138, 43, 0.16);
-  border-color: rgba(255, 138, 43, 0.6);
-  color: #ffc28a;
-}
-
-.seg-recovery {
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(144, 112, 200, 0.15),
-    rgba(144, 112, 200, 0.15) 3px,
-    rgba(40, 32, 54, 0.4) 3px,
-    rgba(40, 32, 54, 0.4) 6px
-  );
-  border-color: rgba(176, 140, 216, 0.45);
-  color: #cdb1ed;
-}
-
-.seg-thought {
-  background: linear-gradient(90deg, rgba(127, 168, 216, 0.2) 0%, rgba(127, 168, 216, 0.05) 100%);
-  border-color: rgba(127, 168, 216, 0.45);
-  color: #a9c8ea;
-}
-
-.seg.overflow-right {
-  border-right: 1px dashed rgba(255, 255, 255, 0.4);
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.seg.overflow-right::after {
+/* 発動が表示枠の末尾より後：枠の右端に、外へ続く印を置く。 */
+.tl-mark.beyond::before { left: auto; right: 0; opacity: 0.5; }
+.tl-mark.beyond::after {
   content: '»';
   position: absolute;
-  right: 2px;
-  font-size: 9px;
+  right: 3px;
+  font-size: 10px;
   font-weight: 700;
-  color: var(--ink);
-  opacity: 0.85;
+  color: var(--side-ink);
 }
+.tl-mark.beyond .tl-mark-name { opacity: 0.6; margin-right: 8px; }
 
-/* [M-UI-TIMELINE]「注目中のアクションの仮定展開」差分のある区間を際立たせ、変わらないレーンは沈める。 */
-.timeline.has-plan .lane:not(.has-diff) .seg { opacity: 0.5; }
+/* [M-UI-TIMELINE]「ユニットの強調」 */
+.tl-mark.dim, .tl-band.dim { opacity: 0.3; }
+.tl-band.hl { filter: brightness(1.5); }
+.tl-mark.hl .tl-mark-name { box-shadow: 0 0 0 1px #fff; }
 
-.seg-new {
-  border-color: var(--ember);
-  color: #ffd9a0;
-  box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.5) inset, 0 0 10px -3px var(--ember);
-  z-index: 2;
-}
+/* [M-UI-TIMELINE]「注目中のアクションの仮定展開」差分を際立たせ、変わらない印と帯は沈める。 */
+.timeline.has-plan .tl-mark:not(.tl-new):not(.tl-gone),
+.timeline.has-plan .tl-band:not(.tl-new) { opacity: 0.45; }
+.tl-band.tl-new { outline: 1px solid var(--ember); outline-offset: -3px; box-shadow: 0 0 10px -3px var(--ember); }
+.tl-mark.tl-new .tl-mark-name { box-shadow: 0 0 0 1px var(--ember), 0 0 8px var(--ember); }
+.tl-mark.tl-gone { opacity: 0.9; z-index: 2; }
+.tl-mark.tl-gone::before { background: repeating-linear-gradient(180deg, rgb(var(--side-rgb)) 0 2px, transparent 2px 4px); box-shadow: none; }
+/* 帯の上でも読めるよう、暗い地に陣の色の破線の縁と打ち消し線で示す。 */
+.tl-mark.tl-gone.beyond .tl-mark-name { opacity: 1; }
+.tl-mark.tl-gone .tl-mark-name { background: #120e16; color: var(--side-ink); text-decoration: line-through; text-decoration-thickness: 1.5px; outline: 1px dashed rgb(var(--side-rgb)); outline-offset: 0; }
 
 .nowline {
   position: absolute;
@@ -782,7 +798,7 @@ button:focus-visible {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--cell-height);
+  height: var(--battle-cell-height);
   pointer-events: none;
   overflow: hidden;
   background: radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.14), transparent 70%),
@@ -827,7 +843,7 @@ button:focus-visible {
 
 .bcol {
   display: grid;
-  grid-template-rows: var(--cell-height) 26px 1fr;
+  grid-template-rows: var(--battle-cell-height) 26px 1fr;
   min-height: 0;
   min-width: 0;
 }
@@ -1874,8 +1890,8 @@ button:focus-visible {
 .screen.screen-intermission {
   display: grid;
   /* 場はバトル画面の戦域と同じ高さで、画面の上でも戦域と同じ位置から描く（[S-BG-INTERMISSION]「画面の上の位置」）。
-     見出しと目的表示（25px）の帯を合わせて --field-top に収める。その下に名札の帯。 */
-  grid-template-rows: calc(var(--field-top) - 25px) 25px var(--cell-height) auto 1fr;
+     見出しと目的表示（25px）の帯を合わせて --im-field-top に収める。その下に名札の帯。 */
+  grid-template-rows: calc(var(--im-field-top) - 25px) 25px var(--cell-height) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
@@ -2430,9 +2446,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* [M-UI-SCRIPT] 脚本の提示。暗くした背景の中央に本文を行ごとに積む。 */
 .script-screen {
-  /* 【画面の構成】「画面の上の位置」背景と立ち絵を戦域と同じ高さに描く。戦域の上端（タイムラインの下端 y 105）から
-     画の上 173px を切り出す置き方に合わせ、画の上端を 68px 上へはみ出させる。戦域の位置を変えたら同じだけ変える。 */
-  --script-shift: calc(var(--field-top) - 173px);
+  /* 【画面の構成】「画面の上の位置」背景と立ち絵を戦域と同じ画面の上の高さに描く。画の上端を 68px 上へはみ出させる。 */
+  --script-shift: var(--image-top);
   position: absolute;
   inset: 0;
   cursor: pointer;
@@ -2608,7 +2623,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .field-bg {
   background:
     linear-gradient(180deg, rgba(8, 7, 11, 0.25) 0%, rgba(8, 7, 11, 0.15) 60%, rgba(8, 7, 11, 0.55) 100%),
-    var(--screen-image, none) center -173px / 1280px 720px no-repeat,
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top)) / 1280px 720px no-repeat,
     radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.14), transparent 70%),
     radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.16), transparent 70%),
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
@@ -2627,7 +2642,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .imfield {
   background:
     linear-gradient(180deg, rgba(8, 7, 11, 0.25) 0%, rgba(8, 7, 11, 0.15) 60%, rgba(8, 7, 11, 0.55) 100%),
-    var(--screen-image, none) center -173px / 1280px 720px no-repeat, /* 戦域（.field-bg）と同じ切り出し */
+    var(--screen-image, none) center calc(var(--image-top) - var(--im-field-top)) / 1280px 720px no-repeat, /* 戦域（.field-bg）と同じ画面の上の高さ */
     radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.1), transparent 70%),
     radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.12), transparent 70%),
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
@@ -2722,7 +2737,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .swap-thread-foe { background: #d8c4ff; box-shadow: 0 0 6px 1px rgba(196, 160, 255, 0.85); }
 
 /* [M-UI-SCRIPT]【画面の構成】「立ち絵」背景の上、本文の背後に、盤面と同じ倍率で、足元を盤面の地面の帯の高さに置く
-   （戦域は背景の画を上から 173px 切り出し、足元はその 220px 下。合わせて画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
+   （背景の画の上端を画面の上端から 68px 上へはみ出させて置き、足元は画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
 .script-figure { position: absolute; top: 0; height: calc(393px + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
 .script-figure .figure-img { height: calc(var(--figure-dots, 96) * 198px / 96); max-width: none; filter: brightness(0.85); }
