@@ -1,6 +1,6 @@
 // [M-UI-TIMELINE]「顔の印」・[I-PLAN-POSES]【盤面の大きさ】「頭の位置」
 // 基準の立ち絵ごとの頭の左右の中心と頭頂の高さ（ドット）。頭頂から下へ見て最初に4ドット以上続く不透明の行を頭頂とし、
-// その下8行の最も長い不透明の並びの中点を中心として求めた。掲げた得物で頭を外した画（ドルン・ガルド）は手で直した。
+// その下8行の最も長い不透明の並びの中点を中心として求めた。掲げた得物や四足の背で頭を外した画（ドルン・ガルド・腐れた使い魔）は手で直した。
 export const HEAD_ANCHORS: Readonly<Record<string, readonly [number, number]>> = {
   'art/standing/hero.png': [33, 5],
   'art/standing/hero-coat-act2.png': [33, 5],
@@ -18,7 +18,7 @@ export const HEAD_ANCHORS: Readonly<Record<string, readonly [number, number]>> =
   'art/standing/listener.png': [29, 46],
   'art/standing/stitched.png': [19, 12],
   'art/standing/toto.png': [32, 29],
-  'art/standing/rotted-familiar.png': [32, 73],
+  'art/standing/rotted-familiar.png': [17, 79], // 四足で、頭は体の前の低い所にある（背の上を外す）
   'art/standing/shard-arm.png': [27, 44],
   'art/standing/shard-arm-3.png': [30, 13],
 };
