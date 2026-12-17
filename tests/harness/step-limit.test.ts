@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRun, playScene, type StepObserver } from './runner.js';
 
-const ABORT_AT = 1126; // 1-01（バランス型・無摂動）は1127歩で勝利する
+const ABORT_AT = 1110; // 1-01（バランス型・無摂動）は1111歩で勝利する（[M-TMPL-ENEMY-1-01]「掠め爪」の 2026-12-17 測定）
 const observe: StepObserver = () => undefined;
 
 function play(observer: StepObserver | undefined, abortAt: number) {
