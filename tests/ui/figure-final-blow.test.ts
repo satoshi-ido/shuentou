@@ -34,6 +34,36 @@ describe('決着の一打', () => {
     expect(figures.playFrozen()).toBe(STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS - 100);
   });
 
+  it('勝利：振り抜きの最短の表示の後に戻りのコマを RETURN_TAIL_MS で流し、基準の画へ戻るまで待つ（簡略化では戻りを流さない）', () => {
+    const build = (simplify: boolean, clock: { t: number }, returns = 4): FigureMotion =>
+      new FigureMotion(
+        {} as HTMLElement,
+        () => simplify,
+        () => undefined,
+        () => clock.t,
+        () => 3,
+        () => null,
+        () => 'art/standing/hero.png',
+        () => 0,
+        () => returns,
+      );
+    const end = STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS;
+    const clock = { t: 1000 };
+    const figures = build(false, clock);
+    figures.cue(trigger('U_HERO'));
+    clock.t = 1100;
+    expect(figures.playFrozen()).toBe(end + RETURN_TAIL_MS - 100);
+    const plainClock = { t: 1000 };
+    const plain = build(true, plainClock);
+    plain.cue(trigger('U_HERO'));
+    plainClock.t = 1100;
+    const bareClock = { t: 1000 };
+    const bare = build(true, bareClock, 0);
+    bare.cue(trigger('U_HERO'));
+    bareClock.t = 1100;
+    expect(plain.playFrozen()).toBe(bare.playFrozen());
+  });
+
   it('動きを終えた後、発動の無いとき、および発動の後に被弾したときは待たない', () => {
     const clock = { t: 0 };
     const figures = motion(clock);

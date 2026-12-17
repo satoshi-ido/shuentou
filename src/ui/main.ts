@@ -550,7 +550,7 @@ function returnFramesOf(unitId: string, pose: AssetPose): number {
 }
 
 // [M-UI-HUD]【立ち絵の動き】「決着の一打」発動の時点のステートで、ユニットがその構えで示す立ち絵。盤面にいなければ Null。
-function posedFigureOf(unitId: string, pose: StancePose): string | null {
+function posedFigureOf(unitId: string, pose: StancePose | null): string | null {
   const unit = session?.data.run.battle_state?.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === unitId);
   if (unit === undefined) {
     return null;

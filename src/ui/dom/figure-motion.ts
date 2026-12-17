@@ -294,7 +294,7 @@ export class FigureMotion {
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
   // swingFramesOf は、ユニットがその構えで示す中割りのコマの数（[M-DATA-ASSETMASTER]［構えの選択］「中割り」）。
   // downFigureOf は、消滅猶予状態へ移ったユニットが示す倒れの画（同「倒れの画」）。マスターでない、または実体が無ければ Null。
-  // figureUrlOf は、ユニットがその構えで示す立ち絵の参照先（「決着の一打」で、止めた盤面の画を替えるのに用いる）。
+  // figureUrlOf は、ユニットがその構えで示す立ち絵の参照先（「決着の一打」で、止めた盤面の画を替えるのに用いる）。Null は基準の画。
   // riseFramesOf は、ユニットが示すやられの起き上がりのコマの数（同「やられの動き」）。
   // returnFramesOf は、ユニットがその構えの振り抜きの画で示す戻りのコマの数（同「戻り」）。
   constructor(
@@ -304,7 +304,7 @@ export class FigureMotion {
     private readonly now: () => number = () => performance.now(),
     private readonly swingFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
     private readonly downFigureOf: (unitId: string) => DownedFigure | null = () => null,
-    private readonly figureUrlOf: (unitId: string, pose: StancePose) => string | null = () => null,
+    private readonly figureUrlOf: (unitId: string, pose: StancePose | null) => string | null = () => null,
     private readonly riseFramesOf: (unitId: string) => number = () => 0,
     private readonly returnFramesOf: (unitId: string, pose: AssetPose) => number = () => 0,
     // 発動したアクションが示す構え（大振りは HEAVY：[M-DATA-ASSETMASTER]［構えの選択］「大振り」）
@@ -742,7 +742,18 @@ export class FigureMotion {
       ]),
       [swingStart + hold.swing * SWING_FRAME_MS, { pose: hold.pose, phase: 'FOLLOW' }],
     ];
-    return stages.flatMap(([at, stance]) => {
+    // [M-UI-HUD]【立ち絵の動き】「勝利」振り抜きの画の最短の表示を終えたら、戻りのコマを RETURN_TAIL_MS で等分して流し、
+    // 基準の画へ戻す（「戻りのコマ」の流し方と同じ）。演出の簡略化では戻りのコマを示さず、基準の画へ替える。
+    const end = holdEndOf(hold);
+    const returns = this.simplify() ? 0 : this.returnFramesOf(unitId, hold.pose);
+    const tail: [number, StancePose | null][] = [
+      ...Array.from({ length: returns }, (_, index): [number, StancePose] => [
+        end + (index * RETURN_TAIL_MS) / returns,
+        { pose: hold.pose, phase: 'RETURN', frame: index + 1 },
+      ]),
+      [returns === 0 ? end : end + RETURN_TAIL_MS, null],
+    ];
+    return [...stages, ...tail].flatMap(([at, stance]) => {
       const url = this.figureUrlOf(unitId, stance);
       return url === null ? [] : [{ at, url }];
     });
@@ -755,10 +766,12 @@ export class FigureMotion {
     let remaining = 0;
     for (const [unitId, hold] of Object.entries(this.holds)) {
       const reel = this.reels[unitId];
-      if (hold.kind !== 'FOLLOW' || reel === undefined || now >= holdEndOf(hold)) {
+      // 戻りのコマを流し終えて基準の画へ戻るまでを、動きの終わりとする（「勝利」）
+      const reelEnd = Math.max(holdEndOf(hold), reel?.at(-1)?.at ?? 0);
+      if (hold.kind !== 'FOLLOW' || reel === undefined || now >= reelEnd) {
         continue;
       }
-      remaining = Math.max(remaining, holdEndOf(hold) - now);
+      remaining = Math.max(remaining, reelEnd - now);
       if (typeof document === 'undefined') {
         continue; // 描画環境を持たない場合（検査環境など）は残りの時間だけを返す
       }
