@@ -41,7 +41,7 @@ export const BOOK_MASTERS = {
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_SUMMON_AR9_ASHAL",
+        "class_id": "ACT_SPEC_SWARM_ASHAL",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true
@@ -60,7 +60,7 @@ export const BOOK_MASTERS = {
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_SUMMON_AR40_ZEFAL",
+        "class_id": "ACT_SUMMON_AR60_ZEFAL",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true

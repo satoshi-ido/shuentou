@@ -493,17 +493,17 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SAINT_IMAGE_2",
     "display_name": "光槍の聖像",
     "material": "KI",
-    "max_hp": 471,
+    "max_hp": 864,
     "acts": [
       "ACT_SWAP_SINGLE",
-      "ACT_MIND_AR40",
-      "ACT_MUSOU_AR40",
-      "ACT_SLASH_AR40",
-      "ACT_SLASH_AR80",
-      "ACT_RUSH_AR40",
-      "ACT_HEAVY_AR40",
-      "ACT_GUARD_AR40",
-      "ACT_GUARD_AR80",
+      "ACT_MIND_AR60",
+      "ACT_MUSOU_AR60",
+      "ACT_SLASH_AR60",
+      "ACT_SLASH_AR120",
+      "ACT_RUSH_AR60",
+      "ACT_HEAVY_AR60",
+      "ACT_GUARD_AR60",
+      "ACT_GUARD_AR120",
       "ACT_SPEC_THROW_SAINT_IMAGE_2"
     ]
   },
@@ -520,8 +520,6 @@ export const CREATURE_MASTERS = {
       "ACT_SLASH_AR18_SHARD_ARM_1",
       "ACT_RUSH_AR9_SHARD_ARM_1",
       "ACT_HEAVY_AR9",
-      "ACT_GUARD_AR9",
-      "ACT_GUARD_AR18",
       "ACT_SPEC_STRIP_AP_SHARD_ARM_1"
     ]
   },
@@ -556,6 +554,8 @@ export const CREATURE_MASTERS = {
       "ACT_SLASH_AR54",
       "ACT_RUSH_AR27",
       "ACT_HEAVY_AR27",
+      "ACT_GUARD_AR27",
+      "ACT_GUARD_AR54",
       "ACT_SPEC_CRUSH_SHARD_ARM_3"
     ]
   },
@@ -563,17 +563,17 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_STITCHED",
     "display_name": "縫い合わせの使役体",
     "material": "CORPSE",
-    "max_hp": 15,
+    "max_hp": 77,
     "acts": [
       "ACT_SWAP_SINGLE",
-      "ACT_MIND_AR4",
-      "ACT_MUSOU_AR4",
-      "ACT_SLASH_AR4",
-      "ACT_SLASH_AR8",
-      "ACT_RUSH_AR4",
-      "ACT_HEAVY_AR4",
-      "ACT_GUARD_AR4",
-      "ACT_GUARD_AR8",
+      "ACT_MIND_AR12",
+      "ACT_MUSOU_AR12",
+      "ACT_SLASH_AR12",
+      "ACT_SLASH_AR24",
+      "ACT_RUSH_AR12",
+      "ACT_HEAVY_AR12",
+      "ACT_GUARD_AR12",
+      "ACT_GUARD_AR24",
       "ACT_SPEC_WALL_STITCHED"
     ]
   },

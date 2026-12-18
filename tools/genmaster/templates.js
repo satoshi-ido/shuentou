@@ -47,24 +47,24 @@ const EXTRA_SLOTS = {
     ['MARTIAL', 'RUSH', 100],
     ['STANCE', 'BASIC', 200],
   ],
-  // [M-TMPL-ENEMY-NORMAL]
+  // [M-TMPL-ENEMY-NORMAL] 4つ目の要素 upper は「または」の上位の値（AR倍率の百分率）。上位を選ぶ行は upper_picks が決める。
   NORMAL: [
-    ['MARTIAL', 'BASIC', 200],
+    ['MARTIAL', 'BASIC', 200, { upper: 400 }],
     ['MARTIAL', 'RUSH', 100],
-    ['STANCE', 'BASIC', 200],
-    ['SUMMON', 'BASIC', 100],
+    ['STANCE', 'BASIC', 200, { upper: 400 }],
+    ['SUMMON', 'BASIC', 100, { upper: 300 }],
   ],
-  // [M-TMPL-ENEMY-BOSS]
+  // [M-TMPL-ENEMY-BOSS] 召喚の2行は、召喚（特殊）を持つときは1行目が、持たないときは2行目が上位を選ぶ行となる。
   BOSS: [
-    ['MARTIAL', 'BASIC', 200],
+    ['MARTIAL', 'BASIC', 200, { upper: 400 }],
     ['MARTIAL', 'BASIC', 300],
     ['MARTIAL', 'RUSH', 100],
     ['MARTIAL', 'RUSH', 300],
     ['MARTIAL', 'HEAVY', 300],
-    ['STANCE', 'BASIC', 200],
+    ['STANCE', 'BASIC', 200, { upper: 400 }],
     ['STANCE', 'BASIC', 300],
-    ['SUMMON', 'BASIC', 100],
-    ['SUMMON', 'BASIC', 200],
+    ['SUMMON', 'BASIC', 100, { upper: 300, summon_row: 1 }],
+    ['SUMMON', 'BASIC', 200, { upper: 300, summon_row: 2 }],
   ],
   // [M-TMPL-ENEMY-MIRROR] 主人公初期キットの構成を倍率で写す。
   MIRROR: [
@@ -308,16 +308,49 @@ function expandVessel() {
   return { rows: [], records: [refuse, breath], acts };
 }
 
+// [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」の行を、upper_picks（上位の値を選ぶ系統）に従って一つの値に決める。
+// 心気でない特殊枠の系統は、上位の値を選ぶ系統に必ず含まれる（同じ系統の基本の低い値を持たないため）。
+// 通常敵は1系統、ボスは異なる2系統を選ぶ。ボスの召喚は、召喚（特殊）を持つときは1行目（L * 1.0 → L * 3.0）、
+// 持たないときは2行目（L * 2.0 → L * 3.0）が上位を選ぶ行となる。
+function resolveUpperPicks(entry, templateSlots) {
+  const hasUpper = templateSlots.some((row) => row[3]?.upper !== undefined);
+  if (!hasUpper) {
+    return templateSlots;
+  }
+  const picks = entry.upper_picks ?? [];
+  const expected = entry.template === 'BOSS' ? 2 : 1;
+  if (picks.length !== expected || picks.some((pick, index) => picks.indexOf(pick) !== index)) {
+    throw new Error(`上位の値を選ぶ系統の数が合わない: ${entry.enemy_id}（${picks.join(', ')}）`);
+  }
+  const specialSystems = (entry.specials ?? []).map((row) => row.component).filter((component) => component !== 'MIND');
+  for (const system of specialSystems) {
+    if (!picks.includes(system)) {
+      throw new Error(`特殊枠の系統が上位の値を選んでいない: ${entry.enemy_id}（${system}）`);
+    }
+  }
+  const summonRow = specialSystems.includes('SUMMON') ? 1 : 2;
+  return templateSlots.map((row) => {
+    const [component, variant, arMultCenti, options] = row;
+    if (options?.upper === undefined) {
+      return row;
+    }
+    const { upper, summon_row: rowNo, ...rest } = options;
+    const chosen = picks.includes(component) && (rowNo === undefined || rowNo === summonRow);
+    return [component, variant, chosen ? upper : arMultCenti, rest];
+  });
+}
+
 // 敵マスターの構成テンプレートを展開する。
 // 戻り値の rows は [A-BOOK-SCHEMA]［テンプレートとレコードの関係］のセレクタ照合に用いる。
 export function expandEnemyTemplate(entry, level, summonIdOf) {
   if (entry.template === 'VESSEL') {
     return expandVessel();
   }
-  const slots = EXTRA_SLOTS[entry.template];
-  if (slots === undefined) {
+  const templateSlots = EXTRA_SLOTS[entry.template];
+  if (templateSlots === undefined) {
     throw new Error(`未知のテンプレート種別: ${entry.template}`);
   }
+  const slots = resolveUpperPicks(entry, templateSlots);
   const ownerKey = entry.enemy_id.replace(/^ENEMY_/, '');
   // stance_override・martial_override・rush_override・heavy_override：当該敵マスターの体勢（基本）・武技（基本）・武技（急襲）・武技（重撃）の全行
   // （共通基底・追加枠）に重ねる個別定義（[M-TMPL-ENEMY-1-01]【温存を問う大振り】・[M-TMPL-ENEMY-1-02]）。base_uses は基礎使用回数を、その他のキーはパラメータを上書きする。
@@ -355,7 +388,8 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
   // 削る効果（dmg_vp / dmg_pp）を加える。共通基底の行は変えない。
   const withExtraStrip = (row) => {
     const [component, variant, arMultCenti, options = {}] = row;
-    if (entry.extra_strip === undefined || component !== 'MARTIAL' || (variant !== 'BASIC' && variant !== 'RUSH')) {
+    const stripVariants = entry.extra_strip_variants ?? ['BASIC', 'RUSH'];
+    if (entry.extra_strip === undefined || component !== 'MARTIAL' || !stripVariants.includes(variant)) {
       return row;
     }
     return [

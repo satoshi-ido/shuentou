@@ -47,7 +47,7 @@ describe('D-03 壁不変条件', () => {
       maxWall(['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04',
         'SCENE_3_01', 'SCENE_3_02', 'SCENE_3_03', 'SCENE_3_04', 'SCENE_3_05', 'SCENE_3_06']),
     ).toBe(36); // 主人公初期キット
-    expect(maxWall(['SCENE_4_01', 'SCENE_4_02', 'SCENE_4_03', 'SCENE_4_04', 'SCENE_4_05', 'SCENE_4_06', 'SCENE_4_07', 'SCENE_4_08'])).toBe(68); // 3-06 ゼファル
+    expect(maxWall(['SCENE_4_01', 'SCENE_4_02', 'SCENE_4_03', 'SCENE_4_04', 'SCENE_4_05', 'SCENE_4_06', 'SCENE_4_07', 'SCENE_4_08'])).toBe(97); // 3-06 ゼファル
     expect(
       maxWall(['SCENE_5_01', 'SCENE_5_02', 'SCENE_5_03', 'SCENE_5_04', 'SCENE_5_05', 'SCENE_5_06', 'SCENE_5_07', 'SCENE_5_08', 'SCENE_5_09', 'SCENE_5_10']),
     ).toBe(76); // 4-08 ゾル＝ヴォド
@@ -75,9 +75,9 @@ describe('D-04b 想定戦闘長内の壁貫通', () => {
 });
 
 describe('D-06 非対称窓における実効上限', () => {
-  it('[M-GUARD-ASYM] の実効壁は 4-03 が 68、4-04 が 55 である', () => {
-    expect(rowOf('SCENE_4_03').wall).toBe(34);
-    expect(rowOf('SCENE_4_03').effective_wall).toBe(68);
+  it('[M-GUARD-ASYM] の実効壁は 4-03 が 97、4-04 が 55 である', () => {
+    expect(rowOf('SCENE_4_03').wall).toBe(49);
+    expect(rowOf('SCENE_4_03').effective_wall).toBe(97);
     expect(rowOf('SCENE_4_04').wall).toBe(36);
     expect(rowOf('SCENE_4_04').effective_wall).toBe(55);
   });

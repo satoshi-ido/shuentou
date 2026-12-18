@@ -160,25 +160,27 @@ describe('[V-TEST-REFAI]「体勢への減点」の方針別の適用', () => {
 });
 
 describe('[V-TEST-REFAI]［心気の出力］', () => {
-  // 4-01 の後（次に挑むシーンは 4-02。壁割り担当 ACT_SPEC_BREAK_ZEFAL の PP コスト26）。
+  // 4-01 の後（次に挑むシーンは 4-02。壁割り担当 ACT_SPEC_BREAK_ZEFAL の PP コスト13）。
   const runBefore402 = (heroActs: ReturnType<typeof held>[]) => ({ current_scene_id: 'SCENE_4_02', hero_acts: heroActs });
-  const HELD_AR4 = held('ACT_MIND_AR4', 30, ['FLAG_MIND']); // 心気1回の PP 2.32
+  const HELD_AR4 = held('ACT_MIND_AR4', 30, ['FLAG_MIND']); // 心気1回の PP 2.66
 
   it('保持する心気で壁割りを賄えず、2回で賄える高出力の心気がプールにあれば不足とする', () => {
-    expect(mindShort(runBefore402([HELD_AR4]), [action('ACT_MIND_AR24')])).toBe(true); // 17.04 × 2 ≥ 26
+    expect(mindShort(runBefore402([HELD_AR4]), [action('ACT_MIND_AR12')])).toBe(true); // 8.00 × 2 ≥ 13
   });
 
   it('プールの心気が2回でも賄えない小刻みな更新であれば不足としない', () => {
-    expect(mindShort(runBefore402([HELD_AR4]), [action('ACT_MIND_AR12')])).toBe(false); // 8.04 × 2 < 26
+    expect(mindShort(runBefore402([HELD_AR4]), [action('ACT_MIND_AR6')])).toBe(false); // 3.99 × 2 < 13
   });
 
   it('2回後の PP は [M-RESOLVE-MIND] の目標PPと同じく四捨五入して壁割りの PP コストと比べる', () => {
-    const run = runBefore402([held('ACT_MIND_AR12', 45, ['FLAG_MIND'])]);
-    expect(mindShort(run, [action('ACT_MIND_AR20')])).toBe(true); // round(12.95 × 2) = 26 ≥ 26
+    // 5-01 の後（次に挑むシーンは 5-02。壁割り担当 ACT_SPEC_BREAK_ZOL_VOD の PP コスト26）。
+    const run = { current_scene_id: 'SCENE_5_02', hero_acts: [held('ACT_MIND_AR12', 45, ['FLAG_MIND'])] };
+    expect(mindShort(run, [action('ACT_MIND_AR20')])).toBe(true); // round(13.35 × 2) = 27 ≥ 26
+    expect(mindShort(run, [action('ACT_MIND_AR19')])).toBe(false); // round(12.65 × 2) = 25 < 26
   });
 
   it('保持する心気が1回で壁割りを賄えれば不足としない', () => {
-    expect(mindShort(runBefore402([held('ACT_MIND_AR40', 30, ['FLAG_MIND'])]), [action('ACT_MIND_AR44')])).toBe(false); // round(25.69) = 26 ≥ 26
+    expect(mindShort(runBefore402([held('ACT_MIND_AR20', 30, ['FLAG_MIND'])]), [action('ACT_MIND_AR44')])).toBe(false); // round(13.35) = 13 ≥ 13
   });
 
   it('3-06 までは担当がなく不足としない（[M-GUARD-BREAKER]）', () => {

@@ -50,8 +50,8 @@ describe('[M-DATA-CREATUREMASTER] クリーチャーマスタ', () => {
   });
 
   it('[M-TMPL-CREATURE-PRINCIPLE]［標準基準式］最大HP ≒ 1.86 * (ar_summon ^ 1.5)', () => {
-    // ar_summon = 4.0（2-01 の召喚（基本）AR ≒ L * 1.0、L = 4）→ round(1.86 * 8) = 15
-    expect(CREATURE_MASTERS.CREATURE_STITCHED.max_hp).toBe(15);
+    // ar_summon = 9.0（3-01 の召喚（基本）AR ≒ L * 1.0、L = 9）→ round(1.86 * 27) = 50
+    expect(CREATURE_MASTERS.CREATURE_HOLLOW_ARMOR.max_hp).toBe(50);
   });
 });
 

@@ -46,9 +46,9 @@ describe('[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］審査範囲の特殊', 
 
   it('召喚：虚穴の招来が呼ぶクリーチャーは、心気・武技・体勢のうち1〜2系統だけを持つ', () => {
     const summonId = params('ACT_SPEC_SWARM_ASHAL').summon_id;
-    expect(summonId).toBe('CREATURE_SHARD_ARM_3');
+    expect(summonId).toBe('CREATURE_SHARD_ARM_1');
     const systems = new Set<string>();
-    for (const classId of CREATURE_MASTERS.CREATURE_SHARD_ARM_3.acts) {
+    for (const classId of CREATURE_MASTERS.CREATURE_SHARD_ARM_1.acts) {
       for (const flag of deriveSysFlags(params(classId))) {
         if (flag === 'FLAG_MIND' || flag === 'FLAG_MARTIAL' || flag === 'FLAG_STANCE') {
           systems.add(flag);

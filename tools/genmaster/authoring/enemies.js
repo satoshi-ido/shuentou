@@ -98,6 +98,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_2_01',
     max_hp: 16,
     template: 'NORMAL',
+    upper_picks: ['SUMMON'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_COMMANDER',
     book_id: null,
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -107,9 +108,10 @@ export const ENEMIES = [
         // Step 5 で起こした死骸（相方）にも展開APを代入する（[M-RESOLVE-STANCE]#3）。
         component: 'SUMMON',
         base: 'SUMMON/BASIC',
-        ar_mult: 300,
-        // 起こす死骸は召喚（基本）と同じ ar_summon（L * 1.0）とし、体勢の各値のみ AR（L * 3.0）から取り込む。
-        ar_summon_mult: 100,
+        ar_mult: 100,
+        // 起こす死骸は召喚（基本）と同じ ar_summon（L * 3.0。召喚（特殊）を持つため、召喚（基本）は上位の値となる）とし、
+        // 体勢の各値は AR（L * 1.0）から取り込む。2-01 の造形は1体のため、召喚の帯を一つにそろえる。
+        ar_summon_mult: 300,
         class_id: 'ACT_SPEC_CORPSE_WALL_VOLG',
         display_name: '死骸の盾',
         compose: {
@@ -123,17 +125,20 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ISH',
-    owned_display_names: { 'SUMMON/BASIC': '影の呼び声', 'MARTIAL/BASIC': '嘆きの節', 'MARTIAL/RUSH': 'かすれ歌' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '影の呼び声', 'MARTIAL/RUSH': 'かすれ歌' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
     max_hp: 14,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_VP',
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくVPを削る。
     extra_strip: 'dmg_vp',
     strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
+    // 武技（基本）は特殊枠（同じ L * 2.0）が削る効果を担うため、急襲だけに加える。
+    extra_strip_variants: ['RUSH'],
     // 同「急襲のAPコスト」体勢の展開APで撃つ（ドルンと同じ）。
     rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -142,7 +147,7 @@ export const ENEMIES = [
         // unlock: STRIP_VP（[A-PROFILE-BONUS] STRIP_VP は dmg_vp > 0 で判定される）
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DRAIN_VP_ISH',
         display_name: '萎えの旋律',
         extras: ['dmg_vp'],
@@ -154,17 +159,20 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_CALVA',
-    owned_display_names: { 'SUMMON/BASIC': '使い魔の召し出し', 'MARTIAL/BASIC': '腐蝕の指', 'MARTIAL/RUSH': '爛れの手' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '使い魔の召し出し', 'MARTIAL/RUSH': '爛れの手' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
     max_hp: 30,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',
     book_id: null,
     // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくPPを削る。
     extra_strip: 'dmg_pp',
     strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
+    // 武技（基本）は特殊枠（同じ L * 2.0）が削る効果を担うため、急襲だけに加える。
+    extra_strip_variants: ['RUSH'],
     // 同「急襲のAPコスト」
     rush_override: { cost_ap: 1 },
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
@@ -173,7 +181,7 @@ export const ENEMIES = [
         // unlock: STRIP_PP
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DRAIN_PP_CALVA',
         display_name: '腐る術式',
         extras: ['dmg_pp'],
@@ -185,12 +193,13 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ASHAL',
-    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', ACT_SUMMON_AR27_ASHAL: '大腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
     max_hp: 75,
     template: 'BOSS',
+    upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_SURGE',
     book_id: 'B-03',
     // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］追加枠の武技（基本）・急襲が小さく VP を削る（仮身の小腕の PP と組み合わせる）。
@@ -213,7 +222,7 @@ export const ENEMIES = [
         // 特殊枠の残り1枠は [A-PROFILE-TABLE] PROFILE_SURGE の action_bonus（SUMMON）に合わせる。
         component: 'SUMMON',
         base: 'SUMMON/BASIC',
-        ar_mult: 300,
+        ar_mult: 100,
         class_id: 'ACT_SPEC_SWARM_ASHAL',
         display_name: '虚穴の招来',
       },
@@ -227,6 +236,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_3_01',
     max_hp: 71,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_WALLBREAK',
     book_id: null,
     specials: [
@@ -234,7 +244,7 @@ export const ENEMIES = [
         // unlock: STRIP_AP
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_STRIP_AP_TARGA',
         display_name: '砕きの一撃',
         extras: ['dmg_ap'],
@@ -249,6 +259,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_3_02',
     max_hp: 109,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_USHER',
     book_id: null,
     specials: [
@@ -256,7 +267,7 @@ export const ENEMIES = [
         // unlock: INTERFERE（[M-RESOLVE-INTERFERE]。位置干渉の初出シーン）
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_INTERFERE_TEODOR',
         display_name: '階の突き落とし',
         override: { interfere_pos: 'PUSH' },
@@ -271,6 +282,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_3_03',
     max_hp: 153,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_TALLY',
     book_id: null,
     specials: [
@@ -293,6 +305,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_3_04',
     max_hp: 184,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_EXECUTION',
     book_id: null,
     specials: [
@@ -301,7 +314,7 @@ export const ENEMIES = [
         // 与バフ量を併せ持つ複合特殊アクション（[M-BASE-AR-COMPOSITE]）である。
         component: 'MARTIAL',
         base: 'MARTIAL/HEAVY',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BUFF_COST_PP_ROUD',
         display_name: '剣聖の省き手',
         // 与バフ量は [M-RESOLVE-ORDER] Step 3（FLAG_MIND）で解決されるため、本アクションは心気を内包する
@@ -319,6 +332,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_3_05',
     max_hp: 218,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_RELENTLESS',
     book_id: null,
     specials: [
@@ -337,19 +351,20 @@ export const ENEMIES = [
   {
     // [M-GUARD-BREAKER] 4-01〜4-08 の壁割り担当（要求基礎攻撃力 110 以上）。
     enemy_id: 'ENEMY_ZEFAL',
-    owned_display_names: { ACT_SUMMON_AR20_ZEFAL: '聖像の顕し', ACT_SUMMON_AR40_ZEFAL: '光槍の顕し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
+    owned_display_names: { ACT_SUMMON_AR20_ZEFAL: '聖像の顕し', ACT_SUMMON_AR60_ZEFAL: '光槍の顕し' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'ゼファル',
     role_name: '枢機卿',
     scene_id: 'SCENE_3_06',
     max_hp: 539,
     template: 'BOSS',
+    upper_picks: ['MARTIAL', 'SUMMON'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_COMMANDER_BUFF',
     book_id: 'B-04',
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BREAK_ZEFAL',
         display_name: '枢機卿の断罪',
         breaker: 110,
@@ -377,6 +392,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_01',
     max_hp: 235,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_INITIATIVE',
     book_id: null,
     specials: [
@@ -384,7 +400,7 @@ export const ENEMIES = [
         // unlock: BUFF_STEP_THOUGHT。PROFILE_INITIATIVE の action_bonus は RUSH。
         component: 'MARTIAL',
         base: 'MARTIAL/RUSH',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BUFF_STEP_THOUGHT_HAUSEN',
         display_name: '先駆けの号',
         // 与バフ量は [M-RESOLVE-ORDER] Step 3（FLAG_MIND）で解決されるため、本アクションは心気を内包する
@@ -402,6 +418,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_02',
     max_hp: 309,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_AMBUSH',
     book_id: null,
     specials: [
@@ -409,7 +426,7 @@ export const ENEMIES = [
         // unlock: BUFF_STEP_STARTUP。PROFILE_AMBUSH の action_bonus は HEAVY。
         component: 'MARTIAL',
         base: 'MARTIAL/HEAVY',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BUFF_STEP_STARTUP_OREIN',
         display_name: '囁く岩の報せ',
         // 与バフ量は [M-RESOLVE-ORDER] Step 3（FLAG_MIND）で解決されるため、本アクションは心気を内包する
@@ -427,6 +444,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_03',
     max_hp: 389,
     template: 'NORMAL',
+    upper_picks: ['STANCE'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DEFENSE_STRONG',
     book_id: null,
     specials: [
@@ -437,7 +455,7 @@ export const ENEMIES = [
         // （[M-BASE-AR-SPECIAL]）。壁の最大値は基本型体勢と並び 69 のままである。
         component: 'STANCE',
         base: 'STANCE/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BUFF_WALL_SERG',
         display_name: '逆さの守り',
         // 与バフ量は [M-RESOLVE-ORDER] Step 3（FLAG_MIND）で解決されるため、本アクションは心気を内包する
@@ -455,6 +473,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_04',
     max_hp: 454,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_EFFICIENCY',
     book_id: null,
     specials: [
@@ -479,6 +498,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_05',
     max_hp: 521,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_SNIPE',
     book_id: null,
     specials: [
@@ -502,6 +522,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_06',
     max_hp: 568,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
@@ -509,7 +530,7 @@ export const ENEMIES = [
         // unlock: DEBUFF_COST_HP。PROFILE_CURSE の action_bonus は DEBUFF。
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_COST_HP_VOD_RIA',
         display_name: '喰らう環',
         override: { give_debuff: { cost_hp: DEC } },
@@ -524,6 +545,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_07',
     max_hp: 616,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
@@ -531,7 +553,7 @@ export const ENEMIES = [
         // unlock: DEBUFF_COST_PP
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_COST_PP_ZOL_NA',
         display_name: '門前の枷',
         override: { give_debuff: { cost_pp: DEC } },
@@ -547,13 +569,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_4_08',
     max_hp: 1468,
     template: 'BOSS',
+    upper_picks: ['MARTIAL', 'STANCE'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_BULWARK',
     book_id: 'B-05',
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_BREAK_ZOL_VOD',
         display_name: '深核の顎',
         breaker: 152,
@@ -580,13 +603,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_01',
     max_hp: 640,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_STEP_RECOVERY_ERNA_007',
         display_name: '物言わぬ滞り',
         override: { give_debuff: { step_recovery: DEC } },
@@ -601,13 +625,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_02',
     max_hp: 767,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_STEP_THOUGHT_ERNA_019',
         display_name: '数える停滞',
         override: { give_debuff: { step_thought: DEC } },
@@ -622,13 +647,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_03',
     max_hp: 901,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_STEP_STARTUP_ERNA_044',
         display_name: '手だけの遅れ',
         override: { give_debuff: { step_startup: DEC } },
@@ -643,6 +669,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_04',
     max_hp: 1014,
     template: 'NORMAL',
+    upper_picks: ['STANCE'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DEFENSE',
     book_id: null,
     specials: [
@@ -652,7 +679,7 @@ export const ENEMIES = [
         // 体勢と武技を内包する複合特殊アクションとする（[M-BASE-AR-COMPOSITE]）。
         component: 'STANCE',
         base: 'STANCE/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_WALL_ERNA_080',
         display_name: '剥がれる鎧',
         compose: { from: 'MARTIAL/BASIC', keys: ['range', 'atk', 'dmg_hp', 'stun', 'strip_rate'] },
@@ -668,13 +695,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_05',
     max_hp: 1131,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_TIDE_ERNA_130',
         display_name: '息をする枯れ',
         override: { give_debuff: { gain_vp: INC, charge_pp: INC } },
@@ -689,13 +717,14 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_06',
     max_hp: 1222,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_CURSE',
     book_id: null,
     specials: [
       {
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_DEBUFF_AIM_ERNA_200',
         display_name: '名を呼ぶ鈍り',
         override: { give_debuff: { range: INC, atk: INC } },
@@ -710,6 +739,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_07',
     max_hp: 1314,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_ASHBLIGHT',
     book_id: null,
     specials: [
@@ -717,7 +747,7 @@ export const ENEMIES = [
         // unlock: SLIP
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_SLIP_ERNA_299',
         display_name: '灰蝕',
         extras: ['give_slip'],
@@ -732,6 +762,7 @@ export const ENEMIES = [
     scene_id: 'SCENE_5_08',
     max_hp: 1377,
     template: 'NORMAL',
+    upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_MIMIC',
     book_id: null,
     specials: [
@@ -739,7 +770,7 @@ export const ENEMIES = [
         // unlock: COPY
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
-        ar_mult: 400,
+        ar_mult: 200,
         class_id: 'ACT_SPEC_COPY_ERNA_300',
         display_name: '倣い',
         extras: ['initial_copy_val'],

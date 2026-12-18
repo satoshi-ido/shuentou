@@ -140,13 +140,13 @@ const BASE_OVERRIDES = {
     },
   },
   // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］小腕の武技（基本）・急襲が小さく PP を削る。
+  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚の特殊（虚穴の招来、L * 1.0）が呼ぶ小腕は、心気と武技の2系統のみを持つ。
   CREATURE_SHARD_ARM_1: {
     max_hp: 30,
+    systems: ['MIND', 'MARTIAL'],
     strip: { extra: 'dmg_pp', dmg_hp_rate: 70, names: { 'MARTIAL/BASIC': '結晶の爪', 'MARTIAL/RUSH': '結晶の刺し' } },
   },
   CREATURE_SHARD_ARM_2: { max_hp: 71 },
-  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚の特殊（虚穴の招来）が呼ぶ仮身は、心気と武技の2系統のみを持つ。
-  CREATURE_SHARD_ARM_3: { systems: ['MIND', 'MARTIAL'] },
 };
 
 // 個別の上書きに、仮身ごとの特殊枠を合わせる（腐れた使い魔は上の個別定義を用いる）。

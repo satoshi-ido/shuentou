@@ -17,7 +17,7 @@ export const BOOKS = [
     enemy_id: 'ENEMY_ASHAL',
     steps: [
       { kind: 'FIXED', selector: { component: 'MIND', variant: 'BASIC', ar_mult: '1.00' }, can_wait: true },
-      { kind: 'FIXED', selector: { component: 'SUMMON', variant: 'BASIC', ar_mult: '1.00' }, can_wait: true },
+      { kind: 'FIXED', selector: { component: 'SUMMON', variant: 'SPECIAL', ar_mult: '1.00' }, can_wait: true },
     ],
   },
   {
@@ -25,7 +25,7 @@ export const BOOKS = [
     enemy_id: 'ENEMY_ZEFAL',
     steps: [
       { kind: 'FIXED', selector: { component: 'MIND', variant: 'SPECIAL', ar_mult: '1.50' }, can_wait: true },
-      { kind: 'FIXED', selector: { component: 'SUMMON', variant: 'BASIC', ar_mult: '2.00' }, can_wait: true },
+      { kind: 'FIXED', selector: { component: 'SUMMON', variant: 'BASIC', ar_mult: '3.00' }, can_wait: true },
     ],
   },
   {
