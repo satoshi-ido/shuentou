@@ -157,13 +157,22 @@ function summon(arTenths, summonId) {
 }
 
 // [M-BASE-AR-MIND]（基本・無想）。与バフ量は該当特性を持つ技のみのため据え置く。
+// [M-BASE-AR-MIND] PP充填効率 ≒ 0.667 * AR / G（G は同ARの心気（基本）の加算VPを整数に丸めた値）。
+// VP 0 から1回撃った PP が、AR が2倍の武技・体勢（基本）の PPコストに端数で欠けずに届くようにする。
+// 基本・無想とも同じ値（centi）。
+export function mindChargePp(arTenths) {
+  const gain = coeffTimesSqrt(115, arTenths, false);
+  if (gain <= 0) return 0;
+  return roundDiv(667 * arTenths, 100 * gain);
+}
+
 function mind(kind, arTenths) {
   const base = defaultParams();
   base.cost_hp = coeffTimesArPow1_5(45, arTenths, false);
   base.def_efficiency = 100;
   base.decay_ap = 50;
   base.purify_rate = 50;
-  base.charge_pp = coeffTimesSqrt(58, arTenths, true);
+  base.charge_pp = mindChargePp(arTenths);
   if (kind === 'basic') {
     base.step_thought = coeffOverSqrt(255, arTenths, false);
     base.step_startup = coeffOverSqrt(17, arTenths, false);
