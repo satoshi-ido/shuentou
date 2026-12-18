@@ -12727,6 +12727,18 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 27
   },
+  "ASSET_ISH_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_ISH_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ISH",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ish-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
+  },
   "ASSET_ISH_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_ISH_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "ENEMY",
