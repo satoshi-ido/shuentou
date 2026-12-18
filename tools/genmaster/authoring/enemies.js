@@ -61,7 +61,7 @@ export const ENEMIES = [
     display_name: 'ドルン',
     role_name: '辺境伯',
     scene_id: 'SCENE_1_02',
-    max_hp: 28,
+    max_hp: 22,
     template: 'E1_02',
     ai_profile_id: 'PROFILE_ASSAULT',
     book_id: 'B-02',
@@ -163,7 +163,7 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 30,
+    max_hp: 26,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',
@@ -197,7 +197,7 @@ export const ENEMIES = [
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
-    max_hp: 75,
+    max_hp: 50,
     template: 'BOSS',
     upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_SURGE',

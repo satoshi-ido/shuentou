@@ -203,26 +203,32 @@ export function isIdleMind(unit: Unit, action: ActionInstance): boolean {
 }
 
 // [A-SEARCH-MOVEGEN]「拍止め」：発射・温存・相方の隊列交代の規則。発射の時機であれば拍止めのみを返す。
-function applyCounterRules(state: BattleState, unit: Unit, actions: readonly ActionInstance[]): readonly ActionInstance[] {
+// forced は、返した手のみを候補手とし、パスと待機手を加えないこと（拍止めの発射と通る中断の撃ち切り）を示す。
+function applyCounterRules(
+  state: BattleState,
+  unit: Unit,
+  actions: readonly ActionInstance[],
+): { readonly actions: readonly ActionInstance[]; readonly forced: boolean } {
   const left = rootLeft(state, unit);
   const counter = counterOf(unit);
   if (left === null) {
-    return actions.filter((action) => action !== counter);
+    return { actions: actions.filter((action) => action !== counter), forced: false };
   }
   let result = actions;
   if (counter !== undefined) {
     const lead = counterLead(unit, counter);
     if (result.includes(counter)) {
       if (left <= lead) {
-        return [counter];
+        return { actions: [counter], forced: true };
       }
       result = result.filter((action) => action !== counter);
     }
-    // 【温存】「通る中断の撃ち切り」：待っても拍止めが間に合わないとき、通る中断があればそれのみとする。
+    // 【温存】「通る中断の撃ち切り」：待っても拍止めが間に合わないとき、通る中断があればそれのみとし、
+    // パスと待機手を含めない。
     if (unit.state === 'THOUGHT' && !counterInTime(unit, counter, left)) {
       const interrupts = result.filter((action) => interruptsRoot(state, unit, action, left));
       if (interrupts.length > 0) {
-        return interrupts;
+        return { actions: interrupts, forced: true };
       }
     }
     if (counterInTime(unit, counter, left)) {
@@ -239,17 +245,16 @@ function applyCounterRules(state: BattleState, unit: Unit, actions: readonly Act
   if (partner !== null && held !== undefined && counterInTime(partner, held, left) && counterLead(partner, held) >= left) {
     result = result.filter((action) => !hasFlag(action.sys_flags, 'FLAG_SWAP'));
   }
-  return result;
+  return { actions: result, forced: false };
 }
 
-// [A-SEARCH-MOVEGEN] 常に「パス」を1候補として含める（拍止めの発射を除く）。実行可能アクションの列は
+// [A-SEARCH-MOVEGEN] 常に「パス」を1候補として含める（拍止めの発射と通る中断の撃ち切りを除く）。実行可能アクションの列は
 // executableActions（[M-PIPE-SUICIDE] を含む実行可否判定）をそのまま用いる。
 // waitMoves は実効プロファイルの waitMoves（敵軍AI・参照プレイヤーAIの双方で真）。
 export function generateMoves(state: BattleState, unit: Unit, waitMoves = false): readonly AiMove[] {
   // [A-SEARCH-MOVEGEN]「再交代」[A-PROFILE-BONUS]［再交代の減点］の再交代に当たる隊列交代は選ばない。
-  const allowed = applyCounterRules(state, unit, executableActions(state, unit)).filter(
-    (action) => !isIdleMind(unit, action) && !isReswap(state, unit, { kind: 'ACT', action }),
-  );
+  const ruled = applyCounterRules(state, unit, executableActions(state, unit));
+  const allowed = ruled.actions.filter((action) => !isIdleMind(unit, action) && !isReswap(state, unit, { kind: 'ACT', action }));
   // [A-SEARCH-MOVEGEN]「先に当たる打撃」がある武技は、候補手からも待機手からも除く。
   const actions = allowed.filter((action) => !(hasFlag(action.sys_flags, 'FLAG_MARTIAL') && preempted(state, unit, action)));
   // 拍止めが残るのは発射の時機に限られ、そのとき候補手は拍止めのみとする。
@@ -260,6 +265,10 @@ export function generateMoves(state: BattleState, unit: Unit, waitMoves = false)
   // Array#sort は安定ソート（ES2019+）であるため、同ランク内は元の配列インデックス順を保つ。
   const sorted = [...actions].sort((a, b) => categoryRank(a) - categoryRank(b));
   const moves: AiMove[] = sorted.map((action) => ({ kind: 'ACT', action }));
+  // 「通る中断の撃ち切り」：撃てる通る中断が残るときは、それのみを候補手とする。
+  if (ruled.forced && moves.length > 0) {
+    return moves;
+  }
   if (waitMoves) {
     for (const action of waitableActions(state, unit, allowed).filter((candidate) => !isIdleMind(unit, candidate))) {
       moves.push({ kind: 'WAIT', action });
