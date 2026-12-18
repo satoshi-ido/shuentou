@@ -2287,72 +2287,31 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* ── 従者補充画面（[M-PROG-REFILL]）。見出し・壇・（移行の決済／補充候補）の3段。 ── */
 .screen.screen-refill {
   display: grid;
-  grid-template-rows: auto 200px 1fr;
+  /* [M-UI-INTERMISSION]「従者の補充の場」継承の場と同じ段の組み（見出し・帯・場・名札・下の欄）とする。 */
+  grid-template-rows: calc(var(--im-field-top) - 25px) 25px calc(345px - var(--im-field-top)) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
   align-items: stretch; /* .screen の flex-start を打ち消し、各段に行の高さを与える */
 }
 
-.refill-field {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.1), transparent 70%),
-    radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.06), transparent 70%),
-    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
+/* 空いた遺芯の枠（残りの補充可能数）：人物を描かず、足元の燈火の色の淡い光で示す。 */
+.rf-core {
+  width: 96px;
+  height: 22px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 138, 43, 0.34), rgba(255, 138, 43, 0.08) 70%, transparent);
 }
-
-.refill-stage {
-  position: relative;
-  height: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1px minmax(0, 1.15fr);
-  align-items: end;
-  padding: 10px 24px 12px;
-}
-
-.rstage-col {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 14px;
-  height: 100%;
-  padding: 0 14px;
-  min-width: 0;
-  overflow-x: auto;
-}
-
-.rfig { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-.rfig .figure { width: 40px; height: 66px; margin-bottom: 5px; }
-.rfig .rlabel { font-family: var(--font-serif); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
-.rfig .rtag { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--miss); }
-
-/* 主人公 */
-.rfig.master .figure { width: 50px; height: 84px; }
-.rfig.master .figure .head,
-.rfig.master .figure .body { border-color: #7a4a20; box-shadow: 0 0 20px -3px rgba(255, 138, 43, 0.65); }
-.rfig.master .rlabel { color: var(--ink); }
-
-/* 継続する生存従者：点灯したまま引き継がれる */
-.rfig.alive .figure .head,
-.rfig.alive .figure .body { border-color: var(--ember-dim); box-shadow: 0 0 18px -4px rgba(255, 138, 43, 0.45); }
-.rfig.alive .rtag { color: var(--vp); }
-
-/* 空きの遺芯枠（残りの補充可能数） */
-.rfig.slot { opacity: 0.5; }
-.rfig.slot .ghost { width: 40px; height: 66px; margin-bottom: 5px; border: 1px dashed var(--iron); background: rgba(255, 255, 255, 0.01); }
-
-/* 補充候補：直前のアクトの戦死者 */
-.rfig.dead .figure { filter: grayscale(1); opacity: 0.34; }
-.rfig.dead.hl .figure { filter: grayscale(0.35); opacity: 0.78; }
-
-/* 迎え入れた＝遺芯へ結ばれた */
-.rfig.dead.picked .figure { filter: none; opacity: 1; }
-.rfig.dead.picked .figure .head,
-.rfig.dead.picked .figure .body { border-color: var(--ember); box-shadow: 0 0 26px -6px rgba(255, 138, 43, 0.75); }
-.rfig.dead.picked .rlabel { color: var(--ink); }
-.rfig.dead.picked .rtag { color: var(--ember); }
+.rfig.slot { cursor: default; }
+.rf .pm { cursor: default; }
+.implates .rfig-plate { cursor: default; }
+.implates .rfig-plate.dead .pms { color: var(--miss); }
+.implates .rfig-plate.alive .pms { color: var(--vp); }
+.implates .rfig-plate.picked .pms { color: var(--ember); }
+.implates .rfig-plate.slot { opacity: 0.6; }
+.implates .rfig-plate.slot .pms { color: var(--muted); }
+.implates .rfig-plate.hl { border-color: var(--ember); }
 
 .refill-body { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
 .refill-side { border-right: 1px solid var(--line); background: #100e15; padding: 12px 14px; overflow-y: auto; }
@@ -2550,6 +2509,18 @@ button:disabled { opacity: 0.4; cursor: default; }
 .bridge-root > .script-screen.to-battle { cursor: default; animation: script-bridge-out 0.6s linear forwards; }
 /* ［バトルからインターミッションへのつなぎ］決着の盤面の写しは、そのまま溶かす。 */
 .bridge-root > .bridge-board { position: absolute; inset: 0; animation: bridge-board-out 0.6s linear forwards; }
+/* [M-UI-SCREENS]［継承の場から従者の補充へのつなぎ］継承の場の写しは、補充の場に描き続ける背景・セイン・従者・粒を除いて溶かす。
+   補充の画面で新しく現れる人物・燈・名札は、同じ長さで溶けて現れる。 */
+.bridge-root > .bridge-im-out { position: absolute; inset: 0; animation: bridge-board-out 0.6s linear forwards; }
+.bridge-im-out .imfield { background: none; }
+.bridge-im-out .im-hero,
+.bridge-im-out .party,
+.bridge-im-out .ambient-slot { visibility: hidden; }
+.rf-arrive .rfig.dead,
+.rf-arrive .rfig.slot,
+.rf-arrive .im-lantern,
+.rf-arrive .implates { animation: rf-arrive 0.6s linear both; }
+@keyframes rf-arrive { from { opacity: 0; } }
 @keyframes bridge-board-out { to { opacity: 0; } }
 /* 継承の場へ移るときは静止中の演出を持たず、戦域の明るさ（およそ 0.75 倍）へ寄せる。 */
 .script-screen.to-battle.to-scene .script-bg { animation-name: script-bridge-light-scene; }
@@ -2607,9 +2578,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* [S-BG-INTERMISSION]「同行の従者」壇の従者の立ち絵は燈に宿る魂として半透明で描く。名札は不透明のまま。 */
 .pm .figure-img { opacity: 0.6; }
 .pm.sel .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
-.rfig .figure-img { height: calc(var(--figure-dots, 96) * 118px / 96); margin-bottom: 5px; }
+/* [M-UI-INTERMISSION]「従者の補充の場」補充の候補は命を落とした者として、色を抜き、生き残った従者より薄く透かす。 */
 .rfig.dead .figure-img { filter: grayscale(1); opacity: 0.34; }
 .rfig.dead.hl .figure-img { filter: grayscale(0.35); opacity: 0.78; }
+.rfig.alive.hl .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
 
 /* [M-UI-PLAYBACK]【静止中の演出】バトルの時間が進んでいない間、UI を除く世界（戦闘背景と立ち絵）の彩度と明るさを落とす。
    切り替えは一瞬で行う。画面は描画のたびに作り直すため、度合いを常設の器（.screen-root）のカスタムプロパティに持たせる。
@@ -2655,11 +2627,6 @@ button:disabled { opacity: 0.4; cursor: default; }
     radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.12), transparent 70%),
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
 }
-.screen-refill {
-  background:
-    linear-gradient(180deg, rgba(8, 7, 11, 0.8), rgba(8, 7, 11, 0.9)),
-    var(--screen-image, none) center / cover no-repeat;
-}
 
 .script-bg {
   background:
@@ -2674,10 +2641,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .action-header .sys b .sys-icon { width: 11px; height: 11px; }
 .fx .sys-icon { width: 34px; height: 34px; filter: drop-shadow(0 0 10px currentColor); }
 
-/* [S-BG-INTERMISSION]「寄りの燈」補充の画面では、燈を背景の上・壇の下の層として、場の中央に寄りで置く。 */
+/* [S-BG-INTERMISSION]「寄りの燈」補充の画面では、燈を背景の上・人物の下の層として、場の中央に寄りで置く。 */
 .refill-field .im-lantern {
   position: absolute;
-  left: 50%;
+  left: 640px; /* 左右の並びの間（[M-UI-INTERMISSION]「従者の補充の場」「寄りの燈」） */
   top: 50%;
   height: 188px;
   width: auto;

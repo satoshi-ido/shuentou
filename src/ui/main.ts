@@ -56,6 +56,7 @@ import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-sel
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
 import { captureListeners, materialize, morph } from './dom/morph.js';
+import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
@@ -292,6 +293,8 @@ let script: {
 } | null = null;
 // [M-UI-INTERMISSION]「並び」直前のバトルの決着の時点に、セインと敵マスターがいたマスと、敵マスターの倒れの画。
 // 表示のためだけに持ち、ステートに持たせない。再開などで分からないときは Null（両陣の前のマスに置く）。
+let refillGlide = false; // 継承の場から補充の画面へ移る描き直しの間だけ真
+let refillShown = false; // 直前の描き直しが補充の画面であった（迎え入れ・取消で滑らせる）
 let victoryStage: { readonly heroPos: number; readonly foePos: number; readonly foeUrl: string | null } | null = null;
 let introShown = false; // 現在の PRE_BATTLE で開幕の脚本を提示したか。PRE_BATTLE を離れると戻す。
 // [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」に用いる、直前の脚本の提示の控え。
@@ -872,6 +875,14 @@ function bridgeBoardOut(board: HTMLElement): void {
   fadeAway(board);
 }
 
+// ［継承の場から従者の補充へのつなぎ］継承の場の写しから、補充の場に描き続ける背景・セイン・従者・灰と火の粉を除き、
+// 倒れた敵・名札・見出し・下の欄だけを溶かす。補充の画面の新しく現れる要素は、同じ長さで溶けて現れる。
+function bridgeIntermissionOut(node: HTMLElement): void {
+  node.classList.add('bridge-im-out');
+  screenRoot.firstElementChild?.classList.add('rf-arrive');
+  fadeAway(node);
+}
+
 function fadeAway(node: HTMLElement): void {
   node.addEventListener('animationend', (event) => {
     if (event.target === node) {
@@ -1178,8 +1189,15 @@ const screenHandlers: ScreenHandlers = {
   onSettleIntermission: () => {
     const current = requireSession();
     if (canEnterTransition(current.data.run, masters)) {
+      // [M-UI-SCREENS]［継承の場から従者の補充へのつなぎ］継承の場を描き替えた補充の画面の上に残して溶かす。
+      const previous = screenRoot.firstElementChild;
       enterTransition(current, ctx); // アクト移行の段（[M-PROG-REFILL]）へ進む
+      refillGlide = true;
       render();
+      refillGlide = false;
+      if (previous instanceof HTMLElement && previous.classList.contains('screen-intermission')) {
+        bridgeIntermissionOut(previous);
+      }
       return;
     }
     // [M-INHERIT-POOL]［継承枠の失効］どの従者の枠が失効するかを明示した確認を1度だけ行う。
@@ -1599,6 +1617,10 @@ function renderScreen(): HTMLElement {
             strings.resolve('STR_REFILL_SHORT', { common: commonKeys(), bundles: { REFILL: { SlotCount: slotCount, RemainCount: remainCount } } }),
           takeNotice(),
         ),
+        {
+          heroX: cellCenterX(victoryStage?.heroPos ?? DEFAULT_HERO_POS),
+          heroFigure: figureOf('HERO', null),
+        },
         screenHandlers,
         lanternView(run, masters, meta.total_rewind_count),
       );
@@ -1733,6 +1755,10 @@ function render(): void {
   }
   screenRoot.replaceChildren(materialize(screenNode), ...(overlayNode === null ? [] : [overlayNode]));
   ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した画面へ粒の層と呼吸を移す
+  // [M-UI-INTERMISSION]「従者の補充の場」「迎え入れ」補充の場の人物を、前の位置から滑らせる（演出の簡略化では置き替える）。
+  const onRefill = session !== null && screenOf(session.data.run) === 'REFILL';
+  glideField(screenRoot, onRefill && (refillGlide || refillShown) && !config.simplifyEffects);
+  refillShown = onRefill;
 }
 
 // [M-UI-PLAYBACK] 歩進は描画フレーム同期。時間停止中・応答待ちの間はステップを進めない。

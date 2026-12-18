@@ -357,23 +357,35 @@ function partyMember(slot: PartySlotView, selected: boolean, handlers: ScreenHan
 }
 
 const FIELD_WIDTH = 1280; // 論理解像度の場の横幅
+
+// [M-UI-SCREENS]［継承の場から従者の補充へのつなぎ］場の人物に、描き直しをまたいで同じ者と分かる鍵と x を持たせる（dom/field-glide.ts）。
+function fieldKey(node: HTMLElement, key: string, x: number): void {
+  node.dataset.fieldKey = key;
+  node.dataset.fieldX = String(x);
+}
 const MASTER_CLEARANCE = 100; // [M-UI-INTERMISSION]「並び」「従者」セインと倒れた敵の左右に従者を置かない幅（暫定値）
 
 // [M-UI-INTERMISSION]「並び」「従者」場の横幅から、セインと倒れた敵の左右を除いた残りの幅に、従者を等間隔に置く x。
 export function attendantXs(count: number, heroX: number, foeX: number): number[] {
-  const blocked = [heroX, foeX]
-    .map((center) => [Math.max(0, center - MASTER_CLEARANCE), Math.min(FIELD_WIDTH, center + MASTER_CLEARANCE)] as const)
+  return spreadXs(count, 0, FIELD_WIDTH, [heroX, foeX]);
+}
+
+// 場の [from, to) の幅から、blocked の各中心の左右 MASTER_CLEARANCE を除いた残りの幅に、count 人を等間隔に置く x。
+export function spreadXs(count: number, from: number, to: number, blockedCenters: readonly number[]): number[] {
+  const blocked = blockedCenters
+    .map((center) => [Math.max(from, center - MASTER_CLEARANCE), Math.min(to, center + MASTER_CLEARANCE)] as const)
+    .filter(([start, end]) => start < end)
     .sort((left, right) => left[0] - right[0]);
   const free: (readonly [number, number])[] = [];
-  let cursor = 0;
+  let cursor = from;
   for (const [start, end] of blocked) {
     if (start > cursor) {
       free.push([cursor, start]);
     }
     cursor = Math.max(cursor, end);
   }
-  if (cursor < FIELD_WIDTH) {
-    free.push([cursor, FIELD_WIDTH]);
+  if (cursor < to) {
+    free.push([cursor, to]);
   }
   const total = free.reduce((sum, [start, end]) => sum + end - start, 0);
   return Array.from({ length: count }, (_, index) => {
@@ -384,7 +396,7 @@ export function attendantXs(count: number, heroX: number, foeX: number): number[
       }
       offset -= end - start;
     }
-    return FIELD_WIDTH;
+    return to;
   });
 }
 
@@ -433,6 +445,7 @@ export function renderIntermission(
   stage.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
   const hero = element('div', 'im-hero');
   hero.style.left = `${view.heroX}px`;
+  fieldKey(hero, 'HERO', view.heroX);
   hero.append(idle(figureNode('figure figure-im-hero', view.heroFigure), 'HERO'));
   // 立ち絵と名札は同じ x に置き、名札を立ち絵の真下に揃える。
   const xs = attendantXs(view.slots.length, view.heroX, view.foeX);
@@ -444,6 +457,7 @@ export function renderIntermission(
     const plate = partyPlate(slot, selected, handlers);
     member.style.left = `${xs[index] ?? 0}px`;
     plate.style.left = `${xs[index] ?? 0}px`;
+    fieldKey(member, slot.attendantId, xs[index] ?? 0);
     party.append(member);
     plates.append(plate);
   });
@@ -554,23 +568,6 @@ export function renderIntermission(
 }
 
 // 壇に並ぶ1人分。状態（継続・空き枠・候補・迎え入れた）だけを担い、係数はカードが持つ。
-function stageFigure(kind: string, label: string, tag: string, attendantId?: string): HTMLElement {
-  const node = element('div', `rfig ${kind}`);
-  if (attendantId !== undefined) {
-    node.dataset.attendant = attendantId;
-  }
-  node.append(
-    kind === 'slot'
-      ? element('div', 'ghost')
-      : attendantId === undefined
-        ? figureNode('figure', figureUrl('HERO', null))
-        : attendantFigure(attendantId),
-  );
-  node.append(element('div', 'rlabel', label));
-  node.append(element('div', 'rtag', tag));
-  return node;
-}
-
 // 補充候補1名分のカード。迎え入れ済みは選択中として示し、押せなくする。
 function refillCandidate(candidate: RefillCandidateView, enabled: boolean, onPick: () => void): HTMLElement {
   const card = button(`cand${candidate.joined ? ' picked' : ''}`, '', onPick, candidate.joined || !enabled);
@@ -589,7 +586,16 @@ function refillCandidate(candidate: RefillCandidateView, enabled: boolean, onPic
 
 // [M-PROG-REFILL] アクト移行の段。UIプロトタイプに倣い、見出し・壇・（移行の決済／補充候補）の順に並べる。
 // lantern は補充の画面に寄りで置く燈（[S-BG-INTERMISSION]「寄りの燈」）。迎え入れるたびにステートから描き直す。
-export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern: LanternView): HTMLElement {
+// [M-UI-INTERMISSION]「従者の補充の場」場の左の側（同行する者）と右の側（補充の候補）の範囲。間に寄りの燈を置く。
+const REFILL_PARTY_END = 560;
+const REFILL_POOL_START = 720;
+
+export interface RefillStage {
+  readonly heroX: number; // 継承の場と同じセインの位置（[M-UI-INTERMISSION]「セインと倒れた敵の位置」）
+  readonly heroFigure: string | null;
+}
+
+export function renderRefill(view: RefillView, stageView: RefillStage, handlers: ScreenHandlers, lantern: LanternView): HTMLElement {
   const root = element('div', 'screen screen-refill rf');
 
   const head = element('div', 'imhead');
@@ -602,39 +608,62 @@ export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern
   head.append(rollbackButton(handlers)); // [M-REWIND-ROLLBACK]「入口」
   head.append(button('primary', '補充を確定して進む', handlers.onSettleIntermission, !view.canSettle));
   root.append(head);
+  root.append(element('div', 'objbar objbar-idle')); // 継承の場と同じ高さの帯を保つ（[S-BG-INTERMISSION]「画面の上の位置」）
 
-  // 壇：左に継続する生存従者・空きの遺芯枠・主人公、右に補充候補。操作の正はカード側にある。
-  const field = element('div', 'refill-field');
-  field.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］
-  field.append(renderLantern(lantern)); // 燈は背景に描き込まず別の層として重ねる
-  const stage = element('div', 'refill-stage');
-  const party = element('div', 'rstage-col');
-  for (const survivor of view.survivors) {
-    party.append(stageFigure('alive', survivor.name, '継続', survivor.attendantId));
-  }
-  for (let index = 0; index < view.remainCount; index += 1) {
-    party.append(stageFigure('slot', '遺芯（空）', '未装填'));
-  }
-  party.append(stageFigure('master', view.heroName, `HP ${view.heroHpBefore} → ${view.heroHpAfter}`));
+  // [M-UI-INTERMISSION]「従者の補充の場」継承の場と同じ背景・高さ・倍率で、セインを同じ位置に置き、
+  // 左の側に同行する者（生き残り・迎え入れた者・空いた遺芯の枠）、右の側に補充の候補を並べる。操作の正はカード側にある。
+  const field = element('div', 'imfield refill-field');
+  field.append(renderLantern(lantern)); // 燈は背景に描き込まず、人物の後ろの層として重ねる
+  const stage = element('div', 'imstage');
+  stage.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］
+  const hero = element('div', 'im-hero');
+  hero.style.left = `${stageView.heroX}px`;
+  fieldKey(hero, 'HERO', stageView.heroX);
+  hero.append(idle(figureNode('figure figure-im-hero', stageView.heroFigure), 'HERO'));
+  const party = element('div', 'party');
+  const plates = element('div', 'implates-party');
+  const joined = view.pool.filter((candidate) => candidate.joined);
+  const waiting = view.pool.filter((candidate) => !candidate.joined);
+  const members: { kind: string; label: string; tag: string; attendantId?: string }[] = [
+    ...view.survivors.map((survivor) => ({ kind: 'alive', label: survivor.name, tag: '継続', attendantId: survivor.attendantId })),
+    ...joined.map((candidate) => ({ kind: 'alive picked', label: candidate.name, tag: '迎え入れた', attendantId: candidate.attendantId })),
+    ...Array.from({ length: view.remainCount }, () => ({ kind: 'slot', label: '遺芯（空）', tag: '未装填' })),
+  ];
+  const place = (member: { kind: string; label: string; tag: string; attendantId?: string }, x: number, slotIndex: number): void => {
+    const node = element('div', `pm rfig ${member.kind}`);
+    node.style.left = `${x}px`;
+    const plate = element('div', `pmp rfig-plate ${member.kind}`);
+    plate.style.left = `${x}px`;
+    plate.append(element('div', 'pmn', member.label));
+    plate.append(element('div', 'pms', member.tag));
+    if (member.attendantId === undefined) {
+      node.append(element('div', 'rf-core')); // 空いた遺芯の枠：人物を描かず足元の淡い光で示す
+      fieldKey(node, `SLOT_${slotIndex}`, x);
+    } else {
+      node.dataset.attendant = member.attendantId;
+      plate.dataset.attendant = member.attendantId;
+      node.append(member.kind === 'dead' ? attendantFigure(member.attendantId) : idle(attendantFigure(member.attendantId), member.attendantId));
+      fieldKey(node, member.attendantId, x);
+    }
+    party.append(node);
+    plates.append(plate);
+  };
+  const partyXs = spreadXs(members.length, 0, REFILL_PARTY_END, [stageView.heroX]);
+  let slotIndex = 0;
+  members.forEach((member, index) => {
+    place(member, partyXs[index] ?? 0, member.attendantId === undefined ? slotIndex++ : -1);
+  });
+  const poolXs = spreadXs(waiting.length, REFILL_POOL_START, FIELD_WIDTH, []);
+  waiting.forEach((candidate, index) => {
+    place({ kind: 'dead', label: candidate.name, tag: '戦死', attendantId: candidate.attendantId }, poolXs[index] ?? 0, -1);
+  });
   stage.append(party);
-  stage.append(element('div', 'imdiv'));
-  const poolStage = element('div', 'rstage-col');
-  for (const candidate of view.pool) {
-    poolStage.append(
-      stageFigure(
-        `dead${candidate.joined ? ' picked' : ''}`,
-        candidate.name,
-        candidate.joined ? '結ばれた' : '戦死',
-        candidate.attendantId,
-      ),
-    );
-  }
-  if (view.pool.length === 0) {
-    poolStage.append(element('p', 'notice', '候補なし'));
-  }
-  stage.append(poolStage);
+  stage.append(hero);
   field.append(stage);
   root.append(field);
+  const plateBand = element('div', 'implates');
+  plateBand.append(plates);
+  root.append(plateBand);
 
   const grid2 = element('div', 'refill-body');
   const side = element('div', 'refill-side');
@@ -687,15 +716,15 @@ export function renderRefill(view: RefillView, handlers: ScreenHandlers, lantern
   grid2.append(main);
   root.append(grid2);
 
-  // 壇とカードの相互強調（[M-UI-HUD]［注目の連動］と同じ手法）。壇は装飾であり、操作の正はカードにある。
+  // 場とカードの相互強調（[M-UI-HUD]［注目の連動］と同じ手法）。場は装飾であり、操作の正はカードにある。
   const highlight = (attendantId: string | null): void => {
-    for (const node of root.querySelectorAll('.rfig, .cand')) {
+    for (const node of root.querySelectorAll('.rfig, .rfig-plate, .cand')) {
       const own = node instanceof HTMLElement ? (node.dataset.attendant ?? null) : null;
       node.classList.toggle('hl', attendantId !== null && own === attendantId);
     }
   };
   root.addEventListener('mousemove', (event) => {
-    const target = event.target instanceof Element ? event.target.closest('.cand, .rfig') : null;
+    const target = event.target instanceof Element ? event.target.closest('.cand, .rfig, .rfig-plate') : null;
     highlight(target instanceof HTMLElement ? (target.dataset.attendant ?? null) : null);
   });
   root.addEventListener('mouseleave', () => highlight(null));
