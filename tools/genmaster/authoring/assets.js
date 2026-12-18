@@ -137,12 +137,14 @@ const MOTIONS = {
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
   ASSET_ISH_STANDING_MARTIAL: { charge: 10, swing: 3, ret: 28 }, // 下からの切り上げの振りと、その振り抜きからの戻りの GIF（12-18）
+  ASSET_ISH_STANDING_HEAVY: { charge: 10, swing: 5 }, // 楽器を肩に担いで溜め、振り下ろし始めに両手で棹を握って叩きつける振りの GIF 1本から、桃色の弧を塗り消して作る（12-18）
   ASSET_ISH_STANDING_STANCE: { charge: 8, swing: 6, ret: 22 }, // 受けへまっすぐ入る振りと顔を隠す受けの戻りの GIF（(d)、12-17）
   ASSET_ISH_STANDING_MIND: { charge: 11, swing: 15, ret: 20 },
-  ASSET_LISTENER_STANDING_MARTIAL: { charge: 11, swing: 8, ret: 18 },
+  ASSET_LISTENER_STANDING_MARTIAL: { charge: 10, swing: 3, ret: 20 }, // 下からの切り上げの振りの GIF と、その振り抜きから戻る GIF（12-18）
+  ASSET_LISTENER_STANDING_HEAVY: { charge: 10, swing: 4 }, // 袖を後ろ下へ垂らして溜め、頭上を越えて前の地面へ叩きつける振りの GIF 1本（3本目）から、弧を塗り消して作る（12-18）
   ASSET_LISTENER_STANDING_STANCE: { charge: 13, swing: 7, ret: 14 },
   ASSET_LISTENER_STANDING_MIND: { charge: 12, swing: 9, ret: 16 },
-  ASSET_CALVA_STANDING_MARTIAL: { charge: 15, swing: 13, ret: 27 },
+  ASSET_CALVA_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 下からの切り上げの振りの GIF（黒い弧、12-18）。戻りは振り抜きが変わったため作り直す
   ASSET_CALVA_STANDING_STANCE: { charge: 11, swing: 16, ret: 27 },
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
   ASSET_ASHAL_STANDING_MARTIAL: { charge: 14, swing: 8, ret: 25 },
