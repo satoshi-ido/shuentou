@@ -136,7 +136,7 @@ const MOTIONS = {
   ASSET_STITCHED_STANDING_HEAVY: { charge: 6, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-16）。構えは握り合わせた両腕を後ろ低くへ引いたコマ
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
-  ASSET_ISH_STANDING_MARTIAL: { charge: 16, swing: 11, ret: 27 },
+  ASSET_ISH_STANDING_MARTIAL: { charge: 10, swing: 3, ret: 27 },
   ASSET_ISH_STANDING_STANCE: { charge: 8, swing: 6, ret: 22 }, // 受けへまっすぐ入る振りと顔を隠す受けの戻りの GIF（(d)、12-17）
   ASSET_ISH_STANDING_MIND: { charge: 11, swing: 15, ret: 20 },
   ASSET_LISTENER_STANDING_MARTIAL: { charge: 11, swing: 8, ret: 18 },
