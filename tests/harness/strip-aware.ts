@@ -82,9 +82,11 @@ function rushTimings(rival: Unit): RushTiming[] {
 
 const byIndex = (unit: Unit) => (a: ActionInstance, b: ActionInstance) => unit.acts.indexOf(a) - unit.acts.indexOf(b);
 
-// 1.・3. の体勢：召喚を伴う特殊枠（死骸の盾など）を除く（［削る打撃の検証］既知の代理「召喚を伴う体勢を除く理由」）。
+// 1.・3. の体勢：召喚を伴う体勢と、体勢B（必要硬直550）を負う特殊枠（死骸の盾など）を除く
+// （［削る打撃の検証］既知の代理「召喚を伴う体勢を除く理由」「体勢B を負う体勢を除く理由」）。
+const STANCE_B_RECOVERY = 550;
 function isPlainStance(action: ActionInstance): boolean {
-  return hasFlag(action.sys_flags, 'FLAG_STANCE') && action.base_params.summon_id === null;
+  return hasFlag(action.sys_flags, 'FLAG_STANCE') && action.base_params.summon_id === null && action.base_params.step_recovery < STANCE_B_RECOVERY;
 }
 
 // 1. 防ぐ：防げる体勢のうち、撃てる重撃を持つ仮身がいる間は展開APの最大（同値は PPコストの小さい順）、いない間は PPコストの最小（同値は展開APの大きい順）。さらに同値は所持アクション配列の順。

@@ -650,8 +650,8 @@ export const ENEMY_MASTERS = {
       "ACT_RUSH_AR4",
       "ACT_HEAVY_AR4",
       "ACT_GUARD_AR4",
-      "ACT_GUARD_AR8",
-      "ACT_SUMMON_AR12_VOLG",
+      "ACT_GUARD_AR16",
+      "ACT_SUMMON_AR4_VOLG",
       "ACT_SPEC_CORPSE_WALL_VOLG",
       "ACT_ROOT_COUNTER",
       "ACT_ROOT_MARTIAL"

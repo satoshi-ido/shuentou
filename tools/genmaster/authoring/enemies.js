@@ -98,26 +98,19 @@ export const ENEMIES = [
     scene_id: 'SCENE_2_01',
     max_hp: 16,
     template: 'NORMAL',
-    upper_picks: ['SUMMON'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
+    upper_picks: ['STANCE'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_COMMANDER',
     book_id: null,
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {
-        // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］召喚（基本）を下地に体勢（基本）を内包し、
-        // Step 5 で起こした死骸（相方）にも展開APを代入する（[M-RESOLVE-STANCE]#3）。
-        component: 'SUMMON',
-        base: 'SUMMON/BASIC',
-        ar_mult: 100,
-        // 起こす死骸は召喚（基本）と同じ ar_summon（L * 3.0。召喚（特殊）を持つため、召喚（基本）は上位の値となる）とし、
-        // 体勢の各値は AR（L * 1.0）から取り込む。2-01 の造形は1体のため、召喚の帯を一つにそろえる。
-        ar_summon_mult: 300,
+        // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］体勢（基本）を下地とする体勢（特殊）。味方全体（起こした死骸を含む）
+        // へ壁を張る（[M-RESOLVE-STANCE]#3）。体勢（特殊）を持つため、体勢（基本）は上位の値（L * 4.0）となる。
+        component: 'STANCE',
+        base: 'STANCE/BASIC',
+        ar_mult: 200,
         class_id: 'ACT_SPEC_CORPSE_WALL_VOLG',
         display_name: '死骸の盾',
-        compose: {
-          from: 'STANCE/BASIC',
-          keys: ['cost_pp', 'step_startup', 'step_recovery', 'def_efficiency', 'decay_ap', 'purify_rate', 'deploy_ap'],
-        },
         // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］体勢B：必要硬直550。壁を長く保つ間、ヴォルグは動けず、起こした死骸が戦う。
         override: { target_scope: 'PARTY', step_recovery: 550 },
       },
