@@ -731,6 +731,11 @@ function runDirectives(directives: readonly ScriptDirective[]): void {
   }
 }
 
+// [S-SCRIPT-DIRECTIVE] FADE_IN の溶けの経過。脚本は描画フレームごとに組み直すため、行を示し始めた時刻を控え、
+// 組み直した提示の溶けを経過の分だけ進めて続ける（組み直すたびに溶けを最初から始めない）。
+let fadeLine: readonly ScriptDirective[] | null = null;
+let fadeStart = 0;
+
 function drawScript(): void {
   scriptRoot.replaceChildren();
   syncBgm(); // 脚本の提示（燈の中の声を含む）に応じて重低音と層を合わせる
@@ -762,6 +767,12 @@ function drawScript(): void {
       },
     }),
   );
+  const directives = script.player.currentDirectives;
+  if (directives !== fadeLine) {
+    fadeLine = directives;
+    fadeStart = performance.now();
+  }
+  (scriptRoot.firstElementChild as HTMLElement | null)?.style.setProperty('--fade-elapsed', `${Math.round(performance.now() - fadeStart)}ms`);
   ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した脚本へ粒の層と呼吸を移す
 }
 

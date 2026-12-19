@@ -2500,7 +2500,11 @@ button:disabled { opacity: 0.4; cursor: default; }
   cursor: pointer;
 }
 .script-screen.fade-in .script-page,
-.script-screen.fade-in .script-title-card { animation: script-fade-in 0.8s ease-out; }
+.script-screen.fade-in .script-title-card {
+  animation: script-fade-in 0.8s ease-out;
+  /* 描画フレームごとに組み直すため、示し始めてからの経過（main.ts の --fade-elapsed）の分だけ進めて続ける */
+  animation-delay: calc(var(--fade-elapsed, 0ms) * -1);
+}
 @keyframes script-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes script-wait-blink { to { visibility: hidden; } }
 /* [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」（全体 0.6 秒）。本文を消し、背景と立ち絵を
