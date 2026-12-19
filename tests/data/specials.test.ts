@@ -5,30 +5,39 @@ import { describe, expect, it } from 'vitest';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { AI_PROFILE_MASTERS } from '../../src/data/generated/ai-profile-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
+import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { deriveSysFlags } from '../../src/engine/flags.js';
 
 const params = (classId: string) => ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS].params;
 
-describe('[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］審査範囲の特殊', () => {
-  it('心気：祈りは PP充填効率を0とする（VPだけを積む）', () => {
-    expect(params('ACT_SPEC_PRAYER_ASHAL').charge_pp).toBe(0);
-    expect(params('ACT_SPEC_PRAYER_ASHAL').gain_vp).toBeGreaterThan(0);
-  });
+describe('[M-BASE-AR]［変則］審査範囲の変則', () => {
+  const variants = [
+    'ACT_VARIANT_STRIP_VP_ISH',
+    'ACT_VARIANT_STRIP_PP_CALVA',
+    'ACT_VARIANT_STRIP_VP_ASHAL',
+    'ACT_VARIANT_STRIP_PP_ASHAL',
+    'ACT_VARIANT_STRIP_VP_LISTENER',
+    'ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR',
+    'ACT_VARIANT_STRIP_VP_SHARD_ARM_2',
+    'ACT_VARIANT_STRIP_PP_SHARD_ARM_3',
+  ];
 
-  it('武技：スタンを持たない（削る打撃と仮身の固有の特殊枠）', () => {
-    for (const classId of [
-      'ACT_SPEC_DRAIN_VP_ISH',
-      'ACT_SPEC_DRAIN_PP_CALVA',
-      'ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER',
-      'ACT_SPEC_GREAT_SWING_FAMILIAR',
-      'ACT_SPEC_STRIP_AP_SHARD_ARM_1',
-      'ACT_SPEC_INTERFERE_SHARD_ARM_2',
-      'ACT_SPEC_CRUSH_SHARD_ARM_3',
-    ]) {
-      expect([classId, params(classId).stun]).toEqual([classId, false]);
+  it('[M-BASE-AR-MARTIAL]「変則」武技（変則）はスタンなし・HPダメージ0・効果1つ・基礎使用回数3回', () => {
+    for (const classId of variants) {
+      const p = params(classId);
+      const effects = [p.dmg_vp, p.dmg_pp, p.dmg_ap].filter((value) => value > 0).length;
+      expect([classId, p.stun, p.dmg_hp, effects, ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS].base_uses]).toEqual([classId, false, 0, 1, 300]);
     }
   });
 
+  it('[M-TMPL-ENEMY-NORMAL]「2-01 は変則枠を持たない」', () => {
+    for (const classId of [...ENEMY_MASTERS.ENEMY_VOLG.acts, ...CREATURE_MASTERS.CREATURE_STITCHED.acts]) {
+      expect(classId.startsWith('ACT_VARIANT_')).toBe(false);
+    }
+  });
+});
+
+describe('[M-BASE-AR-SPECIAL] 審査範囲の特殊アクション', () => {
   it('例外：返し刃と断ち割りはスタンを残し、必要硬直120を欠点とする', () => {
     for (const classId of ['ACT_SPEC_RIPOSTE_LEF', 'ACT_SPEC_CLEAVE_DORN']) {
       expect([classId, params(classId).stun, params(classId).step_recovery]).toEqual([classId, true, 120]);
@@ -40,50 +49,44 @@ describe('[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］審査範囲の特殊', 
     expect([wall.step_startup, wall.step_recovery, wall.decay_ap]).toEqual([0, 1, 100]);
   });
 
-  it('複合（召喚＋体勢）：死骸の盾は体勢B（必要硬直550）を当てる', () => {
+  it('死骸の盾は体勢B（必要硬直550）を当てる', () => {
     expect(params('ACT_SPEC_CORPSE_WALL_VOLG').step_recovery).toBe(550);
   });
 
-  it('召喚：虚穴の招来が呼ぶクリーチャーは、心気・武技・体勢のうち1〜2系統だけを持つ', () => {
-    const summonId = params('ACT_SPEC_SWARM_ASHAL').summon_id;
-    expect(summonId).toBe('CREATURE_SHARD_ARM_1');
-    const systems = new Set<string>();
-    for (const classId of CREATURE_MASTERS.CREATURE_SHARD_ARM_1.acts) {
-      for (const flag of deriveSysFlags(params(classId))) {
-        if (flag === 'FLAG_MIND' || flag === 'FLAG_MARTIAL' || flag === 'FLAG_STANCE') {
-          systems.add(flag);
-        }
-      }
+  it('アクト1・2 の敵ユニットは、特殊アクションを1個ずつ持つ（虚穴の招来が呼ぶ小腕は3個）', () => {
+    const count = (acts: readonly string[]) => acts.filter((classId) => classId.startsWith('ACT_SPEC_') && classId !== 'ACT_SPEC_GREAT_SWING_FAMILIAR' && classId !== 'ACT_SPEC_CRUSH_SHARD_ARM_3').length;
+    for (const id of ['ENEMY_LEF', 'ENEMY_DORN', 'ENEMY_VOLG', 'ENEMY_ISH', 'ENEMY_CALVA', 'ENEMY_ASHAL'] as const) {
+      expect([id, count(ENEMY_MASTERS[id].acts)]).toEqual([id, 1]);
     }
-    expect(systems.size).toBeGreaterThanOrEqual(1);
-    expect(systems.size).toBeLessThanOrEqual(2);
+    for (const id of ['CREATURE_STITCHED', 'CREATURE_LISTENER', 'CREATURE_ROTTED_FAMILIAR', 'CREATURE_SHARD_ARM_2', 'CREATURE_SHARD_ARM_3'] as const) {
+      expect([id, count(CREATURE_MASTERS[id].acts)]).toEqual([id, 1]);
+    }
+    expect(params('ACT_SPEC_SWARM_ASHAL').summon_id).toBe('CREATURE_SHARD_ARM_1');
+    expect(count(CREATURE_MASTERS.CREATURE_SHARD_ARM_1.acts)).toBe(3);
+  });
+
+  it('特殊アクションは複合・味方全体・射程3のいずれかを持つ（返し刃・断ち割りを除く）', () => {
+    for (const classId of [
+      'ACT_SPEC_ENDLESS_SONG_ISH',
+      'ACT_SPEC_ROT_BARRIER_CALVA',
+      'ACT_SPEC_PARTY_VP_LISTENER',
+      'ACT_SPEC_REACH_ROTTED_FAMILIAR',
+      'ACT_SPEC_REACH_PP_SHARD_ARM_1',
+      'ACT_SPEC_WALL_SHARD_ARM_1',
+      'ACT_SPEC_PARTY_VP_SHARD_ARM_1',
+      'ACT_SPEC_REACH_SHARD_ARM_2',
+      'ACT_SPEC_AVALANCHE_SHARD_ARM_3',
+    ]) {
+      const p = params(classId);
+      const systems = deriveSysFlags(p).filter((flag) => ['FLAG_MIND', 'FLAG_MARTIAL', 'FLAG_STANCE', 'FLAG_SUMMON'].includes(flag)).length;
+      const unique = systems >= 2 || p.target_scope === 'PARTY' || p.range >= 3;
+      expect([classId, unique]).toEqual([classId, true]);
+    }
   });
 });
 
 describe('[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］', () => {
-  it('武技・体勢の特殊枠のPPコストは、その仮身の打ち込み（最も低いARの武技（基本））と同じとする', () => {
-    let checked = 0;
-    for (const creature of Object.values(CREATURE_MASTERS)) {
-      const special = creature.acts.find((classId) => classId.startsWith('ACT_SPEC_'));
-      const slash = creature.acts.find((classId) => classId.startsWith('ACT_SLASH_'));
-      if (special === undefined || slash === undefined) {
-        continue;
-      }
-      const flags = deriveSysFlags(params(special));
-      if (!flags.includes('FLAG_MARTIAL') && !flags.includes('FLAG_STANCE')) {
-        continue; // 心気の特殊枠は対象外
-      }
-      expect([creature.creature_id, params(special).cost_pp]).toEqual([creature.creature_id, params(slash).cost_pp]);
-      checked += 1;
-    }
-    expect(checked).toBeGreaterThanOrEqual(6); // 審査範囲の仮身6体を含む
-  });
-
-  it('聞き咎めの弱体（必要思考）は 15% とする', () => {
-    expect(params('ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER').give_debuff).toEqual({ step_thought: 15 });
-  });
-
-  it('2-02・2-04 の行動方針は、仮身の特殊枠を撃たせる加点を持つ', () => {
+  it('2-02・2-04 の行動方針は、仮身の手を撃たせる加点を持つ', () => {
     expect(AI_PROFILE_MASTERS.PROFILE_DRAIN_VP.action_bonus).toMatchObject({ DEBUFF: 900 });
     expect(AI_PROFILE_MASTERS.PROFILE_SURGE.action_bonus).toMatchObject({ STRIP_AP: 900, INTERFERE: 900 });
   });

@@ -23,6 +23,21 @@
 const DEC = 33;
 const INC = 50;
 
+// [M-BASE-AR-MARTIAL]「変則」武技（変則）：武技（基本）`AR ≒ L * 2.0` の式で、スタンなし・HPダメージ0・
+// 攻撃力は同ARの武技（重撃）の式・効果1つ。基礎使用回数は3回（[M-BASE-USES]）。2026-12-19 に設けた変則枠。
+const martialVariant = (class_id, display_name, extra) => ({
+  component: 'MARTIAL',
+  base: 'MARTIAL/BASIC',
+  variant_kind: 'VARIANT',
+  ar_mult: 200,
+  class_id,
+  display_name,
+  extras: [extra],
+  atk_from: 'MARTIAL/HEAVY',
+  override: { stun: false, dmg_hp: 0 },
+  base_uses: 300,
+});
+
 export const ENEMIES = [
   {
     // [M-TMPL-ENEMY-1-01]
@@ -127,26 +142,23 @@ export const ENEMIES = [
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_VP',
     book_id: null,
-    // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくVPを削る。
-    extra_strip: 'dmg_vp',
-    strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
-    // 武技（基本）は特殊枠（同じ L * 2.0）が削る効果を担うため、急襲だけに加える。
-    extra_strip_variants: ['RUSH'],
-    // 同「急襲のAPコスト」体勢の展開APで撃つ（ドルンと同じ）。
-    rush_override: { cost_ap: 1 },
+    // 2026-12-19：追加枠の急襲は新しいテンプレートどおり削る効果を持たない（[M-TMPL-ENEMY-NORMAL]）。
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
+      // 変則枠（unlock: STRIP_VP。[A-PROFILE-BONUS] STRIP_VP は dmg_vp > 0 で判定される）
+      martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'),
       {
-        // unlock: STRIP_VP（[A-PROFILE-BONUS] STRIP_VP は dmg_vp > 0 で判定される）
+        // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：心気と武技の複合。
+        // 自分の VP を積みつつ（PP は充填しない）、射程2で相手の VP を削る。歌でふれる打撃であり、HP を削らずスタンもない。
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
         ar_mult: 200,
-        class_id: 'ACT_SPEC_DRAIN_VP_ISH',
-        display_name: '萎えの旋律',
+        class_id: 'ACT_SPEC_ENDLESS_SONG_ISH',
+        display_name: '終わらない歌',
         extras: ['dmg_vp'],
-        dmg_hp_rate: 70,
-        override: { stun: false }, // ［特殊枠の欠点］武技：スタンなし
-        base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」心気を重ねて溜める手を、バトルで繰り返し問う
+        compose: { from: 'MIND/BASIC', keys: ['gain_vp'] },
+        override: { range: 2, stun: false, dmg_hp: 0, charge_pp: 0 },
+        base_uses: 100,
       },
     ],
   },
@@ -161,32 +173,29 @@ export const ENEMIES = [
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',
     book_id: null,
-    // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］追加枠の武技（基本）・急襲も小さくPPを削る。
-    extra_strip: 'dmg_pp',
-    strip_dmg_hp_rate: 70, // 削る効果の欠点：HPダメージ係数 ×0.70
-    // 武技（基本）は特殊枠（同じ L * 2.0）が削る効果を担うため、急襲だけに加える。
-    extra_strip_variants: ['RUSH'],
-    // 同「急襲のAPコスト」
-    rush_override: { cost_ap: 1 },
+    // 2026-12-19：追加枠の急襲は新しいテンプレートどおり削る効果を持たない（[M-TMPL-ENEMY-NORMAL]）。
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
+      // 変則枠（unlock: STRIP_PP）
+      martialVariant('ACT_VARIANT_STRIP_PP_CALVA', '腐る術式', 'dmg_pp'),
       {
-        // unlock: STRIP_PP
+        // ［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：体勢と武技の複合。
+        // 射程1で相手の PP を削り、自分に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。HP を削らずスタンもない。
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
         ar_mult: 200,
-        class_id: 'ACT_SPEC_DRAIN_PP_CALVA',
-        display_name: '腐る術式',
+        class_id: 'ACT_SPEC_ROT_BARRIER_CALVA',
+        display_name: '腐蝕の結界',
         extras: ['dmg_pp'],
-        dmg_hp_rate: 70,
-        override: { stun: false }, // ［特殊枠の欠点］武技：スタンなし
-        base_uses: 300, // ［2-02・2-03 の削る打撃］「特殊枠」
+        compose: { from: 'STANCE/BASIC', keys: ['deploy_ap'] },
+        override: { stun: false, dmg_hp: 0 },
+        base_uses: 100,
       },
     ],
   },
   {
     enemy_id: 'ENEMY_ASHAL',
-    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', ACT_SUMMON_AR27_ASHAL: '大腕の芽吹き', 'MARTIAL/BASIC': '虚ろの爪', 'MARTIAL/RUSH': '虚ろの突き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
+    owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', ACT_SUMMON_AR27_ASHAL: '大腕の芽吹き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
@@ -195,24 +204,14 @@ export const ENEMIES = [
     upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_SURGE',
     book_id: 'B-03',
-    // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］追加枠の武技（基本）・急襲が小さく VP を削る（仮身の小腕の PP と組み合わせる）。
-    extra_strip: 'dmg_vp',
-    strip_dmg_hp_rate: 70,
+    // 2026-12-19：追加枠の武技（基本）・急襲の削る効果を外し、変則枠2個（VP・PP を削る武技（変則））に移す
+    // （[M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」）。祈りは除く。
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
+      martialVariant('ACT_VARIANT_STRIP_VP_ASHAL', '虚ろの囁き', 'dmg_vp'),
+      martialVariant('ACT_VARIANT_STRIP_PP_ASHAL', '虚ろの吸い', 'dmg_pp'),
       {
-        // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］祈りで得たVPが召喚を賄う。
-        component: 'MIND',
-        base: 'MIND/BASIC',
-        ar_mult: 150,
-        class_id: 'ACT_SPEC_PRAYER_ASHAL',
-        display_name: '祈り',
-        // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］心気の特殊は PP充填効率0（VP だけを積み、召喚を賄う）。
-        // ［2-04 の特殊枠］VP獲得は基準式の4に代えて6（祈り1回で虚穴の招来の VP 6 を賄う）。
-        override: { charge_pp: 0, gain_vp: 6 },
-      },
-      {
-        // 特殊枠の残り1枠は [A-PROFILE-TABLE] PROFILE_SURGE の action_bonus（SUMMON）に合わせる。
+        // 特殊アクション：召喚（特殊）。特殊アクション3個を持つ結晶の小腕を呼ぶ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
         component: 'SUMMON',
         base: 'SUMMON/BASIC',
         ar_mult: 100,

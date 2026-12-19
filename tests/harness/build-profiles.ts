@@ -141,6 +141,13 @@ function isMind(record: ActionRecord): boolean {
   return flagsOf(record).includes('FLAG_MIND');
 }
 
+// 心気の系統だけを持つアクション。他の系統を併せ持つ特殊アクション（[M-BASE-AR-SPECIAL] の系統の複合）は数えない
+// （[V-TEST-BUILD-PROFILES] BP-03）。
+function isPureMind(record: ActionRecord): boolean {
+  const flags = flagsOf(record);
+  return isMind(record) && !flags.some((flag) => flag === 'FLAG_MARTIAL' || flag === 'FLAG_STANCE' || flag === 'FLAG_SUMMON');
+}
+
 function isSummon(record: ActionRecord): boolean {
   return flagsOf(record).includes('FLAG_SUMMON');
 }
@@ -267,7 +274,7 @@ export const BUILD_PROFILES: readonly BuildProfile[] = [
     ],
     policy: 'BALANCE',
     allocate: ({ attendantId, pool }) =>
-      attendantId === 'ATTENDANT_02' ? maxHp(pool) : bestBy(pool, isMind, (record) => [record.params.gain_vp]),
+      attendantId === 'ATTENDANT_02' ? maxHp(pool) : bestBy(pool, isPureMind, (record) => [record.params.gain_vp]),
   },
   {
     // 各従者が自身の係数が寄与する項目（心気を除く）を、互いに異なる系統の別スロットへ分散する。

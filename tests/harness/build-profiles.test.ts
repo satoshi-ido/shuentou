@@ -147,11 +147,12 @@ describe('[V-TEST-BUILD-PROFILES]［継承配分規則］', () => {
     );
   });
 
-  it('BP-03 は従者02が最大HP加算、他は加算VPが最大の心気を選ぶ', () => {
-    const pool = [action('ACT_MIND_AR12'), action('ACT_SPEC_BUFF_WALL_SERG'), MAX_HP];
+  it('BP-03 は従者02が最大HP加算、他は加算VPが最大の心気を選ぶ（他の系統を併せ持つ特殊アクションは数えない）', () => {
+    const pool = [action('ACT_MIND_AR12'), action('ACT_SPEC_ENDLESS_SONG_ISH'), MAX_HP];
     const bp = buildProfileOf('BP-03');
     expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_02', pool }))).toEqual(MAX_HP);
-    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_08', pool }))).toEqual(action('ACT_SPEC_BUFF_WALL_SERG'));
+    // 終わらない歌（心気＋武技）は加算VPが大きいが、心気の系統だけを持つ息吹を選ぶ。
+    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_08', pool }))).toEqual(action('ACT_MIND_AR12'));
   });
 
   it('BP-04 は係数が寄与する項目数で選び、同一インターミッションで選ばれた項目と同じ系統を避ける', () => {

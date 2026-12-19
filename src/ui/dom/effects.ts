@@ -100,13 +100,14 @@ export interface HitStyle {
 export const SPECIAL_MOTIF: Readonly<Record<string, SpecialMotif>> = {
   ACT_SPEC_RIPOSTE_LEF: 'REBOUND', // 返し刃：跳ね返る弧
   ACT_SPEC_CLEAVE_DORN: 'SPLIT', // 断ち割り：縦に深く走る割れ
-  ACT_SPEC_DRAIN_VP_ISH: 'RIPPLE', // 萎えの旋律：広がる音の波紋
-  ACT_SPEC_DRAIN_PP_CALVA: 'RUNE', // 腐る術式：回る術式の円
-  ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER: 'WHISPER', // 聞き咎め：頭へ寄る囁きの細い弧
+  ACT_SPEC_ENDLESS_SONG_ISH: 'RIPPLE', // 終わらない歌：広がる音の波紋
+  ACT_SPEC_ROT_BARRIER_CALVA: 'RUNE', // 腐蝕の結界：回る術式の円
   ACT_SPEC_GREAT_SWING_FAMILIAR: 'MIRE', // 腐れの澱み：足元へ広がる暗い澱み
-  ACT_SPEC_STRIP_AP_SHARD_ARM_1: 'THORNS', // 棘撒き：外へ散る結晶の棘
-  ACT_SPEC_INTERFERE_SHARD_ARM_2: 'HOOK', // 鉤の念引き：攻め手の側へ引く鉤の線
+  ACT_SPEC_REACH_ROTTED_FAMILIAR: 'MIRE', // 腐汁吐き
+  ACT_SPEC_REACH_PP_SHARD_ARM_1: 'THORNS', // 棘の遠撒き：外へ散る結晶の棘
+  ACT_SPEC_REACH_SHARD_ARM_2: 'HOOK', // 鉤の薙ぎ：攻め手の側へ引く鉤の線
   ACT_SPEC_CRUSH_SHARD_ARM_3: 'CRYSTAL', // 結晶の重圧：上から落ちて砕ける結晶
+  ACT_SPEC_AVALANCHE_SHARD_ARM_3: 'CRYSTAL', // 結晶の雪崩
 };
 // 「重さ」対象の最大HPに対するHPダメージの割合の段の境（暫定値、百分率）
 const HIT_TIER_BOUNDS: readonly number[] = [10, 25];

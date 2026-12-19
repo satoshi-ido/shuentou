@@ -89,12 +89,59 @@ const mind = (class_id, display_name, override = {}) => ({
   override: { ...override, charge_pp: 0 },
 });
 
+// [M-TMPL-CREATURE-PRINCIPLE]［アクト1・2 の仮身の変則枠と特殊アクション］（2026-12-19）。
+// 武技（変則）：武技（基本）の式で、スタンなし・HPダメージ0・攻撃力は重撃の式・効果1つ（[M-BASE-AR-MARTIAL]「変則」）。
+// AR は ar_summon * 4.0、PPコストは仮身の武技（基本）と同じ（［固有の特殊枠］「PPコスト」）。基礎使用回数は3回（[M-BASE-USES]）。
+const martialVariant = (class_id, display_name, extra) => ({
+  class_id,
+  display_name,
+  base: 'MARTIAL/BASIC',
+  ar_mult: 400,
+  extras: [extra],
+  atk_from: 'MARTIAL/HEAVY',
+  override: { stun: false, dmg_hp: 0 },
+  cost_pp_basic: true,
+  base_uses: 300,
+});
+// 心気を味方全体にかけ、VP だけを積む（PP充填効率0）。
+const partyMind = (class_id, display_name) => ({
+  class_id,
+  display_name,
+  base: 'MIND/BASIC',
+  ar_mult: 150,
+  override: { target_scope: 'PARTY', charge_pp: 0 },
+});
+// 射程3の打撃。届く代わりに AR ×1.0 の軽い打撃とし、スタンを持たない。
+const longReach = (class_id, display_name, extras = []) => ({
+  class_id,
+  display_name,
+  base: 'MARTIAL/BASIC',
+  ar_mult: 100,
+  extras,
+  override: { range: 3, stun: false },
+});
+
 const SPECIALS = {
   CREATURE_STITCHED: stanceA('ACT_SPEC_WALL_STITCHED', '肉継ぎ', { target_scope: 'PARTY' }),
-  CREATURE_LISTENER: martial('ACT_SPEC_DEBUFF_STEP_THOUGHT_LISTENER', '聞き咎め', { override: { give_debuff: { step_thought: 15 } } }), // ［固有の特殊枠］「聞き咎めの幅」
-  CREATURE_SHARD_ARM_1: martial('ACT_SPEC_STRIP_AP_SHARD_ARM_1', '棘撒き', { extras: ['dmg_ap'] }),
-  CREATURE_SHARD_ARM_2: martial('ACT_SPEC_INTERFERE_SHARD_ARM_2', '鉤の念引き', { override: { range: 2, interfere_pos: 'PULL' } }),
-  CREATURE_SHARD_ARM_3: martial('ACT_SPEC_CRUSH_SHARD_ARM_3', '結晶の重圧', { base: 'MARTIAL/HEAVY' }),
+  CREATURE_LISTENER: partyMind('ACT_SPEC_PARTY_VP_LISTENER', '聞き入り'),
+  CREATURE_ROTTED_FAMILIAR: longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'),
+  // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
+  CREATURE_SHARD_ARM_1: [
+    longReach('ACT_SPEC_REACH_PP_SHARD_ARM_1', '棘の遠撒き', ['dmg_pp']),
+    stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }),
+    partyMind('ACT_SPEC_PARTY_VP_SHARD_ARM_1', '腕の祈り'),
+  ],
+  CREATURE_SHARD_ARM_2: longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の薙ぎ'),
+  // 結晶の雪崩：武技（重撃）と体勢の複合。打ち下ろした後に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。
+  CREATURE_SHARD_ARM_3: {
+    class_id: 'ACT_SPEC_AVALANCHE_SHARD_ARM_3',
+    display_name: '結晶の雪崩',
+    base: 'MARTIAL/HEAVY',
+    ar_mult: 100,
+    compose: { from: 'STANCE/BASIC', keys: ['deploy_ap'] },
+    override: { stun: false },
+    cost_pp_basic: true,
+  },
   CREATURE_HOLLOW_ARMOR: stanceB('ACT_SPEC_WALL_HOLLOW_ARMOR', '門の居座り'),
   CREATURE_ACOLYTE: martial('ACT_SPEC_INTERFERE_ACOLYTE', '列の押し退け', { override: { interfere_pos: 'PUSH' } }),
   CREATURE_BLOOD_SCRIBE: martial('ACT_SPEC_DEBUFF_COST_HP_BLOOD_SCRIBE', '血の取り立て', { override: { give_debuff: { cost_hp: DEC } } }),
@@ -126,11 +173,13 @@ const SPECIALS = {
 };
 
 const BASE_OVERRIDES = {
-  CREATURE_LISTENER: { max_hp: 20 },
+  CREATURE_LISTENER: { max_hp: 20, variant: martialVariant('ACT_VARIANT_STRIP_VP_LISTENER', '心削ぎの囁き', 'dmg_vp') },
   CREATURE_ROTTED_FAMILIAR: {
     act_ar_summon: 6,
+    variant: martialVariant('ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR', '腐れ噛み', 'dmg_vp'),
     // 温存を問う大振り：[M-TMPL-ENEMY-1-01]【温存を問う大振り】と同じ型。HPダメージ係数は 4.00（L8 の実効で約34）。
-    special: {
+    // 2026-12-19 から武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
+    heavy: {
       class_id: 'ACT_SPEC_GREAT_SWING_FAMILIAR',
       display_name: '腐れの澱み',
       base: 'MARTIAL/HEAVY',
@@ -139,14 +188,14 @@ const BASE_OVERRIDES = {
       base_uses: 300,
     },
   },
-  // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］小腕の武技（基本）・急襲が小さく PP を削る。
-  // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚の特殊（虚穴の招来、L * 1.0）が呼ぶ小腕は、心気と武技の2系統のみを持つ。
-  CREATURE_SHARD_ARM_1: {
-    max_hp: 30,
-    systems: ['MIND', 'MARTIAL'],
-    strip: { extra: 'dmg_pp', dmg_hp_rate: 70, names: { 'MARTIAL/BASIC': '結晶の爪', 'MARTIAL/RUSH': '結晶の刺し' } },
+  // 2026-12-19：小腕の武技（基本）・急襲の削る効果と、心気・武技の2系統への限定を外す（[M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］）。
+  CREATURE_SHARD_ARM_1: { max_hp: 30 },
+  CREATURE_SHARD_ARM_2: { max_hp: 71, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の掠め取り', 'dmg_vp') },
+  CREATURE_SHARD_ARM_3: {
+    variant: martialVariant('ACT_VARIANT_STRIP_PP_SHARD_ARM_3', '結晶の吸い上げ', 'dmg_pp'),
+    // 結晶の重圧：武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
+    heavy: { class_id: 'ACT_SPEC_CRUSH_SHARD_ARM_3', display_name: '結晶の重圧', base: 'MARTIAL/HEAVY', ar_mult: 400, override: { stun: false }, cost_pp_basic: true },
   },
-  CREATURE_SHARD_ARM_2: { max_hp: 71 },
 };
 
 // 個別の上書きに、仮身ごとの特殊枠を合わせる（腐れた使い魔は上の個別定義を用いる）。

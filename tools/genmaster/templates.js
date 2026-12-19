@@ -242,10 +242,14 @@ function expandSpecialRow(row, level, summonIdOf) {
     // ［型から外れるアクションの利点と欠点］削る効果の欠点（basic 行の dmg_hp_rate と同じ）。
     base = { ...base, dmg_hp: roundDiv(base.dmg_hp * row.dmg_hp_rate, 100) };
   }
+  if (row.atk_from !== undefined) {
+    // [M-BASE-AR-MARTIAL]「変則」攻撃力は同ARの武技（重撃）の式による。
+    base = { ...base, atk: componentParams(row.atk_from, arTenths, null).atk };
+  }
   const { params } = applyOverride(base, row.override);
   return {
     component: row.component,
-    variant: 'SPECIAL',
+    variant: row.variant_kind ?? 'SPECIAL',
     arMultCenti: row.ar_mult,
     arTenths,
     classId: row.class_id,
@@ -267,6 +271,17 @@ function expandCreatureSpecial(special, arSummonTenths) {
   let base = componentParams(special.base, arTenths, null);
   for (const key of special.extras ?? []) {
     base = { ...base, [key]: martialExtra(special.base, arTenths, key) };
+  }
+  if (special.compose !== undefined) {
+    // [M-BASE-AR-COMPOSITE] 内包する各コンポーネントのパラメータ基礎値を個別に取り込む。
+    const other = componentParams(special.compose.from, arTenths, null);
+    for (const key of special.compose.keys) {
+      base = { ...base, [key]: other[key] };
+    }
+  }
+  if (special.atk_from !== undefined) {
+    // [M-BASE-AR-MARTIAL]「変則」攻撃力は同ARの武技（重撃）の式による。
+    base = { ...base, atk: componentParams(special.atk_from, arTenths, null).atk };
   }
   const { params } = applyOverride(base, special.override);
   // [M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］PPコストは、仮身の心気1回で届くよう、仮身の武技（基本）（AR ×1.0）と同じとする。
@@ -441,10 +456,15 @@ const CREATURE_SLOTS = [
 // special を与えたときは、特殊枠を召喚元に応じた個別定義に替える（[M-DATA-CREATUREID]［個別の上書き］）。
 // systems は所持する系統（[M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］召喚：呼ばれる仮身は1〜2系統のみ）。null は全系統。
 // strip は武技（基本）・武技（急襲）に加える削る効果（{ extra, dmg_hp_rate, names }）。値が変わる行のクラスIDには仮身のキーを付ける。
-export function expandCreature(creatureId, displayName, arSummonTenths, special = null, systems = null, strip = null) {
+export function expandCreature(creatureId, displayName, arSummonTenths, special = null, systems = null, strip = null, heavy = null, variantSlot = null) {
   const ownerKey = creatureId.replace(/^CREATURE_/, '');
   const rows = CREATURE_SLOTS.filter((row) => systems === null || systems.includes(row[0])).map((row) => {
     const [component, variant, arMultCenti] = row;
+    // [M-TMPL-CREATURE-PRINCIPLE]「2026-12-19 の改定」武技（重撃）の個別定義（腐れの澱み・結晶の重圧）は重撃の行に代える。
+    if (heavy !== null && component === 'MARTIAL' && variant === 'HEAVY') {
+      const own = expandCreatureSpecial(heavy, arSummonTenths);
+      return own;
+    }
     const key = variantKey(component, variant);
     const arTenths = scaleArTenths(arSummonTenths, arMultCenti);
     let params = componentParams(key, arTenths, null);
@@ -465,11 +485,14 @@ export function expandCreature(creatureId, displayName, arSummonTenths, special 
   if (special === null) {
     throw new Error('仮身の特殊枠が定められていない');
   }
-  const claw = expandCreatureSpecial(special, arSummonTenths);
+  // 変則枠（あれば）と特殊アクション（召喚（特殊）が呼ぶ仮身は3個。[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
+  const extras = [...(variantSlot === null ? [] : [variantSlot]), ...(Array.isArray(special) ? special : [special])].map((one) =>
+    expandCreatureSpecial(one, arSummonTenths),
+  );
 
   const swap = swapSingleRecord();
-  const acts = ['ACT_SWAP_SINGLE', ...rows.map((row) => row.classId), claw.classId];
-  const records = [swap, ...rows.map((row) => row.record), claw.record];
+  const acts = ['ACT_SWAP_SINGLE', ...rows.map((row) => row.classId), ...extras.map((one) => one.classId)];
+  const records = [swap, ...rows.map((row) => row.record), ...extras.map((one) => one.record)];
   return {
     record: {
       creature_id: creatureId,
