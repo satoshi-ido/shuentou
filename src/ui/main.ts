@@ -989,10 +989,15 @@ function openConfirm(
 function attachClient(sceneId: string): void {
   resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で先頭へ戻す
   client?.dispose();
+  deferredFoeResume = false;
   client = new AiDecisionClient(
     createAiWorkerPort(),
     sceneId,
     () => {
+      if (holdsBattleTime()) {
+        deferredFoeResume = true; // 示し終えるまで・初出の解説を閉じるまで待つ（再生の進行が続きを進める）
+        return;
+      }
       // 応答後の再開も再生速度に従う（停止中は1ステップのみ進めて静止させる）。
       stepForward(stepsPerFrame(loop.speed));
       render();
@@ -1026,6 +1031,7 @@ function startScene(): void {
   // [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の扱い」既定の再生速度で始め、ステップ0で自動時間停止が
   // 成立したときだけ止まる（開幕に限って止めることはしない）。
   loop.speed = config.defaultPlaybackSpeed;
+  battleUiPending = true;
   openingHelps = true;
   // ステップ0の生成だけを行い、続きは再生の進行に任せる（「脚本からのつなぎ」の間は進めない）。
   runAdvance(() =>
@@ -1045,8 +1051,29 @@ function bridgingIntoBattle(): boolean {
   return bridgeRoot.querySelector(':scope > .script-screen.to-battle:not(.to-scene)') !== null;
 }
 
+// [M-UI-SCREENS]「開幕の扱い」バトル画面を示し終えるまで（つなぎが溶け、盤面の立ち絵の画が揃うまで）時間を進めない。
+let battleUiPending = false;
+// 進めない間に届いた敵軍の応答。示し終えてから続きを進める。
+let deferredFoeResume = false;
+
+function battleUiShown(): boolean {
+  if (!battleUiPending) {
+    return true;
+  }
+  if (bridgingIntoBattle()) {
+    return false;
+  }
+  for (const image of screenRoot.querySelectorAll<HTMLImageElement>('.board img.figure-img')) {
+    if (image.getAttribute('src') === null || !image.complete) {
+      return false; // 画が解けて描かれるまで待つ（art.ts setFigureSource）
+    }
+  }
+  battleUiPending = false;
+  return true;
+}
+
 function holdsBattleTime(): boolean {
-  return overlay === 'FIRST_SIGHT' || bridgingIntoBattle();
+  return overlay === 'FIRST_SIGHT' || !battleUiShown();
 }
 
 // [M-DATA-HELPMASTER]［初出キー］未読の初出解説が残っていれば、次の1件を重ねて提示する。
@@ -1775,6 +1802,12 @@ const loop = new PlaybackLoop(
   (speed) => {
     if (session === null || session.data.run.phase !== 'BATTLE') {
       return false;
+    }
+    if (deferredFoeResume && !holdsBattleTime()) {
+      deferredFoeResume = false;
+      stepForward(stepsPerFrame(speed));
+      render();
+      return true;
     }
     if (stepsPerFrame(speed) > 0 && battleResult === 'RUNNING' && !holdsBattleTime()) {
       runAdvance(() => resumeBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(speed))));
