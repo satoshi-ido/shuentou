@@ -88,12 +88,12 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
 
 // [M-DATA-HELPS] の要求表（help_id と unlock_key・category）。
 const REQUIRED_HELPS: readonly (readonly [string, string | null, HelpMasterRecord['category']])[] = [
-  ['HELP_RUSH', 'RUSH', 'ACTION'],
-  ['HELP_SUMMON', 'SUMMON', 'ACTION'],
-  ['HELP_STRIP_VP', 'STRIP_VP', 'RESOURCE'],
-  ['HELP_STRIP_PP', 'STRIP_PP', 'RESOURCE'],
-  ['HELP_STRIP_AP', 'STRIP_AP', 'RESOURCE'],
-  ['HELP_INTERFERE', 'INTERFERE', 'ACTION'],
+  ['HELP_RUSH', null, 'ACTION'],
+  ['HELP_SUMMON', null, 'ACTION'],
+  ['HELP_STRIP_VP', null, 'RESOURCE'],
+  ['HELP_STRIP_PP', null, 'RESOURCE'],
+  ['HELP_STRIP_AP', null, 'RESOURCE'],
+  ['HELP_INTERFERE', null, 'ACTION'],
   ['HELP_BUFF', 'BUFF_COST_HP', 'ACTION'],
   ['HELP_SLIP', 'SLIP', 'ACTION'],
   ['HELP_COPY', 'COPY', 'ACTION'],
@@ -119,7 +119,7 @@ const REQUIRED_HELPS: readonly (readonly [string, string | null, HelpMasterRecor
   ['HELP_ROOT_MARTIAL', null, 'ACTION'],
 ];
 
-// [M-DATA-HELPS]［機構キー・補正キーによる自動提示］の title。
+// [M-DATA-HELPS] の表の title（自動提示と、自動提示しない機構の辞典専用の表）。
 const HELP_TITLES: Readonly<Record<string, string>> = {
   HELP_RUSH: '急襲',
   HELP_SUMMON: '召喚と仮身',

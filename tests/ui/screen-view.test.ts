@@ -68,8 +68,10 @@ describe('[M-UI-OBJECTIVE] 目的表示の導出', () => {
 describe('[M-DATA-HELPMASTER] 初出の自動提示と辞典', () => {
   it('当該シーンの unlock に対応し、未読の解説だけを自動提示する', () => {
     expect(firstSightHelps(SCENE_MASTERS.SCENE_1_01, HELP_MASTERS, {})).toEqual([]); // 1-01 は unlock なし
-    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, {})).toEqual(['HELP_RUSH']);
-    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, { HELP_RUSH: true })).toEqual([]);
+    // [M-DATA-HELPS]「自動提示を状態に限る理由」急襲（1-02）は辞典専用で、自動提示しない。
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, {})).toEqual([]);
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_3_03, HELP_MASTERS, {})).toEqual(['HELP_BUFF']);
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_3_03, HELP_MASTERS, { HELP_BUFF: true })).toEqual([]);
   });
 
   it('辞典は分類順・表示順に並べ、既読状態を持つ', () => {

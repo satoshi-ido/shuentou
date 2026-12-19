@@ -2504,7 +2504,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 @keyframes script-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes script-wait-blink { to { visibility: hidden; } }
 /* [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」（全体 0.6 秒）。本文を消し、背景と立ち絵を
-   背景の暗さを戦域の明るさ（開幕は静止中の演出を含む）へ戻してから溶かす。背景と立ち絵は戦域と同じ位置にあり、動かさない。
+   背景の暗さを戦域の明るさ（ステップ0で時間停止したときは静止中の演出を含む）へ戻してから溶かす。背景と立ち絵は戦域と同じ位置にあり、動かさない。
    明るさは、脚本の暗さ（およそ 0.33 倍）を戦域の暗さと静止中の演出（およそ 0.64 倍）へ寄せる値とする。 */
 /* 盤面のプレート・カード・重ねて開いた解説（z-index 20）と脚本の層（30）より上の層（.bridge-root）に置き、溶けるまで覆う。 */
 .bridge-root { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
@@ -2525,8 +2525,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .rf-arrive .implates { animation: rf-arrive 0.6s linear both; }
 @keyframes rf-arrive { from { opacity: 0; } }
 @keyframes bridge-board-out { to { opacity: 0; } }
-/* 継承の場へ移るときは静止中の演出を持たず、戦域の明るさ（およそ 0.75 倍）へ寄せる。 */
-.script-screen.to-battle.to-scene .script-bg { animation-name: script-bridge-light-scene; }
+/* 継承の場へ移るとき、ステップ0で時間停止せず進み始めたバトルへ移るときは、静止中の演出を持たず、
+   戦域の明るさ（およそ 0.75 倍）へ寄せる。 */
+.script-screen.to-battle.to-scene .script-bg,
+.script-screen.to-battle.to-running .script-bg { animation-name: script-bridge-light-scene; }
 @keyframes script-bridge-light-scene { to { filter: brightness(2.3); } }
 .script-screen.to-battle .script-page,
 .script-screen.to-battle .script-title-card,

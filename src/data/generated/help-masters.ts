@@ -55,7 +55,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_INTERFERE",
     "title": "斥け・招き",
     "body": "命中した相手の陣の前列と後列を入れ替える武技。前列に当てて押しやるのが斥け、後列に当てて引き出すのが招き。構え中の技は、入れ替わった位置から届かなければ空を切る。",
-    "unlock_key": "INTERFERE",
+    "unlock_key": null,
     "category": "ACTION",
     "order": 3
   },
@@ -119,7 +119,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_RUSH",
     "title": "急襲",
     "body": "思考を待たずに打ち込める武技。構えのあいだも防御を保つため、相手の隙に差し込める。",
-    "unlock_key": "RUSH",
+    "unlock_key": null,
     "category": "ACTION",
     "order": 1
   },
@@ -175,7 +175,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_STRIP_AP",
     "title": "壁を削る打撃",
     "body": "命中した相手のAPを削る武技。APは防御力の源であり、削られた壁は次の打撃を通しやすくなる。",
-    "unlock_key": "STRIP_AP",
+    "unlock_key": null,
     "category": "RESOURCE",
     "order": 3
   },
@@ -183,7 +183,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_STRIP_PP",
     "title": "力を削る打撃",
     "body": "命中した相手のPPを削る武技。PPを失うと、PPを消費する武技を放てなくなる。",
-    "unlock_key": "STRIP_PP",
+    "unlock_key": null,
     "category": "RESOURCE",
     "order": 2
   },
@@ -191,7 +191,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_STRIP_VP",
     "title": "気を削る打撃",
     "body": "命中した相手のVPを削る武技。VPが減ると、次の心気で充填できるPPが少なくなる。",
-    "unlock_key": "STRIP_VP",
+    "unlock_key": null,
     "category": "RESOURCE",
     "order": 1
   },
@@ -207,7 +207,7 @@ export const HELP_MASTERS = {
     "help_id": "HELP_SUMMON",
     "title": "召喚と仮身",
     "body": "召喚は、マスターと同じ陣の空いたマスへ仮身（クリーチャー）を呼び出す。仮身は自ら考えて動く。新たに召喚すると、前の仮身は消える。仮身が倒れても勝敗は決まらない。",
-    "unlock_key": "SUMMON",
+    "unlock_key": null,
     "category": "ACTION",
     "order": 2
   },

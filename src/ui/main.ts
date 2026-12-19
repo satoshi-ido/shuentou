@@ -300,8 +300,6 @@ let introShown = false; // 現在の PRE_BATTLE で開幕の脚本を提示し�
 // [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」に用いる、直前の脚本の提示の控え。
 let scriptSkipped = false; // 「飛ばす」で終えたか
 let lastScriptNode: HTMLElement | null = null; // 終えた時点の提示
-// [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の静止」ステップ0の進行の結果をまだ見ていないか。
-let openingHold = false;
 // 同「初出の解説」バトル画面に入った直後の初出の自動提示が残っているか。
 let openingHelps = false;
 const cueTracker = new BattleCueTracker();
@@ -861,11 +859,13 @@ function presentIntro(): void {
 
 // [M-UI-SCREENS]「脚本からのつなぎ」［バトルからインターミッションへのつなぎ］終えた脚本の提示を、描き替えた画面の上に
 // 残し、本文を消して背景を下の画面の明るさへ戻してから溶かす。背景と立ち絵は下の画面と同じ位置に描いてあり
-// （[M-UI-SCRIPT]「画面の上の位置」）、動かさない。toBattle はバトル画面へ移るとき（開幕の静止中の明るさへ戻す）。
+// （[M-UI-SCRIPT]「画面の上の位置」）、動かさない。toBattle はバトル画面へ移るとき（ステップ0で時間停止したときは
+// 静止中の明るさへ、進み始めたときは戦域の明るさへ戻す）。
 function bridgeScriptOut(node: HTMLElement, toBattle: boolean): void {
   node.classList.remove('fade-in');
   node.classList.add('to-battle');
   node.classList.toggle('to-scene', !toBattle);
+  node.classList.toggle('to-running', toBattle && !isTimeStopped());
   fadeAway(node);
 }
 
@@ -1012,10 +1012,11 @@ function startScene(): void {
   attachClient(scene.scene_id);
   resultText = '';
   cueTracker.reset(); // ステップ0の生成
+  // [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の扱い」既定の再生速度で始め、ステップ0で自動時間停止が
+  // 成立したときだけ止まる（開幕に限って止めることはしない）。
   loop.speed = config.defaultPlaybackSpeed;
-  openingHold = true;
   openingHelps = true;
-  // ステップ0の結果を見るため、1回の進行で越えるステップ境界は1つに限る。
+  // ステップ0の生成だけを行い、続きは再生の進行に任せる（「脚本からのつなぎ」の間は進めない）。
   runAdvance(() =>
     startBattle(requireSession(), ctx, {
       ...advanceOptions(1),
@@ -1027,17 +1028,14 @@ function startScene(): void {
   render();
 }
 
-// [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の静止」ステップ0で時間停止が成立せず進み始めたら、
-// 再生速度を PAUSE として静止させる。余白のクリック・再生の選択で既定の再生速度に戻る。応答待ち・脚本の契機は結果を待つ。
-function holdOpening(result: BattleResult): void {
-  if (!openingHold || result === 'AWAIT_FOE' || result === 'CUE') {
-    return;
-  }
-  openingHold = false;
-  if (result === 'RUNNING' && loop.speed !== 'PAUSE') {
-    lastPlaySpeed = loop.speed;
-    loop.speed = 'PAUSE';
-  }
+// [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」開幕の脚本をバトル画面へ溶かしている間か。
+// この間はバトルの時間を進めない。「初出の解説」を提示している間も進めない。
+function bridgingIntoBattle(): boolean {
+  return bridgeRoot.querySelector(':scope > .script-screen.to-battle:not(.to-scene)') !== null;
+}
+
+function holdsBattleTime(): boolean {
+  return overlay === 'FIRST_SIGHT' || bridgingIntoBattle();
 }
 
 // [M-DATA-HELPMASTER]［初出キー］未読の初出解説が残っていれば、次の1件を重ねて提示する。
@@ -1319,7 +1317,6 @@ function runAdvance(advance: () => BattleResult): BattleResult {
   const enemy = session === null ? undefined : enemies[scenes[sceneId]?.enemy_id ?? ''];
   const result = advance();
   battleResult = result;
-  holdOpening(result);
   if (result === 'CUE') {
     playDueCues();
     return result;
@@ -1768,7 +1765,7 @@ const loop = new PlaybackLoop(
     if (session === null || session.data.run.phase !== 'BATTLE') {
       return false;
     }
-    if (stepsPerFrame(speed) > 0 && battleResult === 'RUNNING') {
+    if (stepsPerFrame(speed) > 0 && battleResult === 'RUNNING' && !holdsBattleTime()) {
       runAdvance(() => resumeBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(speed))));
       render();
     }

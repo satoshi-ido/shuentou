@@ -4,45 +4,45 @@
 // 生成AIによる執筆を含む（[I-PLAN-SUBMISSION]【AIの使用の開示】）。
 
 export const HELPS = [
-  // ［機構キー・補正キーによる自動提示（unlock_key 非Null）］
+  // 急襲・召喚と仮身・削る打撃・斥け・招きは辞典専用、付与以降は機構キー・補正キーによる自動提示（unlock_key 非Null）
   {
     help_id: 'HELP_RUSH',
-    unlock_key: 'RUSH',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'ACTION',
     title: '急襲',
     body: '思考を待たずに打ち込める武技。構えのあいだも防御を保つため、相手の隙に差し込める。',
   },
   {
     help_id: 'HELP_SUMMON',
-    unlock_key: 'SUMMON',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'ACTION',
     title: '召喚と仮身',
     body: '召喚は、マスターと同じ陣の空いたマスへ仮身（クリーチャー）を呼び出す。仮身は自ら考えて動く。新たに召喚すると、前の仮身は消える。仮身が倒れても勝敗は決まらない。',
   },
   {
     help_id: 'HELP_STRIP_VP',
-    unlock_key: 'STRIP_VP',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'RESOURCE',
     title: '気を削る打撃',
     body: '命中した相手のVPを削る武技。VPが減ると、次の心気で充填できるPPが少なくなる。',
   },
   {
     help_id: 'HELP_STRIP_PP',
-    unlock_key: 'STRIP_PP',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'RESOURCE',
     title: '力を削る打撃',
     body: '命中した相手のPPを削る武技。PPを失うと、PPを消費する武技を放てなくなる。',
   },
   {
     help_id: 'HELP_STRIP_AP',
-    unlock_key: 'STRIP_AP',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'RESOURCE',
     title: '壁を削る打撃',
     body: '命中した相手のAPを削る武技。APは防御力の源であり、削られた壁は次の打撃を通しやすくなる。',
   },
   {
     help_id: 'HELP_INTERFERE',
-    unlock_key: 'INTERFERE',
+    unlock_key: null, // [M-DATA-HELPS]「自動提示を状態に限る理由」辞典からのみ参照する
     category: 'ACTION',
     title: '斥け・招き',
     body: '命中した相手の陣の前列と後列を入れ替える武技。前列に当てて押しやるのが斥け、後列に当てて引き出すのが招き。構え中の技は、入れ替わった位置から届かなければ空を切る。',
