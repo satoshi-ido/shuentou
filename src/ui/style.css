@@ -1127,8 +1127,10 @@ button:focus-visible {
 }
 .shot.breathing { position: relative; }
 .breath-lower { clip-path: inset(calc(var(--breath-cut) - var(--seam, 2px)) 0 0 0); }
-/* 仮身の器（.figure-wrap.mine-creature の position: relative）より強くし、写しを常に元の画の上へ重ねる。 */
-.shot.breathing > .breath-upper {
+/* 仮身の器（.figure-wrap.mine-creature の position: relative）より強くし、写しを常に元の画の上へ重ねる。
+   盤面の外（脚本・継承の場など）の立ち姿の呼吸は .idle-shot で分ける（ambient.ts）。 */
+.shot.breathing > .breath-upper,
+.idle-shot > .breath-upper {
   position: absolute;
   left: 0;
   top: 0;
