@@ -184,7 +184,7 @@ describe('[S-SCRIPT-RECORDS] 要求集合との対応', () => {
       expect(record.anchor).toBe(String(act - 1)); // 移行元アクト番号
     }
     // アクト4の表題は 3-06 クリア後にしか表示されないため新称で書く。
-    expect(requireRecord('SCRIPT_ACT_TITLE_4').lines[0]?.text).toBe('アクト4：虚穴');
+    expect(requireRecord('SCRIPT_ACT_TITLE_4').lines[0]?.text).toBe('第四幕　虚穴');
   });
 
   it('[M-META-ECHO] 種別A の残響は SCENE_CLEAR に相乗りし、anchor は Null である', () => {

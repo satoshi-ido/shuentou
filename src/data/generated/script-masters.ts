@@ -14,7 +14,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "アクト1：灰の村",
+        "text": "第一幕　灰の村",
         "directives": [
           "FADE_IN",
           "ACT_TITLE_CARD",
@@ -34,7 +34,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "アクト2：崩れる都",
+        "text": "第二幕　崩れる都",
         "directives": [
           "FADE_IN",
           "ACT_TITLE_CARD",
@@ -54,7 +54,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "アクト3：裏切りの環",
+        "text": "第三幕　裏切りの環",
         "directives": [
           "FADE_IN",
           "ACT_TITLE_CARD",
@@ -74,7 +74,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "アクト4：虚穴",
+        "text": "第四幕　虚穴",
         "directives": [
           "FADE_IN",
           "ACT_TITLE_CARD",
@@ -94,7 +94,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "アクト5：終わらない黄昏",
+        "text": "第五幕　終わらない黄昏",
         "directives": [
           "FADE_IN",
           "ACT_TITLE_CARD",

@@ -307,7 +307,7 @@ function sacrificeContent(
   const sac = element('div', 'sac');
   sac.append(element('h3', '', '⚠ 供犠（くぎ）'));
   sac.append(
-    element('p', '', `同行従者1名を消滅させ、${view.hero.name}の現在HPを最新の最大HPまで全回復する。消滅した枠はアクトが移るまで空き枠のままとなる。`),
+    element('p', '', `同行従者1名を消滅させ、${view.hero.name}の現在HPを最新の最大HPまで全回復する。消滅した枠は幕が移るまで空き枠のままとなる。`),
   );
   const rows = element('div', 'imrows');
   const hp = element('div', 'imrow');
@@ -595,12 +595,17 @@ export interface RefillStage {
   readonly heroFigure: string | null;
 }
 
+// [S-ACT-TITLECARD]「プレイヤーに示す呼び名」アクトを「第一幕」のように漢数字の幕で呼ぶ。
+function actName(act: number): string {
+  return `第${'〇一二三四五六七八九'[act] ?? String(act)}幕`;
+}
+
 export function renderRefill(view: RefillView, stageView: RefillStage, handlers: ScreenHandlers, lantern: LanternView): HTMLElement {
   const root = element('div', 'screen screen-refill rf');
 
   const head = element('div', 'imhead');
   head.append(element('h2', 'im-title', '従者の補充'));
-  head.append(element('span', 'sub', `アクト${view.fromAct} 突破 ─ 新たにアクト${view.toAct}へ同行する従者を選ぶ。`));
+  head.append(element('span', 'sub', `${actName(view.fromAct)}を越えて ─ ${actName(view.toAct)}へ新たに同行する従者を選ぶ。`));
   head.append(element('span', 'spacer'));
   head.append(button('rbtn util', '辞典', handlers.onOpenDictionary));
   head.append(button('rbtn util', '設定', handlers.onOpenConfig));
@@ -675,7 +680,7 @@ export function renderRefill(view: RefillView, stageView: RefillStage, handlers:
     line.append(element('span', `v num${change ? ' ch' : ''}`, value));
     rows.append(line);
   };
-  row('移行', `アクト${view.fromAct} → アクト${view.toAct}`, true);
+  row('移行', `${actName(view.fromAct)} → ${actName(view.toAct)}`, true);
   row('従者定員', `${view.capacityBefore} → ${view.capacityAfter}`, true);
   row('継続する生存従者', `${view.survivors.length} 名`, false);
   row('補充可能数', `${view.filledCount} / ${view.slotCount}`, true);

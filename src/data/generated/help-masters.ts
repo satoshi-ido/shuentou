@@ -78,7 +78,7 @@ export const HELP_MASTERS = {
   "HELP_RESOURCE_HP": {
     "help_id": "HELP_RESOURCE_HP",
     "title": "HP",
-    "body": "生命力。0になると倒れる。マスターが倒れた側の負けとなる。戦いの後も減ったまま持ち越し、供犠やアクトの移り目で癒える。",
+    "body": "生命力。0になると倒れる。マスターが倒れた側の負けとなる。戦いの後も減ったまま持ち越し、供犠や幕の移り目で癒える。",
     "unlock_key": null,
     "category": "RESOURCE",
     "order": 4
@@ -126,7 +126,7 @@ export const HELP_MASTERS = {
   "HELP_SACRIFICE": {
     "help_id": "HELP_SACRIFICE",
     "title": "供犠と補充",
-    "body": "インターミッションで一度だけ、従者を一人焚いて、{HeroName}のHPを最大まで癒せる。焚いた従者は二度と戻らず、その枠はアクトが移るまで空く。アクトが移るとき、そのアクトの終わりに命を落とした者から、新たな従者を選んで加えられる。",
+    "body": "インターミッションで一度だけ、従者を一人焚いて、{HeroName}のHPを最大まで癒せる。焚いた従者は二度と戻らず、その枠は幕が移るまで空く。幕が移るとき、その幕の終わりに命を落とした者から、新たな従者を選んで加えられる。",
     "unlock_key": null,
     "category": "PROGRESS",
     "order": 2

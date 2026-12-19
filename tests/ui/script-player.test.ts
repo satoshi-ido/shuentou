@@ -81,7 +81,7 @@ describe('[M-UI-SCRIPT]【画面の構成】', () => {
 
   it('アクト表題カードの行は表題として示す', () => {
     const player = new ScriptPlayer([{ records: [scripts.SCRIPT_ACT_TITLE_1 as ScriptMasterRecord], lantern: false }]);
-    expect(player.view().titleCard).toBe('アクト1：灰の村');
+    expect(player.view().titleCard).toBe('第一幕　灰の村');
     expect(player.view().fadeIn).toBe(true);
   });
 

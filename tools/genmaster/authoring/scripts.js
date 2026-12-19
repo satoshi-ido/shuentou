@@ -58,7 +58,7 @@ const CROSS_PAIRS = ['02_03', '03_05', '03_15', '04_06', '07_15', '10_11', '11_1
 
 export const SCRIPTS = [
   // ［SCENE_INTRO］
-  actTitle(1, 'SCENE_INTRO', 'SCENE_1_01', 'アクト1：灰の村'),
+  actTitle(1, 'SCENE_INTRO', 'SCENE_1_01', '第一幕　灰の村'),
   ...SCRIPTS_ACTS_1_2,
   // 種別A の残響（[M-META-ECHO]）。
   ...ECHO_A_ATTENDANTS.map((number) => ridealong(`SCRIPT_ECHO_${number}`, 'SCENE_CLEAR')),
@@ -72,10 +72,10 @@ export const SCRIPTS = [
   ridealong('SCRIPT_ECHO_09', 'SACRIFICE_CONFIRM'),
 
   // ［ACT_TRANSITION］anchor は移行元アクト番号（[S-ACT-TITLECARD]）。
-  actTitle(2, 'ACT_TRANSITION', '1', 'アクト2：崩れる都'),
-  actTitle(3, 'ACT_TRANSITION', '2', 'アクト3：裏切りの環'),
-  actTitle(4, 'ACT_TRANSITION', '3', 'アクト4：虚穴'),
-  actTitle(5, 'ACT_TRANSITION', '4', 'アクト5：終わらない黄昏'),
+  actTitle(2, 'ACT_TRANSITION', '1', '第二幕　崩れる都'),
+  actTitle(3, 'ACT_TRANSITION', '2', '第三幕　裏切りの環'),
+  actTitle(4, 'ACT_TRANSITION', '3', '第四幕　虚穴'),
+  actTitle(5, 'ACT_TRANSITION', '4', '第五幕　終わらない黄昏'),
   ...echoVersions('05', 'ACT_TRANSITION', 'ForeclearedAt[SCENE_2_04]'),
 
   // ［ENDING］anchor は分岐記号（[M-END-BRANCH]）。
