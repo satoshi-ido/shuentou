@@ -94,10 +94,14 @@ export function setFigureSource(image: HTMLImageElement, url: string): void {
       ['--figure-dots', STANDING_HEIGHTS[file]],
       ['--figure-body', STANDING_BODIES[file]],
     ] as const) {
-      if (dots === undefined) {
-        image.style.removeProperty(name);
-      } else {
-        image.style.setProperty(name, String(dots));
+      // [S-LOOK-SUMMON-COMMON]「セインの仮身」画を包む器にも同じ値を与え、呼吸で分ける腰の高さを画に合わせる
+      const wrap = image.parentElement?.classList.contains('figure-wrap') === true ? image.parentElement : null;
+      for (const node of wrap === null ? [image] : [image, wrap]) {
+        if (dots === undefined) {
+          node.style.removeProperty(name);
+        } else {
+          node.style.setProperty(name, String(dots));
+        }
       }
     }
   };
