@@ -1003,12 +1003,29 @@ function fillPreview(
   fillGroups(prev, [...(fireStep === null ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf)]);
 }
 
+// [M-UI-HUD]「回帰の数の増加」示した回数と、増えた時刻。画面は描き直すたびに組み直すため、増えた後の光りは
+// 経過の分だけ進めて続ける（組み直すたびに最初から始めない）。開いた時点で既に増えていた分は示さない。
+const REWIND_BUMP_MS = 1600;
+let shownRewindCount: number | null = null;
+let rewindBumpAt = -Infinity;
+
 // [M-META-COUNTERS] 終焉燈による因果再走の累積回数。巻き戻し保留が立っている間はその旨を併せて示す。
 function renderRewindCore(rewind: RewindIndicator): HTMLElement {
-  const core = element('div', `rewind-core${rewind.pending ? ' pending' : ''}`);
+  const now = performance.now();
+  if (shownRewindCount !== null && rewind.count > shownRewindCount) {
+    rewindBumpAt = now;
+  }
+  shownRewindCount = rewind.count;
+  const elapsed = now - rewindBumpAt;
+  const bumping = elapsed < REWIND_BUMP_MS;
+  const core = element('div', `rewind-core${rewind.pending ? ' pending' : ''}${bumping ? ' bump' : ''}`);
   core.title = rewind.pendingText === '' ? '因果再走の累積回数' : rewind.pendingText;
   core.append(element('span', 'lamp', '🜂'));
   core.append(element('b', 'rewind-count num', String(rewind.count)));
+  if (bumping) {
+    core.style.setProperty('--bump-elapsed', `${Math.round(elapsed)}ms`);
+    core.append(element('span', 'rewind-plus num', '+1'));
+  }
   return core;
 }
 
