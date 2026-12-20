@@ -148,13 +148,15 @@ const MOTIONS = {
   ASSET_CALVA_STANDING_HEAVY: { charge: 10, swing: 5 }, // 霧を足元に溜めて屈み、腕を後ろ上へ掲げて黒い霧の弧ごと前の地面へ叩きつける振りの GIF 1本から作る（12-19）
   ASSET_CALVA_STANDING_STANCE: { charge: 11, swing: 16, ret: 27 },
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
-  ASSET_ASHAL_STANDING_MARTIAL: { charge: 14, swing: 8, ret: 25 },
+  ASSET_ASHAL_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げ（手前の結晶の腕一本）の振りと、その振り抜きからの戻りの GIF（12-20）
+  ASSET_ASHAL_STANDING_HEAVY: { charge: 10, swing: 5 }, // 背中の結晶の腕二本を拳にして後ろへ引き絞り、頭上を越えて前の地面へ叩きつける振りの GIF 1本から、叩きつけた後の土ぼこりと弧の残りを塗り消して作る（12-20）
+  ASSET_SHARD_ARM_STANDING_HEAVY: { charge: 10, swing: 4 }, // 拳を肘の上へ振りかぶり、左の地面へ叩きつける振りの GIF 1本から作る。結晶の鉤腕も使う（12-20）
   ASSET_ASHAL_STANDING_STANCE: { charge: 8, swing: 10, ret: 21 },
   ASSET_ASHAL_STANDING_MIND: { charge: 9, swing: 7, ret: 3 },
-  ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 低く沈んでから前上へ跳ね上げる下からの切り上げの振りの GIF（白い弧、12-19）。戻りは振り抜きが変わったため作り直す
+  ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 低く沈んでから前上へ跳ね上げる下からの切り上げの振りの GIF（白い弧、12-19）。戻りは前足をその場で下ろす GIF から作り直した（12-20）
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
-  ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 },
+  ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げの振りの GIF（t15 の4本目、12-20）と、その振り抜きからの戻り（r15）。戻りは振り抜きが変わったため作り直す
   ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 }, // _1 と同じ画
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
