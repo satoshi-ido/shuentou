@@ -144,7 +144,7 @@ const MOTIONS = {
   ASSET_LISTENER_STANDING_HEAVY: { charge: 10, swing: 4 }, // 袖を後ろ下へ垂らして溜め、頭上を越えて前の地面へ叩きつける振りの GIF 1本（3本目）から、弧を塗り消して作る（12-18）
   ASSET_LISTENER_STANDING_STANCE: { charge: 13, swing: 7, ret: 14 },
   ASSET_LISTENER_STANDING_MIND: { charge: 12, swing: 9, ret: 16 },
-  ASSET_CALVA_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 下からの切り上げの振りの GIF（黒い弧、12-18）。戻りは振り抜きが変わったため作り直す
+  ASSET_CALVA_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 下からの切り上げの振りの GIF（黒い弧、12-18）と、その振り抜きからの戻り（12-19 の GIF、12-21 に取り込み）
   ASSET_CALVA_STANDING_HEAVY: { charge: 10, swing: 5 }, // 霧を足元に溜めて屈み、腕を後ろ上へ掲げて黒い霧の弧ごと前の地面へ叩きつける振りの GIF 1本から作る（12-19）
   ASSET_CALVA_STANDING_STANCE: { charge: 11, swing: 16, ret: 27 },
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
