@@ -161,7 +161,7 @@ const MOTIONS = {
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
-  ASSET_SHARD_ARM_3_STANDING_MARTIAL: { charge: 11, swing: 5, ret: 28 },
+  ASSET_SHARD_ARM_3_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 手首を右へ折った構えから、前腕を根元から左へ倒しつつ爪で掻き上げる振りの GIF（t15a の2本目、12-20）。戻りは振り抜きが変わったため作り直す
   ASSET_SHARD_ARM_3_STANDING_STANCE: { charge: 8, swing: 9, ret: 28 },
   ASSET_SHARD_ARM_3_STANDING_MIND: { charge: 10, swing: 9, ret: 28 },
   ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },

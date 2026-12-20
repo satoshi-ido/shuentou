@@ -22722,18 +22722,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 10
   },
-  "ASSET_SHARD_ARM_3_STANDING_MARTIAL_CHARGE_11": {
-    "asset_id": "ASSET_SHARD_ARM_3_STANDING_MARTIAL_CHARGE_11",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SHARD_ARM_3",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/shard-arm-3-martial-charge-11.png",
-    "variant": "MARTIAL_CHARGE_11",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
   "ASSET_SHARD_ARM_3_STANDING_MARTIAL_CHARGE_2": {
     "asset_id": "ASSET_SHARD_ARM_3_STANDING_MARTIAL_CHARGE_2",
     "owner_kind": "CREATURE",
