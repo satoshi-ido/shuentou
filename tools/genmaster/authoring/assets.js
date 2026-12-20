@@ -157,7 +157,7 @@ const MOTIONS = {
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
   ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げの振りの GIF（t15 の4本目、12-20）と、その振り抜きからの戻り（r15）。戻りは振り抜きが変わったため作り直す
-  ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 前腕を右下へ折り返した構えから左へすくい上げる振りの GIF（t15b の短い依頼文の1本目）と、その戻り（r15b、12-20）
+  ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 前腕を右下へ折り返した構えから左へすくい上げる振りの GIF（t15b の短い依頼文の1本目）と、その戻り（r15b、12-20）
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
   ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 6, ret: 28 }, // 前腕を寝かせて鉤を真上へ立てる振り（s15b）と戻り（sr15b、12-20）
   ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },

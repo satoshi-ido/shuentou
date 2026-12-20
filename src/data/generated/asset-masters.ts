@@ -21162,18 +21162,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 27
   },
-  "ASSET_SHARD_ARM_2_STANDING_MARTIAL_RETURN_28": {
-    "asset_id": "ASSET_SHARD_ARM_2_STANDING_MARTIAL_RETURN_28",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SHARD_ARM_2",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/shard-arm-2-martial-return-28.png",
-    "variant": "MARTIAL_RETURN_28",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 28
-  },
   "ASSET_SHARD_ARM_2_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_SHARD_ARM_2_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "CREATURE",
