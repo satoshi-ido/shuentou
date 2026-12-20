@@ -147,7 +147,9 @@ export const ENEMIES = [
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       // 変則枠（unlock: STRIP_VP。[A-PROFILE-BONUS] STRIP_VP は dmg_vp > 0 で判定される）
-      martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'),
+      // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「萎えの旋律の攻撃力」例外：攻撃力を重撃の式によらず、
+      // 武技（基本）の式のままとし、体勢の壁で外せる手とする（2-02 は防ぐ時機を、2-03 は使い切る時機を問う）。
+      { ...martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'), atk_from: undefined },
       {
         // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：心気と武技の複合。
         // 自分の VP を積みつつ（PP は充填しない）、射程2で相手の VP を削る。歌でふれる打撃であり、HP を削らずスタンもない。

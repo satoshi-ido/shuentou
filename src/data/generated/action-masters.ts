@@ -14821,7 +14821,7 @@ export const ACTION_MASTERS = {
   "ACT_VARIANT_STRIP_VP_ISH": {
     "class_id": "ACT_VARIANT_STRIP_VP_ISH",
     "display_name": "萎えの旋律",
-    "description": "PPを払い、隣り合う敵へ旋律を浴びせる武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。VPを失った者は、心気で引き上げられるPPが少なくなる。構えている相手は中断させない。",
+    "description": "PPを払い、隣り合う敵へ旋律を浴びせる武技。傷は与えず、力が軽いため体勢の壁に阻まれる。命中すればVPを大きく削る。VPを失った者は、心気で引き上げられるPPが少なくなる。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14845,7 +14845,7 @@ export const ACTION_MASTERS = {
       "purify_rate": 0,
       "give_buff": {},
       "range": 1,
-      "atk": 48,
+      "atk": 12,
       "dmg_hp": 0,
       "dmg_vp": 398,
       "dmg_pp": 0,
