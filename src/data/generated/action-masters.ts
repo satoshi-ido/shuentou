@@ -11777,7 +11777,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_ENDLESS_SONG_ISH": {
     "class_id": "ACT_SPEC_ENDLESS_SONG_ISH",
     "display_name": "終わらない歌",
-    "description": "PPを払い、歌いながらひとつ離れた敵まで声を届ける。自らのVPを積み、命中すれば相手のVPを削る。傷は与えず、構えている相手は中断させない。PPは引き上げない。一度きり。",
+    "description": "HPを払い、歌いながらひとつ離れた敵まで声を届ける。自らのVPを積み、命中すれば相手のVPを削る。傷は与えず、構えている相手は中断させない。PPは引き上げない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12231,7 +12231,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_REACH_ROTTED_FAMILIAR": {
     "class_id": "ACT_SPEC_REACH_ROTTED_FAMILIAR",
     "display_name": "腐汁吐き",
-    "description": "PPを払い、腐った汁を遠くへ吐きかける武技。後ろの列の敵まで届くが、威力は控えめで、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、腐った汁を遠くへ吐きかける武技。後ろの列の敵まで届くが、威力は控えめで、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12272,7 +12272,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_REACH_SHARD_ARM_2": {
     "class_id": "ACT_SPEC_REACH_SHARD_ARM_2",
     "display_name": "鉤の念薙ぎ",
-    "description": "PPを払い、鉤を大きく薙いで後ろの列の敵まで届かせる武技。威力は控えめで、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、鉤を大きく薙いで後ろの列の敵まで届かせる武技。威力は控えめで、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12354,7 +12354,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_ROT_BARRIER_CALVA": {
     "class_id": "ACT_SPEC_ROT_BARRIER_CALVA",
     "display_name": "腐蝕の結界",
-    "description": "PPを払い、隣り合う敵の術式を腐らせながら、自らにAPの壁を張る。命中すれば相手のPPを削る。傷は与えず、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、隣り合う敵の術式を腐らせながら、自らにAPの壁を張る。命中すれば相手のPPを削る。傷は与えず、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12894,7 +12894,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SWARM_ASHAL": {
     "class_id": "ACT_SPEC_SWARM_ASHAL",
     "display_name": "虚穴の招来",
-    "description": "VPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、遠くへ棘を撒く手、味方に壁を張る手、味方のVPを積む祈りの三つを一度ずつ持つ。指示したその場で現れ、前の仮身は消える。一度きり。",
+    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、遠くへ棘を撒く手、味方に壁を張る手、味方のVPを積む祈りの三つを一度ずつ持つ。指示したその場で現れ、前の仮身は消える。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,

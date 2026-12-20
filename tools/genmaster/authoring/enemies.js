@@ -170,7 +170,7 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 26,
+    max_hp: 22, // 削る相手のいない時機に腐蝕の結界を撃たせない選好（[A-PROFILE-BONUS]［特殊の選好の条件］）で、空撃ちに払っていた HP 10 のぶんを最大HPから除く。21 では防御寄りの初見の代理が 2-03 で終の一拍に間に合わず、23 では均衡の既知の代理が 2-02 の後にも供犠するため、両方を通る 22 とする（26 → 22）
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',

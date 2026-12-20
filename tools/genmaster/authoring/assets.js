@@ -35,7 +35,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_LISTENER_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_LISTENER', slot: 'STANDING', cue: null, path: 'art/standing/listener.png' },
   { asset_id: 'ASSET_ROTTED_FAMILIAR_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_ROTTED_FAMILIAR', slot: 'STANDING', cue: null, path: 'art/standing/rotted-familiar.png' },
   { asset_id: 'ASSET_SHARD_ARM_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_1', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm.png' },
-  { asset_id: 'ASSET_SHARD_ARM_2_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_2', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm.png' },
+  { asset_id: 'ASSET_SHARD_ARM_2_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_2', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm-2.png' }, // 結晶の鉤腕の画（15b、12-20）
   { asset_id: 'ASSET_SHARD_ARM_3_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_3', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm-3.png' },
   // 背景（[S-BG-PRINCIPLE] 以下）。シーンの戦闘背景は variant を Null とし、演出の画は variant で区別する。
   { asset_id: 'ASSET_BG_TITLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BACKGROUND', cue: null, variant: 'TITLE', path: 'art/bg/title.png' },
@@ -150,21 +150,22 @@ const MOTIONS = {
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
   ASSET_ASHAL_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げ（手前の結晶の腕一本）の振りと、その振り抜きからの戻りの GIF（12-20）
   ASSET_ASHAL_STANDING_HEAVY: { charge: 10, swing: 5 }, // 背中の結晶の腕二本を拳にして後ろへ引き絞り、頭上を越えて前の地面へ叩きつける振りの GIF 1本から、叩きつけた後の土ぼこりと弧の残りを塗り消して作る（12-20）
-  ASSET_SHARD_ARM_STANDING_HEAVY: { charge: 10, swing: 4 }, // 拳を肘の上へ振りかぶり、左の地面へ叩きつける振りの GIF 1本から作る。結晶の鉤腕も使う（12-20）
+  ASSET_SHARD_ARM_STANDING_HEAVY: { charge: 10, swing: 4 }, // 拳を肘の上へ振りかぶり、左の地面へ叩きつける振りの GIF 1本から作る（12-20）
   ASSET_ASHAL_STANDING_STANCE: { charge: 8, swing: 10, ret: 21 },
   ASSET_ASHAL_STANDING_MIND: { charge: 9, swing: 7, ret: 3 },
   ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 低く沈んでから前上へ跳ね上げる下からの切り上げの振りの GIF（白い弧、12-19）。戻りは前足をその場で下ろす GIF から作り直した（12-20）
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
   ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げの振りの GIF（t15 の4本目、12-20）と、その振り抜きからの戻り（r15）。戻りは振り抜きが変わったため作り直す
-  ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 }, // _1 と同じ画
+  ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 前腕を右下へ折り返した構えから左へすくい上げる振りの GIF（t15b の短い依頼文の1本目）と、その戻り（r15b、12-20）
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
-  ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },
+  ASSET_SHARD_ARM_2_STANDING_STANCE: { charge: 15, swing: 6, ret: 28 }, // 前腕を寝かせて鉤を真上へ立てる振り（s15b）と戻り（sr15b、12-20）
   ASSET_SHARD_ARM_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
   ASSET_SHARD_ARM_3_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 手首を右へ折った構えから、前腕を根元から左へ倒しつつ爪で掻き上げる振りの GIF（t15a の2本目、12-20）。戻りは振り抜きが変わったため作り直す
   ASSET_SHARD_ARM_3_STANDING_STANCE: { charge: 8, swing: 9, ret: 28 },
   ASSET_SHARD_ARM_3_STANDING_MIND: { charge: 10, swing: 9, ret: 28 },
-  ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 13, ret: 27 },
+  ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 10, ret: 28 }, // 鉤を輪に巻いて紫の光を溜める振り（k15b の2本目）と戻り（kr15b の2本目、12-20）
+  ASSET_SHARD_ARM_2_STANDING_HEAVY: { charge: 10, swing: 3 }, // 真上へ振りかぶって鉤を左の地面へ突き立てる振りの GIF（139b、12-20）
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
@@ -182,7 +183,7 @@ const STAGGER_MOTIONS = {
   ASSET_ASHAL_STANDING: { rise: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING: { rise: 11 },
   ASSET_SHARD_ARM_STANDING: { rise: 24 },
-  ASSET_SHARD_ARM_2_STANDING: { rise: 24 }, // _1 と同じ画
+  ASSET_SHARD_ARM_2_STANDING: { rise: 24 }, // 鉤が砕けた姿から生え直すやられの GIF（119b、12-20）
   ASSET_SHARD_ARM_3_STANDING: { rise: 26 },
 };
 

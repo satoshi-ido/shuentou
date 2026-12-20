@@ -329,6 +329,33 @@ export function moveBonusOf(move: AiMove, prof: EffectiveProfile): number {
   return total;
 }
 
+// [A-PROFILE-BONUS]「特殊の選好の条件」：VP・PP を削る特殊アクションは、射程内の相手のいずれも削る資源を持たないとき、
+// SPECIAL の加点を受けない（削る相手のいない時機に、一度きりの手を撃たせない）。射程内の相手は武技の解決
+// （[M-RESOLVE-MARTIAL]）と同じく、相手陣の全ユニットのうち実効射程の内にあるものとする。
+export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove): boolean {
+  if (move.kind !== 'ACT' || !move.action.master_ref.startsWith(SPECIAL_PREFIX)) {
+    return false;
+  }
+  const params = move.action.base_params;
+  if (params.dmg_vp <= 0 && params.dmg_pp <= 0) {
+    return false;
+  }
+  const range = effectiveRange(unit, move.action);
+  const opposing = unit.side === 'MINE' ? [2, 3] : [0, 1];
+  return !opposing.some((idx) => {
+    const target = state.units[idx];
+    if (target === null || target === undefined || Math.abs(unit.pos_idx - target.pos_idx) > range) {
+      return false;
+    }
+    return (params.dmg_vp > 0 && target.vp > 0) || (params.dmg_pp > 0 && target.pp > 0);
+  });
+}
+
+// SPECIAL の加点を打ち消す値（削る相手のいない削りの特殊）。
+export function idleSpecialRefundOf(state: BattleState, unit: Unit, move: AiMove, prof: EffectiveProfile): number {
+  return isIdleStripSpecial(state, unit, move) ? -actionBonusOf(prof, 'SPECIAL') : 0;
+}
+
 // 隊列交代の後に他のアクションを実行していない思考中のユニット（経過したステップ数を問わない）。
 function unmovedSinceSwap(unit: Unit | null): boolean {
   return (

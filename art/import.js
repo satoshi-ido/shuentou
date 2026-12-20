@@ -406,7 +406,15 @@ function main() {
     .filter((id) => only.length === 0 || only.includes(id))
     .sort();
   for (const [stanceId, spec] of Object.entries(swings)) {
-    const outputs = importSwing(sourceDir, stanceId, spec, scales);
+    // 取り込み元の GIF が無い項目は、指定した ID でなければ飛ばす（取り込み済みのコマはそのまま残る）
+    let outputs;
+    try {
+      outputs = importSwing(sourceDir, stanceId, spec, scales);
+    } catch (error) {
+      if (error?.code !== 'ENOENT' || only.length === 0 || only.includes(stanceId)) throw error;
+      console.log(`飛ばす（取り込み元の GIF が無い）：${stanceId}`);
+      continue;
+    }
     if (only.length === 0 || only.includes(stanceId) || outputs.some(([id]) => only.includes(id))) {
       outputs.forEach(([id, data]) => writeStanding(id, data));
     }

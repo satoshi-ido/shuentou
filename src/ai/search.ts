@@ -21,7 +21,7 @@ import { cloneBattleState } from './clone.js';
 import { INF, MATE_TH, TTK_MAX } from './constants.js';
 import { evaluateLeafPosition, mateScore, quiescenceMateScore } from './evaluate.js';
 import { markDecisionPoints } from './quiesce.js';
-import { generateMoves, moveBonusOf, opposingMaster, reswapPenaltyOf, type AiMove } from './movegen.js';
+import { generateMoves, idleSpecialRefundOf, moveBonusOf, opposingMaster, reswapPenaltyOf, type AiMove } from './movegen.js';
 import type { EffectiveProfile } from './profile.js';
 import { advanceIdle, firstPendingUnit, idleAdvanceCount, isStalled, runPreP8, runStepEnd } from './step-driver.js';
 
@@ -436,9 +436,10 @@ function rankMoves(
   };
   // [A-TIE-BREAK]「根ノードは action_bonus を加算した確定スコアで並べ替える」。ボーナスは根の手の選好であり、
   // 子孫ノードの確定スコアには加算しない（[V-NUM-STEP157]・[V-NUM-OPENING] の比較も根の手に対する加算である）。
-  // [A-PROFILE-BONUS] 再交代の減点も根の手の選好として同じく加算する。
+  // [A-PROFILE-BONUS] 再交代の減点と、削る相手のいない削りの特殊の SPECIAL の打ち消しも、根の手の選好として同じく加算する。
   const rootBonus = (before: BattleState, actor: Unit, move: AiMove): number => {
-    const bonus = moveBonusOf(move, ctx.prof) + reswapPenaltyOf(before, actor, move, ctx.prof);
+    const bonus =
+      moveBonusOf(move, ctx.prof) + reswapPenaltyOf(before, actor, move, ctx.prof) + idleSpecialRefundOf(before, actor, move, ctx.prof);
     return actor.side === 'FOE' ? bonus : -bonus;
   };
   // 窓を更新し、閉じたら true を返す。
