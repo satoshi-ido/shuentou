@@ -57,6 +57,7 @@ export const AI_PROFILE_MASTERS = {
       "board": 200
     },
     "action_bonus": {
+      "SPECIAL": 900,
       "SUMMON": 800
     },
     "dynamic_weight": null
@@ -114,6 +115,7 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 130
     },
     "action_bonus": {
+      "SPECIAL": 900,
       "STANCE": 1000,
       "STRIP_PP": 900
     },
@@ -125,6 +127,7 @@ export const AI_PROFILE_MASTERS = {
     "weight_mult": {},
     "action_bonus": {
       "DEBUFF": 900,
+      "SPECIAL": 900,
       "STANCE": 1000,
       "STRIP_VP": 900
     },
@@ -231,6 +234,7 @@ export const AI_PROFILE_MASTERS = {
     },
     "action_bonus": {
       "INTERFERE": 900,
+      "SPECIAL": 900,
       "STRIP_AP": 900,
       "STRIP_PP": 900,
       "STRIP_VP": 900,

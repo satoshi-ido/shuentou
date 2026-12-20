@@ -127,7 +127,8 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_CORPSE_WALL_VOLG',
         display_name: '死骸の盾',
         // [M-TMPL-ENEMY-SPECIAL]［特殊枠の欠点］体勢B：必要硬直550。壁を長く保つ間、ヴォルグは動けず、起こした死骸が戦う。
-        override: { target_scope: 'PARTY', step_recovery: 550 },
+        // PPコストは、最初の心気1回（PP 2）で届くよう 2 とする（式では 3。[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］）。
+        override: { target_scope: 'PARTY', step_recovery: 550, cost_pp: 2 },
       },
     ],
   },
@@ -158,6 +159,7 @@ export const ENEMIES = [
         extras: ['dmg_vp'],
         compose: { from: 'MIND/BASIC', keys: ['gain_vp'] },
         override: { range: 2, stun: false, dmg_hp: 0, charge_pp: 0 },
+        cost_hp_mind: 50, // PP 4 はイシュが心気を撃たずに届かないため HP で払う。息吹（HP 7）と同じでは最大HP 14 の半分を失い、2-02 が 1033→317 歩に縮んだため、その半分とする
         base_uses: 100,
       },
     ],
@@ -189,6 +191,7 @@ export const ENEMIES = [
         extras: ['dmg_pp'],
         compose: { from: 'STANCE/BASIC', keys: ['deploy_ap'] },
         override: { stun: false, dmg_hp: 0 },
+        cost_hp_mind: 100, // PP 5 はカルヴァが心気を撃たずに届かず、一度も撃たれなかったため HP で払う。息吹の半分（HP 5）では、初見の代理が 2-03 を供犠2回でも決着上限までに倒せなかった（［削る打撃の検証］）ため、息吹と同じ HP 10 とする
         base_uses: 100,
       },
     ],
@@ -217,6 +220,7 @@ export const ENEMIES = [
         ar_mult: 100,
         class_id: 'ACT_SPEC_SWARM_ASHAL',
         display_name: '虚穴の招来',
+        cost_hp_mind: 100, // アシャルは VP を積まないため、息吹と同じ HP で払う
       },
     ],
   },

@@ -86,7 +86,7 @@ describe('[M-UI-HUD]【立ち絵の動き】「命中の示し方」「特殊の
     const striking = [...owned].filter(
       (classId) => classId.startsWith('ACT_SPEC_') && deriveSysFlags(actionOf(classId).params).includes('FLAG_MARTIAL'),
     );
-    expect(striking.length).toBe(10);
+    expect(striking.length).toBe(8); // 腐れの澱み・結晶の重圧は重撃の個別定義として ACT_HEAVY_ へ改めた（2026-12-20）
     expect(striking.filter((classId) => SPECIAL_MOTIF[classId] === undefined)).toEqual([]);
   });
 });

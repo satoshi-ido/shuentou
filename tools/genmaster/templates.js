@@ -247,6 +247,12 @@ function expandSpecialRow(row, level, summonIdOf) {
     base = { ...base, atk: componentParams(row.atk_from, arTenths, null).atk };
   }
   const { params } = applyOverride(base, row.override);
+  if (row.cost_hp_mind !== undefined) {
+    // [M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］「HPで払う特殊」PP・VP に代えて、持ち主の心気（基本）の HPコストに cost_hp_mind（百分率）を掛けた HP を払う。
+    params.cost_pp = 0;
+    params.cost_vp = 0;
+    params.cost_hp = roundDiv(componentParams('MIND/BASIC', arTenthsOf(level, 100), null).cost_hp * row.cost_hp_mind, 100);
+  }
   return {
     component: row.component,
     variant: row.variant_kind ?? 'SPECIAL',
@@ -279,6 +285,10 @@ function expandCreatureSpecial(special, arSummonTenths) {
       base = { ...base, [key]: other[key] };
     }
   }
+  if (special.dmg_hp_rate !== undefined) {
+    // [M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］削る効果を加えた打撃は、HPダメージを浅くする。
+    base = { ...base, dmg_hp: roundDiv(base.dmg_hp * special.dmg_hp_rate, 100) };
+  }
   if (special.atk_from !== undefined) {
     // [M-BASE-AR-MARTIAL]「変則」攻撃力は同ARの武技（重撃）の式による。
     base = { ...base, atk: componentParams(special.atk_from, arTenths, null).atk };
@@ -287,6 +297,12 @@ function expandCreatureSpecial(special, arSummonTenths) {
   // [M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］PPコストは、仮身の心気1回で届くよう、仮身の武技（基本）（AR ×1.0）と同じとする。
   if (special.cost_pp_basic) {
     params.cost_pp = componentParams('MARTIAL/BASIC', arSummonTenths, null).cost_pp;
+  }
+  if (special.cost_hp_mind !== undefined) {
+    // [M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］「HPで払う特殊」PP・VP に代えて、持ち主の心気（基本）の HPコストに cost_hp_mind（百分率）を掛けた HP を払う。
+    params.cost_pp = 0;
+    params.cost_vp = 0;
+    params.cost_hp = roundDiv(componentParams('MIND/BASIC', arSummonTenths, null).cost_hp * special.cost_hp_mind, 100);
   }
   return {
     classId: special.class_id,

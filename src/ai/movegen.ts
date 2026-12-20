@@ -24,6 +24,8 @@ import type { ActionInstance, BattleState, Unit } from '../engine/types.js';
 import { ROOT_COUNTER_ID } from './constants.js';
 import { actionBonusOf, type ActionTag, type EffectiveProfile } from './profile.js';
 
+const SPECIAL_PREFIX = 'ACT_SPEC_';
+
 // WAIT は待機手（[A-SEARCH-MOVEGEN]）。適用・約定・発射は [A-SEARCH-NODE]［待機手の約定］に従い、探索器が扱う。
 export type AiMove =
   | { readonly kind: 'PASS' }
@@ -313,6 +315,8 @@ export function tagsOf(move: AiMove): readonly ActionTag[] {
   if (params.give_slip > 0) tags.push('SLIP');
   if (params.initial_copy_val > 0) tags.push('COPY');
   if (params.cost_hp > 0) tags.push('SELF_HARM');
+  // 特殊アクション（[M-BASE-AR-SPECIAL]）は class_id の接頭辞 ACT_SPEC_ で見分ける。変則（ACT_VARIANT_）は含まない。
+  if (move.action.master_ref.startsWith(SPECIAL_PREFIX)) tags.push('SPECIAL');
   return tags;
 }
 

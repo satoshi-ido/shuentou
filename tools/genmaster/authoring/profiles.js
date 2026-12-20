@@ -22,7 +22,8 @@ export const AI_PROFILES = [
     profile_id: 'PROFILE_COMMANDER',
     display_name: '将帥',
     weight_mult: { board: '2.00' },
-    action_bonus: { SUMMON: 800 },
+    // SPECIAL：特殊アクション（死骸の盾・肉継ぎ）を撃たせる（[A-PROFILE-BONUS]、[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］）。
+    action_bonus: { SUMMON: 800, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {
@@ -31,7 +32,8 @@ export const AI_PROFILES = [
     weight_mult: {},
     // STANCE：体勢の後に急襲を撃つ（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「撃たれる条件」）。
     // DEBUFF：仮身（聴き手の影）の聞き咎めを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
-    action_bonus: { STRIP_VP: 900, STANCE: 1000, DEBUFF: 900 },
+    // SPECIAL：特殊アクション（終わらない歌・聞き入り）を撃たせる。
+    action_bonus: { STRIP_VP: 900, STANCE: 1000, DEBUFF: 900, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {
@@ -39,7 +41,8 @@ export const AI_PROFILES = [
     display_name: '枯渇（PP）',
     weight_mult: { tempo: '1.30' },
     // STANCE：体勢の後に急襲を撃つ（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「撃たれる条件」）。
-    action_bonus: { STRIP_PP: 900, STANCE: 1000 },
+    // SPECIAL：特殊アクション（腐蝕の結界・腐汁吐き）を撃たせる。
+    action_bonus: { STRIP_PP: 900, STANCE: 1000, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {
@@ -48,7 +51,8 @@ export const AI_PROFILES = [
     weight_mult: { board: '1.80', impatience: '1.50' },
     // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP、仮身の小腕の PP を削る打撃を撃たせる。
     // STRIP_AP・INTERFERE：仮身の棘撒き・鉤の念引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
-    action_bonus: { SUMMON: 500, STRIP_VP: 900, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900 },
+    // SPECIAL：特殊アクション（虚穴の招来と、小腕・鉤腕・大腕の特殊）を撃たせる。
+    action_bonus: { SUMMON: 500, STRIP_VP: 900, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {

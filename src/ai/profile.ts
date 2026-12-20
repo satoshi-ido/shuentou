@@ -54,6 +54,7 @@ export const ACTION_TAGS = [
   'SLIP',
   'COPY',
   'SELF_HARM',
+  'SPECIAL',
   'PASS',
   'WAIT',
 ] as const;

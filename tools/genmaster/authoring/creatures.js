@@ -112,26 +112,29 @@ const partyMind = (class_id, display_name) => ({
   override: { target_scope: 'PARTY', charge_pp: 0 },
 });
 // 射程3の打撃。届く代わりに AR ×1.0 の軽い打撃とし、スタンを持たない。
+// 削る効果を加えるときは、HPダメージ係数を 0.70 倍とする（［型から外れるアクションの利点と欠点］「欠点の付け方」）。
 const longReach = (class_id, display_name, extras = []) => ({
   class_id,
   display_name,
   base: 'MARTIAL/BASIC',
   ar_mult: 100,
   extras,
+  ...(extras.length > 0 ? { dmg_hp_rate: 70 } : {}),
   override: { range: 3, stun: false },
 });
 
 const SPECIALS = {
   CREATURE_STITCHED: stanceA('ACT_SPEC_WALL_STITCHED', '肉継ぎ', { target_scope: 'PARTY' }),
   CREATURE_LISTENER: partyMind('ACT_SPEC_PARTY_VP_LISTENER', '聞き入り'),
-  CREATURE_ROTTED_FAMILIAR: longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'),
+  // 腐汁吐き・鉤の念薙ぎは、PP に代えて息吹と同じ HP で払う（PP を積む前に使い魔・鉤腕が討たれ、撃たれなかったため）。
+  CREATURE_ROTTED_FAMILIAR: { ...longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'), cost_hp_mind: 100 },
   // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
   CREATURE_SHARD_ARM_1: [
     longReach('ACT_SPEC_REACH_PP_SHARD_ARM_1', '棘の遠撒き', ['dmg_pp']),
     stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }),
     partyMind('ACT_SPEC_PARTY_VP_SHARD_ARM_1', '腕の祈り'),
   ],
-  CREATURE_SHARD_ARM_2: longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の念薙ぎ'),
+  CREATURE_SHARD_ARM_2: { ...longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の念薙ぎ'), cost_hp_mind: 100 },
   // 結晶の雪崩：武技（重撃）と体勢の複合。打ち下ろした後に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。
   CREATURE_SHARD_ARM_3: {
     class_id: 'ACT_SPEC_AVALANCHE_SHARD_ARM_3',
@@ -180,7 +183,7 @@ const BASE_OVERRIDES = {
     // 温存を問う大振り：[M-TMPL-ENEMY-1-01]【温存を問う大振り】と同じ型。HPダメージ係数は 4.00（L8 の実効で約34）。
     // 2026-12-19 から武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
     heavy: {
-      class_id: 'ACT_SPEC_GREAT_SWING_FAMILIAR',
+      class_id: 'ACT_HEAVY_MIRE_FAMILIAR',
       display_name: '腐れの澱み',
       base: 'MARTIAL/HEAVY',
       ar_mult: 100,
@@ -189,12 +192,14 @@ const BASE_OVERRIDES = {
     },
   },
   // 2026-12-19：小腕の武技（基本）・急襲の削る効果と、心気・武技の2系統への限定を外す（[M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］）。
-  CREATURE_SHARD_ARM_1: { max_hp: 30 },
+  // 2026-12-20：虚穴の招来の欠点として、小腕は武技・体勢の基本の手を持たず、心気（基本・無想）・特殊アクション3個・隊列交代だけを持つ
+  // （[M-BASE-AR-SPECIAL]「召喚（特殊）」）。心気は、特殊アクションのPPコストを賄うために残す。3つの手を撃ち切った後は、心気を積むだけの壁となる。
+  CREATURE_SHARD_ARM_1: { max_hp: 30, systems: ['MIND'] },
   CREATURE_SHARD_ARM_2: { max_hp: 71, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の念掠め', 'dmg_vp') },
   CREATURE_SHARD_ARM_3: {
     variant: martialVariant('ACT_VARIANT_STRIP_PP_SHARD_ARM_3', '結晶の吸い上げ', 'dmg_pp'),
     // 結晶の重圧：武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
-    heavy: { class_id: 'ACT_SPEC_CRUSH_SHARD_ARM_3', display_name: '結晶の重圧', base: 'MARTIAL/HEAVY', ar_mult: 400, override: { stun: false }, cost_pp_basic: true },
+    heavy: { class_id: 'ACT_HEAVY_CRUSH_SHARD_ARM_3', display_name: '結晶の重圧', base: 'MARTIAL/HEAVY', ar_mult: 400, override: { stun: false }, cost_pp_basic: true },
   },
 };
 

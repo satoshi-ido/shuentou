@@ -143,10 +143,10 @@ export const ACTION_DESCRIPTIONS = {
   // 審査範囲の仮身の特殊枠（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
   ACT_SPEC_WALL_STITCHED:
     'PPを払い、縫い目の肉を継ぎ足して、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。一度きり。',
-  ACT_SPEC_CRUSH_SHARD_ARM_3:
+  ACT_HEAVY_CRUSH_SHARD_ARM_3:
     '思考を待たずに結晶の重みを溜め、長い溜めの後にその重圧を浴びせる。ひとつ離れた敵まで届く。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。',
   // 2-03 の仮身の特殊枠（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の仮身の連携］）。
-  ACT_SPEC_GREAT_SWING_FAMILIAR:
+  ACT_HEAVY_MIRE_FAMILIAR:
     '思考を待たずに瘴気を澱ませ、ひときわ長い溜めの後に重い澱みを浴びせる。溜めのあいだは無防備で、打たれれば中断する。',
   ACT_SWAP_SINGLE: '自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行え、回数に限りはない。',
   ACT_ROOT_MARTIAL: 'マスターが初めから持つ、尽きることのない武技。命の拍を長く溜めてから放ち、射程の内の敵を一撃で倒す。',
