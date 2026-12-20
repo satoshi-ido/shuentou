@@ -208,8 +208,8 @@ export const ENEMIES = [
     // （[M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」）。祈りは除く。
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
-      martialVariant('ACT_VARIANT_STRIP_VP_ASHAL', '虚ろの囁き', 'dmg_vp'),
-      martialVariant('ACT_VARIANT_STRIP_PP_ASHAL', '虚ろの吸い', 'dmg_pp'),
+      martialVariant('ACT_VARIANT_STRIP_VP_ASHAL', '虚ろ語り', 'dmg_vp'),
+      martialVariant('ACT_VARIANT_STRIP_PP_ASHAL', '虚穴の渇き', 'dmg_pp'),
       {
         // 特殊アクション：召喚（特殊）。特殊アクション3個を持つ結晶の小腕を呼ぶ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
         component: 'SUMMON',

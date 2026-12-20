@@ -154,7 +154,6 @@ const MOTIONS = {
   ASSET_ROTTED_FAMILIAR_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 低く沈んでから前上へ跳ね上げる下からの切り上げの振りの GIF（白い弧、12-19）。戻りは振り抜きが変わったため作り直す
   ASSET_ROTTED_FAMILIAR_STANDING_STANCE: { charge: 12, swing: 10, ret: 22 },
   ASSET_ROTTED_FAMILIAR_STANDING_MIND: { charge: 10, swing: 12, ret: 23 },
-  ASSET_ROTTED_FAMILIAR_STANDING_HEAVY: { charge: 10, swing: 5 }, // 四肢を縮めて低く溜め、後ろ足で蹴って体ひとつ分前へ飛び込み、両前足を地面へ叩きつける振りの GIF 1本（2本目）から、暗い弧ごと作る（12-19）
   ASSET_SHARD_ARM_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 },
   ASSET_SHARD_ARM_2_STANDING_MARTIAL: { charge: 10, swing: 12, ret: 24 }, // _1 と同じ画
   ASSET_SHARD_ARM_STANDING_STANCE: { charge: 15, swing: 8, ret: 20 },

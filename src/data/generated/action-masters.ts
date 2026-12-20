@@ -12271,7 +12271,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_SPEC_REACH_SHARD_ARM_2": {
     "class_id": "ACT_SPEC_REACH_SHARD_ARM_2",
-    "display_name": "鉤の薙ぎ",
+    "display_name": "鉤の念薙ぎ",
     "description": "PPを払い、鉤を大きく薙いで後ろの列の敵まで届かせる武技。威力は控えめで、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
@@ -14656,7 +14656,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_PP_ASHAL": {
     "class_id": "ACT_VARIANT_STRIP_PP_ASHAL",
-    "display_name": "虚ろの吸い",
+    "display_name": "虚穴の渇き",
     "description": "PPを払い、隣り合う敵から虚穴へ力を吸い上げる武技。傷は与えず、重い力で壁を越えて、命中すればPPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
@@ -14779,7 +14779,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_VP_ASHAL": {
     "class_id": "ACT_VARIANT_STRIP_VP_ASHAL",
-    "display_name": "虚ろの囁き",
+    "display_name": "虚ろ語り",
     "description": "PPを払い、隣り合う敵へ虚ろな声を囁く武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
@@ -14861,7 +14861,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_VP_LISTENER": {
     "class_id": "ACT_VARIANT_STRIP_VP_LISTENER",
-    "display_name": "心削ぎの囁き",
+    "display_name": "聞き咎め",
     "description": "PPを払い、隣り合う敵の耳もとで囁く武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
@@ -14902,7 +14902,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR": {
     "class_id": "ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR",
-    "display_name": "腐れ噛み",
+    "display_name": "腐れの吐息",
     "description": "PPを払い、隣り合う敵に噛みつく武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
@@ -14943,7 +14943,7 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_VP_SHARD_ARM_2": {
     "class_id": "ACT_VARIANT_STRIP_VP_SHARD_ARM_2",
-    "display_name": "鉤の掠め取り",
+    "display_name": "鉤の念掠め",
     "description": "PPを払い、隣り合う敵を鉤で掠める武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,

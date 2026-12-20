@@ -131,7 +131,7 @@ const SPECIALS = {
     stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }),
     partyMind('ACT_SPEC_PARTY_VP_SHARD_ARM_1', '腕の祈り'),
   ],
-  CREATURE_SHARD_ARM_2: longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の薙ぎ'),
+  CREATURE_SHARD_ARM_2: longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の念薙ぎ'),
   // 結晶の雪崩：武技（重撃）と体勢の複合。打ち下ろした後に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。
   CREATURE_SHARD_ARM_3: {
     class_id: 'ACT_SPEC_AVALANCHE_SHARD_ARM_3',
@@ -173,10 +173,10 @@ const SPECIALS = {
 };
 
 const BASE_OVERRIDES = {
-  CREATURE_LISTENER: { max_hp: 20, variant: martialVariant('ACT_VARIANT_STRIP_VP_LISTENER', '心削ぎの囁き', 'dmg_vp') },
+  CREATURE_LISTENER: { max_hp: 20, variant: martialVariant('ACT_VARIANT_STRIP_VP_LISTENER', '聞き咎め', 'dmg_vp') },
   CREATURE_ROTTED_FAMILIAR: {
     act_ar_summon: 6,
-    variant: martialVariant('ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR', '腐れ噛み', 'dmg_vp'),
+    variant: martialVariant('ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR', '腐れの吐息', 'dmg_vp'),
     // 温存を問う大振り：[M-TMPL-ENEMY-1-01]【温存を問う大振り】と同じ型。HPダメージ係数は 4.00（L8 の実効で約34）。
     // 2026-12-19 から武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
     heavy: {
@@ -190,7 +190,7 @@ const BASE_OVERRIDES = {
   },
   // 2026-12-19：小腕の武技（基本）・急襲の削る効果と、心気・武技の2系統への限定を外す（[M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］）。
   CREATURE_SHARD_ARM_1: { max_hp: 30 },
-  CREATURE_SHARD_ARM_2: { max_hp: 71, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の掠め取り', 'dmg_vp') },
+  CREATURE_SHARD_ARM_2: { max_hp: 71, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の念掠め', 'dmg_vp') },
   CREATURE_SHARD_ARM_3: {
     variant: martialVariant('ACT_VARIANT_STRIP_PP_SHARD_ARM_3', '結晶の吸い上げ', 'dmg_pp'),
     // 結晶の重圧：武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。

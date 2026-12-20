@@ -105,7 +105,7 @@ export const SPECIAL_MOTIF: Readonly<Record<string, SpecialMotif>> = {
   ACT_SPEC_GREAT_SWING_FAMILIAR: 'MIRE', // 腐れの澱み：足元へ広がる暗い澱み
   ACT_SPEC_REACH_ROTTED_FAMILIAR: 'MIRE', // 腐汁吐き
   ACT_SPEC_REACH_PP_SHARD_ARM_1: 'THORNS', // 棘の遠撒き：外へ散る結晶の棘
-  ACT_SPEC_REACH_SHARD_ARM_2: 'HOOK', // 鉤の薙ぎ：攻め手の側へ引く鉤の線
+  ACT_SPEC_REACH_SHARD_ARM_2: 'HOOK', // 鉤の念薙ぎ：攻め手の側へ引く鉤の線
   ACT_SPEC_CRUSH_SHARD_ARM_3: 'CRYSTAL', // 結晶の重圧：上から落ちて砕ける結晶
   ACT_SPEC_AVALANCHE_SHARD_ARM_3: 'CRYSTAL', // 結晶の雪崩
 };
