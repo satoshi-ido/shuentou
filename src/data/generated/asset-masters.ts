@@ -27663,6 +27663,42 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 2
   },
+  "ASSET_STITCHED_STANDING_MARTIAL_SWING_3": {
+    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_SWING_3",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-martial-swing-3.png",
+    "variant": "MARTIAL_SWING_3",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 3
+  },
+  "ASSET_STITCHED_STANDING_MARTIAL_SWING_4": {
+    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_SWING_4",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-martial-swing-4.png",
+    "variant": "MARTIAL_SWING_4",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 4
+  },
+  "ASSET_STITCHED_STANDING_MARTIAL_SWING_5": {
+    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_SWING_5",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-martial-swing-5.png",
+    "variant": "MARTIAL_SWING_5",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 5
+  },
   "ASSET_STITCHED_STANDING_MIND": {
     "asset_id": "ASSET_STITCHED_STANDING_MIND",
     "owner_kind": "CREATURE",
@@ -30088,6 +30124,30 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "SWING",
     "frame": 2
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_SWING_3": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_3",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-swing-3.png",
+    "variant": "MARTIAL_SWING_3",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 3
+  },
+  "ASSET_VOLG_STANDING_MARTIAL_SWING_4": {
+    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_4",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VOLG",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/volg-martial-swing-4.png",
+    "variant": "MARTIAL_SWING_4",
+    "pose": "MARTIAL",
+    "pose_phase": "SWING",
+    "frame": 4
   },
   "ASSET_VOLG_STANDING_MIND": {
     "asset_id": "ASSET_VOLG_STANDING_MIND",

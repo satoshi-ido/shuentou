@@ -128,11 +128,11 @@ const MOTIONS = {
   ASSET_DORN_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-14）。止めでは竿を前へ傾ける
   ASSET_DORN_STANDING_STANCE: { charge: 7, swing: 6, ret: 28 }, // 受けへ入る振り（溜めで手を胸へ上げ、振りで顔の前へ上げて刃を垂らす）と戻りの GIF（12-16）
   ASSET_DORN_STANDING_MIND: { charge: 17, swing: 9, ret: 28 },
-  ASSET_VOLG_STANDING_MARTIAL: { charge: 10, swing: 2, ret: 28 }, // 切り上げの振りと戻りの GIF（12-15）
+  ASSET_VOLG_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 切り上げの振りと戻りの GIF（12-15）。振りのコマは白い弧の描かれた12〜15コマ目（12-21）
   ASSET_VOLG_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-15）。構えは肩越しに振りかぶったコマ
   ASSET_VOLG_STANDING_STANCE: { charge: 13, swing: 6, ret: 26 },
   ASSET_VOLG_STANDING_MIND: { charge: 8, swing: 16, ret: 23 },
-  ASSET_STITCHED_STANDING_MARTIAL: { charge: 8, swing: 2, ret: 27 }, // 拳のアッパーカットの振りと戻りの GIF（12-16）
+  ASSET_STITCHED_STANDING_MARTIAL: { charge: 8, swing: 5, ret: 27 }, // 拳のアッパーカットの振りと戻りの GIF（12-16）。振りのコマは白い弧の描かれた11〜15コマ目（12-21）
   ASSET_STITCHED_STANDING_HEAVY: { charge: 6, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-16）。構えは握り合わせた両腕を後ろ低くへ引いたコマ
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
