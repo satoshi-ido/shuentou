@@ -73,10 +73,34 @@ function standingBoxOf(id) {
 
 // base は倍率を決める元の立ち絵の範囲（元の立ち絵そのものでは Null）と枠。構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）は元の画と同じ倍率で縮め、
 // 得物を伸ばした構えが枠を越える分は、枠を POSE_MAX（倒れの画は DOWN_MAX）まで広げて収める（足元は枠の下端に揃える）。
-function importStanding(source, base) {
+function importStanding(source, base, footOffset = null) {
   const { pixels, width, height, bounds } = cutOut(source);
   const cropped = nativeImage.createFromBitmap(pixels, { width, height }).crop(bounds);
-  return placeStanding(cropped, standingSize(bounds, base));
+  return placeStanding(cropped, standingSize(bounds, base), footOffset);
+}
+
+// 足元の左右の中心（下端の4行の不透明な画素の左端と右端の中点）。
+function footCenter(pixels, width, height) {
+  let left = width;
+  let right = -1;
+  for (let y = Math.max(0, height - 4); y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (pixels[(y * width + x) * 4 + 3] > 0) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+    }
+  }
+  return right < 0 ? width / 2 : (left + right + 1) / 2;
+}
+
+// 目覚めの画（_AWAKE）を置くときの、足元の中心の枠の中心からのずれ。元の立ち絵を取り込んだ画から測る。
+// 目覚めの画は姿勢を変えた1枚で、提げた得物が片側へ張り出すと範囲の中心が足元からずれるため、
+// 範囲でなく足元を元の立ち絵と同じ位置に置く（供犠の演出で立ち絵から替わるときに横へ跳ねない）。
+function standingFootOffset(png) {
+  const image = nativeImage.createFromBuffer(png);
+  const { width, height } = image.getSize();
+  return footCenter(image.toBitmap(), width, height) - width / 2;
 }
 
 // 立ち絵を縮める大きさ。範囲（bounds）を元の画と同じ倍率で縮め、POSE_MAX を越える分は収める。
@@ -95,10 +119,24 @@ function standingSize(bounds, base) {
 }
 
 // 縮めた画を、透明な枠（64×96 ドット以上）の下端・左右中央に置いた PNG にする。
-function placeStanding(cropped, size) {
-  const box = { width: Math.max(STANDING_BOX.width, size.width + (size.width % 2)), height: Math.max(STANDING_BOX.height, size.height) };
+function placeStanding(cropped, size, footOffset = null) {
   const scaled = cropped.resize({ ...size, quality: 'best' });
-  const placed = placeBottomCenter(snapAlpha(scaled.toBitmap()), size.width, size.height, box.width, box.height);
+  const bitmap = snapAlpha(scaled.toBitmap());
+  if (footOffset !== null) {
+    // 足元の中心を、枠の中心から footOffset だけずらした位置に置く。枠は左右に同じだけ広げて、画が切れないようにする。
+    const target = footCenter(bitmap, size.width, size.height) - footOffset;
+    const half = Math.ceil(Math.max(target, size.width - target));
+    const box = { width: Math.max(STANDING_BOX.width, half * 2), height: Math.max(STANDING_BOX.height, size.height) };
+    const left = Math.round(box.width / 2 - target);
+    const placed = Buffer.alloc(box.width * box.height * 4);
+    const top = box.height - size.height;
+    for (let y = 0; y < size.height; y += 1) {
+      bitmap.copy(placed, ((top + y) * box.width + left) * 4, y * size.width * 4, (y + 1) * size.width * 4);
+    }
+    return nativeImage.createFromBitmap(placed, box).toPNG();
+  }
+  const box = { width: Math.max(STANDING_BOX.width, size.width + (size.width % 2)), height: Math.max(STANDING_BOX.height, size.height) };
+  const placed = placeBottomCenter(bitmap, size.width, size.height, box.width, box.height);
   return nativeImage.createFromBitmap(placed, box).toPNG();
 }
 
@@ -368,6 +406,16 @@ function importBackground(source, offsetY) {
 // 倍率を決める元の立ち絵の範囲と枠。元の立ち絵そのものは自身の範囲を用いる（Null）。構えの画を取り込むには、
 // 取り込み元に元の立ち絵も置く。scale は構えの画の人物が元の画と異なる大きさで描かれたときの補正
 // （取り込み元の scales.json、既定 1）。元の画の範囲を scale で割って与え、縮める倍率を scale 倍にする。
+// 目覚めの画なら、元の立ち絵を取り込んだときの足元のずれ。それ以外は Null（範囲の中心で置く）。
+function awakeFootOffset(sourceDir, id) {
+  if (!id.endsWith('_AWAKE')) {
+    return null;
+  }
+  const baseId = poseBaseOf(id);
+  const base = nativeImage.createFromPath(path.join(sourceDir, `${baseId}.png`));
+  return standingFootOffset(importStanding(base, standingBase(sourceDir, baseId, 1)));
+}
+
 function standingBase(sourceDir, id, scale) {
   const baseId = poseBaseOf(id);
   if (baseId === null) {
@@ -442,7 +490,7 @@ function main() {
     }
     const data =
       target.kind === 'STANDING'
-        ? importStanding(source, standingBase(sourceDir, id, scales[id] ?? 1))
+        ? importStanding(source, standingBase(sourceDir, id, scales[id] ?? 1), awakeFootOffset(sourceDir, id))
         : importBackground(source, crops[id] ?? 0);
     writeFileSync(out, data);
     console.log(`${id} → art/${target.file}（${Math.round(data.length / 1024)}KB）`);
