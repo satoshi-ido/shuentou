@@ -891,11 +891,13 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
         {
           cap: '体勢',
           rows: [
+            // [M-UI-HUD]［判定プレビュー］「結果を先に示す」式の AP の数字は、この行で示す。
+            { key: SYMBOL.ap, value: `${preview.apBefore} → ${preview.deployAp}`, tone: 'hit' },
             {
               key: SYMBOL.defense,
               value: `${preview.defenseBefore} → ${preview.defenseAfter}`,
               tone: 'hit',
-              note: `${SYMBOL.ap}${preview.deployAp} × ${formatCenti(preview.efficiencyCenti)}`,
+              note: `${SYMBOL.ap} × ${formatCenti(preview.efficiencyCenti)}`,
             },
           ],
         },
@@ -911,7 +913,7 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
               key: SYMBOL.pp,
               value: preview.raises ? `${preview.ppBefore} → ${preview.targetPp}` : `${preview.ppBefore}（据え置き）`,
               tone: preview.raises ? 'hit' : 'no',
-              note: `${preview.vpBefore + preview.gainVp} × ${formatCenti(preview.chargeCenti)} = ${preview.targetPp}`,
+              note: `${SYMBOL.vp} × ${formatCenti(preview.chargeCenti)} = ${preview.targetPp}`,
             },
           ],
         },

@@ -98,10 +98,11 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(previewOf(state, hero, hero.acts[1], NO_SUMMON_DEPS)).toMatchObject({ kind: 'MARTIAL', targets: [{ hit: false, damage: null }] });
   });
 
-  it('体勢：展開AP実効値と発動後の防御力', () => {
+  it('体勢：展開前後の AP と発動後の防御力', () => {
     const { state, hero } = duel();
     expect(previewOf(state, hero, hero.acts[2], NO_SUMMON_DEPS)).toEqual({
       kind: 'STANCE',
+      apBefore: hero.ap,
       deployAp: 30,
       efficiencyCenti: 200,
       defenseBefore: 0,

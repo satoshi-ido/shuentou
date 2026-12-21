@@ -89,7 +89,7 @@ describe('ValueChanges', () => {
     changes.noteSet({ unitId: 'U1', key: 'PP', before: 1, after: 4, base: 6, rateCenti: 67 }); // コストで 3 → 1、充填で 1 → 4
     changes.observe(2, [plate(60, 6, 2)]); // 充填の後に 2 を削られた
     expect(tokensOf(changes, 'PP')).toEqual([
-      { kind: 'SET', label: '=6\u00d70.67' },
+      { kind: 'SET', label: '=VP\u00d70.67' },
       { kind: 'ADD', amount: -2 },
     ]);
   });
@@ -98,9 +98,9 @@ describe('ValueChanges', () => {
     const changes = new ValueChanges(() => 0);
     changes.observe(1, [plate(60, 0, 0, 26, 26)]);
     changes.observe(2, [plate(60, 0, 0, 26, 52, 200)]); // 体勢の発生中：効率 2.00
-    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'SET', label: '=26\u00d72' }]);
+    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'SET', label: '=AP\u00d72' }]);
     changes.observe(3, [plate(60, 0, 0, 26, 0, 0)]); // 重撃の溜め：効率 0
-    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'SET', label: '=26\u00d70' }]);
+    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'SET', label: '=AP\u00d70' }]);
     expect(changes.changeOf('U1', 'DEF')?.down).toBe(true);
   });
 

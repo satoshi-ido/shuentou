@@ -4,6 +4,7 @@
 
 import type { ValueSet } from '../../engine/cue.js';
 import type { PlateView } from '../view/battle-view.js';
+import { SYMBOL } from '../format.js';
 
 export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
 
@@ -86,10 +87,10 @@ export class ValueChanges {
     (this.pending[`${unitId}:AP`] ??= []).push({ kind: 'MUL', factor: (100 - rateCenti) / 100, before: apBefore, after: apAfter });
   }
 
-  // [M-UI-HUD]「上書きの示し方」エンジンの上書きの通知（VALUE_SET）を控える。PP 充填は式（加算後VP × 充填効率）で示す。
+  // [M-UI-HUD]「上書きの示し方」エンジンの上書きの通知（VALUE_SET）を控える。PP 充填は式（加算後VP × 充填効率）で示し、式の中の VP は値の名で示す（「式の中の値」）。
   noteSet(set: ValueSet): void {
     const label =
-      set.base !== null && set.rateCenti !== null ? `=${set.base}\u00d7${formatFactor(set.rateCenti / 100)}` : `=${set.after}`;
+      set.base !== null && set.rateCenti !== null ? `=${SYMBOL.vp}\u00d7${formatFactor(set.rateCenti / 100)}` : `=${set.after}`;
     (this.pending[`${set.unitId}:${set.key}`] ??= []).push({ kind: 'SET', label, before: set.before, after: set.after });
   }
 
@@ -119,7 +120,7 @@ export class ValueChanges {
         const tokens: ChangeToken[] = live ? [...running.tokens] : [];
         if (key === 'DEF') {
           // [M-UI-HUD]「上書きの示し方」防御力は AP と防御効率から求め直す値であり、前の値に足さない。式で示す。
-          push(tokens, { kind: 'SET', label: `=${plate.ap}\u00d7${formatFactor(plate.defenseEfficiencyCenti / 100)}` });
+          push(tokens, { kind: 'SET', label: `=${SYMBOL.ap}\u00d7${formatFactor(plate.defenseEfficiencyCenti / 100)}` });
         } else {
           // 減衰・上書きの前後の値から、その間に起きた増減（被弾・コストなど）を分け、起きた順に並べる。
           let at = before;

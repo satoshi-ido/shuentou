@@ -34,6 +34,7 @@ export type ActionPreview =
   | { readonly kind: 'MARTIAL_NO_TARGET' }
   | {
       readonly kind: 'STANCE';
+      readonly apBefore: number;
       readonly deployAp: number;
       readonly efficiencyCenti: number;
       readonly defenseBefore: number;
@@ -99,6 +100,7 @@ export function previewOf(state: BattleState, unit: Unit, action: ActionInstance
   if (hasFlag(flags, 'FLAG_STANCE')) {
     return {
       kind: 'STANCE',
+      apBefore: unit.ap,
       deployAp: effectiveDeployAp(unit, action),
       efficiencyCenti: action.base_params.def_efficiency,
       defenseBefore: currentDefense(unit),
