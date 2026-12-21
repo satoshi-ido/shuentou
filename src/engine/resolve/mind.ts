@@ -5,6 +5,7 @@ import { decayCenti, maxOverwrite } from '../calc.js';
 import { effectiveChargePpCenti, effectiveGainVp } from '../effective.js';
 import { hasFlag } from '../flags.js';
 import { PARAM_IDS, type ParamId } from '../params.js';
+import type { ValueSet } from '../cue.js';
 import type { ActionInstance, Unit } from '../types.js';
 import { partnerOf } from './partner.js';
 
@@ -25,14 +26,18 @@ function applyPurify(unit: Unit, action: ActionInstance): void {
 }
 
 // [M-RESOLVE-MIND]#2〜#4 VP加算・PP充填。目標PP = round(加算後VP * 実効PP充填効率)。
-function applyVpAndPp(unit: Unit, action: ActionInstance): void {
+// PP を上書きしたときは、その前後と式の元を返す（[M-UI-HUD]「上書きの示し方」の通知に用いる）。
+function applyVpAndPp(unit: Unit, action: ActionInstance): ValueSet | null {
   const gainVp = effectiveGainVp(unit, action);
   unit.vp = unit.vp + gainVp;
   const chargeRateCenti = effectiveChargePpCenti(unit, action);
   const targetPp = roundDiv(unit.vp * chargeRateCenti, 100);
   if (unit.pp < targetPp) {
+    const before = unit.pp;
     unit.pp = targetPp;
+    return { unitId: unit.unit_id, key: 'PP', before, after: targetPp, base: unit.vp, rateCenti: chargeRateCenti };
   }
+  return null;
 }
 
 // [M-RESOLVE-MIND]#5 自己バフ適用：与バフ量で被バフ量を最大値上書き更新する。
@@ -43,25 +48,31 @@ function applySelfBuff(unit: Unit, action: ActionInstance): void {
   }
 }
 
-function applyAll(unit: Unit, action: ActionInstance): void {
+function applyAll(unit: Unit, action: ActionInstance, sets: ValueSet[]): void {
   applyPurify(unit, action);
-  applyVpAndPp(unit, action);
+  const set = applyVpAndPp(unit, action);
+  if (set !== null) {
+    sets.push(set);
+  }
   applySelfBuff(unit, action);
 }
 
 // [M-RESOLVE-MIND] Step 3 本体。target_scope が PARTY のときは相方（生存中に限る）へも一括適用する。
-export function resolveMind(units: (Unit | null)[], actor: Unit, action: ActionInstance): void {
+// 上書きした PP を返す（[M-UI-HUD]「上書きの示し方」の通知に用いる。ステートには関与しない）。
+export function resolveMind(units: (Unit | null)[], actor: Unit, action: ActionInstance): ValueSet[] {
+  const sets: ValueSet[] = [];
   if (!hasFlag(action.sys_flags, 'FLAG_PURIFY') && !hasFlag(action.sys_flags, 'FLAG_MIND')) {
-    return;
+    return sets;
   }
-  applyAll(actor, action);
+  applyAll(actor, action, sets);
 
   if (action.base_params.target_scope !== 'PARTY') {
-    return;
+    return sets;
   }
   const partner = partnerOf(units, actor);
   if (partner === null || partner.state === 'PENDING_DISCARD') {
-    return;
+    return sets;
   }
-  applyAll(partner, action);
+  applyAll(partner, action, sets);
+  return sets;
 }

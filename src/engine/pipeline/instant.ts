@@ -14,7 +14,7 @@ import { hasFlag } from '../flags.js';
 import { INFINITE_USES } from '../params.js';
 import { resolveAction } from '../resolve/order.js';
 import type { CueSink } from '../cue.js';
-import { emitDestroyed, emitMartialResult, emitTrigger, pendingDiscardIds } from './cue-emit.js';
+import { emitDecay, emitDestroyed, emitMartialResult, emitValueSets, emitTrigger, pendingDiscardIds } from './cue-emit.js';
 import type { CreatureFactory } from '../resolve/summon.js';
 import type { ActionInstance, BattleState, LastActionSnapshot, Unit } from '../types.js';
 import { removeCreatures, type BattleOutcome } from './p5-discard.js';
@@ -104,6 +104,7 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     state.book_wait_elapsed = 0;
   }
   // [M-DATA-AUDIO-CUE] HIT / MISS：武技の命中判定の確定時。
+  emitValueSets(deps.onCue, state, resolveOutcome);
   emitMartialResult(deps.onCue, state, unit, action, resolveOutcome);
   emitDestroyed(deps.onCue, state, destroyedBefore);
 
@@ -137,7 +138,9 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     return 'NONE';
   }
   const decayRate = effectiveDecayApRateCenti(unit, action);
+  const apBefore = unit.ap;
   unit.ap = decayAp(unit.ap, decayRate);
+  emitDecay(deps.onCue, unit, decayRate, apBefore);
   removeSpentActions(unit);
   unit.state = 'THOUGHT';
   unit.elapsed_thought = 0;

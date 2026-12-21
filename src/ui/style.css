@@ -1276,7 +1276,14 @@ button:focus-visible {
   animation: val-float 0.8s ease-out var(--val-chg-delay, 0ms) both;
 }
 /* VP・PP・AP の下段は、上の HP の行と重ならないよう、数字そのものの位置から浮かべる。 */
-.pinfo .res .val-float { bottom: auto; top: -1px; animation-name: val-float-res; }
+/* 「下段の示し方」VP・PP・AP の変化は1行にまとめ、下段の右端から左へ伸ばし、値の名ごとにその色を付ける。 */
+.pinfo .res.val-chg { position: relative; }
+.pinfo .res > .val-float { bottom: auto; top: -1px; animation-name: val-float-res; }
+.val-part { --val-c: #f4efe6; color: var(--val-c); }
+.val-part.up.vp { --val-c: var(--vp); }
+.val-part.up.pp { --val-c: var(--pp); }
+.val-part.up.ap { --val-c: var(--ap); }
+.val-part.down { --val-c: var(--hp); }
 @keyframes val-chg-glow {
   from { color: var(--val-c); text-shadow: 0 0 6px var(--val-c), 0 0 12px var(--val-c); }
 }

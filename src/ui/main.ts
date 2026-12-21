@@ -257,6 +257,14 @@ const audio: AudioDriver = new WebAudioDriver((assetId) => {
 const battleDeps = {
   ...stepDeps,
   onCue: (cue: BattleCue): void => {
+    if (cue.kind === 'AP_DECAY') {
+      valueChanges.noteDecay(cue.unitId, cue.rateCenti, cue.apBefore, cue.apAfter); // [M-UI-HUD]「減衰の示し方」
+      return;
+    }
+    if (cue.kind === 'VALUE_SET') {
+      valueChanges.noteSet(cue); // [M-UI-HUD]「上書きの示し方」
+      return;
+    }
     effects.play(cue);
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
     const assetId = seAssetOf(cue, ASSET_MASTERS, (id) => assetUrlById(ASSET_MASTERS, id) !== null);

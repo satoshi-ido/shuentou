@@ -22,6 +22,27 @@ export function emitDestroyed(onCue: CueSink | undefined, state: BattleState, be
   }
 }
 
+// AP_DECAY：着地と瞬動の解決での AP の減衰（[M-UI-HUD]「減衰の示し方」）。減衰の前の AP が 0、または減衰率が 0 のときは通知しない。
+export function emitDecay(onCue: CueSink | undefined, unit: Unit, rateCenti: number, apBefore: number): void {
+  if (onCue === undefined || apBefore <= 0 || rateCenti <= 0) {
+    return;
+  }
+  onCue({ kind: 'AP_DECAY', unitId: unit.unit_id, posIdx: unit.pos_idx, rateCenti, apBefore, apAfter: unit.ap });
+}
+
+// VALUE_SET：体勢の展開の AP と心気の PP 充填による上書き（[M-UI-HUD]「上書きの示し方」）。解決の順に通知する。
+export function emitValueSets(onCue: CueSink | undefined, state: BattleState, outcome: ResolveOutcome): void {
+  if (onCue === undefined) {
+    return;
+  }
+  for (const set of outcome.valueSets) {
+    const unit = state.units.find((candidate) => candidate !== null && candidate.unit_id === set.unitId) ?? null;
+    if (unit !== null) {
+      onCue({ ...set, kind: 'VALUE_SET', posIdx: unit.pos_idx });
+    }
+  }
+}
+
 // ACTION_TRIGGER：当該アクションの発動時（統合解決パイプラインの Step 1 直前・[M-RESOLVE-ORDER]）。
 export function emitTrigger(onCue: CueSink | undefined, unit: Unit, action: ActionInstance): void {
   onCue?.({

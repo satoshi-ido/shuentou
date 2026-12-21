@@ -157,6 +157,9 @@ export function effectOf(cue: BattleCue): EffectView | null {
   if (cue.kind === 'UNIT_DESTROY') {
     return null; // 消滅は盤面の撤去そのもので示す（演出を重ねない）
   }
+  if (cue.kind === 'AP_DECAY' || cue.kind === 'VALUE_SET') {
+    return null; // 減衰・上書きは名札の値の変化で示す（[M-UI-HUD]「値の変化の示し方」）
+  }
   if (cue.kind === 'HIT') {
     return null; // 命中は「命中の示し方」の印で示す（strikeOf）
   }

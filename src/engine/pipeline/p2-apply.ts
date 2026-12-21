@@ -6,7 +6,7 @@ import { applyInterference } from '../resolve/interfere.js';
 import type { InterferenceRequest } from '../resolve/martial.js';
 import { resolveAction } from '../resolve/order.js';
 import type { CueSink } from '../cue.js';
-import { emitMartialResult, emitTrigger } from './cue-emit.js';
+import { emitMartialResult, emitTrigger, emitValueSets } from './cue-emit.js';
 import type { CreatureFactory } from '../resolve/summon.js';
 import { applyStunInterruption } from '../resolve/stun.js';
 import type { ActionInstance, BattleState, Side, Unit } from '../types.js';
@@ -60,6 +60,7 @@ export function runP2Apply(
     });
 
     // [M-DATA-AUDIO-CUE] HIT / MISS：武技の命中判定の確定時。
+    emitValueSets(deps.onCue, state, outcome);
     emitMartialResult(deps.onCue, state, unit, action, outcome);
 
     for (const id of outcome.stunHitUnitIds) {

@@ -44,6 +44,34 @@ export interface DestroyCue {
   readonly posIdx: number;
 }
 
-export type BattleCue = ActionCue | DestroyCue;
+// [M-UI-HUD]「値の変化の示し方」「減衰の示し方」着地（[M-PIPE-P7-LANDING]#2）と瞬動の解決による AP の減衰。演出のみの通知であり、
+// 音を持たず、[M-DATA-AUDIO-CUE] の語彙に含めない。減衰の前の AP が 0 のとき、および減衰率が 0 のときは通知しない。
+export interface DecayCue {
+  readonly kind: 'AP_DECAY';
+  readonly unitId: string;
+  readonly posIdx: number;
+  readonly rateCenti: number; // 実効AP減衰率（百分率）
+  readonly apBefore: number;
+  readonly apAfter: number;
+}
+
+// [M-UI-HUD]「値の変化の示し方」「上書きの示し方」前の値を捨てて値を置き換える変化。体勢の展開（[M-RESOLVE-STANCE]）の AP と、
+// 心気の PP 充填（[M-RESOLVE-MIND]#3-4。目標PP = round(加算後VP × 実効PP充填効率)、PP が目標に満たないときに限る）。
+// 演出のみの通知であり、音を持たず、[M-DATA-AUDIO-CUE] の語彙に含めない。PP 充填は式の元（加算後VP と充填効率）を添える。
+export interface ValueSet {
+  readonly unitId: string;
+  readonly key: 'AP' | 'PP';
+  readonly before: number;
+  readonly after: number;
+  readonly base: number | null; // PP 充填の加算後VP。体勢の展開は Null
+  readonly rateCenti: number | null; // PP 充填の実効PP充填効率（百分率）。体勢の展開は Null
+}
+
+export interface SetCue extends ValueSet {
+  readonly kind: 'VALUE_SET';
+  readonly posIdx: number;
+}
+
+export type BattleCue = ActionCue | DestroyCue | DecayCue | SetCue;
 
 export type CueSink = (cue: BattleCue) => void;

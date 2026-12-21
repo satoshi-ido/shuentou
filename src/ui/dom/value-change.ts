@@ -2,6 +2,7 @@
 // 直前の描画との差を変化とし、最初の描画と時間を戻した描画では示さない。同じステップの描き直しでも、値が変わっていれば
 // 示す（時間停止の契機となったステップの中で値が変わり、そのステップで静止したときも、静止の間に示すため）。
 
+import type { ValueSet } from '../../engine/cue.js';
 import type { PlateView } from '../view/battle-view.js';
 
 export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
@@ -9,14 +10,61 @@ export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
 // 浮かべた増減が消えるまでの時間（暫定値 0.8 秒）。数字を明るくする 0.5 秒はこの内に収まる。
 export const VALUE_CHANGE_MS = 800;
 
+// 浮かべる変化の一片。起きた順に並べる。
+// ADD：前の値への加算・減算（[M-UI-HUD]「値の変化の示し方」）。隣り合う ADD は足し合わせる。
+// MUL：AP の減衰の掛ける数（同「減衰の示し方」）。隣り合う MUL は掛け合わせる。
+// SET：前の値を捨てた上書き（同「上書きの示し方」）。label は `=37`・`=6×0.67` の形。前の一片をすべて捨てる。
+export type ChangeToken =
+  | { readonly kind: 'ADD'; readonly amount: number }
+  | { readonly kind: 'MUL'; readonly factor: number }
+  | { readonly kind: 'SET'; readonly label: string };
+
 export interface ValueChange {
-  readonly amount: number; // 浮かべている増減の量（足し合わせた後）
+  readonly amount: number; // 一片の ADD の合計
+  readonly factor: number | null; // 一片の MUL の積。MUL を含まなければ null
+  readonly tokens: readonly ChangeToken[]; // 示す順の一片
+  readonly down: boolean; // 減りの色で示すか（値が下がった、または減衰を含む）
   readonly elapsedMs: number; // 出し直してからの経過
 }
 
 interface Active {
-  readonly amount: number;
+  readonly tokens: readonly ChangeToken[];
+  readonly net: number; // 浮かべている間の値の差の合計（色を決める）
   readonly start: number;
+}
+
+// エンジンの通知から控えた、差の中に含まれる減衰・上書き。
+type PendingOp =
+  | { readonly kind: 'MUL'; readonly factor: number; readonly before: number; readonly after: number }
+  | { readonly kind: 'SET'; readonly label: string; readonly before: number; readonly after: number };
+
+// 掛ける数・効率を小数第2位までで示し、末尾の0を省く（0.5・0.67・2・0）。
+export function formatFactor(factor: number): string {
+  return String(Math.round(factor * 100) / 100);
+}
+
+function push(tokens: ChangeToken[], token: ChangeToken): void {
+  if (token.kind === 'SET') {
+    tokens.length = 0; // 上書きは前の値を捨てる
+    tokens.push(token);
+    return;
+  }
+  const last = tokens[tokens.length - 1];
+  if (token.kind === 'ADD' && token.amount === 0) {
+    return;
+  }
+  if (last?.kind === 'ADD' && token.kind === 'ADD') {
+    tokens[tokens.length - 1] = { kind: 'ADD', amount: last.amount + token.amount };
+    if (last.amount + token.amount === 0) {
+      tokens.pop();
+    }
+    return;
+  }
+  if (last?.kind === 'MUL' && token.kind === 'MUL') {
+    tokens[tokens.length - 1] = { kind: 'MUL', factor: last.factor * token.factor };
+    return;
+  }
+  tokens.push(token);
 }
 
 function valuesOf(plate: PlateView): Readonly<Record<ValueKey, number>> {
@@ -29,8 +77,21 @@ export class ValueChanges {
   private lastStep: number | null = null;
   private last: Record<string, number> = {};
   private active: Record<string, Active> = {};
+  private pending: Record<string, PendingOp[]> = {};
 
   constructor(private readonly now: () => number = () => performance.now()) {}
+
+  // [M-UI-HUD]「減衰の示し方」エンジンの減衰の通知（AP_DECAY）を、次の描画の差に含まれる減衰として控える。
+  noteDecay(unitId: string, rateCenti: number, apBefore: number, apAfter: number): void {
+    (this.pending[`${unitId}:AP`] ??= []).push({ kind: 'MUL', factor: (100 - rateCenti) / 100, before: apBefore, after: apAfter });
+  }
+
+  // [M-UI-HUD]「上書きの示し方」エンジンの上書きの通知（VALUE_SET）を控える。PP 充填は式（加算後VP × 充填効率）で示す。
+  noteSet(set: ValueSet): void {
+    const label =
+      set.base !== null && set.rateCenti !== null ? `=${set.base}\u00d7${formatFactor(set.rateCenti / 100)}` : `=${set.after}`;
+    (this.pending[`${set.unitId}:${set.key}`] ??= []).push({ kind: 'SET', label, before: set.before, after: set.after });
+  }
 
   // 描画のたびに、そのときのステップとプレートを渡す。ステップが戻っていなければ差を変化として記録する。
   observe(step: number, plates: readonly PlateView[]): void {
@@ -38,6 +99,8 @@ export class ValueChanges {
     if (this.lastStep !== null && step < this.lastStep) {
       this.active = {}; // 時間を戻したときは浮かべている増減も捨てる
     }
+    const pending = forward ? this.pending : {};
+    this.pending = {};
     const now = this.now();
     const next: Record<string, number> = {};
     for (const plate of plates) {
@@ -47,19 +110,34 @@ export class ValueChanges {
         const value = values[key];
         next[id] = value;
         const before = this.last[id];
-        if (!forward || before === undefined || before === value) {
+        const ops = pending[id];
+        if (!forward || before === undefined || (before === value && ops === undefined)) {
           continue;
         }
         const running = this.active[id];
-        const carried = running !== undefined && now - running.start < VALUE_CHANGE_MS ? running.amount : 0;
-        this.active[id] = { amount: carried + value - before, start: now };
+        const live = running !== undefined && now - running.start < VALUE_CHANGE_MS;
+        const tokens: ChangeToken[] = live ? [...running.tokens] : [];
+        if (key === 'DEF') {
+          // [M-UI-HUD]「上書きの示し方」防御力は AP と防御効率から求め直す値であり、前の値に足さない。式で示す。
+          push(tokens, { kind: 'SET', label: `=${plate.ap}\u00d7${formatFactor(plate.defenseEfficiencyCenti / 100)}` });
+        } else {
+          // 減衰・上書きの前後の値から、その間に起きた増減（被弾・コストなど）を分け、起きた順に並べる。
+          let at = before;
+          for (const op of ops ?? []) {
+            push(tokens, { kind: 'ADD', amount: op.before - at });
+            push(tokens, op.kind === 'MUL' ? { kind: 'MUL', factor: op.factor } : { kind: 'SET', label: op.label });
+            at = op.after;
+          }
+          push(tokens, { kind: 'ADD', amount: value - at });
+        }
+        this.active[id] = { tokens, net: (live ? running.net : 0) + value - before, start: now };
       }
     }
     this.last = next;
     this.lastStep = step;
   }
 
-  // 示している最中の変化。足し合わせて 0 となったものは示さない。
+  // 示している最中の変化。一片が空になったもの（足し合わせて 0 となった増減）は示さない。
   changeOf(unitId: string, key: ValueKey): ValueChange | null {
     const id = `${unitId}:${key}`;
     const running = this.active[id];
@@ -71,7 +149,14 @@ export class ValueChanges {
       delete this.active[id];
       return null;
     }
-    return running.amount === 0 ? null : { amount: running.amount, elapsedMs };
+    if (running.tokens.length === 0) {
+      return null;
+    }
+    const amount = running.tokens.reduce((sum, token) => sum + (token.kind === 'ADD' ? token.amount : 0), 0);
+    const muls = running.tokens.filter((token) => token.kind === 'MUL');
+    const factor = muls.length === 0 ? null : muls.reduce((product, token) => product * token.factor, 1);
+    const down = running.net < 0 || (running.net === 0 && factor !== null);
+    return { amount, factor, tokens: running.tokens, down, elapsedMs };
   }
 
   // バトルを離れるとき、およびアンドゥ・ロールバックで、記録を捨てる（次の描画を最初の描画として扱う）。
@@ -79,5 +164,6 @@ export class ValueChanges {
     this.lastStep = null;
     this.last = {};
     this.active = {};
+    this.pending = {};
   }
 }

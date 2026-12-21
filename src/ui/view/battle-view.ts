@@ -1,7 +1,7 @@
 // [M-UI-HUD] 盤面HUDのビューモデル。BattleState と表示専用の値（タイムライン・監視の充足状態）から
 // 描画に必要な文字列・数値を組み立てる。HUD は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である。
 
-import { currentDefense } from '../../engine/defense.js';
+import { currentDefense, currentDefenseEfficiencyCenti } from '../../engine/defense.js';
 import { isInstant } from '../../engine/decision.js';
 import { partnerOf } from '../../engine/resolve/partner.js';
 import {
@@ -71,6 +71,7 @@ export interface PlateView {
   readonly pp: number;
   readonly ap: number;
   readonly defense: number; // 実効防御力（[M-CALC-EFFECTIVE]）
+  readonly defenseEfficiencyCenti: number; // 現在の防御効率（[M-UI-HUD]「上書きの示し方」の防の式に用いる）
   readonly thought: number; // 思考中ステートの蓄積ステップ数
   readonly chips: readonly ChipView[];
   readonly running: RunningCardView | null;
@@ -245,6 +246,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     pp: unit.pp,
     ap: unit.ap,
     defense: currentDefense(unit),
+    defenseEfficiencyCenti: currentDefenseEfficiencyCenti(unit),
     thought: unit.elapsed_thought,
     chips: chipsOf(unit),
     running: runningOf(unit, naming.actionName),

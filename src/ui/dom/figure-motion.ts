@@ -445,6 +445,9 @@ export class FigureMotion {
   // スタン中断は発動の契機を伴わないため、踏み込みを行わない（「スタン中断」）。
   // 倒れの画を持つマスターは、薄れさせずに倒れの画へ替える（「倒れの画」。演出の簡略化でも行う）。
   cue(cue: BattleCue): void {
+    if (cue.kind === 'AP_DECAY' || cue.kind === 'VALUE_SET') {
+      return; // 減衰・上書きは名札の値の変化で示す（[M-UI-HUD]「値の変化の示し方」）
+    }
     if (cue.kind === 'UNIT_DESTROY') {
       const down = this.downFigureOf(cue.unitId);
       if (down === null) {

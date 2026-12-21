@@ -31,7 +31,7 @@ import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline } from '../../engine/timeline.js';
-import { type ValueChanges, type ValueKey } from './value-change.js';
+import { formatFactor, type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
   readonly onSelect: (instanceId: string) => void;
@@ -364,21 +364,69 @@ function previewValue(className: string, label: string, current: number, after: 
 let valueChanges: ValueChanges | null = null;
 
 // 数字を一瞬明るくし、増減を数字の上に浮かべる。描き直しても続きから示すよう、経過の分だけ動きを先へ進める。
+// [M-UI-HUD]「値の変化の示し方」加算・減算は `+5`・`−12`、減衰は掛ける数（`×0.5`）、上書きは `=37`・`=6×0.67` とし、起きた順に並べる。
+function changeText(change: ValueChange): string {
+  return change.tokens
+    .map((token) =>
+      token.kind === 'SET'
+        ? token.label
+        : token.kind === 'MUL'
+          ? `\u00d7${formatFactor(token.factor)}`
+          : token.amount < 0
+            ? `\u2212${-token.amount}`
+            : `+${token.amount}`,
+    )
+    .join(' ');
+}
+
+// 変わった数字を明るくする。遅れはインラインの animation-delay で与える。差分の書き換え（morph.ts）は、これを持つ要素を
+// 丸ごと置き換えるため、残った要素の動きに遅れを重ねて先へ進めてしまうことがない。
+function glowChange(node: HTMLElement, change: ValueChange): string {
+  const delay = `${-Math.round(change.elapsedMs)}ms`;
+  node.classList.add('val-chg', change.down ? 'down' : 'up');
+  node.style.setProperty('--val-chg-delay', delay);
+  node.style.animationDelay = delay;
+  return delay;
+}
+
+// HP と防御力：変わった数字の上に、その値の変化だけを浮かべる。
 function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLElement {
   const change = valueChanges?.changeOf(unitId, key) ?? null;
   if (change === null) {
     return node;
   }
-  // 遅れはインラインの animation-delay で与える。差分の書き換え（morph.ts）は、これを持つ要素を丸ごと置き換えるため、
-  // 残った要素の動きに遅れを重ねて先へ進めてしまうことがない。
-  const delay = `${-Math.round(change.elapsedMs)}ms`;
-  node.classList.add('val-chg', change.amount < 0 ? 'down' : 'up');
-  node.style.setProperty('--val-chg-delay', delay);
-  node.style.animationDelay = delay;
-  const float = element('i', 'val-float num', change.amount < 0 ? `\u2212${-change.amount}` : `+${change.amount}`);
+  const delay = glowChange(node, change);
+  const float = element('i', 'val-float num', changeText(change));
   float.style.animationDelay = delay;
   node.append(float);
   return node;
+}
+
+// [M-UI-HUD]「値の変化の示し方」「下段の示し方」VP・PP・AP の下段は、同じ時に変わった値を1行にまとめ、
+// 値の名と色を付けて並べて浮かべる（`VP+2 PP=2×1`）。数字ごとに浮かべると、隣り合う変化が重なるためである。
+function markResourceChanges(res: HTMLElement, unitId: string, nodes: readonly [ValueKey, HTMLElement][]): void {
+  let newest: ValueChange | null = null;
+  const line = element('i', 'val-float num');
+  for (const [key, node] of nodes) {
+    const change = valueChanges?.changeOf(unitId, key) ?? null;
+    if (change === null) {
+      continue;
+    }
+    glowChange(node, change);
+    if (newest !== null) {
+      line.append(document.createTextNode(' '));
+    }
+    line.append(element('span', `val-part ${key.toLowerCase()} ${change.down ? 'down' : 'up'}`, `${key}${changeText(change)}`));
+    if (newest === null || change.elapsedMs < newest.elapsedMs) {
+      newest = change;
+    }
+  }
+  if (newest === null) {
+    return;
+  }
+  line.style.animationDelay = `${-Math.round(newest.elapsedMs)}ms`;
+  res.classList.add('val-chg');
+  res.append(line);
 }
 
 function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
@@ -406,9 +454,13 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   }
   info.append(chips);
   const res = element('div', 'res num');
-  res.append(markChange(previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone), plate.unitId, 'VP'));
-  res.append(markChange(previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone), plate.unitId, 'PP'));
-  res.append(markChange(previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone), plate.unitId, 'AP'));
+  const resNodes: [ValueKey, HTMLElement][] = [
+    ['VP', previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone)],
+    ['PP', previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone)],
+    ['AP', previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone)],
+  ];
+  res.append(...resNodes.map(([, node]) => node));
+  markResourceChanges(res, plate.unitId, resNodes);
   info.append(res);
   box.append(info);
   return box;

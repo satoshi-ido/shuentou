@@ -4,6 +4,8 @@
 // 直前まで実行中だったアクションも #1 の一般消滅判定へ自然に合流する。
 
 import { decayAp } from '../calc.js';
+import type { CueSink } from '../cue.js';
+import { emitDecay } from './cue-emit.js';
 import { effectiveDecayApRateCenti } from '../effective.js';
 import { INFINITE_USES } from '../params.js';
 import type { ActionInstance, BattleState, Unit } from '../types.js';
@@ -33,7 +35,7 @@ export function hasDiscardableAction(unit: Unit): boolean {
   return false;
 }
 
-export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly string[]): void {
+export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly string[], onCue?: CueSink): void {
   // #2 硬直満了帰結。
   for (const unit of recoveryCompleteIds.length === 0 ? [] : state.units) {
     if (unit === null || !recoveryCompleteIds.includes(unit.unit_id) || unit.last_act === null) {
@@ -41,7 +43,9 @@ export function runP7Landing(state: BattleState, recoveryCompleteIds: readonly s
     }
     const action = findAction(unit, unit.last_act.instance_id);
     const rate = action !== undefined ? effectiveDecayApRateCenti(unit, action) : 0;
+    const apBefore = unit.ap;
     unit.ap = decayAp(unit.ap, rate);
+    emitDecay(onCue, unit, rate, apBefore);
     unit.state = 'THOUGHT';
     unit.elapsed_thought = 0;
   }

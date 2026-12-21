@@ -52,7 +52,7 @@ export function runPreDecision(state: BattleState, deps: StepDeps): BattleOutcom
   const outcome = runP5Discard(state);
   if (outcome === 'NONE') {
     runP6Advance(state);
-    runP7Landing(state, recoveryCompleteIds);
+    runP7Landing(state, recoveryCompleteIds, deps.onCue);
   }
   return outcome;
 }

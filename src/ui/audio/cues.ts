@@ -38,6 +38,9 @@ export function seAssetOf(
     }
     return null; // 系統を持たないアクション（パス等）は鳴らさない
   }
+  if (cue.kind === 'AP_DECAY' || cue.kind === 'VALUE_SET') {
+    return null; // 演出のみの通知（[M-UI-HUD]「値の変化の示し方」）。音を持たない
+  }
   return globalAssetOf(cue.kind, assets);
 }
 
