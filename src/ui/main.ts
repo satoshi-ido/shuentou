@@ -1295,6 +1295,7 @@ const screenHandlers: ScreenHandlers = {
     // 見直せるよう、再生を続けずその場で静止させる（[M-REWIND-UNDO]・[M-UI-PLAYBACK]）。
     loop.speed = 'PAUSE';
     battleResult = 'PAUSED';
+    restartLoopInBattle();
     render();
   },
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択。バトル画面・インターミッション画面・従者補充画面から開く。
@@ -1310,6 +1311,7 @@ const screenHandlers: ScreenHandlers = {
       resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」再挑戦でも先頭へ戻す
       resultText = ''; // 決着の提示は、やり直したバトルには残さない
       runAdvance(() => rollbackBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
+      restartLoopInBattle();
       render();
     });
   },
@@ -1794,6 +1796,14 @@ function render(): void {
   const onRefill = session !== null && screenOf(session.data.run) === 'REFILL';
   glideField(screenRoot, onRefill && (refillGlide || refillShown) && !config.simplifyEffects);
   refillShown = onRefill;
+}
+
+// [M-UI-PLAYBACK]「再生ループの再始動」フレームの処理が例外で終わると予約が途切れるため、アンドゥ・ロールバックの
+// たびに、バトル中であれば始め直す（動いていれば何もしない）。例外の後に予約を続けることはしない。
+function restartLoopInBattle(): void {
+  if (session?.data.run.phase === 'BATTLE') {
+    loop.start();
+  }
 }
 
 // [M-UI-PLAYBACK] 歩進は描画フレーム同期。時間停止中・応答待ちの間はステップを進めない。
