@@ -56,8 +56,13 @@
 | `ASSET_BGM_ENSEMBLE_DRUM_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DRUM_LOW` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DRUM_BASS` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_TAMBOURINE` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_CLAPPER` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_BASS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DULCIMER` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DULCIMER_HIGH` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_SHAWM` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_BELL` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_HIT` | 生成AI（同上） | Stable Audio | |
