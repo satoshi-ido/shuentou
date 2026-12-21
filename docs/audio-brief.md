@@ -66,7 +66,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | asset_id | 鳴る時点 | 依頼文（そのまま送る） |
 | :---- | :---- | :---- |
 | `ASSET_SE_HIT` | 武技が命中した | 剣が鎧ごと相手を打つ、短く重い打撃音。0.4秒程度。 |
-| `ASSET_SE_MISS` | 武技が防壁の殻に止められた | 刃が見えない壁に当たって止まる、鈍く重い衝撃に、硬い膜が震えるような短い余韻を添えた音。金属同士の甲高い音ではない。命中の音より軽く、0.3〜0.4秒程度。 |
+| `ASSET_SE_MISS` | 武技が防壁の殻に止められた | 薄く張った膜を軽く叩いたような、中空で軽く明るい一打に、紙がはためくような短い震えを添えた音。低音・響き・うなりを持たない（低音は命中の音の領域）。一打の後の震えが0.3秒いっぱい続いて消える。戦いの太鼓に埋もれない、はっきり聞こえる大きさとする（音の高さで命中の音と分け、大きさでは分けない）。 |
 | `ASSET_SE_HIT_ROOT_COUNTER` | 拍止めが命中した（相手の溜めを断った） | 大きな心臓の鼓動のような低い一打に、張った弦が断ち切られる乾いた音を重ねた、短い音。打撃の重さは控えめにし、「断たれた」ことが耳で分かるようにする。0.4秒程度。 |
 | `ASSET_SE_HIT_ROOT_MARTIAL` | 終の一拍が命中した（決着の一撃） | 重い刃が一息に振り抜かれ、深く響く鐘のような低い余韻が残る音。命中の音よりはっきり重く、戦いの終わりを告げるように。1.2秒程度。 |
 | `ASSET_SE_UNIT_DESTROY` | ユニットが倒れた | 人が崩れ落ち、灰が舞うような、低く短い音。1秒程度。 |
@@ -78,6 +78,9 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_SE_ACTION_STANCE` | 体勢を発動した | 盾と鎧を構え直す、重い金属の擦れと軽い衝撃音。0.5秒程度。 |
 | `ASSET_SE_ACTION_SUMMON` | 召喚を発動した | 黒い煙が渦を巻き、何かが形を結ぶ、低く不気味な音。1秒程度。 |
 | `ASSET_SE_ACTION_SWAP` | 隊列交代を行った | 外套の翻りと、素早い足音が二つ。0.4秒程度。 |
+
+- **MISS の作り直し**（2026-12-21）：12-14 の依頼文で作った MISS は、「鈍く重い衝撃」に従って低音（250Hz 未満）が全体の 85% を占め、命中の音（90%）と同じ低い一打になって聞き分けにくかった（10-20 の旧い MISS は中音域が主で短かった）。重い低音を持たない中音域の中空のノックとし、命中の音より小さく短くする依頼文に改めた。その依頼文の1本目も、刃・壁・ノックの語から重い衝撃として作られ、低音がほぼすべてを占めて命中の音より大きく長くなった。重い出来事から低音を引くのでなく、薄い膜を軽く叩く軽い音そのものを書く依頼文に改めた。
+- **MISS の作り直し（2回目）**（2026-12-21）：「命中の音よりずっと小さく短く」とした依頼文の1本は、低音を持たず命中の音と聞き分けられたが、0.1秒ほどの小さなクリックとなり（最も大きい0.3秒の音量 −16.5dB。命中の音 −11.3dB、戦闘の太鼓 −9〜−11dB）、構えで止めた場面でも戦闘中に聞こえなかった。音の頭が既に最大振幅にあり、音量を上げる加工では補えない。命中の音とは音の高さで分け、大きさと長さでは下げない依頼文に改めた。
 
 ## 5. 受け渡しの後
 
@@ -120,7 +123,7 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_SE_HIT` | Sword striking armor and flesh, short heavy impact, single hit, game sound effect, no music |
 | `ASSET_SE_HIT_ROOT_COUNTER` | Single low heartbeat-like thump layered with the dry snap of a taut string being cut, short, restrained impact, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_HIT_ROOT_MARTIAL` | One heavy blade swept through in a single stroke, followed by a deep resonant bell-like low tail, clearly heavier than a normal hit, about 1.2 seconds, starts immediately with no silence, game sound effect, no music |
-| `ASSET_SE_MISS` | Blade stopped dead by an invisible barrier, dull heavy impact with a short trembling resonance like a taut membrane, not a high metallic clang, lighter than a hit, game sound effect, no music |
+| `ASSET_SE_MISS` | Clear hollow tap on a thin taut drumhead, light and bright, mid and high frequencies only, no bass, no boom, no rumble, followed by a papery flutter that rings on and fades out over the whole 0.3 seconds, loud and clearly audible over battle drums, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_UNIT_DESTROY` | Low short thud of heavy armor hitting a stone floor right at the start, then a soft whoosh of dust and ash, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_WATCH_PAUSE` | Single clear small bell chime with soft reverb, time stops, game UI sound effect, no music |
 | `ASSET_SE_UI_CONFIRM` | Small iron latch clicking shut, short dry click, game UI sound effect, no music |
