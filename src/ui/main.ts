@@ -76,8 +76,8 @@ import {
   ROOT_MARTIAL_ID,
   stancePoseOf,
 } from './view/figure-motion.js';
-import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush } from './audio/driver.js';
-import { CHORDAL, readScore, SCENE_SCORES, VOICES, type Score } from './audio/ensemble.js';
+import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush, type EnsembleOptions, type MonoPart } from './audio/driver.js';
+import { CHORDAL, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, SCENE_SCORES, STAND_IN, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
 import {
   renderConfigOverlay,
@@ -328,24 +328,41 @@ function playSe(cue: AudioCue): void {
   }
 }
 
-// 【戦闘の合奏】譜を、声部（variant）ごとの資産IDと区切りごとの再生の速さへ写す。資産の無い声部は鳴らさない。
-function ensembleOf(score: Score): Record<string, (number | null)[]> {
-  const result: Record<string, (number | null)[]> = {};
+// 【戦闘の合奏】譜を、声部（variant）ごとの資産IDと区切りごとの再生の速さへ写す。資産の無い声部は代わりの声部（STAND_IN）の資産で
+// 鳴らし（同じ資産を2つの声部で鳴らすため、鍵に「#声部」を付ける）、代わりも無ければ鳴らさない。
+function ensembleOf(score: Score): { parts: Record<string, (number | null)[]>; options: EnsembleOptions } {
+  const parts: Record<string, (number | null)[]> = {};
+  const gains: Record<string, number[]> = {};
+  const mono: Record<string, MonoPart> = {};
+  const leads: Record<string, number> = {};
+  const records: readonly AssetMasterRecord[] = Object.values(ASSET_MASTERS);
+  const recordOf = (variant: string): AssetMasterRecord | undefined =>
+    records.find((candidate) => candidate.cue === 'ENSEMBLE' && candidate.variant === variant);
   for (const voice of VOICES) {
-    const record = Object.values(ASSET_MASTERS).find((candidate) => candidate.cue === 'ENSEMBLE' && candidate.variant === voice);
+    const own = recordOf(voice);
+    const standIn = STAND_IN[voice];
+    const record = own ?? (standIn === undefined ? undefined : recordOf(standIn));
     if (record === undefined) {
       continue;
     }
-    if (CHORDAL.includes(voice)) {
-      // 和音は根音・3度・5度を、同じ資産を別々の高さで同時に鳴らす（声部の鍵に「#番号」を付ける）。
-      for (const tone of [0, 1, 2]) {
-        result[`${record.asset_id}#${tone}`] = readScore(voice, score[voice], tone);
+    // 和音は根音・3度・5度を、同じ資産を別々の高さで同時に鳴らす（声部の鍵に「#番号」を付ける）。
+    // 代わりの声部の資産で鳴らすときは、その声部の鍵を上書きしないよう別の鍵とする。
+    const chordal = CHORDAL.includes(voice);
+    for (const tone of chordal ? [0, 1, 2] : [0]) {
+      const key = chordal ? `${record.asset_id}#${tone}` : own === undefined ? `${record.asset_id}#${voice}` : record.asset_id;
+      // 補正は声部自身の資産を測った値のため、代わりの資産には掛けない。
+      const correction = own === undefined ? undefined : CORRECTION[voice];
+      const tuning = rateOfCents(correction?.cents ?? 0);
+      parts[key] = readScore(voice, score[voice], tone).map((rate) => (rate === null ? null : rate * tuning));
+      leads[key] = correction?.leadSec ?? 0;
+      gains[key] = readGains(score[voice]);
+      const player = MONOPHONIC[voice];
+      if (player !== undefined) {
+        mono[key] = { player, attackSec: correction?.attackSec ?? 0 };
       }
-    } else {
-      result[record.asset_id] = readScore(voice, score[voice]);
     }
   }
-  return result;
+  return { parts, options: { mono, gains, leads } };
 }
 
 // [M-DATA-AUDIO-CUE]【BGM の構成】重低音の間隔（暫定値）。燈の中の声の間は延ばす。
@@ -408,7 +425,12 @@ function syncBgm(): void {
   const nextEnsembleScene = score === undefined ? null : sceneId;
   if (nextEnsembleScene !== ensembleScene) {
     ensembleScene = nextEnsembleScene;
-    audio.setEnsemble(score === undefined ? null : ensembleOf(score));
+    if (score === undefined) {
+      audio.setEnsemble(null);
+    } else {
+      const { parts, options } = ensembleOf(score);
+      audio.setEnsemble(parts, options);
+    }
   }
 }
 let selectedAttendantId: string | null = null; // インターミッションの壇で選択中の従者

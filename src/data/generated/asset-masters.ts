@@ -2081,6 +2081,15 @@ export const ASSET_MASTERS = {
     "cue": "ENDING",
     "path": "art/audio/bgm-ending.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_BASS": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_BASS",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "BASS",
+    "path": "art/audio/bgm-ensemble-bass.mp3"
+  },
   "ASSET_BGM_ENSEMBLE_BELL": {
     "asset_id": "ASSET_BGM_ENSEMBLE_BELL",
     "owner_kind": "GLOBAL",
@@ -2089,6 +2098,15 @@ export const ASSET_MASTERS = {
     "cue": "ENSEMBLE",
     "variant": "BELL",
     "path": "art/audio/bgm-ensemble-bell.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_CLAPPER": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_CLAPPER",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "CLAPPER",
+    "path": "art/audio/bgm-ensemble-clapper.mp3"
   },
   "ASSET_BGM_ENSEMBLE_DRUM_BASS": {
     "asset_id": "ASSET_BGM_ENSEMBLE_DRUM_BASS",
@@ -2135,6 +2153,24 @@ export const ASSET_MASTERS = {
     "variant": "DULCIMER_HIGH",
     "path": "art/audio/bgm-ensemble-dulcimer-high.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_SHAWM": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_SHAWM",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "SHAWM",
+    "path": "art/audio/bgm-ensemble-shawm.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_SHAWM_HIGH": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_SHAWM_HIGH",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "SHAWM_HIGH",
+    "path": "art/audio/bgm-ensemble-shawm-high.mp3"
+  },
   "ASSET_BGM_ENSEMBLE_STRINGS": {
     "asset_id": "ASSET_BGM_ENSEMBLE_STRINGS",
     "owner_kind": "GLOBAL",
@@ -2143,6 +2179,15 @@ export const ASSET_MASTERS = {
     "cue": "ENSEMBLE",
     "variant": "STRINGS",
     "path": "art/audio/bgm-ensemble-strings.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_TAMBOURINE": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_TAMBOURINE",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "TAMBOURINE",
+    "path": "art/audio/bgm-ensemble-tambourine.mp3"
   },
   "ASSET_BGM_INTERMISSION": {
     "asset_id": "ASSET_BGM_INTERMISSION",

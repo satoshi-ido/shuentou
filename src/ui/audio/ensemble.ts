@@ -16,12 +16,52 @@ const LONG_PHRASES: Readonly<Record<string, number>> = {
 
 export const phrasesOf = (sceneId: string): number => LONG_PHRASES[sceneId] ?? 1;
 
-export type Voice = 'DRUM_HIGH' | 'DRUM_LOW' | 'DRUM_BASS' | 'DULCIMER' | 'DULCIMER_HIGH' | 'STRINGS' | 'BELL';
-export const VOICES: readonly Voice[] = ['DRUM_HIGH', 'DRUM_LOW', 'DRUM_BASS', 'DULCIMER', 'DULCIMER_HIGH', 'STRINGS', 'BELL'];
+export type Voice =
+  | 'DRUM_HIGH'
+  | 'DRUM_LOW'
+  | 'DRUM_BASS'
+  | 'TAMBOURINE'
+  | 'CLAPPER'
+  | 'BASS'
+  | 'DULCIMER'
+  | 'DULCIMER_HIGH'
+  | 'SHAWM'
+  | 'SHAWM_HIGH'
+  | 'STRINGS'
+  | 'BELL';
+export const VOICES: readonly Voice[] = [
+  'DRUM_HIGH',
+  'DRUM_LOW',
+  'DRUM_BASS',
+  'TAMBOURINE',
+  'CLAPPER',
+  'BASS',
+  'DULCIMER',
+  'DULCIMER_HIGH',
+  'SHAWM',
+  'SHAWM_HIGH',
+  'STRINGS',
+  'BELL',
+];
+
+// 【戦闘の合奏】「主導する声部」旋律を担う声部の組（低い一音と高い一音で1パート）。アクトごとに異なる楽器とする。
+// act 1 はハンマーダルシマー、act 2 はショーム。act 3 以降は旋律を作るときに定める。
+export const LEAD_VOICES: Readonly<Record<number, readonly Voice[]>> = {
+  1: ['DULCIMER', 'DULCIMER_HIGH'],
+  2: ['SHAWM', 'SHAWM_HIGH'],
+};
+
+// 【戦闘の合奏】「単音の声部」管の声部と撥弦の低音は、一人の奏者のように一度に1音だけを鳴らす。次の音が鳴ると前の音を止める。
+// 譜の休み（.）は前の音を延ばし、音の長さは次の音までとなる（資産の長さを超えない）。
+// 値は奏者の名。ショームの2声部は一人の奏者が音域を分けて吹くものとし、一方の音が他方の音も止める。
+export const MONOPHONIC: Readonly<Partial<Record<Voice, string>>> = { BASS: 'BASS', SHAWM: 'SHAWM', SHAWM_HIGH: 'SHAWM' };
+
+// 資産がまだ無い声部の代わりに鳴らす声部。ショームの資産が揃うまで、同じ高さのダルシマーで鳴らす。
+export const STAND_IN: Readonly<Partial<Record<Voice, Voice>>> = { SHAWM: 'DULCIMER', SHAWM_HIGH: 'DULCIMER_HIGH' };
 
 // 音の高さを持つ声部。譜の数字は音階の度数を表し、資産（D の一音）の再生の速さを変えて鳴らす。
-// 鐘は x を資産そのままの高さ（D）とし、数字で高さを変える（通常シーンごとに鐘の音を変える）。
-const MELODIC: readonly Voice[] = ['DULCIMER', 'DULCIMER_HIGH', 'BELL'];
+// 鐘は x を資産そのままの高さ（D）とし、数字で高さを変える。
+const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'BELL'];
 
 // 和音の声部。譜の数字は和音の根音の度数を表し、音階の音を3度ずつ重ねた三和音を同時に鳴らす。
 export const CHORDAL: readonly Voice[] = ['STRINGS'];
@@ -31,81 +71,184 @@ export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100]
 
 export type Score = Readonly<Record<Voice, string>>;
 
+// 【戦闘の合奏】「資産の補正」資産を測った音の高さと頭の無音のずれを直す。cents は再生の高さに足す値、leadSec は読み飛ばす頭の長さ（秒）、
+// attackSec は音の途中から鳴らすときの立ち上がり（秒。単音の声部に限る）。ショームは膨らみ切った所から鳴らし、短い音と長い音の大きさをそろえる。
+export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: number; readonly leadSec?: number; readonly attackSec?: number }>>> = {
+  BASS: { cents: 22, leadSec: 0.022 },
+  TAMBOURINE: { leadSec: 0.022 },
+  CLAPPER: { leadSec: 0.022 },
+  SHAWM: { leadSec: 0.4, attackSec: 0.02 },
+  SHAWM_HIGH: { leadSec: 0.1, attackSec: 0.02 },
+};
+
+// 【戦闘の合奏】「強弱」打楽器の一打の大きさ（資産の音量に対する倍率。暫定値）。X は強打、x は普通、o は弱い打。
+// 単音の声部の - は音を止める（無音の一打で前の音を断つ）。
+const MARK_GAIN: Readonly<Record<string, number>> = { X: 1.4, o: 0.4, '-': 0 };
+
 const repeat = (beat: string, beats = 4): string => Array.from({ length: beats }, () => beat).join('|');
 
-export const SCENE_SCORES: Readonly<Record<string, Score>> = {
-  // 通常。拍の頭に D の鐘を等間隔に鳴らす。
-  SCENE_1_01: {
-    DRUM_HIGH: repeat('..x..x..........'),
-    DRUM_LOW: repeat('x.......x.......'),
-    DRUM_BASS: repeat('x...............'),
-    DULCIMER: repeat('................'),
-    DULCIMER_HIGH: repeat('................'),
-    STRINGS: repeat('................'),
-    BELL: repeat('x...............'),
-  },
-  // 2句。前の句は i–i–iv–V。F→E の半音の下降を繰り返し、iv で B♭→A、V で導音から D へ先回りする。
-  // 後の句は i–VI–iv–V。動機を拍の後半でも繰り返し、高い打弦が D→C♯ で応え、低い太鼓を1打足し、V で導音を刻んで頭へ戻す。
-  SCENE_1_02: {
-    DRUM_HIGH: repeat('x..x......x.....', 8),
-    DRUM_LOW: [repeat('......x.........'), repeat('......x.....x...')].join('|'),
-    DRUM_BASS: [repeat('x.......x.......', 7), 'x...x...x...x...'].join('|'),
-    DULCIMER:
-      '3...2...........|3...2...........|6...5...........|7...........8...|' +
-      '3...2...3...2...|3...2...3...2...|6...5...6...5...|7...7...7...7...',
-    DULCIMER_HIGH: [repeat('................'), '........8...7...|........8...7...|................|................'].join('|'),
-    STRINGS:
-      '1...............|1...............|4...............|5...............|' +
-      '1...............|6...............|4...............|5...............',
-    BELL: repeat('x...............|................', 4),
-  },
-  // 通常。D と A の鐘を拍ごとに交互に鳴らし、弔鐘のように揺らす。
-  SCENE_2_01: {
-    DRUM_HIGH: repeat('..x..x....x..x..'),
-    DRUM_LOW: repeat('x.........x.....'),
-    DRUM_BASS: repeat('x...............'),
-    DULCIMER: repeat('................'),
-    DULCIMER_HIGH: repeat('................'),
-    STRINGS: repeat('................'),
+// 【戦闘の合奏】「重ね方」各アクトの最初のシーンの譜を基準とし（act 1・2 は 2026-12-21 より前の 1-01・2-01 の譜。act 3 以降は
+// 土台（低い太鼓・大太鼓・拍の頭の D の鐘）にそのアクトの打楽器の1パートを足した形）、シーンが進むごとに前のシーンの譜に
+// 1パートを足す。足す順は、打楽器のパート（ACT_RHYTHMS の順）→ 和音 → 旋律とする。
+// 打楽器のパートは割り当てた声部の譜に打を足す（前の打は残す）。足した譜は、同じアクトの後のシーンでも変えない。
+// アクトの最後のシーンは旋律を足して2句とする（act 1 は2シーンのため、1-02 で和音と旋律を共に足す）。
+const BASE: Readonly<Partial<Record<Voice, string>>> = {
+  DRUM_LOW: 'x.......x.......',
+  DRUM_BASS: 'x...............',
+  BELL: 'x...............',
+};
+const REST = '................';
+
+// act 1・2 の最初のシーンの譜（2026-12-21 より前の譜）。土台の声部も、このアクトでは下記で置き換える。
+const ACT_FIRST: Readonly<Record<number, Partial<Record<Voice, string>>>> = {
+  // 高い太鼓は2打だけ置き、D の鐘を拍の頭に鳴らす。最も素朴な開幕とする。
+  1: { DRUM_HIGH: '..x..x..........' },
+  // 高低の太鼓を2打ずつ組にして噛み合わせ、D と A の鐘を拍ごとに交互に鳴らして弔鐘のように揺らす。
+  2: {
+    DRUM_HIGH: '..x..x....x..x..',
+    DRUM_LOW: 'x.........x.....',
     BELL: '1...............|5...............|1...............|5...............',
   },
-  // 通常。F の鐘を拍の裏に等間隔に置き、重低音と交互に鳴らす。
-  SCENE_2_02: {
-    DRUM_HIGH: repeat('..x...x...x...x.'),
-    DRUM_LOW: repeat('................'),
-    DRUM_BASS: repeat('x.......x.......'),
-    DULCIMER: repeat('................'),
-    DULCIMER_HIGH: repeat('................'),
-    STRINGS: repeat('................'),
-    BELL: repeat('........3.......'),
-  },
-  // 通常。B♭ の鐘を拍の頭に等間隔に鳴らし、D の重低音と短6度で陰らせる。
-  SCENE_2_03: {
-    DRUM_HIGH: repeat('x..x..x...x..x..'),
-    DRUM_LOW: repeat('......x.........'),
-    DRUM_BASS: repeat('x...........x...'),
-    DULCIMER: repeat('................'),
-    DULCIMER_HIGH: repeat('................'),
-    STRINGS: repeat('................'),
-    BELL: repeat('6...............'),
-  },
-  // ボス。2句。前の句は i–i–VI–V。D–D–E–D の細かい刻みと、4分で刻む弦。
-  // 後の句は i–VI–iv–V。動機を1オクターブ上の D–D–C♯–D から F–E、B♭–A へ下ろし、V で導音を連打し、弦と大太鼓を8分に詰めて頭へ戻す。
-  SCENE_2_04: {
-    DRUM_HIGH: repeat('x.xx.xx.x.xx.xx.', 8),
-    DRUM_LOW: repeat('.x..x..x.x..x..x', 8),
-    DRUM_BASS: [repeat('x...x...x...x...', 7), 'x.x.x.x.x.x.x.x.'].join('|'),
-    DULCIMER:
-      '1.1.2.1.1.1.2.1.|1.1.2.1.1.1.2.1.|6.6.5.6.6.6.5.6.|7.7.5.7.7.7.5.7.|' +
-      '8.8.7.8.8.8.7.8.|3.3.2.3.3.3.2.3.|6.6.5.6.6.6.5.6.|7.7.7.7.7.7.7.7.',
-    DULCIMER_HIGH:
-      '8.......8.......|8.......8.......|6.......6.......|7.......7.......|' +
-      '8...8...8...8...|6...6...6...6...|4...4...4...4...|7...7...7...7...',
-    STRINGS:
-      '1...1...1...1...|1...1...1...1...|6...6...6...6...|5...5...5...5...|' +
-      '1...1...1...1...|6...6...6...6...|4...4...4...4...|5.5.5.5.5.5.5.5.',
-    BELL: repeat('x...............|................', 4),
-  },
+};
+
+// 打楽器のパート（2拍ぶん）。アクトごとに異なる線を用いる。act 3 以降の1番目はシンコペーションを持つ線とし（最初のシーンが
+// 持つ）、その後は疎から密へ足す。アクトの後ほど詰めた線を割り当てる。パートの数は、act 1・2 はシーンの数から最初のシーンと
+// 和音と旋律の分を除いた数（0・1）、act 3 以降はシーンの数から和音と旋律の分を除いた数（4・6・8）。
+export interface RhythmPart {
+  readonly voice: Voice;
+  readonly line: string;
+}
+export const ACT_RHYTHMS: Readonly<Record<number, readonly RhythmPart[]>> = {
+  1: [], // 1-02 は和音と旋律を足すため、打楽器のパートを持たない
+  2: [
+    { voice: 'DRUM_LOW', line: '....x.......x...|....x.......x...' }, // 裏の刻み。2-01 の低い太鼓の隙間を埋める
+  ],
+  3: [
+    { voice: 'DRUM_HIGH', line: '..........x.....|x.....x.....x...' }, // 6区切りおきの疎な線。拍をまたぐ
+    { voice: 'DRUM_BASS', line: 'x...x...x...x...|x...x...x...x...' }, // 4区切りの均した刻み
+    { voice: 'DRUM_HIGH', line: '..x...x.....x...|..x.....x.....x.' }, // 6区切りの連なり
+    { voice: 'DRUM_LOW', line: 'x.....x.....x...|x.....x.....x...' }, // 3-3-2。拍を前へ押す
+  ],
+  4: [
+    { voice: 'DRUM_LOW', line: 'x...x...x.....x.|....x.....x.....' }, // 4区切りの後に6区切りで拍をまたぐ
+    { voice: 'DRUM_HIGH', line: '....x.....x.....|....x.....x.....' }, // 拍ごとの引きずる2打
+    { voice: 'DRUM_LOW', line: '..x...x...x.....|......x...x.....' }, // 前の拍に寄ったつまずき
+    { voice: 'DRUM_BASS', line: 'x.........x.....|x.........x.....' }, // 大太鼓の拍の後半の先取り
+    { voice: 'DRUM_HIGH', line: '.xx..xx.......x.|.xx..xx.......x.' }, // 2打ずつの詰め。焦り
+    { voice: 'DRUM_HIGH', line: 'x.x...x.x.x...x.|x.x...x.x.x...x.' }, // 2区切りの細かい組
+  ],
+  5: [
+    { voice: 'DRUM_HIGH', line: 'x..x..x...x...x.|x..x..x...x.....' }, // 3-3-4-4-2。崩れた駆け足
+    { voice: 'DRUM_LOW', line: 'x.....x.x.....x.|x.....x.x...x...' }, // 低い太鼓の 3-3-2 の揺れ
+    { voice: 'DRUM_BASS', line: 'x.......x.....x.|x.......x...x...' }, // 大太鼓の拍の終わりの先取り
+    { voice: 'DRUM_HIGH', line: '...x...x...x...x|...x...x...x...x' }, // 4区切りの裏の裏
+    { voice: 'DRUM_LOW', line: 'x.x.x...x.x.x...|x.x.x...x.x.x...' }, // 3打ずつの連打
+    { voice: 'DRUM_HIGH', line: '.x.x.x.x.x.x.x.x|.x.x.x.x.x.x.x.x' }, // 2区切りの裏の連打
+    { voice: 'DRUM_BASS', line: 'x...x.x.x...x.x.|x...x.x.x...x.x.' }, // 大太鼓の詰めた刻み
+    { voice: 'DRUM_HIGH', line: 'xx.xxx.xxx.xxxxx|xxxxxx.xxx.xxxxx' }, // ほぼ連打。最も詰めた線
+  ],
+};
+
+// 声部の1拍の譜を重ねる（どちらかが打つ区切りを打つ。数字の声部には用いない）。
+function overlay(a: string, b: string): string {
+  return [...a].map((mark, k) => (mark !== '.' ? mark : (b[k] ?? '.'))).join('');
+}
+
+function score(act: number, phrases: number, rhythms: number, parts: Partial<Record<Voice, string>>): Score {
+  const beats = 4 * phrases;
+  const cycle = (line: string): string[] => {
+    const bars = line.split('|');
+    return Array.from({ length: beats }, (_, k) => bars[k % bars.length]!);
+  };
+  const voices = {} as Record<Voice, string>;
+  for (const voice of VOICES) {
+    let bars = cycle(parts[voice] ?? ACT_FIRST[act]?.[voice] ?? BASE[voice] ?? REST);
+    for (const part of (ACT_RHYTHMS[act] ?? []).slice(0, rhythms)) {
+      if (part.voice === voice) {
+        const add = cycle(part.line);
+        bars = bars.map((bar, k) => overlay(bar, add[k]!));
+      }
+    }
+    voices[voice] = bars.join('|');
+  }
+  return voices;
+}
+
+// 譜の一部の拍（0から数える）を差し替える。フィルインとブレイクに用いる。
+function withBars(base: Score, bars: Partial<Record<Voice, Readonly<Record<number, string>>>>): Score {
+  const result = { ...base };
+  for (const [voice, changes] of Object.entries(bars) as [Voice, Readonly<Record<number, string>>][]) {
+    result[voice] = base[voice]
+      .split('|')
+      .map((bar, k) => changes[k] ?? bar)
+      .join('|');
+  }
+  return result;
+}
+
+// 和音。i–i–VI–V（act 2）。
+const STRINGS_ACT2 = '1...............|1...............|6...............|5...............';
+
+// 【戦闘の合奏】「動く低音」act 2 の低音の前の句とタンバリン。後のシーンでも変えない。
+const BASS_ACT2 = '..1..1.8..5.1.3.|..1..3.5..8.5.3.|..6..6.8..6.5.3.|..5..5.7..2.5.7.';
+const TAMBOURINE_ACT2 = 'o.X.o.X.o.X.o.Xo';
+
+export const SCENE_SCORES: Readonly<Record<string, Score>> = {
+  // act 1 の基準（ACT_FIRST）。最も素朴な開幕とする。
+  SCENE_1_01: score(1, 1, 0, {}),
+  // 2句。1-01 に和音と旋律を足す。前の句は i–i–iv–V。F→E の半音の下降を繰り返し、iv で B♭→A、V で導音から D へ先回りする。
+  // 後の句は i–VI–iv–V。動機を拍の後半でも繰り返し、高い打弦が D→C♯ で応え、V で導音を一打だけ鳴らして低音に譲る。
+  // 低音は act 2 より音数を少なくし、裏から入る。4拍目は太鼓のフィルイン、8拍目は打楽器と旋律を抜いて低音だけが動く。
+  SCENE_1_02: withBars(
+    score(1, 2, 0, {
+      BASS:
+        '......1...5.1...|......1...8.5...|......4...6.4...|......5...7.5...|' +
+        '..1...1...5.1...|..6...6...8.6...|..4...4...6.4...|..5.5.7...8.7-..',
+      DULCIMER:
+        '3...2...........|3...2...........|6...5...........|7...........8...|' +
+        '3...2...3...2...|3...2...3...2...|6...5...6...5...|7...............',
+      DULCIMER_HIGH: [repeat(REST), '........8...7...|........8...7...|................|................'].join('|'),
+      STRINGS:
+        '1...............|1...............|4...............|5...............|' +
+        '1...............|6...............|4...............|5...............',
+    }),
+    {
+      DRUM_HIGH: { 3: '..x..x..x.xoX.X.', 7: 'x...............' },
+      DRUM_LOW: { 7: 'x...............' },
+      DRUM_BASS: { 7: 'x...........X...' },
+    },
+  ),
+  // act 2 の基準（ACT_FIRST）。
+  SCENE_2_01: score(2, 1, 0, {}),
+  // act 2 の打楽器のパート（低い太鼓の裏の刻み）とタンバリンを足す。
+  SCENE_2_02: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2 }),
+  // 弦の和音と低音を足す。i–i–VI–V。
+  SCENE_2_03: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2, STRINGS: STRINGS_ACT2, BASS: BASS_ACT2 }),
+  // ボス。2句。旋律・拍子木・フィルイン・ブレイクを足す（【戦闘の合奏】「動く低音」）。
+  // 低音は拍の頭を重低音に譲り、裏で跳ねる。4拍目は太鼓のフィルイン、8拍目は打楽器を抜いて低音だけが動き、強い一打で断つ。
+  SCENE_2_04: withBars(
+    score(2, 2, 1, {
+      STRINGS: STRINGS_ACT2,
+      TAMBOURINE: TAMBOURINE_ACT2,
+      CLAPPER: '....X..o.o..X...',
+      BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..3.35.8..5.3.2.|..6.68.6..5.4.3.|..57..8.7.5.2-..'].join('|'),
+      // ショームの旋律。どの拍も同じリズム（長・中・短・休み）で、隣の音へ触れて戻る。2つ目の音は裏から入って次の強い位置をまたぎ、3つ目の音も裏に置く（シンコペーション）。拍の終わりの4区切りは低音に譲る。
+      // D–E–D、F–G–F、B♭–A–B♭、C♯–D–C♯ / A–B♭–A、F–G–F、B♭–A–B♭、C♯。D4〜G4 は低い一音、A4 から上は高い一音の資産で吹く。
+      SHAWM:
+        '1.....2...1.-...|3.....4...3.-...|................|................|' +
+        '................|3.....4...3.-...|................|................',
+      SHAWM_HIGH:
+        '................|................|b.....a...b.-...|c.....1...c.-...|' +
+        'a.....b...a.-...|................|b.....a...b.-...|c...-...........',
+    }),
+    {
+      DRUM_HIGH: { 3: '..x..x....xoxxxX', 7: 'x...............' },
+      DRUM_LOW: { 7: 'x...............' },
+      DRUM_BASS: { 7: 'x...........X...' },
+      TAMBOURINE: { 3: 'o.X.o.X.o.XoXoXo', 7: REST },
+      CLAPPER: { 3: '....X..o.o..X.xx', 7: '............X...' },
+    },
+  ),
 };
 
 // 度数（1〜7、8 は1オクターブ上の1度）から、D からの隔たり（セント）。
@@ -114,23 +257,30 @@ function centsOf(index: number): number {
   return (SCALE_CENTS[index % SCALE_CENTS.length] ?? 0) + 1200 * octave;
 }
 
-const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
+export const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
 
 function degreeOf(mark: string): number | null {
   const digit = Number(mark);
   return Number.isInteger(digit) && digit >= 1 && digit <= 8 ? digit - 1 : null;
 }
 
+// 音階の5〜7度を1オクターブ下げた文字。高い一音の資産をわずかに遅くして、A4〜C♯5 を鳴らす。
+const LOWERED: Readonly<Record<string, number>> = { a: 5, b: 6, c: 7 };
+
 // 譜の1文字の再生の速さ。休みは Null。旋律の声部の数字は度数を、和音の声部は根音から数えた音（tone 番目）を速さへ写す。
 function rateOf(voice: Voice, mark: string, tone: number): number | null {
   if (mark === '.') {
     return null;
   }
-  if (mark === 'x') {
+  if (mark === 'x' || MARK_GAIN[mark] !== undefined) {
     return 1;
   }
   if (!MELODIC.includes(voice) && !CHORDAL.includes(voice)) {
     return null;
+  }
+  const lowered = LOWERED[mark];
+  if (lowered !== undefined) {
+    return rateOfCents(centsOf(lowered - 1) - 1200);
   }
   const degree = degreeOf(mark);
   if (degree === null) {
@@ -144,4 +294,9 @@ function rateOf(voice: Voice, mark: string, tone: number): number | null {
 // 和音の声部は tone（0: 根音、1: 3度、2: 5度）ごとに読む。
 export function readScore(voice: Voice, line: string, tone = 0): (number | null)[] {
   return [...line.replace(/\|/g, '')].map((mark) => rateOf(voice, mark, tone));
+}
+
+// 声部の譜を、区切りごとの一打の大きさ（資産の音量に対する倍率）へ読む。
+export function readGains(line: string): number[] {
+  return [...line.replace(/\|/g, '')].map((mark) => MARK_GAIN[mark] ?? 1);
 }

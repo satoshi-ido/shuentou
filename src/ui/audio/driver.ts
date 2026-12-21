@@ -17,6 +17,19 @@ export type AudioCue =
   | 'UI_CONFIRM'
   | 'UI_CANCEL';
 
+// 戦闘の合奏の鳴らし方。どちらも声部の鍵で引く。
+export interface MonoPart {
+  readonly player: string;
+  readonly attackSec: number;
+}
+
+export interface EnsembleOptions {
+  // 次の音が鳴ると前の音を止める声部（【戦闘の合奏】「単音の声部」）。player が同じ声部は互いの音も止める。attackSec は音の立ち上がり（秒）
+  readonly mono?: Readonly<Record<string, MonoPart>>;
+  readonly leads?: Readonly<Record<string, number>>; // 資産の頭を読み飛ばす長さ（秒。【戦闘の合奏】「資産の補正」）
+  readonly gains?: Readonly<Record<string, readonly number[]>>; // 区切りごとの一打の大きさ（【戦闘の合奏】「強弱」）
+}
+
 export interface AudioDriver {
   // 重低音の一打を intervalMs ごとに鳴らす。assetId が Null なら止める。間隔の変更は次の一打から効く。
   setPulse(assetId: string | null, intervalMs: number): void;
@@ -28,7 +41,7 @@ export interface AudioDriver {
   hushBgm(hush: BgmHush): void;
   // 戦闘の合奏の譜（声部の鍵 → 区切りごとの再生の速さ。休みは Null）。重低音の拍に合わせて鳴らす。Null なら止める。
   // 声部の鍵は資産ID。1つの資産を同時に複数の高さで鳴らす声部は「資産ID#番号」とする。
-  setEnsemble(parts: Readonly<Record<string, readonly (number | null)[]>> | null): void;
+  setEnsemble(parts: Readonly<Record<string, readonly (number | null)[]>> | null, options?: EnsembleOptions): void;
   playSe(cue: AudioCue, assetId: string): void; // 重複再生を認める
   silence(): void; // 層を止める。重低音は止めない
   setVolumes(bgm: number, se: number): void;
@@ -104,6 +117,7 @@ const OPEN_HZ = 20000; // こもらせない間の上限（可聴域の全体を
 const SCHEDULE_AHEAD_SEC = 0.3; // 重低音の一打を先回りして予約する幅
 const SCHEDULER_TICK_MS = 100;
 const STEPS_PER_PULSE = 16; // 【戦闘の合奏】重低音の1拍の区切りの数
+const MONO_RELEASE_SEC = 0.02; // 【戦闘の合奏】「単音の声部」前の音を絞って止める時間（音の切れ目のぷつりという音を避ける）
 const ENSEMBLE_GAIN = 0.4; // 【戦闘の合奏】「音量」合奏全体の、資産の音量に対する倍率
 const PULSE_DIP_GAIN = 0.5; // 重低音の一打ごとに層と合奏を下げる倍率
 const PULSE_DIP_RECOVER_SEC = 0.07; // 下げた層と合奏を戻す時定数（約 0.2 秒で戻る）
@@ -172,6 +186,10 @@ export class WebAudioDriver extends RecordingAudioDriver {
   private pulseCount = 0; // 予約した重低音の一打の数（譜の前半・後半を選ぶ）
   private ensemble: Readonly<Record<string, readonly (number | null)[]>> | null = null;
   private ensembleOrigin = 0; // 譜の1文字目に当たる一打の番号
+  private ensembleMono: Readonly<Record<string, MonoPart>> = {}; // 単音で鳴らす声部の鍵
+  private ensembleLeads: Readonly<Record<string, number>> = {}; // 声部の鍵 → 資産の頭を読み飛ばす長さ（秒）
+  private ensembleGains: Readonly<Record<string, readonly number[]>> = {}; // 声部の鍵 → 区切りごとの一打の大きさ
+  private readonly monoVoices = new Map<string, { source: AudioBufferSourceNode; gain: GainNode; level: number }>(); // 単音の声部の、鳴っている音
   private readonly ready: Record<string, AudioBuffer> = {}; // 読み込みを終えた合奏の一打
   private scheduler: ReturnType<typeof setInterval> | null = null;
 
@@ -255,8 +273,11 @@ export class WebAudioDriver extends RecordingAudioDriver {
     }
   }
 
-  override setEnsemble(parts: Readonly<Record<string, readonly (number | null)[]>> | null): void {
+  override setEnsemble(parts: Readonly<Record<string, readonly (number | null)[]>> | null, options: EnsembleOptions = {}): void {
     super.setEnsemble(parts);
+    this.ensembleMono = options.mono ?? {};
+    this.ensembleGains = options.gains ?? {};
+    this.ensembleLeads = options.leads ?? {};
     if (parts !== null && this.ensemble === null) {
       this.ensembleOrigin = this.pulseCount; // 次に予約する一打から譜を数える
     }
@@ -399,17 +420,23 @@ export class WebAudioDriver extends RecordingAudioDriver {
       return;
     }
     const step = this.pulseInterval / STEPS_PER_PULSE;
-    for (const [key, steps] of Object.entries(parts)) {
-      const buffer = this.ready[baseAssetId(key)];
-      const pulses = Math.max(1, Math.floor(steps.length / STEPS_PER_PULSE));
-      if (buffer === undefined) {
-        continue;
-      }
-      const beat = (this.pulseCount - this.ensembleOrigin) % pulses;
-      for (let index = 0; index < STEPS_PER_PULSE; index += 1) {
+    // 区切りの順に予約する（一人の奏者が受け持つ2声部で、後の音が前の音を止められるようにする）。
+    for (let index = 0; index < STEPS_PER_PULSE; index += 1) {
+      for (const [key, steps] of Object.entries(parts)) {
+        const buffer = this.ready[baseAssetId(key)];
+        if (buffer === undefined) {
+          continue;
+        }
+        const pulses = Math.max(1, Math.floor(steps.length / STEPS_PER_PULSE));
+        const beat = (this.pulseCount - this.ensembleOrigin) % pulses;
         const rate = steps[beat * STEPS_PER_PULSE + index] ?? null;
-        if (rate !== null) {
-          this.playOnce(buffer, this.ensembleGain as GainNode, when + index * step, rate);
+        const lead = this.ensembleLeads[key] ?? 0;
+        const level = this.ensembleGains[key]?.[beat * STEPS_PER_PULSE + index] ?? 1;
+        const mono = this.ensembleMono[key];
+        if (rate !== null && mono !== undefined) {
+          this.playMono(mono, buffer, when + index * step, rate, level, lead);
+        } else if (rate !== null) {
+          this.playOnce(buffer, this.ensembleGain as GainNode, when + index * step, rate, level, lead);
         }
       }
     }
@@ -446,13 +473,46 @@ export class WebAudioDriver extends RecordingAudioDriver {
     gain.setTargetAtTime(1, when + 0.05, PULSE_DIP_RECOVER_SEC);
   }
 
-  private playOnce(buffer: AudioBuffer, destination: AudioNode, when: number, rate = 1): void {
+  // 【戦闘の合奏】「単音の声部」前の音を、次の音の始まりに合わせて短く絞って止め、次の音を鳴らす。
+  private playMono({ player, attackSec }: MonoPart, buffer: AudioBuffer, when: number, rate: number, level: number, lead: number): void {
+    const context = this.context as AudioContext;
+    const last = this.monoVoices.get(player);
+    if (last !== undefined) {
+      const from = Math.max(context.currentTime, when - MONO_RELEASE_SEC);
+      last.gain.gain.setValueAtTime(last.level, from);
+      last.gain.gain.linearRampToValueAtTime(0, Math.max(from, when));
+      last.source.stop(Math.max(from, when) + 0.01);
+    }
+    const gain = context.createGain();
+    if (attackSec > 0) {
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.linearRampToValueAtTime(level, when + attackSec);
+    } else {
+      gain.gain.value = level;
+    }
+    gain.connect(this.ensembleGain as GainNode);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.connect(gain);
+    source.start(when, lead);
+    this.monoVoices.set(player, { source, gain, level });
+  }
+
+  private playOnce(buffer: AudioBuffer, destination: AudioNode, when: number, rate = 1, level = 1, lead = 0): void {
     const context = this.context as AudioContext;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    source.connect(destination);
-    source.start(when);
+    if (level === 1) {
+      source.connect(destination);
+    } else {
+      const gain = context.createGain();
+      gain.gain.value = level;
+      gain.connect(destination);
+      source.connect(gain);
+    }
+    source.start(when, lead);
   }
 
   private fadeOutLayer(): void {

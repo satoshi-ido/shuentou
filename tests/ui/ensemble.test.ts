@@ -3,33 +3,83 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import type { AssetMasterRecord } from '../../src/data/types.js';
-import { phrasesOf, SCALE_CENTS, readScore, SCENE_SCORES, SCORE_STEPS, VOICES } from '../../src/ui/audio/ensemble.js';
+import { ACT_RHYTHMS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
+// 【戦闘の合奏】「重ね方」「動く低音」各シーンで加わる声部と、打を足す声部。
+const ADDED: Readonly<Record<string, { readonly added: readonly string[]; readonly thickened: readonly string[] }>> = {
+  SCENE_1_02: { added: ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'STRINGS'], thickened: ['DRUM_HIGH'] },
+  SCENE_2_02: { added: ['TAMBOURINE'], thickened: ['DRUM_LOW'] },
+  SCENE_2_03: { added: ['BASS', 'STRINGS'], thickened: [] },
+  SCENE_2_04: { added: ['CLAPPER', 'SHAWM', 'SHAWM_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
+};
 
 describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
   it('譜は声部ごとに、1拍ごとに | で区切り、句の数×64区切りで書く', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
       const beats = phrasesOf(sceneId) * 4;
       for (const voice of VOICES) {
-        expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^([x.1-8]{16}\\|){${beats - 1}}[x.1-8]{16}$`));
+        expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^([xXo.1-8a-c-]{16}\\|){${beats - 1}}[xXo.1-8a-c-]{16}$`));
         expect(readScore(voice, score[voice]), `${sceneId} ${voice}`).toHaveLength(SCORE_STEPS * phrasesOf(sceneId));
       }
     }
   });
 
-  it('旋律と和音は山場（周期が2句以上のシーン）に限り、通常のシーンは打楽器と拍ごとに等間隔の鐘のみ', () => {
+  it('［重ね方］各アクトの最初の譜を基準とし、シーンごとに前の打を残して表のとおりにパートを足し、旋律はアクトの最後に限る', () => {
+    const sounding = (score: (typeof SCENE_SCORES)[string]) =>
+      VOICES.filter((voice) => readScore(voice, score[voice]).some((rate) => rate !== null));
+    // 1周期の譜を1句ぶんに畳む（2句の譜は、前のシーンから引き継いだ声部が同じ句を繰り返す）。
+    const firstPhrase = (line: string) => line.split('|').slice(0, 4).join('|');
+    const acts = [['SCENE_1_01', 'SCENE_1_02'], ['SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']];
+    for (const [index, scenes] of acts.entries()) {
+      const act = index + 1;
+      for (let i = 1; i < scenes.length; i += 1) {
+        const prev = SCENE_SCORES[scenes[i - 1]!]!;
+        const next = SCENE_SCORES[scenes[i]!]!;
+        const before = sounding(prev);
+        const added = sounding(next).filter((voice) => !before.includes(voice));
+        // 前の打はすべて残す。打を足した声部（鐘の別の線）も1パートと数える。
+        const thickened = before.filter((voice) => {
+          const was = [...firstPhrase(prev[voice])];
+          const now = [...firstPhrase(next[voice])];
+          was.forEach((mark, k) => {
+            if (mark !== '.') expect([mark, 'X'], `${scenes[i]} ${voice}`).toContain(now[k]); // フィルインで強打にするのは認める
+          });
+          return now.some((mark, k) => mark !== was[k]);
+        });
+        const last = i === scenes.length - 1;
+        // 旋律（2声部で1パート）はアクトの最後に限る。
+        const lead = LEAD_VOICES[act]!;
+        const melodic = added.some((voice) => lead.includes(voice));
+        expect(melodic, scenes[i]).toBe(last);
+        // 旋律は、そのアクトの主導する声部だけが担う。
+        const leads = VOICES.filter((voice) => (voice.startsWith('DULCIMER') || voice.startsWith('SHAWM')) && /[1-8]/.test(next[voice]));
+        expect(leads.every((voice) => lead.includes(voice)), scenes[i]).toBe(true);
+        expect({ added, thickened }, scenes[i]).toEqual(ADDED[scenes[i]!]);
+      }
+    }
+  });
+
+  it('［重ね方］どのバトルの譜も、打楽器に4区切りの格子から外れた打（シンコペーション）を含む', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
-      const silent = (voice: (typeof VOICES)[number]): boolean => readScore(voice, score[voice]).every((rate) => rate === null);
-      const melodic = !(silent('DULCIMER') && silent('DULCIMER_HIGH') && silent('STRINGS'));
-      expect(melodic, sceneId).toBe(phrasesOf(sceneId) > 1);
-      if (phrasesOf(sceneId) === 1) {
-        // 鐘は拍ごとに1打、拍の中の同じ位置に置く（等間隔）。
-        const beats = score.BELL.split('|');
-        const offsets = beats.map((beat) => [...beat].findIndex((mark) => mark !== '.'));
-        expect(beats.every((beat) => [...beat].filter((mark) => mark !== '.').length === 1), sceneId).toBe(true);
-        expect(new Set(offsets).size, sceneId).toBe(1);
+      const drums = (['DRUM_HIGH', 'DRUM_LOW', 'DRUM_BASS'] as const).map((voice) => score[voice].replace(/\|/g, ''));
+      const off = drums.some((line) => [...line].some((mark, k) => mark !== '.' && k % 4 !== 0));
+      expect(off, sceneId).toBe(true);
+    }
+  });
+
+  it('［重ね方］打楽器のパートはアクトごとに異なる線とし、数はシーンの数から和音と旋律の分を除いた数、1番目はシンコペーションを持つ', () => {
+    const lines = Object.values(ACT_RHYTHMS).flatMap((parts) => parts.map((part) => part.line));
+    expect(new Set(lines).size).toBe(lines.length);
+    expect([1, 2, 3, 4, 5].map((act) => ACT_RHYTHMS[act]!.length)).toEqual([0, 1, 4, 6, 8]);
+    for (const parts of Object.values(ACT_RHYTHMS)) {
+      for (const part of parts) {
+        expect(part.line.replace(/\|/g, '')).toMatch(/^[x.]{32}$/);
+      }
+      if (parts.length >= 4) {
+        // act 3 以降は1番目のパートが最初のシーンのシンコペーションを担う。
+        expect([...parts[0]!.line.replace(/\|/g, '')].some((mark, k) => mark === 'x' && k % 4 !== 0)).toBe(true);
       }
     }
   });
@@ -72,5 +122,55 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
       .map((record) => record.variant)
       .sort();
     expect(variants).toEqual([...VOICES].sort());
+    // 資産が無いときの代わりの声部も、資産を持つ。
+    for (const standIn of Object.values(STAND_IN)) expect(variants).toContain(standIn);
+  });
+
+  it('［強弱］X は強打、o は弱い打、- は無音の一打とする', () => {
+    expect(readScore('CLAPPER', 'Xxo.')).toEqual([1, 1, 1, null]);
+    const [strong, normal, faint] = readGains('Xxo.');
+    expect(strong).toBeGreaterThan(normal!);
+    expect(faint).toBeLessThan(normal!);
+    expect(readScore('BASS', '1-')).toEqual([1, 1]);
+    expect(readGains('1-')).toEqual([1, 0]);
+  });
+
+  it('［動く低音］低音は拍の頭を重低音に譲り、アクトの最後のシーンの最後の拍は打楽器を抜いて終わりに間を置く', () => {
+    for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
+      expect(score.BASS.split('|').every((bar) => bar.startsWith('.')), sceneId).toBe(true);
+    }
+    for (const sceneId of ['SCENE_1_02', 'SCENE_2_04']) {
+      for (const voice of VOICES) expect(SCENE_SCORES[sceneId]![voice].split('|')[7], `${sceneId} ${voice}`).toMatch(/\.{2}$/);
+    }
+    // タンバリンと拍子木は act 2 に限る。
+    for (const voice of ['TAMBOURINE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
+  });
+
+  it('［管の旋律］ショームは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じシンコペーションのリズムで吹く', () => {
+    const { SHAWM, SHAWM_HIGH } = SCENE_SCORES.SCENE_2_04!;
+    for (const [voice, line] of [['SHAWM', SHAWM], ['SHAWM_HIGH', SHAWM_HIGH]] as const) {
+      for (const rate of readScore(voice, line)) {
+        if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
+      }
+    }
+    expect(readScore('SHAWM_HIGH', 'a')[0]).toBeCloseTo(rateOfCents(-500), 6); // A4
+    const high = SHAWM_HIGH.split('|');
+    // 2声部は一人の奏者が吹くため、同じ区切りで重ならない。
+    const bars = SHAWM.split('|').map((bar, k) =>
+      [...bar]
+        .map((mark, i) => {
+          const other = high[k]![i]!;
+          expect(mark === '.' || other === '.').toBe(true);
+          return mark !== '.' ? mark : other;
+        })
+        .join('')
+        .replace(/[1-8a-c]/g, 'n'),
+    );
+    expect(new Set(bars.slice(0, 7))).toEqual(new Set(['n.....n...n.-...']));
+  });
+
+  it('［主導する声部］アクトごとに旋律を担う楽器が異なる', () => {
+    const instruments = Object.values(LEAD_VOICES).map((voices) => voices[0]);
+    expect(new Set(instruments).size).toBe(instruments.length);
   });
 });
