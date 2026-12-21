@@ -334,9 +334,12 @@ export function moveBonusOf(move: AiMove, prof: EffectiveProfile): number {
   return total;
 }
 
-// [A-PROFILE-BONUS]「特殊の選好の条件」：VP・PP を削る特殊アクションは、射程内の相手のいずれも削る資源を持たないとき、
-// SPECIAL の加点を受けない（削る相手のいない時機に、一度きりの手を撃たせない）。射程内の相手は武技の解決
+// [A-PROFILE-BONUS]「特殊の選好の条件」：VP・PP を削る特殊アクションは、着弾の時点で削る相手がいない見込みのとき、
+// SPECIAL の加点を受けず、根で選ばれない（詰みの筋を除く。[A-SEARCH-ALGORITHM]#3）。射程内の相手は武技の解決
 // （[M-RESOLVE-MARTIAL]）と同じく、相手陣の全ユニットのうち実効射程の内にあるものとする。
+// 着弾の時点で削る相手がいない見込み：射程内の相手のいずれも、いま削る資源を持たず、かつ当該の特殊の発生が満ちるまでに
+// 解決する発生中のアクションで削る資源を得ない（VP は VP加算を持つアクション、PP は PP充填効率を持つ心気。全体の
+// アクションは相方も得る）。
 export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove): boolean {
   if (move.kind !== 'ACT' || !move.action.master_ref.startsWith(SPECIAL_PREFIX)) {
     return false;
@@ -346,13 +349,31 @@ export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove)
     return false;
   }
   const range = effectiveRange(unit, move.action);
+  const landing = effectiveStepStartup(unit, move.action);
   const opposing = unit.side === 'MINE' ? [2, 3] : [0, 1];
-  return !opposing.some((idx) => {
-    const target = state.units[idx];
-    if (target === null || target === undefined || Math.abs(unit.pos_idx - target.pos_idx) > range) {
-      return false;
+  const targets = opposing
+    .map((idx) => state.units[idx])
+    .filter((target): target is Unit => target !== null && target !== undefined && Math.abs(unit.pos_idx - target.pos_idx) <= range);
+  return !targets.some((target) => {
+    if ((params.dmg_vp > 0 && target.vp > 0) || (params.dmg_pp > 0 && target.pp > 0)) {
+      return true;
     }
-    return (params.dmg_vp > 0 && target.vp > 0) || (params.dmg_pp > 0 && target.pp > 0);
+    return opposing.some((idx) => {
+      const giver = state.units[idx];
+      if (giver === null || giver === undefined || giver.state !== 'STARTUP' || giver.last_act === null) {
+        return false;
+      }
+      const act = giver.last_act;
+      if (giver !== target && (act.params.target_scope !== 'PARTY' || partnerOf(state.units, giver) !== target)) {
+        return false;
+      }
+      if (act.params.step_startup - giver.elapsed_startup > landing) {
+        return false; // 着弾の後に解決する
+      }
+      const givesVp = act.params.gain_vp > 0;
+      const givesPp = hasFlag(act.sys_flags, 'FLAG_MIND') && act.params.charge_pp > 0;
+      return (params.dmg_vp > 0 && givesVp) || (params.dmg_pp > 0 && givesPp);
+    });
   });
 }
 

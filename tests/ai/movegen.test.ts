@@ -7,8 +7,8 @@ import { runStepEnd } from '../../src/engine/pipeline/stepend.js';
 import { applyMove } from '../../src/ai/apply.js';
 import { BONUS_DEFAULT_PASS } from '../../src/ai/constants.js';
 import { actionBonusOf, defaultProfile } from '../../src/ai/profile.js';
-import { generateMoves, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
-import { createDuel, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit } from './fixtures.js';
+import { generateMoves, isIdleStripSpecial, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
+import { createDuel, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit, setStartup } from './fixtures.js';
 
 function findUnit(state: ReturnType<typeof createDuel>, side: 'MINE' | 'FOE'): Unit {
   const unit = state.units.find((u) => u !== null && u.side === side) ?? null;
@@ -254,5 +254,44 @@ describe('[A-SEARCH-MOVEGEN] 拍止め', () => {
     expect(labels(generateMoves(state, creature))).toEqual(['ACT_SHORT', 'PASS']);
     foe.elapsed_thought = 0; // 待っても間に合わない
     expect(labels(generateMoves(state, creature))).toEqual(['ACT_SWAP', 'ACT_SHORT', 'PASS']);
+  });
+});
+
+describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない特殊', () => {
+  const SONG = makeAction('ACT_SPEC_SONG_TEST', { range: 2, dmg_vp: 400, gain_vp: 4, step_startup: 10, step_recovery: 5 });
+  const HERO_MIND = makeAction('ACT_HERO_MIND_TEST', { gain_vp: 3, charge_pp: 67, step_startup: 6, step_recovery: 5 });
+  const songMove = (state: ReturnType<typeof createDuel>): AiMove => {
+    const enemy = findUnit(state, 'FOE');
+    return { kind: 'ACT', action: enemy.acts.find((a) => a.master_ref === 'ACT_SPEC_SONG_TEST')! };
+  };
+  const duel = () => createDuel({ heroMaxHp: 60, heroActs: [HERO_MIND], enemyMaxHp: 14, enemyActs: [SONG] });
+
+  it('射程内の相手が VP を持たず、得る見込みもないときは削る相手がいない', () => {
+    const state = duel();
+    findUnit(state, 'MINE').vp = 0;
+    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+  });
+
+  it('射程内の相手が VP を持つときは削る相手がいる', () => {
+    const state = duel();
+    findUnit(state, 'MINE').vp = 2;
+    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+  });
+
+  it('相手の VP を得る心気が着弾より前に解決するときは、いま VP が 0 でも削る相手がいる', () => {
+    const state = duel();
+    const hero = findUnit(state, 'MINE');
+    hero.vp = 0;
+    setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 6 ≦ 着弾 10
+    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+  });
+
+  it('相手の心気の解決が着弾より後なら、削る相手がいない', () => {
+    const slow = makeAction('ACT_HERO_MIND_TEST', { gain_vp: 3, charge_pp: 67, step_startup: 30, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [slow], enemyMaxHp: 14, enemyActs: [SONG] });
+    const hero = findUnit(state, 'MINE');
+    hero.vp = 0;
+    setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 30 > 着弾 10
+    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
   });
 });
