@@ -41,7 +41,7 @@ const SCENE_1_01 = [
       narrate('腕の中に、リナがいる。異形と化した祠守レフの爪に、胸を貫かれている。呼吸は、ついいましがた止まったばかりだった。'),
       narrate('セインは彼女の胸の傷を見ない。自分の両手を見ている。'),
       show(['ASSET_LEF_STANDING'], narrate('祠の奥では、異形となったレフが爪を地に垂らしたまま、背を丸めて動かない。')),
-      show(['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_LEF_STANDING'], narrate('目を上げると、漆黒の外套を纏った長身の男が立っている。')),
+      show(['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_LEF_STANDING'], narrate('目を上げると、漆黒の外套を纏った男が立っている。')),
       narrate('男は祠の境の石の外にいて、一歩も内へ入らない。見ているのは腕の中の少女だけで、セインには目を向けない。'),
       narrate('男は黒鉄の古びたランタンを、胸の高さに掲げている。火皿の底が赤く熱を持っているだけで、燈火は立っていない。'),
       narrate('その奥で、一本だけ据えられた芯が、音もなく灯っている。細く、長く、揺れている。'),

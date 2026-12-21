@@ -1128,7 +1128,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "目を上げると、漆黒の外套を纏った長身の男が立っている。",
+        "text": "目を上げると、漆黒の外套を纏った男が立っている。",
         "directives": [
           "WAIT_INPUT"
         ],

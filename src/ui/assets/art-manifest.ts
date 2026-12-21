@@ -5256,6 +5256,7 @@ export const STANDING_BODIES: Readonly<Record<string, number>> = {
   "art/standing/shard-arm.png": 60,
   "art/standing/stitched.png": 88,
   "art/standing/toto.png": 68,
+  "art/standing/vein-hooded-lantern.png": 92,
   "art/standing/volg.png": 96,
 };
 
@@ -7644,7 +7645,7 @@ export const STANDING_REACHES: Readonly<Record<string, readonly [number, number]
   "art/standing/stitched-stance.png": [43, 51],
   "art/standing/stitched.png": [20, 20],
   "art/standing/toto.png": [13, 13],
-  "art/standing/vein-hooded-lantern.png": [24, 24],
+  "art/standing/vein-hooded-lantern.png": [23, 23],
   "art/standing/volg-down-fall-1.png": [21, 31],
   "art/standing/volg-down-fall-10.png": [47, 18],
   "art/standing/volg-down-fall-11.png": [52, 18],
