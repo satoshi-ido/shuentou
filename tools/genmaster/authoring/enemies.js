@@ -153,15 +153,15 @@ export const ENEMIES = [
       { ...martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'), atk_from: undefined, override: { stun: false, dmg_hp: 0, range: 2 } },
       {
         // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：心気と武技の複合。
-        // 自分の VP を積みつつ（PP は充填しない）、射程2で相手の VP を削る。歌でふれる打撃であり、HP を削らずスタンもない。
+        // 自分の VP を積みつつ（PP は充填しない）、射程2で相手の HP を削る。スタンはない。
+        // 同「終わらない歌と萎えの旋律の役割」（2026-12-22）：VP を削る役は萎えの旋律だけが持つ。
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
         ar_mult: 200,
         class_id: 'ACT_SPEC_ENDLESS_SONG_ISH',
         display_name: '終わらない歌',
-        extras: ['dmg_vp'],
         compose: { from: 'MIND/BASIC', keys: ['gain_vp'] },
-        override: { range: 2, stun: false, dmg_hp: 0, charge_pp: 0 },
+        override: { range: 2, stun: false, charge_pp: 0 },
         cost_hp_mind: 50, // PP 4 はイシュが心気を撃たずに届かないため HP で払う。息吹（HP 7）と同じでは最大HP 14 の半分を失い、2-02 が 1033→317 歩に縮んだため、その半分とする
         base_uses: 100,
       },
