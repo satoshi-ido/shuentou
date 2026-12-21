@@ -180,7 +180,7 @@ export const ACTION_DESCRIPTIONS = {
   ACT_SPEC_ENDLESS_SONG_ISH:
     'HPを払い、歌いながらひとつ離れた敵まで声を届ける。自らのVPを積み、命中すれば傷を与える。構えている相手は中断させない。PPは引き上げない。一度きり。',
   ACT_SPEC_ROT_BARRIER_CALVA:
-    'HPを払い、隣り合う敵の術式を腐らせながら、自らにAPの壁を張る。命中すれば相手のPPを削る。傷は与えず、構えている相手は中断させない。一度きり。',
+    'HPを払い、隣り合う敵を腐蝕の術で灼きながら、自らにAPの壁を張る。命中すれば傷を与える。構えている相手は中断させない。一度きり。',
   ACT_VARIANT_STRIP_VP_ASHAL:
     'PPを払い、隣り合う敵へ虚ろな声を囁く武技。傷は与えず、重い力で壁を越えて、命中すればVPを大きく削る。構えている相手は中断させない。',
   ACT_VARIANT_STRIP_PP_ASHAL:

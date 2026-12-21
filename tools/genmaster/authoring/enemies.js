@@ -173,7 +173,7 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 20, // 削る相手のいない時機に腐蝕の結界を撃たせない選好（[A-PROFILE-BONUS]［特殊の選好の条件］）で、空撃ちに払っていた HP 10 のぶんを最大HPから除く。21 では防御寄りの初見の代理が 2-03 で終の一拍に間に合わず、23 では均衡の既知の代理が 2-02 の後にも供犠するため、両方を通る 22 とした（26 → 22）。削る相手のいない時機の STRIP_PP の加点も打ち消した後は、開幕に結界を撃たなくなり、攻撃寄りの初見の代理が 2-03 に敗れたため 20 とする（22 → 20。21 でも敗れた）
+    max_hp: 22, // 20 では、腐蝕の結界（HP 10）を一度も撃たない。22 と 24 は 2-03 の結果が同じため、低い方とする（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「腐蝕の結界と腐る術式の役割」）
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',
@@ -182,18 +182,19 @@ export const ENEMIES = [
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       // 変則枠（unlock: STRIP_PP）
-      martialVariant('ACT_VARIANT_STRIP_PP_CALVA', '腐る術式', 'dmg_pp'),
+      // 同「腐蝕の結界と腐る術式の役割」例外：PPコストを基本型の5に代えて2とする。カルヴァは PP を2までしかためず、5 では一度も撃てなかった。
+      { ...martialVariant('ACT_VARIANT_STRIP_PP_CALVA', '腐る術式', 'dmg_pp'), override: { stun: false, dmg_hp: 0, cost_pp: 2 } },
       {
         // ［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：体勢と武技の複合。
-        // 射程1で相手の PP を削り、自分に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。HP を削らずスタンもない。
+        // 射程1で相手の HP を削り、自分に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。スタンはない。
+        // 「腐蝕の結界と腐る術式の役割」（2026-12-22）：PP を削る役は腐る術式だけが持つ。
         component: 'MARTIAL',
         base: 'MARTIAL/BASIC',
         ar_mult: 200,
         class_id: 'ACT_SPEC_ROT_BARRIER_CALVA',
         display_name: '腐蝕の結界',
-        extras: ['dmg_pp'],
         compose: { from: 'STANCE/BASIC', keys: ['deploy_ap'] },
-        override: { stun: false, dmg_hp: 0 },
+        override: { stun: false },
         cost_hp_mind: 100, // PP 5 はカルヴァが心気を撃たずに届かず、一度も撃たれなかったため HP で払う。息吹の半分（HP 5）では、初見の代理が 2-03 を供犠2回でも決着上限までに倒せなかった（［削る打撃の検証］）ため、息吹と同じ HP 10 とする
         base_uses: 100,
       },
