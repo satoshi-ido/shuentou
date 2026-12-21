@@ -129,7 +129,7 @@ export const AI_PROFILE_MASTERS = {
       "DEBUFF": 900,
       "SPECIAL": 900,
       "STANCE": 1000,
-      "STRIP_VP": 900
+      "STRIP_VP": 2000
     },
     "dynamic_weight": null
   },

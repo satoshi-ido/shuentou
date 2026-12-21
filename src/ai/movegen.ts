@@ -282,15 +282,20 @@ export function generateMoves(state: BattleState, unit: Unit, waitMoves = false)
 
 // [A-PROFILE-BONUS] 手のタグ判定。
 export function tagsOf(move: AiMove): readonly ActionTag[] {
-  // [A-PROFILE-BONUS] WAIT はHPダメージを与える武技（拍止めを除く）を待つ待機手であり、上書きがなければ PASS の値に
-  // 従う（actionBonusOf）。心気・拍止めを待つ待機手は、発射まで局面を変えないパスと同じく PASS とする。
+  // [A-PROFILE-BONUS] WAIT はHPダメージか削る効果を持つ武技（拍止めを除く）を待つ待機手であり、上書きがなければ PASS の値に
+  // 従う（actionBonusOf）。［削る武技の待機手］削る武技を待つ待機手は、待つ武技の STRIP_* も持つ。
+  // 心気・拍止めを待つ待機手は、発射まで局面を変えないパスと同じく PASS とする。
   if (move.kind === 'PASS') {
     return ['PASS'];
   }
   if (move.kind === 'WAIT') {
-    const strikes =
-      hasFlag(move.action.sys_flags, 'FLAG_MARTIAL') && move.action.base_params.dmg_hp > 0 && move.action.master_ref !== ROOT_COUNTER_ID;
-    return [strikes ? 'WAIT' : 'PASS'];
+    const waited = move.action.base_params;
+    const martial = hasFlag(move.action.sys_flags, 'FLAG_MARTIAL') && move.action.master_ref !== ROOT_COUNTER_ID;
+    const strips: ActionTag[] = [];
+    if (martial && waited.dmg_vp > 0) strips.push('STRIP_VP');
+    if (martial && waited.dmg_pp > 0) strips.push('STRIP_PP');
+    if (martial && waited.dmg_ap > 0) strips.push('STRIP_AP');
+    return martial && (waited.dmg_hp > 0 || strips.length > 0) ? ['WAIT', ...strips] : ['PASS'];
   }
   const params = move.action.base_params;
   const flags = move.action.sys_flags;
@@ -351,9 +356,29 @@ export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove)
   });
 }
 
-// SPECIAL の加点を打ち消す値（削る相手のいない削りの特殊）。
+// [A-PROFILE-BONUS]「特殊の選好の条件」の「削る選好」：STRIP_VP・STRIP_PP・STRIP_AP を持つ手（待機手を含む）は、射程内の
+// 相手のいずれも当該の資源を持たないとき、当該タグの加点を受けない。射程内の相手は isIdleStripSpecial と同じ定めとする。
+function idleStripTags(state: BattleState, unit: Unit, move: AiMove): ActionTag[] {
+  if (move.kind === 'PASS') {
+    return [];
+  }
+  const tags = tagsOf(move);
+  const range = effectiveRange(unit, move.action);
+  const opposing = unit.side === 'MINE' ? [2, 3] : [0, 1];
+  const inRange = opposing
+    .map((idx) => state.units[idx])
+    .filter((target): target is Unit => target !== null && target !== undefined && Math.abs(unit.pos_idx - target.pos_idx) <= range);
+  const idle: ActionTag[] = [];
+  if (tags.includes('STRIP_VP') && !inRange.some((target) => target.vp > 0)) idle.push('STRIP_VP');
+  if (tags.includes('STRIP_PP') && !inRange.some((target) => target.pp > 0)) idle.push('STRIP_PP');
+  if (tags.includes('STRIP_AP') && !inRange.some((target) => target.ap > 0)) idle.push('STRIP_AP');
+  return idle;
+}
+
+// 加点を打ち消す値：削る相手のいない削りの特殊の SPECIAL と、削る相手のいない削る選好（STRIP_*）。
 export function idleSpecialRefundOf(state: BattleState, unit: Unit, move: AiMove, prof: EffectiveProfile): number {
-  return isIdleStripSpecial(state, unit, move) ? -actionBonusOf(prof, 'SPECIAL') : 0;
+  const special = isIdleStripSpecial(state, unit, move) ? -actionBonusOf(prof, 'SPECIAL') : 0;
+  return special - idleStripTags(state, unit, move).reduce((sum, tag) => sum + actionBonusOf(prof, tag), 0);
 }
 
 // 隊列交代の後に他のアクションを実行していない思考中のユニット（経過したステップ数を問わない）。

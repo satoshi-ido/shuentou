@@ -33,7 +33,7 @@ export const AI_PROFILES = [
     // STANCE：体勢の後に急襲を撃つ（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「撃たれる条件」）。
     // DEBUFF：仮身（聴き手の影）の聞き咎めを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
     // SPECIAL：特殊アクション（終わらない歌・聞き入り）を撃たせる。
-    action_bonus: { STRIP_VP: 900, STANCE: 1000, DEBUFF: 900, SPECIAL: 900 },
+    action_bonus: { STRIP_VP: 2000, STANCE: 1000, DEBUFF: 900, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {

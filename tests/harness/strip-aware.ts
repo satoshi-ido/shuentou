@@ -19,6 +19,7 @@ import {
   effectiveRange,
   effectiveStepRecovery,
   effectiveStepStartup,
+  effectiveStepThought,
 } from '../../src/engine/effective.js';
 import { hasFlag } from '../../src/engine/flags.js';
 import type { ActionInstance, BattleState, Unit } from '../../src/engine/types.js';
@@ -127,6 +128,49 @@ function creatureCanHeavy(state: BattleState, unit: Unit): boolean {
       (action) => isHeavy(creature, action) && action.uses_left !== 0 && creature.pp >= effectiveCostPp(creature, action),
     );
   });
+}
+
+// 1b. 削る打撃を防ぐ：相手陣営のマスターが思考中で、体勢で外せる削る打撃（実効HPダメージを持たず資源を削る武技）を
+// 撃てる間、着弾の前に立ち、着弾まで残る体勢を張る（[V-TEST-REFAI]［削る打撃の検証］既知の代理 1b.）。
+function guardDrain(state: BattleState, unit: Unit, rival: Unit, excluded: (stance: ActionInstance) => boolean): ActionInstance | null {
+  if (rival.state !== 'THOUGHT') {
+    return null;
+  }
+  for (const drain of rival.acts) {
+    const p = drain.base_params;
+    const drains = (p.dmg_vp > 0 && unit.vp > 0) || (p.dmg_pp > 0 && unit.pp > 0) || (p.dmg_ap > 0 && unit.ap > 0);
+    if (
+      !hasFlag(drain.sys_flags, 'FLAG_MARTIAL') ||
+      isRootAction(drain) ||
+      effectiveDmgHpCenti(rival, drain) > 0 ||
+      !drains ||
+      drain.uses_left === 0 ||
+      rival.pp < effectiveCostPp(rival, drain)
+    ) {
+      continue;
+    }
+    const atk = effectiveAtk(rival, drain);
+    if (Math.abs(rival.pos_idx - unit.pos_idx) > effectiveRange(rival, drain) || currentDefense(unit) >= atk) {
+      continue;
+    }
+    const impact = Math.max(0, effectiveStepThought(rival, drain) - rival.elapsed_thought) + effectiveStepStartup(rival, drain);
+    const blocking = executableActions(state, unit).filter(
+      (action) =>
+        isPlainStance(action) &&
+        !excluded(action) &&
+        landedAp(unit, action) >= atk &&
+        effectiveStepStartup(unit, action) < impact &&
+        effectiveStepStartup(unit, action) + effectiveStepRecovery(unit, action) >= impact,
+    );
+    const byAp = (a: ActionInstance, b: ActionInstance) => effectiveDeployAp(unit, b) - effectiveDeployAp(unit, a);
+    const byCost = (a: ActionInstance, b: ActionInstance) => effectiveCostPp(unit, a) - effectiveCostPp(unit, b);
+    const [first, second] = creatureCanHeavy(state, unit) ? [byAp, byCost] : [byCost, byAp];
+    const stance = blocking.sort((a, b) => first(a, b) || second(a, b) || byIndex(unit)(a, b))[0];
+    if (stance !== undefined) {
+      return stance;
+    }
+  }
+  return null;
 }
 
 // 2. 使い切る：届く武技のうち必要発生が着弾までの歩数より小さいもの。
@@ -275,6 +319,11 @@ export function stripAwareInterrupt(counts: AwareCounts, hold = false): Decision
         counts.guard += 1;
         return act(stance);
       }
+    }
+    const drainStance = guardDrain(state, unit, rival, (candidate) => hold && breaksCutReserve(state, unit, candidate));
+    if (drainStance !== null) {
+      counts.guard += 1;
+      return act(drainStance);
     }
     if (unit.pp < 1) {
       return null;

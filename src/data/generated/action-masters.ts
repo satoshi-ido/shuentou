@@ -14831,7 +14831,7 @@ export const ACTION_MASTERS = {
       "target_scope": "SELF",
       "cost_hp": 0,
       "cost_vp": 0,
-      "cost_pp": 2,
+      "cost_pp": 4,
       "cost_ap": 0,
       "step_thought": 29,
       "step_startup": 10,
