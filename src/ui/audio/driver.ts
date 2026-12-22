@@ -121,6 +121,9 @@ const MONO_RELEASE_SEC = 0.02; // 【戦闘の合奏】「単音の声部」前�
 const ENSEMBLE_GAIN = 0.4; // 【戦闘の合奏】「音量」合奏全体の、資産の音量に対する倍率
 const PULSE_DIP_GAIN = 0.5; // 重低音の一打ごとに層と合奏を下げる倍率
 const PULSE_DIP_RECOVER_SEC = 0.07; // 下げた層と合奏を戻す時定数（約 0.2 秒で戻る）
+const MISS_DIP_GAIN = 0.5; // [M-DATA-AUDIO-CUE]「回避の音」回避の音の間、層と合奏を下げる倍率
+const MISS_DIP_HOLD_SEC = 0.12; // 下げたまま保つ長さ
+const MISS_DIP_RECOVER_SEC = 0.07; // 戻す時定数（約 0.2 秒で戻る）
 const PULSE_HARMONICS_GAIN = 0.6; // 重低音に加える倍音（100〜300Hz）の大きさ
 
 // 潜める度合いごとの層・合奏と重低音の音量の倍率。
@@ -174,6 +177,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
   private hush: BgmHush = 'NONE';
   private ensembleGain: GainNode | null = null;
   private pulseDip: GainNode | null = null; // 重低音の一打ごとに層と合奏を短く下げる
+  private missDip: GainNode | null = null; // 回避の音の間、層と合奏を短く下げる
   private pulseOut: GainNode | null = null; // 重低音の入口（そのままの音と、倍音を加える経路へ分ける）
   private bgmBus: DynamicsCompressorNode | null = null; // 音割れを防ぐ圧縮（BGM の音量の設定の手前）
   private bgmLevel = 0.8;
@@ -299,9 +303,21 @@ export class WebAudioDriver extends RecordingAudioDriver {
     }
     void this.load(assetId).then((buffer) => {
       if (buffer !== null) {
-        this.playOnce(buffer, this.seGain as GainNode, (this.context as AudioContext).currentTime);
+        const now = (this.context as AudioContext).currentTime;
+        this.playOnce(buffer, this.seGain as GainNode, now);
+        if (cue === 'MISS') {
+          this.dipForMiss(now);
+        }
       }
     });
+  }
+
+  // [M-DATA-AUDIO-CUE]「回避の音」同じ高さの楽器に埋もれないよう、層と合奏だけを短く下げる。続けて鳴ったときは下げ直す。
+  private dipForMiss(now: number): void {
+    const gain = (this.missDip as GainNode).gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(MISS_DIP_GAIN, now, 0.004);
+    gain.setTargetAtTime(1, now + MISS_DIP_HOLD_SEC, MISS_DIP_RECOVER_SEC);
   }
 
   override silence(): void {
@@ -338,7 +354,9 @@ export class WebAudioDriver extends RecordingAudioDriver {
       this.hushPulse.gain.value = pulseGainOf(this.hush);
       this.hushPulse.connect(this.bgmBus);
       this.pulseDip = context.createGain();
-      this.pulseDip.connect(this.hushLayers);
+      this.missDip = context.createGain();
+      this.missDip.connect(this.hushLayers);
+      this.pulseDip.connect(this.missDip);
       this.muffle = context.createBiquadFilter();
       this.muffle.type = 'lowpass';
       this.muffle.frequency.value = this.muffled ? MUFFLED_HZ : OPEN_HZ;
