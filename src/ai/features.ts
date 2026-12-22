@@ -164,9 +164,13 @@ function vpSaturation(state: BattleState, unit: Unit): number {
     const bestRate = Math.max(...mindActs.map((a) => effectiveChargePpCenti(unit, a)));
     candidates.push(ceilDivPositive(wantedPpCost * 100, bestRate));
   }
-  // [A-EVAL-RESOURCE]［使い道のない VP］候補がないときは値を持たせない。
+  // [A-EVAL-RESOURCE]［使い道のない VP］候補がないとき、召喚を持てば（隣の枠が埋まっていても）呼び直しの
+  // 召喚コストを候補とする。召喚も持たなければ値を持たせない。
   if (candidates.length === 0) {
-    return 0;
+    if (summonActs.length === 0) {
+      return 0;
+    }
+    candidates.push(...summonActs.map((a) => effectiveCostVp(unit, a)));
   }
   const cost = Math.min(...candidates);
   // [A-EVAL-RESOURCE]［VP の蓄え（3回分）］次の1回分を超える蓄えにも価値を持たせる。
