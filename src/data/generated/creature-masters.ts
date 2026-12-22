@@ -360,8 +360,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR6",
       "ACT_GUARD_AR6",
       "ACT_GUARD_AR12",
-      "ACT_VARIANT_STRIP_VP_LISTENER",
-      "ACT_SPEC_PARTY_VP_LISTENER"
+      "ACT_SPEC_WALL_LISTENER"
     ]
   },
   "CREATURE_REFLECTION": {
@@ -518,9 +517,9 @@ export const CREATURE_MASTERS = {
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR9",
       "ACT_MUSOU_AR9",
-      "ACT_SPEC_REACH_PP_SHARD_ARM_1",
       "ACT_SPEC_WALL_SHARD_ARM_1",
-      "ACT_SPEC_PARTY_VP_SHARD_ARM_1"
+      "ACT_SPEC_WALL_LONG_SHARD_ARM_1",
+      "ACT_SPEC_WALL_SLOW_SHARD_ARM_1"
     ]
   },
   "CREATURE_SHARD_ARM_2": {
@@ -565,7 +564,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_STITCHED",
     "display_name": "縫い合わせの使役体",
     "material": "CORPSE",
-    "max_hp": 15,
+    "max_hp": 13,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR4",
@@ -576,7 +575,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR4",
       "ACT_GUARD_AR4",
       "ACT_GUARD_AR8",
-      "ACT_SPEC_WALL_STITCHED"
+      "ACT_SPEC_THROW_STITCHED"
     ]
   },
   "CREATURE_STONE_COURIER": {

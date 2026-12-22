@@ -16,7 +16,6 @@ describe('[M-BASE-AR]［変則］審査範囲の変則', () => {
     'ACT_VARIANT_STRIP_PP_CALVA',
     'ACT_VARIANT_STRIP_VP_ASHAL',
     'ACT_VARIANT_STRIP_PP_ASHAL',
-    'ACT_VARIANT_STRIP_VP_LISTENER',
     'ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR',
     'ACT_VARIANT_STRIP_VP_SHARD_ARM_2',
     'ACT_VARIANT_STRIP_PP_SHARD_ARM_3',
@@ -44,9 +43,23 @@ describe('[M-BASE-AR-SPECIAL] 審査範囲の特殊アクション', () => {
     }
   });
 
-  it('体勢A：肉継ぎは必要発生0・必要硬直1・AP減衰率1.00', () => {
-    const wall = params('ACT_SPEC_WALL_STITCHED');
-    expect([wall.step_startup, wall.step_recovery, wall.decay_ap]).toEqual([0, 1, 100]);
+  it('体勢A：黙しの帳と結晶の殻は必要発生0・必要硬直1・AP減衰率1.00。体勢B は必要硬直550、体勢C は必要発生180', () => {
+    for (const classId of ['ACT_SPEC_WALL_LISTENER', 'ACT_SPEC_WALL_SHARD_ARM_1']) {
+      const wall = params(classId);
+      expect([classId, wall.step_startup, wall.step_recovery, wall.decay_ap]).toEqual([classId, 0, 1, 100]);
+    }
+    expect(params('ACT_SPEC_WALL_LONG_SHARD_ARM_1').step_recovery).toBe(550);
+    expect(params('ACT_SPEC_WALL_SLOW_SHARD_ARM_1').step_startup).toBe(180);
+  });
+
+  it('［仮身の役割］2-01 の使役体は攻撃、2-02 の聴き手の影と 2-04 の小腕は防御の手だけを特殊枠に持ち、聴き手の影は変則枠を持たない', () => {
+    const special = (id: keyof typeof CREATURE_MASTERS) => CREATURE_MASTERS[id].acts.filter((classId) => classId.startsWith('ACT_SPEC_') || classId.startsWith('ACT_VARIANT_'));
+    expect(special('CREATURE_STITCHED')).toEqual(['ACT_SPEC_THROW_STITCHED']);
+    expect(params('ACT_SPEC_THROW_STITCHED').range).toBe(3);
+    expect(special('CREATURE_LISTENER')).toEqual(['ACT_SPEC_WALL_LISTENER']);
+    for (const classId of [...special('CREATURE_LISTENER'), ...special('CREATURE_SHARD_ARM_1')]) {
+      expect([classId, params(classId).target_scope, params(classId).deploy_ap > 0, params(classId).dmg_hp]).toEqual([classId, 'PARTY', true, 0]);
+    }
   });
 
   it('死骸の盾は体勢B（必要硬直550）を当てる', () => {
@@ -69,11 +82,12 @@ describe('[M-BASE-AR-SPECIAL] 審査範囲の特殊アクション', () => {
     for (const classId of [
       'ACT_SPEC_ENDLESS_SONG_ISH',
       'ACT_SPEC_ROT_BARRIER_CALVA',
-      'ACT_SPEC_PARTY_VP_LISTENER',
+      'ACT_SPEC_THROW_STITCHED',
+      'ACT_SPEC_WALL_LISTENER',
       'ACT_SPEC_REACH_ROTTED_FAMILIAR',
-      'ACT_SPEC_REACH_PP_SHARD_ARM_1',
       'ACT_SPEC_WALL_SHARD_ARM_1',
-      'ACT_SPEC_PARTY_VP_SHARD_ARM_1',
+      'ACT_SPEC_WALL_LONG_SHARD_ARM_1',
+      'ACT_SPEC_WALL_SLOW_SHARD_ARM_1',
       'ACT_SPEC_REACH_SHARD_ARM_2',
       'ACT_SPEC_AVALANCHE_SHARD_ARM_3',
     ]) {

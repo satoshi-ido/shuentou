@@ -22,7 +22,7 @@ export const AI_PROFILES = [
     profile_id: 'PROFILE_COMMANDER',
     display_name: '将帥',
     weight_mult: { board: '2.00' },
-    // SPECIAL：特殊アクション（死骸の盾・肉継ぎ）を撃たせる（[A-PROFILE-BONUS]、[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］）。
+    // SPECIAL：特殊アクション（死骸の盾・骸の念撒き）を撃たせる（[A-PROFILE-BONUS]、[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］）。
     action_bonus: { SUMMON: 800, SPECIAL: 900 },
     dynamic_weight: null,
   },
@@ -32,7 +32,7 @@ export const AI_PROFILES = [
     weight_mult: {},
     // STANCE：体勢の後に急襲を撃つ（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「撃たれる条件」）。
     // DEBUFF：仮身（聴き手の影）の聞き咎めを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
-    // SPECIAL：特殊アクション（終わらない歌・聞き入り）を撃たせる。
+    // SPECIAL：特殊アクション（終わらない歌・黙しの帳）を撃たせる。
     action_bonus: { STRIP_VP: 2000, STANCE: 1000, DEBUFF: 900, SPECIAL: 900 },
     dynamic_weight: null,
   },
@@ -49,7 +49,7 @@ export const AI_PROFILES = [
     profile_id: 'PROFILE_SURGE',
     display_name: '波状',
     weight_mult: { board: '1.80', impatience: '1.50' },
-    // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP、仮身の小腕の PP を削る打撃を撃たせる。
+    // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP・PP と、仮身の大腕の PP を削る打撃を撃たせる（2026-12-22 から小腕は削る手を持たない）。
     // STRIP_AP・INTERFERE：仮身の棘撒き・鉤の念引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
     // SPECIAL：特殊アクション（虚穴の招来と、小腕・鉤腕・大腕の特殊）を撃たせる。
     // STRIP_VP：アシャルの虚ろ語りを撃たせる（萎えの旋律と同じ 2000。900 では一度も撃たれなかった）。

@@ -80,10 +80,10 @@ describe('chooseMindRefill', () => {
   });
 
   it('心気1回のPPが0の項目（PP充填効率0の祈り、加算VPを持たない無想）は選ばない', () => {
-    expect(ACTION_MASTERS.ACT_SPEC_PARTY_VP_LISTENER.params.charge_pp).toBe(0);
-    expect(chooseMindRefill([target('ACT_SPEC_PARTY_VP_LISTENER')])).toBeNull();
+    expect(ACTION_MASTERS.ACT_SPEC_ENDLESS_SONG_ISH.params.charge_pp).toBe(0);
+    expect(chooseMindRefill([target('ACT_SPEC_ENDLESS_SONG_ISH')])).toBeNull();
     expect(chooseMindRefill([target('ACT_MUSOU_AR3')])).toBeNull();
-    expect(chooseMindRefill([target('ACT_SPEC_PARTY_VP_LISTENER'), target('ACT_MIND_AR3')])).toEqual(target('ACT_MIND_AR3'));
+    expect(chooseMindRefill([target('ACT_SPEC_ENDLESS_SONG_ISH'), target('ACT_MIND_AR3')])).toEqual(target('ACT_MIND_AR3'));
   });
 
   it('最大HP加算および心気以外しかない場合は null を返し、本来の規則へ委ねる', () => {

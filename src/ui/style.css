@@ -259,15 +259,16 @@ body {
   transform: translate(-50%, calc(-50% + 108px));
   animation: fx-mire 0.6s ease-out;
 }
-/* 棘撒き：外へ散る結晶の棘（APの色） */
-.fx-strike-thorns i {
-  width: 3px;
-  height: 16px;
-  background: linear-gradient(180deg, #fff, var(--ap));
-  box-shadow: 0 0 6px var(--ap);
-  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+/* 骸の念撒き：外へ散る骨片（くすんだ骨の色。念の暗い縁取り） */
+.fx-strike-bones i {
+  width: 5px;
+  height: 12px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #f2ead6, #c9b993);
+  box-shadow: 0 0 5px rgba(40, 30, 36, 0.9);
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot, 0deg));
   opacity: 0;
-  animation: fx-thorn 0.5s ease-out;
+  animation: fx-bone 0.5s ease-out;
 }
 /* 鉤の念引き：攻め手の側へ引く鉤の線 */
 .fx-strike-hook::before {
@@ -420,9 +421,9 @@ body {
   0% { transform: translate(-50%, calc(-50% + 108px)) scaleX(0.2); opacity: 0; }
   100% { transform: translate(-50%, calc(-50% + 108px)) scaleX(1); opacity: 1; }
 }
-@keyframes fx-thorn {
-  0% { transform: translate(-50%, -50%); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; }
+@keyframes fx-bone {
+  0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(200deg); opacity: 0; }
 }
 @keyframes fx-hook {
   0% { transform: translate(-50%, -50%) scaleX(var(--dir, 1)); opacity: 1; }

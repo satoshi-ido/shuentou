@@ -80,6 +80,15 @@ const stanceB = (class_id, display_name, override = {}) => ({
   override: { ...override, step_recovery: 550 },
   cost_pp_basic: true,
 });
+// 体勢C：必要発生180（壁が立つまで長く溜め、その間に打たれれば中断する）。
+const stanceC = (class_id, display_name, override = {}) => ({
+  class_id,
+  display_name,
+  base: 'STANCE/BASIC',
+  ar_mult: 400,
+  override: { ...override, step_startup: 180 },
+  cost_pp_basic: true,
+});
 // 心気の欠点：PP充填効率0。
 const mind = (class_id, display_name, override = {}) => ({
   class_id,
@@ -103,14 +112,6 @@ const martialVariant = (class_id, display_name, extra) => ({
   cost_pp_basic: true,
   base_uses: 300,
 });
-// 心気を味方全体にかけ、VP だけを積む（PP充填効率0）。
-const partyMind = (class_id, display_name) => ({
-  class_id,
-  display_name,
-  base: 'MIND/BASIC',
-  ar_mult: 150,
-  override: { target_scope: 'PARTY', charge_pp: 0 },
-});
 // 射程3の打撃。届く代わりに AR ×1.0 の軽い打撃とし、スタンを持たない。
 // 削る効果を加えるときは、HPダメージ係数を 0.70 倍とする（［型から外れるアクションの利点と欠点］「欠点の付け方」）。
 const longReach = (class_id, display_name, extras = []) => ({
@@ -123,16 +124,23 @@ const longReach = (class_id, display_name, extras = []) => ({
   override: { range: 3, stun: false },
 });
 
+// [M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］（2026-12-22）仮身の固有の手は、短期的な攻撃・短期的な防御・長期的な成長のいずれか1つに属し、
+// 召喚元の固有の手が残りの2つを受け持つ。2-01 の使役体は攻撃、2-02 の聴き手の影と 2-04 の小腕は防御とする。
 const SPECIALS = {
-  CREATURE_STITCHED: stanceA('ACT_SPEC_WALL_STITCHED', '肉継ぎ', { target_scope: 'PARTY' }),
-  CREATURE_LISTENER: partyMind('ACT_SPEC_PARTY_VP_LISTENER', '聞き入り'),
+  // 骸の念撒き：武技（重撃）を基とし、射程3で後列まで届く大振り（攻撃）。ヴォルグが防御（死骸の盾）と成長（召喚）を受け持つ。
+  // HPダメージ係数は 1.00 とする（重撃の式では 3.08。2-01 の消耗を抑える。上の BASE_OVERRIDES の最大HPと合わせて定めた）。
+  CREATURE_STITCHED: martial('ACT_SPEC_THROW_STITCHED', '骸の念撒き', { base: 'MARTIAL/HEAVY', override: { range: 3, dmg_hp: 100 } }),
+  // 黙しの帳：味方全体の壁（防御）。イシュが攻撃（萎えの旋律）と成長（終わらない歌）を受け持つ。
+  // 聴き手の影は PP がコストちょうどまでしかたまらず、ほとんど撃てなかったため（［撃てない理由］(b)）、息吹と同じ HP で払う。
+  CREATURE_LISTENER: { ...stanceA('ACT_SPEC_WALL_LISTENER', '黙しの帳', { target_scope: 'PARTY' }), cost_hp_mind: 100 },
   // 腐汁吐き・鉤の念薙ぎは、PP に代えて息吹と同じ HP で払う（PP を積む前に使い魔・鉤腕が討たれ、撃たれなかったため）。
   CREATURE_ROTTED_FAMILIAR: { ...longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'), cost_hp_mind: 100 },
   // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
+  // 3つとも味方全体の壁（防御）とし、張り方を変える：すぐ張れて崩れやすい殻、長く保つが動けない根籠もり、溜めてから立つ層壁。
   CREATURE_SHARD_ARM_1: [
-    longReach('ACT_SPEC_REACH_PP_SHARD_ARM_1', '棘の遠撒き', ['dmg_pp']),
     stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }),
-    partyMind('ACT_SPEC_PARTY_VP_SHARD_ARM_1', '腕の祈り'),
+    stanceB('ACT_SPEC_WALL_LONG_SHARD_ARM_1', '結晶の根籠もり', { target_scope: 'PARTY' }),
+    stanceC('ACT_SPEC_WALL_SLOW_SHARD_ARM_1', '結晶の層壁', { target_scope: 'PARTY' }),
   ],
   CREATURE_SHARD_ARM_2: { ...longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の念薙ぎ'), cost_hp_mind: 100 },
   // 結晶の雪崩：武技（重撃）と体勢の複合。打ち下ろした後に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。
@@ -176,7 +184,11 @@ const SPECIALS = {
 };
 
 const BASE_OVERRIDES = {
-  CREATURE_LISTENER: { max_hp: 20, variant: martialVariant('ACT_VARIANT_STRIP_VP_LISTENER', '聞き咎め', 'dmg_vp') },
+  // 2026-12-22：攻撃の役割（［仮身の役割］）に替えた後、標準の HP 15 では 2-01 の消耗が 19% から 36% に増え、後のシーンの供犠が増えた。
+  // 12 では 2-01 が早く決着し、ヴォルグの死骸の盾が一度も撃たれないため、13 とし、骸の念撒きの HPダメージ係数を下げる（SPECIALS）。
+  CREATURE_STITCHED: { max_hp: 13 },
+  // 2026-12-22：防御の役割に合わせ、VP を削る変則枠（聞き咎め）を外す（［仮身の役割］）。
+  CREATURE_LISTENER: { max_hp: 20 },
   CREATURE_ROTTED_FAMILIAR: {
     act_ar_summon: 6,
     variant: martialVariant('ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR', '腐れの吐息', 'dmg_vp'),

@@ -88,7 +88,7 @@ export type SpecialMotif =
   | 'RUNE'
   | 'WHISPER'
   | 'MIRE'
-  | 'THORNS'
+  | 'BONES'
   | 'HOOK'
   | 'CRYSTAL'
   | 'SPECIAL';
@@ -104,7 +104,7 @@ export const SPECIAL_MOTIF: Readonly<Record<string, SpecialMotif>> = {
   ACT_SPEC_ROT_BARRIER_CALVA: 'RUNE', // 腐蝕の結界：回る術式の円
   ACT_HEAVY_MIRE_FAMILIAR: 'MIRE', // 腐れの澱み：足元へ広がる暗い澱み
   ACT_SPEC_REACH_ROTTED_FAMILIAR: 'MIRE', // 腐汁吐き
-  ACT_SPEC_REACH_PP_SHARD_ARM_1: 'THORNS', // 棘の遠撒き：外へ散る結晶の棘
+  ACT_SPEC_THROW_STITCHED: 'BONES', // 骸の念撒き：外へ散る骨片
   ACT_SPEC_REACH_SHARD_ARM_2: 'HOOK', // 鉤の念薙ぎ：攻め手の側へ引く鉤の線
   ACT_HEAVY_CRUSH_SHARD_ARM_3: 'CRYSTAL', // 結晶の重圧：上から落ちて砕ける結晶
   ACT_SPEC_AVALANCHE_SHARD_ARM_3: 'CRYSTAL', // 結晶の雪崩
@@ -116,7 +116,7 @@ const STRIKE_PIECES: Readonly<Partial<Record<HitShape | SpecialMotif, readonly (
   HEAVY: [[-40, 84], [0, 92], [40, 84]], // 足元の土煙
   RIPPLE: [[0, 0], [0, 0], [0, 0]], // 三重の波紋（遅れて広がる）
   WHISPER: [[-60, -30], [60, -40], [-10, -70]], // 頭へ寄る囁きの弧の出どころ
-  THORNS: [[-56, -40], [-20, -66], [24, -62], [58, -30], [44, 22], [-48, 26]],
+  BONES: [[-56, -40], [-20, -66], [24, -62], [58, -30], [44, 22], [-48, 26]], // 外へ散る骨片
   CRYSTAL: [[-28, -110], [6, -130], [34, -100], [-4, -90]], // 落ちてくる結晶の出どころ
   ROOT_COUNTER: [[0, 0]], // 外から内へ縮む拍の輪
   ROOT_MARTIAL: [[-40, 86], [-14, 94], [14, 92], [40, 84], [0, 76]], // 足元から立つ燈火の火の粉
