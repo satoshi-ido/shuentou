@@ -1128,7 +1128,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "目を上げると、漆黒の外套を纏った男が立っている。",
+        "text": "目を上げると、漆黒の外套を纏い、頭巾を被った男が立っている。顔は頭巾の影に沈んでいて、見えない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1139,7 +1139,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は祠の境の石の外にいて、一歩も内へ入らない。見ているのは腕の中の少女だけで、セインには目を向けない。",
+        "text": "男は祠の境の石の外にいて、一歩も内へ入らない。頭巾は腕の中の少女のほうへ向いていて、セインには向かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "背には、黒鉄の壺を幾つも負っている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1160,7 +1167,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は少女から目を離さないまま、ランタンをセインの足元へ投げ落とす。",
+        "text": "男は少女のほうを向いたまま、ランタンをセインの足元へ投げ落とす。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1618,6 +1625,7 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
+        "background": "ASSET_BG_1_02",
         "figures": [
           "ASSET_HERO_STANDING",
           "ASSET_DORN_STANDING"
@@ -1640,7 +1648,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH"
+        "background": "ASSET_BG_1_02_HEARTH",
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_GARUD_STANDING"
+        ]
       },
       {
         "speaker": "ガルド",
@@ -1689,6 +1701,10 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1743,7 +1759,11 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_HEARTH"
+        "background": "ASSET_BG_1_02_HEARTH",
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_GARUD_STANDING"
+        ]
       },
       {
         "speaker": "ガルド",
@@ -1771,6 +1791,10 @@ export const SCRIPT_MASTERS = {
         "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_MIREILLE_STANDING"
         ]
       },
       {
@@ -1836,9 +1860,19 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
+        "text": "炉の脇の長椅子に、山道の小屋で見た巡礼の男が、炉へ顔を向けて座っている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
         "text": "日が傾いたころ、宿の主人がセインの提げた燈に目を留める。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2"
         ]
       },
       {
@@ -1878,7 +1912,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "主人は、空いた部屋の鍵を卓に置く。",
+        "text": "主人は、空いた部屋の鍵を卓に置く。主人の言葉のあいだ、巡礼の男は炉から顔を上げない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1892,7 +1926,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは鍵に手を触れずに、日の沈む街道へ出ていく。",
+        "text": "セインは鍵に手を触れずに、日の沈む街道へ出ていく。戸を出るときも、男はまだ炉の前にいる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1949,6 +1983,13 @@ export const SCRIPT_MASTERS = {
       {
         "speaker": null,
         "text": "カイは灰に残った轍を指でなぞり、避難の列が通った道を示していく。抜け道の話になると、彼は早口になる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "その先の並木道に、ヴォルグが立ちふさがる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2119,7 +2160,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "北門への道を尋ねると、トトは数えるのをやめずに、ついて来いと手を振る。",
+        "text": "セインは、ドルン砦が落ちたことをどこの詰所へ伝えればよいかを尋ねる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "トトは数えるのをやめずに、守備隊なら魔導区の門にいると答え、ついて来いと手を振る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "市場の真ん中では、イシュの歌が続いている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2162,25 +2217,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "異端の魔導士カルヴァが、黒い霧を放つ。",
-        "directives": [
-          "WAIT_INPUT"
-        ],
-        "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
-          "ASSET_CALVA_STANDING"
-        ]
-      },
-      {
-        "speaker": null,
-        "text": "霧に触れた守備兵の手から、構えた術の光が消えていく。光を失った者から、倒れていく。",
-        "directives": [
-          "WAIT_INPUT"
-        ]
-      },
-      {
-        "speaker": null,
-        "text": "魔導区の門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。",
+        "text": "その門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2205,13 +2242,20 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カルヴァは、中央広場へ通じる路地の只中に立っている。",
+        "text": "中央広場へ通じる路地の只中に、異端の魔導士カルヴァが立ち、黒い霧を放つ。",
         "directives": [
           "WAIT_INPUT"
         ],
         "figures": [
           "ASSET_HERO_STANDING_COAT_ACT2",
           "ASSET_CALVA_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "霧に触れた守備兵の手から、構えた術の光が消えていく。光を失った者から、倒れていく。",
+        "directives": [
+          "WAIT_INPUT"
         ]
       }
     ]
