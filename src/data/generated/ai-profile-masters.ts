@@ -237,7 +237,7 @@ export const AI_PROFILE_MASTERS = {
       "SPECIAL": 900,
       "STRIP_AP": 900,
       "STRIP_PP": 900,
-      "STRIP_VP": 900,
+      "STRIP_VP": 2000,
       "SUMMON": 500
     },
     "dynamic_weight": null

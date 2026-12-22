@@ -52,7 +52,8 @@ export const AI_PROFILES = [
     // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP、仮身の小腕の PP を削る打撃を撃たせる。
     // STRIP_AP・INTERFERE：仮身の棘撒き・鉤の念引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
     // SPECIAL：特殊アクション（虚穴の招来と、小腕・鉤腕・大腕の特殊）を撃たせる。
-    action_bonus: { SUMMON: 500, STRIP_VP: 900, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900, SPECIAL: 900 },
+    // STRIP_VP：アシャルの虚ろ語りを撃たせる（萎えの旋律と同じ 2000。900 では一度も撃たれなかった）。
+    action_bonus: { SUMMON: 500, STRIP_VP: 2000, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900, SPECIAL: 900 },
     dynamic_weight: null,
   },
   {
