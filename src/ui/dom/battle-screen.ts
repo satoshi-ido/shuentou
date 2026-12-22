@@ -4,7 +4,7 @@
 
 import type { SystemIcon } from '../assets/placeholder.js';
 import { ambientSlot } from './ambient.js';
-import { figureBodyOf, figureNode, figureReachOf } from './art.js';
+import { figureNode, figureReachOf } from './art.js';
 import { FACE_DOTS, faceOrigin, faceShifts } from './faces.js';
 import { downedNode, type FigureMotion } from './figure-motion.js';
 import { live, reuseOrBuild } from './morph.js';
@@ -130,7 +130,9 @@ function renderRuler(start: number, span: number): HTMLElement {
   for (let offset = 0; offset < span; offset += 1) {
     const step = start + offset;
     const cell = element('span', offset === 0 ? 'now' : '');
-    cell.textContent = offset === 0 || offset === span - 1 || step % interval === 0 ? String(step) : '·';
+    // 数字どうしが重ならないよう、現在のステップと枠の末尾の近くの目盛りは点にする。
+    const nearEdge = interval > 1 && (offset < 2 || offset > span - 3);
+    cell.textContent = offset === 0 || (step % interval === 0 && !nearEdge) ? String(step) : '·';
     ruler.append(cell);
   }
   return ruler;
@@ -767,7 +769,7 @@ function renderColumn(
   const flash = plate === null ? null : (figureMotion?.blockFlashOf(plate.unitId) ?? null);
   if (plate !== null && (plate.wall !== null || flash !== null)) {
     // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
-    // 上下の中心は人物の背丈の中央とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
+    // 高さと上下の中心は人物の大きさによらず一定とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
     const shells: SVGSVGElement[] = [];
     if (plate.wall !== null) {
       shells.push(renderWallShell(plate.wall.height));
@@ -778,13 +780,9 @@ function renderColumn(
       shells.push(glow);
     }
     const reach = figureReachOf(plate.standing, plate.side, plate.isCreature && plate.side === 'MINE');
-    const figureBody = figureBodyOf(plate.standing);
     for (const shell of shells) {
       if (reach !== null) {
         shell.style.setProperty('--figure-reach', String(reach));
-      }
-      if (figureBody !== null) {
-        shell.style.setProperty('--shell-body', String(figureBody));
       }
     }
     cell.querySelector('.pose, .figure')?.after(...shells);
@@ -988,7 +986,7 @@ function lockRow(reason: LockReason, lockText: (stringId: string, unitId: string
 
 // [M-DATA-PAUSE-REASON] 自動時間停止の事由。盤面の上端の中央に帯として重ね、効果説明と行を分ける（[M-UI-VIEWPORT]［画面の区画］）。
 // 決着の提示は停止事由より優先する（[M-PIPE-P5-DISCARD]）。提示が無い間は隠すが、重ねて置くため盤面の表示枠は動かない。
-function renderStatus(screen: BattleScreenState): HTMLElement {
+function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers): HTMLElement {
   const message = screen.resultText !== '' ? screen.resultText : screen.pauseText !== '' ? screen.pauseText : screen.noticeText;
   const why = element(
     'div',
@@ -997,7 +995,24 @@ function renderStatus(screen: BattleScreenState): HTMLElement {
   why.setAttribute('role', 'status');
   why.append(element('span', 'dot'));
   why.append(element('span', 't', message));
+  if (screen.resultText !== '') {
+    // [M-UI-HUD]「敗北の案内」やり直しの入口を、案内の文の並びにも置く。
+    for (const entry of rewindEntries(handlers)) {
+      const node = buttonElement('why-action', entry.label);
+      node.title = entry.title;
+      onPrimary(node, () => entry.onClick());
+      why.append(node);
+    }
+  }
   return why;
+}
+
+// [M-REWIND-ROLLBACK]「入口」バトル開始時と過去インターミッションへのロールバック。
+function rewindEntries(handlers: BattleScreenHandlers): readonly { readonly className: string; readonly label: string; readonly title: string; readonly onClick: () => void }[] {
+  return [
+    { className: 'rbtn', label: '再走：戦闘', title: '再走（戦闘初期状態）：ステップ0へ巻き戻す', onClick: handlers.onRollbackBattle },
+    { className: 'rbtn', label: '再走：編成', title: '再走（編成・継承）：過去のインターミッションへ戻る', onClick: handlers.onOpenRollback },
+  ];
 }
 
 function renderInspector(view: BattleView): Inspector {
@@ -1115,8 +1130,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
     { className: 'rbtn util', label: '中断', title: '戦闘を中断してタイトルへ戻る', onClick: handlers.onQuitBattle },
     { className: 'rbtn util', label: '辞典', title: '辞典を開く', onClick: handlers.onOpenDictionary },
     { className: 'rbtn util', label: '設定', title: '表示・音響設定を開く', onClick: handlers.onOpenConfig },
-    { className: 'rbtn', label: '再走：戦闘', title: '再走（戦闘初期状態）：ステップ0へ巻き戻す', onClick: handlers.onRollbackBattle },
-    { className: 'rbtn', label: '再走：編成', title: '再走（編成・継承）：過去のインターミッションへ戻る', onClick: handlers.onOpenRollback },
+    ...rewindEntries(handlers),
   ];
   for (const entry of buttons) {
     const node = buttonElement(entry.className, entry.label);
@@ -1331,7 +1345,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     board.append(nodes.root);
   }
   boardWrap.append(board);
-  const status = renderStatus(screen);
+  const status = renderStatus(screen, handlers);
   boardWrap.append(status);
   // 帯を示す間は、着弾予測の札を帯の下へずらして隠さない（[M-UI-VIEWPORT]［画面の区画］）。
   boardWrap.classList.toggle('has-status', !status.classList.contains('why-idle'));

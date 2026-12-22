@@ -75,14 +75,14 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
     background.style.setProperty('--script-image', `url("${backdrop.url}")`);
   }
   if (!view.overBattle) {
-    // ［戦闘中の提示］では背後の盤面（背景・立ち絵）をそのまま見せるため、背景も立ち絵も描かない。
+    // ［戦闘中の提示］では背後の戦闘背景と立ち絵をそのまま見せるため、背景も立ち絵も描かない。
     root.append(background);
     root.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
   }
   if (!view.overBattle && backdrop.figures !== undefined && backdrop.figures.length > 0) {
     root.append(renderFigures(backdrop.figures));
   }
-  if (view.lowered) {
+  if (view.lowered && !view.overBattle) {
     root.append(element('div', 'script-ground-shade')); // 「本文の位置」「読みやすさ」足元の線から下を暗くする
   }
   if (backdrop.lantern !== undefined && backdrop.lantern !== null) {

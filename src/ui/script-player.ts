@@ -38,7 +38,7 @@ export interface ScriptView {
   readonly figures: readonly string[];
   // [M-UI-SCRIPT]【画面の構成】「本文の位置」この提示のいずれかの行に立ち絵があり、本文を足元の線より下に積む。
   readonly lowered: boolean;
-  // [M-UI-SCRIPT]［戦闘中の提示］盤面を消さず、その上に本文だけを重ねる提示（BATTLE_CUE）。
+  // [M-UI-SCRIPT]［戦闘中の提示］戦闘背景と立ち絵を残し、戦闘の UI を消して本文を重ねる提示（BATTLE_CUE）。
   readonly overBattle: boolean;
 }
 

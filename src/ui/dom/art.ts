@@ -68,15 +68,6 @@ export function figureReachOf(url: string | null, side: 'MINE' | 'FOE', mirrored
   return (side === 'MINE') !== mirrored ? reach[1] : reach[0];
 }
 
-// [M-UI-HUD]「防壁の殻」殻の上下の中心とする人物の背丈（ドット）。背丈の表に無い画は画の高さとする。目録に無い画は Null。
-export function figureBodyOf(url: string | null): number | null {
-  if (url === null) {
-    return null;
-  }
-  const file = url.split('#')[0] ?? '';
-  return STANDING_BODIES[file] ?? STANDING_HEIGHTS[file] ?? null;
-}
-
 // 立ち絵の画像の参照先と、画の高さ（--figure-dots）・人物の背丈（--figure-body。思考中の呼吸で分ける腰の高さ）を与える。
 // 画がまだ解けていなければ、解けてから替える（それまで前の画を残し、消えてちらつかせない）。続けて替えたときは最後の画を示す。
 export function setFigureSource(image: HTMLImageElement, url: string): void {

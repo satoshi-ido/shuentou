@@ -768,8 +768,14 @@ function runDirectives(directives: readonly ScriptDirective[]): void {
 let fadeLine: readonly ScriptDirective[] | null = null;
 let fadeStart = 0;
 
+// [M-UI-SCRIPT]［戦闘中の提示］の間、戦闘の UI を消す（style.css の .cue-showing）。
+function syncCueShowing(): void {
+  screenRoot.classList.toggle('cue-showing', script?.overBattle === true);
+}
+
 function drawScript(): void {
   scriptRoot.replaceChildren();
+  syncCueShowing();
   syncBgm(); // 脚本の提示（燈の中の声を含む）に応じて重低音と層を合わせる
   if (script === null) {
     return;
@@ -813,6 +819,7 @@ function finishScript(): void {
   script = null;
   lastScriptNode = scriptRoot.firstElementChild instanceof HTMLElement ? scriptRoot.firstElementChild : null;
   scriptRoot.replaceChildren();
+  syncCueShowing();
   finished?.onDone();
 }
 
@@ -1037,7 +1044,7 @@ function attachClient(sceneId: string): void {
     sceneId,
     () => {
       if (holdsBattleTime()) {
-        deferredFoeResume = true; // 示し終えるまで・初出の解説を閉じるまで待つ（再生の進行が続きを進める）
+        deferredFoeResume = true; // 示し終えるまで・重ねて開いた画面を閉じるまで待つ（再生の進行が続きを進める）
         return;
       }
       // 応答後の再開も再生速度に従う（停止中は1ステップのみ進めて静止させる）。
@@ -1114,8 +1121,9 @@ function battleUiShown(): boolean {
   return true;
 }
 
+// [M-UI-SCREENS]［重畳する要素］設定・辞典・確認など、重ねて開いている間はバトルの時間を進めない。
 function holdsBattleTime(): boolean {
-  return overlay === 'FIRST_SIGHT' || !battleUiShown();
+  return overlay !== 'NONE' || !battleUiShown();
 }
 
 // [M-DATA-HELPMASTER]［初出キー］未読の初出解説が残っていれば、次の1件を重ねて提示する。
@@ -1348,6 +1356,7 @@ const screenHandlers: ScreenHandlers = {
   onRollbackBattle: () => {
     openConfirm('STR_CONFIRM_ROLLBACK_BATTLE', [], () => {
       client?.invalidate();
+      deferredFoeResume = false; // 確認を開いている間に届いた応答は、巻き戻す前のもの
       // 再開は再生速度に従う（1回の呼び出しで時間停止まで進めきらない）。
       cueTracker.reset(); // ステップ0へ巻き戻す
       resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」再挑戦でも先頭へ戻す

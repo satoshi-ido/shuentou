@@ -681,13 +681,14 @@ button:focus-visible {
 
 .ruler span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   color: #a8a0b5;
   display: flex;
   align-items: center;
   justify-content: center;
   border-right: 1px solid rgba(43, 39, 51, 0.4);
-  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .ruler span.now {
@@ -1030,10 +1031,9 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
-/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、人物の背丈の中央（--shell-c）を上下の中心として立ち、
+/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、全ユニット共通の高さ（--shell-c）を上下の中心として立ち、
    相手へ膨らむ三日月の殻。
-   「高さ」最大の高さ（--shell-max）は、中心からプレートの上端（--wall-base）までの距離の2倍とし、立ち絵の表示枠の上端
-   （足元 20px ＋ 104 ドット）を越えない。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
+   「高さ」最大の高さ（--shell-max）は、人物の大きさによらず一定とする。満ちた殻の下端がプレートの上端（48px）に揃う。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
    「位置」最も膨らんだ点（頂点。図形の右端）を、最大の高さの殻（幅 --shell-w-max）の内側の端が元の立ち絵の相手側の端
    （--figure-reach ドット）から --wall-gap 離れる位置（--shell-apex）に固定し、高さが変わっても動かさない。頂点がマスに
    収まらなければマスの端に寄せる。受け止めの光（最大の高さの形）も同じ頂点に揃う。
@@ -1041,12 +1041,10 @@ button:focus-visible {
    「重なり」立ち絵と同じ層（z-index 1）で立ち絵より後に置き、立ち絵の手前・プレートの文字（z-index 2）の奥に描く。 */
 .wall-shell {
   --dot: var(--unit-dot);
-  --wall-foot: 20px;
-  --wall-base: 48px;
   --wall-gap: 6px;
   --wall-rgb: 255, 138, 43;
-  --shell-c: calc(var(--wall-foot) + var(--shell-body, 46) * var(--dot) / 2);
-  --shell-max: calc(2 * max(0px, min(var(--shell-c) - var(--wall-base), var(--wall-foot) + 104 * var(--dot) - var(--shell-c))));
+  --shell-c: 135px;
+  --shell-max: 174px;
   --shell-h: calc(var(--wall-h) * var(--shell-max));
   --shell-w: clamp(6px, calc(var(--shell-h) * 0.16), 30px);
   --shell-w-max: clamp(6px, calc(var(--shell-max) * 0.16), 30px);
@@ -1071,26 +1069,29 @@ button:focus-visible {
   right: var(--shell-at);
   transform: scaleX(-1);
 }
-/* 「受け止めの光」最大の高さの殻の形で、明るく少し外へ膨らんでから消える（0.3秒。BLOCK_FLASH_MS）。
+/* 「受け止めの光」最大の高さの殻の形で、縁の芯を白くして光り、明るいまま素早く相手の側へ膨らんでから消える（0.45秒。BLOCK_FLASH_MS）。
    描き直した殻では負の animation-delay で続きから流す。簡略化（.simple）では膨らませず明るさだけで示す。 */
 .wall-flash {
-  animation: wall-flash 300ms ease-out forwards;
+  animation: wall-flash 450ms linear forwards;
+  filter: blur(0.5px) drop-shadow(0 0 4px rgb(var(--wall-rgb))) drop-shadow(0 0 14px rgba(var(--wall-rgb), 0.9));
 }
 .bcol-foe .wall-flash { animation-name: wall-flash-foe; }
 .wall-flash.simple,
 .bcol-foe .wall-flash.simple { animation-name: wall-flash-simple; }
-.wall-flash .wall-shell-body { fill: rgba(var(--wall-rgb), 0.3); }
-.wall-flash .wall-shell-rim { stroke: rgba(var(--wall-rgb), 0.95); stroke-width: 3px; }
+.wall-flash .wall-shell-body { fill: rgba(var(--wall-rgb), 0.45); }
+.wall-flash .wall-shell-rim { stroke: #fffaf0; stroke-width: 4px; }
 @keyframes wall-flash {
-  0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.25); }
+  0% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+  25% { opacity: 1; transform: translateX(8px) scale(1.12); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(12px) scale(1.18); }
 }
 @keyframes wall-flash-foe {
-  0% { opacity: 1; transform: scale(-1, 1); }
-  100% { opacity: 0; transform: scale(-1.25, 1.25); }
+  0% { opacity: 1; transform: scale(-1, 1); animation-timing-function: ease-out; }
+  25% { opacity: 1; transform: translateX(-8px) scale(-1.12, 1.12); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(-12px) scale(-1.18, 1.18); }
 }
 @keyframes wall-flash-simple {
-  0% { opacity: 1; }
+  0%, 25% { opacity: 1; }
   100% { opacity: 0; }
 }
 .bcol-foe .wall-flash.simple { transform: scaleX(-1); }
@@ -1146,6 +1147,10 @@ button:focus-visible {
 .dust-grain-light { background: #b3aba1; }
 .plate > .pname,
 .plate > .pinfo { position: relative; z-index: 2; text-shadow: 0 0 3px var(--bg-deep), 0 0 6px var(--bg-deep); }
+
+/* [M-UI-HUD]「立ち絵とユニットプレートの重なり」文字の下だけに暗い地を敷き、立ち絵が重なっても読めるようにする。 */
+.plate > .pname > *,
+.plate > .pinfo > .res { background-color: rgba(14, 12, 19, 0.8); box-shadow: 0 0 0 2px rgba(14, 12, 19, 0.8); }
 
 .bcol-mine .plate { border-bottom: 2px solid var(--ember); }
 .bcol-foe .plate { border-bottom: 2px solid var(--miasma); }
@@ -1215,7 +1220,7 @@ button:focus-visible {
 }
 
 .chip {
-  font-size: 9.5px;
+  font-size: 11px;
   padding: 0 4px;
   border: 1px solid;
   white-space: nowrap;
@@ -1231,7 +1236,7 @@ button:focus-visible {
   margin-left: auto;
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -1374,7 +1379,7 @@ button:focus-visible {
 .acting-card-dock .dock-inline-right {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -1575,7 +1580,7 @@ button:focus-visible {
 .action-header .uses {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -1622,9 +1627,9 @@ button:focus-visible {
 .action-metrics .cst-pp { color: var(--pp); }
 .action-metrics .cst-ap { color: var(--ap); }
 .action-metrics .cst.cst-short {
-  color: var(--miss);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
+  color: #ff8e99;
+  background: #200d12;
+  outline: 1px solid #7a353d;
 }
 
 .action-metrics .atk-val { color: #ffb27a; }
@@ -1651,8 +1656,11 @@ button:focus-visible {
 .watching { border-color: var(--ember); box-shadow: 0 0 6px -2px var(--ember); } /* 監視ON：枠のみ点灯 */
 /* 対象外・非対象状態はラベルを沈めて示す。要素全体を減光すると監視ONの枠まで消えるため、
    不透明度は用いない。 */
-.watch-na { color: #4a4553; cursor: default; }
-.watch-idle { color: #6b6478; }
+.watch-na { color: #6b6478; cursor: default; }
+.watch-idle { color: #8a8298; }
+/* いま満たされようのない条件は、監視ONの枠も沈めて示す（監視OFFの枠とは色で分ける）。 */
+.watch-na.watching,
+.watch-idle.watching { border-color: var(--ember-dim); box-shadow: none; }
 
 /* ── 判定プレビューと再生操作 ── */
 /* 判定プレビューを左に広く、再生操作の帯を右下の一角に置く（UIプロトタイプの2分割）。 */
@@ -1726,7 +1734,7 @@ button:focus-visible {
 .ibox .ttl .ttl-step {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -1765,11 +1773,11 @@ button:focus-visible {
   align-items: baseline;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 .row .k { color: var(--muted); }
 /* [M-UI-HUD]［判定プレビュー］「結果を先に示す」成否の根拠となる式は、値の後ろに小さく添える。 */
-.row .f { font-size: 9.5px; color: var(--miss); margin-left: 2px; }
+.row .f { font-size: 11px; color: var(--miss); margin-left: 2px; }
 .row.hit .v { color: var(--ember); font-weight: 700; }
 .row.no .v { color: var(--miss); }
 .row.stop .v { color: #d2707a; font-weight: 700; }
@@ -1887,9 +1895,21 @@ button:focus-visible {
 
 /* 事由以外のシステム文言（提示は一度きり）。 */
 /* [M-PIPE-P5-DISCARD] 決着の提示。停止事由より強く示す。 */
-.why-result { border-color: var(--hp); background: rgba(210, 67, 79, 0.12); }
+.why-result { border-color: var(--hp); background: rgba(34, 11, 15, 0.92); }
 .why-result .dot { background: var(--hp); box-shadow: 0 0 10px rgba(210, 67, 79, 0.8); }
-.why-result .t { color: var(--ink); font-weight: 700; }
+.why.why-result .t { color: var(--ink); font-weight: 700; }
+
+.why-action {
+  pointer-events: auto;
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: #20140a;
+  border: 1px solid var(--ember);
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.why-action:hover { color: #fff; background: #3a2410; }
 
 .why-notice { border-color: var(--iron); background: transparent; }
 .why-notice .dot { background: var(--muted); box-shadow: none; }
@@ -2146,14 +2166,14 @@ button:focus-visible {
   white-space: nowrap;
   min-width: 0;
 }
-.inherit-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.inherit-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
 .inherit-metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -2212,14 +2232,14 @@ button:focus-visible {
   white-space: nowrap;
   min-width: 0;
 }
-.hero-act-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.hero-act-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
 .hero-act-metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -2285,8 +2305,22 @@ button:focus-visible {
   letter-spacing: 0.1em;
 }
 
+/* 題字と操作は左に置き、祠の描かれた右側を空ける（[S-BG-TITLE]）。 */
+.screen-title {
+  align-items: flex-start;
+  padding-left: 112px;
+}
+.screen.screen-title {
+  background:
+    linear-gradient(90deg, rgba(8, 7, 11, 0.6), rgba(8, 7, 11, 0) 60%),
+    var(--screen-image, none) center / cover no-repeat;
+}
+.screen-title .overlay-bar { position: absolute; left: 112px; bottom: 36px; }
+
 .screen-title h1 {
-  font-size: 44px;
+  padding: 0; /* 見出しも screen-title を名乗るため、画面の余白を打ち消す */
+  font-size: 64px;
+  margin-bottom: 20px;
   letter-spacing: 0.34em;
   color: var(--ink);
   text-shadow: 0 0 26px rgba(255, 138, 43, 0.35);
@@ -2422,7 +2456,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .cand .mk { float: right; font-family: var(--font-mono); font-size: 10.5px; color: var(--ember); }
 .cand .nm { font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; }
 .cand .ttl { font-size: 11px; color: var(--muted); margin-top: 1px; }
-.cand .cf { display: flex; flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+.cand .cf { display: flex; flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 5px; }
 .cand .cf .cgain { color: var(--vp); }
 
 /* ── 重畳する要素（設定・辞典・確認ダイアログ）。同時に開くのは1件に限る ── */
@@ -2443,8 +2477,25 @@ button:disabled { opacity: 0.4; cursor: default; }
   gap: 10px;
 }
 
+/* 重ねて開いている間は、下のバトル画面の操作を受け付けない（時間も進めない。[M-UI-SCREENS]［重畳する要素］）。 */
+.screen-root:has(> .overlay) .battle,
+.screen-root:has(> .overlay) .battle .why-action { pointer-events: none; }
+
 .overlay-title { margin: 0; font-family: var(--font-serif); font-size: 17px; letter-spacing: 0.08em; }
 .config-row { display: flex; gap: 8px; align-items: center; }
+.config-row input[type='range'] {
+  appearance: none;
+  width: 130px;
+  height: 4px;
+  background: var(--iron);
+  cursor: pointer;
+}
+.config-row input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  background: var(--ember);
+}
 .config-label { width: 200px; font-size: 13px; color: var(--muted); }
 .config-value { font-family: var(--font-mono); font-size: 12px; }
 .config-on { border-color: var(--ember); color: var(--ember); }
@@ -2786,9 +2837,42 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .script-screen.lowered .script-page { top: calc(420px + var(--script-shift)); gap: 8px; }
 .script-screen.lowered .script-wait { bottom: 18px; }
-/* ［戦闘中の提示］盤面を残し、足元の線より下のカードとプレートだけを、本文を読める濃さまで暗くする。 */
-.script-screen.over-battle .script-ground-shade { background: linear-gradient(rgba(5, 4, 6, 0) 16px, rgba(5, 4, 6, 0.92) 22px, rgba(5, 4, 6, 0.95)); }
-.script-screen.over-battle .script-page { top: calc(455px + var(--script-shift)); }
+/* ［戦闘中の提示］戦闘の UI を消し、戦闘背景・立ち絵・粒だけを残す。UI のあった所には背景の続きを描き、本文の下を暗くする。
+   脚本の層は描画フレームごとに組み直すため、移り変わりを持つものはバトル画面の側に置く。 */
+.battle { position: relative; }
+.battle::before,
+.battle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+.battle::before {
+  top: 0;
+  height: calc(var(--battle-field-top) - 1px); /* 戦域は区画の境の線の分だけ 1px 上から始まる */
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.25), rgba(8, 7, 11, 0.25)),
+    var(--screen-image, none) center calc(var(--image-top) - 1px) / 1280px 720px no-repeat,
+    var(--bg-deep);
+}
+.battle::after {
+  top: calc(var(--battle-field-top) + var(--battle-cell-height) - 1px);
+  bottom: 0;
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.55), rgba(8, 7, 11, 0.76) 40px, rgba(8, 7, 11, 0.85)),
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top) - var(--battle-cell-height)) / 1280px 720px no-repeat,
+    #050406;
+}
+.battle::before,
+.battle::after,
+.battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .horizon, .border-mark, .val-float) { transition: opacity 0.15s linear; }
+.screen-root.cue-showing .battle::before,
+.screen-root.cue-showing .battle::after { opacity: 1; }
+.screen-root.cue-showing .battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .horizon, .border-mark, .val-float) { opacity: 0; }
 
 /* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
