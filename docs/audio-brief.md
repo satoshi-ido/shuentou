@@ -60,7 +60,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | 同上（act 2 の旋律） | 同じくショームの高い一音。**D（D5）** の高さ。張りがあり耳に刺さらない音で、約1.5秒延ばして自然に切る。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_TRUMPET` | 同上（act 2 の旋律の試み。伸びやかな管） | ナチュラルトランペット（弁を持たないバロックの金管）の一音。**D（D4）** の高さ。明るく開いた、気高い音。吹き始めから音量が満ち、膨らみもビブラートも持たず、同じ強さのまま約2秒延ばして自然に切る（短く吹いて減衰する音は採らない）。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | 同上（act 2 の旋律の試み。伸びやかな管） | 同じくナチュラルトランペットの高い一音。**D（D5）** の高さ。輝きがあり耳に刺さらない音。吹き始めから音量が満ち、同じ強さのまま約2秒延ばして自然に切る（短く吹いて減衰する音は採らない）。石の広間の短い響き |
-| `ASSET_BGM_ENSEMBLE_STRINGS` | 同上 | 低い弦楽合奏（チェロ・コントラバス）の持続音の一音。**D（D3）** の高さ。弓で弾き始め、1.5〜2 秒で静かに消える。プログラムが3つの高さで同時に鳴らし、和音にする |
+| `ASSET_BGM_ENSEMBLE_STRINGS` | 同上 | 低い弦楽合奏（チェロ・コントラバス）の持続音の一音。**D（D3）** の高さ。弓で弾き始めてすぐに音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る（すぐに弱まる音は採らない）。設定する長さは3秒。プログラムが3つの高さで同時に鳴らし、和音にする |
 | `ASSET_BGM_ENSEMBLE_BELL` | 同上 | 聖堂の大鐘の一打。**D（D2）** 付近の低い響きと、長い余韻 |
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
@@ -95,6 +95,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 - **MISS の作り直し（2回目）**（2026-12-21）：「命中の音よりずっと小さく短く」とした依頼文の1本は、低音を持たず命中の音と聞き分けられたが、0.1秒ほどの小さなクリックとなり（最も大きい0.3秒の音量 −16.5dB。命中の音 −11.3dB、戦闘の太鼓 −9〜−11dB）、構えで止めた場面でも戦闘中に聞こえなかった。音の頭が既に最大振幅にあり、音量を上げる加工では補えない。命中の音とは音の高さで分け、大きさと長さでは下げない依頼文に改めた。
 - **拍止めの命中の音の依頼文**（2026-12-21）：「心臓の鼓動」と「張った弦が断ち切られる」を並べた依頼文は、生成の内容の検査で止められた（身体への暴力と読まれたと見る）。楽器の語（こもった太鼓、ギターの弦が切れる）だけで書く依頼文に改めた。
 - **拍止めの命中の音の作り直し**（2026-12-21）：楽器の語で書いた依頼文の1本目は、0.18秒の無音の後に始まり、低音が全体のほとんどを占めて、命中の音（ASSET_SE_HIT）と同じ低い一打になった（弦の音がほぼ聞こえない）。弦の切れる音を主とし、太鼓を下に添える順に書き、音の頭の無音を許さない依頼文に改めた。
+
+- **低い弦の作り直し**（2026-12-22）：今の素材は約0.3秒で最も大きくなった後すぐに弱まり、約1.1秒でほぼ消える。1拍は1.6秒のため、和音が拍の後半で途切れる。約20セント低い点は、再生のときに直している。延びる長さと高さを指定した依頼文に替え、同日に作り直した。新しい素材は約0.1秒で立ち上がり、約2秒のあいだほぼ同じ大きさで続く。高さのずれは約9セントで、再生のときに直す。
 
 ## 5. 受け渡しの後
 
@@ -134,7 +136,7 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | Single sustained note on a medieval shawm, double reed wind instrument, pitch D5, full reedy tone, steady, held for about 1.5 seconds then a natural release, short stone hall reverb, solemn, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_TRUMPET` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D4, bright open noble tone, one long held note like the final held note of a fanfare, starts at full volume immediately with a clean attack and no swell, sustained at the same loudness for the full two seconds with no fading and no vibrato, then a short natural release, short stone hall reverb, heroic, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D5, bright ringing tone that is not piercing, one long held note like the final held note of a fanfare, starts at full volume immediately with a clean attack and no swell, sustained at the same loudness for the full two seconds with no fading and no vibrato, then a short natural release, short stone hall reverb, heroic, one note only, no melody, no music |
-| `ASSET_BGM_ENSEMBLE_STRINGS` | Single sustained note D3 (146.8 Hz) in the key of D, low string section (cellos), soft bowed attack, warm and dark, held for about two seconds then fades out, one note only, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_STRINGS` | Single sustained note D3 (146.8 Hz) in the key of D, exactly in tune, low string section (cellos), one long steady bow stroke, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell and no vibrato, then a short natural release, warm and dark, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_BELL` | Single strike of a huge cathedral bell, low pitch around D2, deep resonant hum, long decay about three seconds, one hit only, no music, sound effect |
 
 ### SE
