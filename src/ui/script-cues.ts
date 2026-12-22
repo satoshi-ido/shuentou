@@ -32,6 +32,17 @@ function cueKindOf(anchor: string): BattleCueKind {
   return kind;
 }
 
+// 当該シーンの BATTLE_CUE のレコードが持つ anchor（重複を除く）。
+function anchorsOf(sceneId: string, scripts: Readonly<Record<string, ScriptMasterRecord>>): string[] {
+  return [
+    ...new Set(
+      Object.values(scripts)
+        .filter((record) => record.trigger === 'BATTLE_CUE' && record.anchor?.startsWith(`${sceneId}:`) === true)
+        .map((record) => record.anchor ?? ''),
+    ),
+  ].sort();
+}
+
 export class BattleCueTracker {
   private played: { readonly anchor: string; readonly step: number }[] = [];
 
@@ -45,16 +56,14 @@ export class BattleCueTracker {
     this.played = this.played.filter((entry) => entry.step <= step);
   }
 
+  // 当該シーンに未再生の契機が残っているか。
+  remains(sceneId: string, scripts: Readonly<Record<string, ScriptMasterRecord>>): boolean {
+    return anchorsOf(sceneId, scripts).some((anchor) => !this.played.some((entry) => entry.anchor === anchor));
+  }
+
   // 当該シーンの契機のうち、未再生で成立しているものの anchor を返し、再生済みとして控える。
   take(state: BattleState, sceneId: string, scripts: Readonly<Record<string, ScriptMasterRecord>>): string[] {
-    const anchors = [
-      ...new Set(
-        Object.values(scripts)
-          .filter((record) => record.trigger === 'BATTLE_CUE' && record.anchor?.startsWith(`${sceneId}:`) === true)
-          .map((record) => record.anchor ?? ''),
-      ),
-    ].sort();
-    const due = anchors.filter(
+    const due = anchorsOf(sceneId, scripts).filter(
       (anchor) => !this.played.some((entry) => entry.anchor === anchor) && cueSatisfied(state, cueKindOf(anchor)),
     );
     for (const anchor of due) {

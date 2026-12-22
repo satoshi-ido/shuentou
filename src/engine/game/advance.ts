@@ -5,7 +5,7 @@
 import { hasExecutableAction, type DecisionProvider } from '../decision.js';
 import type { BattleOutcome } from '../pipeline/p5-discard.js';
 import { newSideLoopState, runSideDecisionLoop, type ExecutedAction, type SideLoopState } from '../pipeline/p8-decision.js';
-import { runPreDecision, type StepDeps } from '../pipeline/step.js';
+import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
 import { runStepEnd } from '../pipeline/stepend.js';
 import { isSearchSuppressed, updateReuse } from '../reuse.js';
 import type { BattleState, PauseReason, Unit } from '../types.js';
@@ -31,6 +31,9 @@ export interface AdvanceOptions {
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
   readonly cueAt?: (state: BattleState) => boolean;
+  // 同、勝利で決着するステップの手前の判定。未再生の契機が残る間だけ true を返す。true の間は、ステップを進める前に
+  // 盤面の写しで決着を確かめ、勝利するなら写しの決着の盤面を cueAt に渡し、元の盤面を進めずに CUE を返す。
+  readonly cuesRemain?: () => boolean;
 }
 
 // 進め方を決めるシーンの性質と、敵軍の決定主体。
@@ -102,6 +105,12 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
   for (;;) {
     const pending = holder.pending_step ?? { preDone: false, loop: newSideLoopState() };
     if (!pending.preDone) {
+      if (options.cuesRemain?.() === true && options.cueAt !== undefined) {
+        const probe = structuredClone(state);
+        if (runPreDecision(probe, silentDeps(env.stepDeps)) === 'WIN' && options.cueAt(probe)) {
+          return 'CUE';
+        }
+      }
       const pre = runPreDecision(state, env.stepDeps);
       if (pre !== 'NONE') {
         holder.pending_step = null;

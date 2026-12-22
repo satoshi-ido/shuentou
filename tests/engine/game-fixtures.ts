@@ -10,7 +10,7 @@ import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { executableActions, type Decision, type DecisionProvider } from '../../src/engine/decision.js';
-import { instruct, resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
+import { instruct, resumeTime, startBattle, type AdvanceOptions, type BattleResult } from '../../src/engine/game/battle.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import type { GameMasters } from '../../src/engine/run/masters.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
@@ -83,14 +83,14 @@ function heroOf(state: BattleState): Unit {
 }
 
 // 時間停止中の1手：優先順位に合う実行可能アクションがあれば指示し、なければ時間停止を解除する。
-export function playOneOperation(session: GameSession, ctx: GameContext): BattleResult {
+export function playOneOperation(session: GameSession, ctx: GameContext, options: AdvanceOptions = {}): BattleResult {
   const state = session.data.run.battle_state;
   if (state === null) {
     throw new Error('バトル中ではない');
   }
   const hero = heroOf(state);
   const action = pick(state, hero, HERO_PRIORITY);
-  return action === undefined ? resumeTime(session, ctx) : instruct(session, ctx, hero.unit_id, action.instance_id);
+  return action === undefined ? resumeTime(session, ctx, options) : instruct(session, ctx, hero.unit_id, action.instance_id, options);
 }
 
 export function playBattle(session: GameSession, ctx: GameContext, maxOperations = 1000): BattleResult {

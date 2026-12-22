@@ -968,6 +968,7 @@ const cueAtFor =
 const advanceOptions = (maxSteps: number, sceneId: string = requireSession().data.run.current_scene_id): AdvanceOptions => ({
   maxSteps: Math.max(maxSteps, 1),
   cueAt: cueAtFor(sceneId),
+  cuesRemain: () => cueTracker.remains(sceneId, scripts),
 });
 
 function cueSegments(anchors: readonly string[]): ScriptSegment[] {
@@ -993,7 +994,8 @@ function playDueCues(): void {
   );
 }
 
-// 勝利の決着：勝敗の確定の直前の契機 → 撃破後（SCENE_CLEAR）→ 種別Aの残響 の順に1回の提示とする。
+// 勝利の決着：撃破後（SCENE_CLEAR）→ 種別Aの残響 の順に1回の提示とする。未再生の契機は、勝利するステップの手前で止めて
+// 戦闘中の提示として再生し終えている（advanceOptions の cuesRemain）。即時型アクションで決着したときに限り、先頭に続ける。
 function playClearScripts(clearedSceneId: string): void {
   const current = requireSession();
   const won = current.won_battle_state ?? null;
