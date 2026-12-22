@@ -71,6 +71,11 @@
 | `ASSET_SE_WATCH_PAUSE` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_UI_CONFIRM` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_UI_CANCEL` | 生成AI（同上） | Stable Audio | |
+| `ASSET_SE_INHERIT` | 生成AI（同上） | Stable Audio | |
+| `ASSET_SE_SACRIFICE` | 生成AI（同上） | Stable Audio | |
+| `ASSET_SE_RECRUIT` | 生成AI（同上） | Stable Audio | |
+| `ASSET_SE_VICTORY` | 生成AI（同上） | Stable Audio | |
+| `ASSET_SE_DEFEAT` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_ACTION_MIND` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_ACTION_MARTIAL` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_ACTION_STANCE` | 生成AI（同上） | Stable Audio | |
