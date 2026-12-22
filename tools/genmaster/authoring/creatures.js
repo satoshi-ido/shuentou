@@ -138,9 +138,10 @@ const SPECIALS = {
   // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
   // 3つとも味方全体の壁（防御）とし、張り方を変える：すぐ張れて崩れやすい殻、長く保つが動けない根籠もり、溜めてから立つ層壁。
   CREATURE_SHARD_ARM_1: [
-    stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }),
-    stanceB('ACT_SPEC_WALL_LONG_SHARD_ARM_1', '結晶の根籠もり', { target_scope: 'PARTY' }),
-    stanceC('ACT_SPEC_WALL_SLOW_SHARD_ARM_1', '結晶の層壁', { target_scope: 'PARTY' }),
+    // 小腕は心気の前に討たれて PP をためられないため、HP で払う。息吹（HP 12）と同じでは最大HP 15 をほぼ失うため、その4分の1とする。
+    { ...stanceA('ACT_SPEC_WALL_SHARD_ARM_1', '結晶の殻', { target_scope: 'PARTY' }), cost_hp_mind: 25 },
+    { ...stanceB('ACT_SPEC_WALL_LONG_SHARD_ARM_1', '結晶の根籠もり', { target_scope: 'PARTY' }), cost_hp_mind: 25 },
+    { ...stanceC('ACT_SPEC_WALL_SLOW_SHARD_ARM_1', '結晶の層壁', { target_scope: 'PARTY' }), cost_hp_mind: 25 },
   ],
   CREATURE_SHARD_ARM_2: { ...longReach('ACT_SPEC_REACH_SHARD_ARM_2', '鉤の念薙ぎ'), cost_hp_mind: 100 },
   // 結晶の雪崩：武技（重撃）と体勢の複合。打ち下ろした後に壁を張る（[M-RESOLVE-ORDER] Step 4 → Step 5）。

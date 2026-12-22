@@ -209,6 +209,9 @@ export const ENEMIES = [
     max_hp: 50,
     template: 'BOSS',
     upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
+    // [M-TMPL-ENEMY-SPECIAL]「鉤腕の芽吹きのコスト」式の VP 5 では大腕（VP 6）と同時に届き、一度も呼ばれない。VP を下げ、
+    // 最初の心気でたまる PP 6 では払えない PP 7 を添えて、呼んだばかりの小腕を置き換えさせない。
+    summon_override: { ar_mult: 200, cost_vp: 3, cost_pp: 7 },
     ai_profile_id: 'PROFILE_SURGE',
     book_id: 'B-03',
     // 2026-12-19：追加枠の武技（基本）・急襲の削る効果を外し、変則枠2個（VP・PP を削る武技（変則））に移す
