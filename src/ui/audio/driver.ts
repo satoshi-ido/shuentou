@@ -2,6 +2,8 @@
 // SILENCE による停止（[S-SCRIPT-DIRECTIVE]）・cue の発火契機（[M-DATA-AUDIO-CUE]）の呼び出し経路を検査できるよう、
 // 呼び出しを記録する。BGM は重低音（PULSE）と層の二重である（[M-DATA-AUDIO-CUE]【BGM の構成】）。
 
+import { seamlessLoop } from './seamless.js';
+
 export type AudioCue =
   | 'PULSE'
   | 'INTERMISSION'
@@ -126,6 +128,16 @@ const MISS_DIP_HOLD_SEC = 0.12; // 下げたまま保つ長さ
 const MISS_DIP_RECOVER_SEC = 0.07; // 戻す時定数（約 0.2 秒で戻る）
 const PULSE_HARMONICS_GAIN = 0.6; // 重低音に加える倍音（100〜300Hz）の大きさ
 
+// [M-DATA-AUDIO-CUE]「効果音の補正」頭の静かな部分を読み飛ばす長さ（秒）と、他の効果音に揃える音量の倍率。
+const SE_LEAD_SEC: Readonly<Record<string, number>> = { ASSET_SE_HIT: 0.1, ASSET_SE_HIT_ROOT_COUNTER: 0.12 };
+const SE_LEVEL: Readonly<Record<string, number>> = { ASSET_SE_WATCH_PAUSE: 0.6 };
+
+// [M-DATA-AUDIO-CUE]「音割れを防ぐ」BGM と効果音を合わせた最後の段の圧縮。
+const LIMIT_THRESHOLD_DB = -3;
+const LIMIT_RATIO = 20;
+// 圧縮の部品は、上限で縮む量の 0.6 乗ぶんを自動で持ち上げる（Web Audio の仕様）。小さい音の大きさが変わらないよう打ち消す。
+const LIMIT_TRIM = 10 ** ((0.6 * LIMIT_THRESHOLD_DB * (1 - 1 / LIMIT_RATIO)) / 20);
+
 // 潜める度合いごとの層・合奏と重低音の音量の倍率。
 const layersGainOf = (hush: BgmHush): number => (hush === 'NONE' ? 1 : 0);
 const pulseGainOf = (hush: BgmHush): number => ({ NONE: 1, FAINT: FAINT_PULSE_GAIN })[hush];
@@ -166,6 +178,7 @@ interface Layer {
 export class WebAudioDriver extends RecordingAudioDriver {
   private context: AudioContext | null = null;
   private readonly buffers: Record<string, Promise<AudioBuffer | null>> = {};
+  private readonly loops: Record<string, AudioBuffer> = {}; // 層の継ぎ目を重ねた1周
   private bgmGain: GainNode | null = null;
   private seGain: GainNode | null = null;
   private muffle: BiquadFilterNode | null = null; // 層と合奏をこもらせる低域通過
@@ -235,7 +248,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
       gain.gain.linearRampToValueAtTime(1, context.currentTime + CROSSFADE_SEC);
       gain.connect(this.muffle as BiquadFilterNode);
       const source = context.createBufferSource();
-      source.buffer = buffer;
+      source.buffer = cue === 'ENDING' ? buffer : this.loopOf(assetId, buffer, context);
       source.loop = true;
       source.connect(gain);
       source.start();
@@ -304,7 +317,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
     void this.load(assetId).then((buffer) => {
       if (buffer !== null) {
         const now = (this.context as AudioContext).currentTime;
-        this.playOnce(buffer, this.seGain as GainNode, now);
+        this.playOnce(buffer, this.seGain as GainNode, now, 1, SE_LEVEL[assetId] ?? 1, SE_LEAD_SEC[assetId] ?? 0);
         if (cue === 'MISS') {
           this.dipForMiss(now);
         }
@@ -337,9 +350,19 @@ export class WebAudioDriver extends RecordingAudioDriver {
   private ensureContext(): AudioContext {
     if (this.context === null) {
       const context = new AudioContext();
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = LIMIT_THRESHOLD_DB;
+      limiter.knee.value = 0;
+      limiter.ratio.value = LIMIT_RATIO;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.1;
+      const trim = context.createGain();
+      trim.gain.value = LIMIT_TRIM;
+      limiter.connect(trim);
+      trim.connect(context.destination);
       this.bgmGain = context.createGain();
       this.bgmGain.gain.value = this.bgmLevel;
-      this.bgmGain.connect(context.destination);
+      this.bgmGain.connect(limiter);
       this.bgmBus = context.createDynamicsCompressor();
       this.bgmBus.threshold.value = -6;
       this.bgmBus.knee.value = 6;
@@ -380,7 +403,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
       this.ensembleGain.connect(this.muffle);
       this.seGain = context.createGain();
       this.seGain.gain.value = this.seLevel;
-      this.seGain.connect(context.destination);
+      this.seGain.connect(limiter);
       this.context = context;
     }
     if (this.context.state === 'suspended') {
@@ -405,6 +428,20 @@ export class WebAudioDriver extends RecordingAudioDriver {
             .catch(() => null);
     this.buffers[assetId] = loading;
     return loading;
+  }
+
+  // 継ぎ目なく繰り返すための1周。資産ごとに一度だけ作る。
+  private loopOf(assetId: string, buffer: AudioBuffer, context: AudioContext): AudioBuffer {
+    const made = this.loops[assetId];
+    if (made !== undefined) {
+      return made;
+    }
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
+    const joined = seamlessLoop(channels, buffer.sampleRate);
+    const loop = context.createBuffer(joined.length, joined[0]?.length ?? 1, buffer.sampleRate);
+    joined.forEach((data, index) => loop.getChannelData(index).set(data));
+    this.loops[assetId] = loop;
+    return loop;
   }
 
   private async schedulePulses(): Promise<void> {
