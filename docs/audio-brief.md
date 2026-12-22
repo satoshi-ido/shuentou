@@ -65,7 +65,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
-## 4. SE（13件）
+## 4. SE（18件）
 
 - **長さ**：0.2〜1.5秒。頭に無音を入れない。
 - **用途**：バトル中に頻繁に重なって鳴るため、耳に刺さる高音を避け、短く切る。
@@ -85,6 +85,11 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_SE_ACTION_STANCE` | 体勢を発動した | 盾と鎧を構え直す、重い金属の擦れと軽い衝撃音。0.5秒程度。 |
 | `ASSET_SE_ACTION_SUMMON` | 召喚を発動した | 黒い煙が渦を巻き、何かが形を結ぶ、低く不気味な音。1秒程度。 |
 | `ASSET_SE_ACTION_SWAP` | 隊列交代を行った | 外套の翻りと、素早い足音が二つ。0.4秒程度。 |
+| `ASSET_SE_INHERIT` | 継承を確定した（光の糸が従者に届き、粒が燈へ流れる） | 細い弦を弓で静かに撫でた、澄んだ一筋の音が昇り、0.4秒の所で小さな灯がともるように温かく開き、柔らかなきらめきになって消える。1.1秒程度。 |
+| `ASSET_SE_SACRIFICE` | 供犠を確定し、従者が燃え始めた（目覚めの画の一呼吸の後） | 炎が足元から静かに燃え上がり、熾が吸い込まれるように細くなって消える。爆発や激しい炎にせず、悲しみと静けさを持たせる。奥に低い D の響きをかすかに敷く。1.5秒程度。 |
+| `ASSET_SE_RECRUIT` | 補充で従者を迎え入れた | 小さな灯が芯に移る柔らかな音に、低く温かい鈴の一打を添える。継承の音より短く控えめにする。0.6秒程度。 |
+| `ASSET_SE_VICTORY` | 戦闘に勝利した | 低い弦と遠い鐘が一度だけ重なって開き、静かに引く。華やかなファンファーレにせず、息をつく安堵とする。最後の命中の音に重なるため、立ち上がりは柔らかくする。2秒程度。 |
+| `ASSET_SE_DEFEAT` | 戦闘に敗北した | 灯が吹き消される息の音に、低い弦が沈んでいく響きが続く。脅かす音にしない。2秒程度。 |
 
 - **MISS の作り直し**（2026-12-21）：12-14 の依頼文で作った MISS は、「鈍く重い衝撃」に従って低音（250Hz 未満）が全体の 85% を占め、命中の音（90%）と同じ低い一打になって聞き分けにくかった（10-20 の旧い MISS は中音域が主で短かった）。重い低音を持たない中音域の中空のノックとし、命中の音より小さく短くする依頼文に改めた。その依頼文の1本目も、刃・壁・ノックの語から重い衝撃として作られ、低音がほぼすべてを占めて命中の音より大きく長くなった。重い出来事から低音を引くのでなく、薄い膜を軽く叩く軽い音そのものを書く依頼文に改めた。
 - **MISS の作り直し（2回目）**（2026-12-21）：「命中の音よりずっと小さく短く」とした依頼文の1本は、低音を持たず命中の音と聞き分けられたが、0.1秒ほどの小さなクリックとなり（最も大きい0.3秒の音量 −16.5dB。命中の音 −11.3dB、戦闘の太鼓 −9〜−11dB）、構えで止めた場面でも戦闘中に聞こえなかった。音の頭が既に最大振幅にあり、音量を上げる加工では補えない。命中の音とは音の高さで分け、大きさと長さでは下げない依頼文に改めた。
@@ -149,3 +154,8 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_SE_ACTION_STANCE` | Shield and armor being braced, heavy metal clank with a light thump, game sound effect, no music |
 | `ASSET_SE_ACTION_SUMMON` | Black smoke swirling as something takes shape, low eerie rumble, game sound effect, no music |
 | `ASSET_SE_ACTION_SWAP` | Cloak flapping and two quick footsteps, short movement sound, game sound effect, no music |
+| `ASSET_SE_INHERIT` | A thin glassy bowed string tone rising softly like a thread of light being drawn, blooming into a warm gentle glow at about 0.4 seconds, then a few soft shimmering sparkles fading out, tender and solemn, key of D, about 1.1 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
+| `ASSET_SE_SACRIFICE` | A quiet flame catching and rising slowly, soft burning with delicate ember crackles, then the fire is drawn inward and thins away into silence, a faint low hum in D underneath, sorrowful and hushed, no explosion, no roar, about 1.5 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
+| `ASSET_SE_RECRUIT` | A small lantern wick catching light with a soft puff, together with one low warm muted bell note in D, gentle and welcoming, about 0.6 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
+| `ASSET_SE_VICTORY` | One warm open chord of low strings with a distant church bell, D and A, soft attack, quiet relief after a battle, solemn and not triumphant, no fanfare, no brass, no drums, ringing and fading out over about 2 seconds, starts immediately with no silence, game sound effect, no melody, no music |
+| `ASSET_SE_DEFEAT` | A flame blown out with a short soft breath of air, followed by a low cello tone in D sinking slightly in pitch and fading into emptiness, sorrowful and quiet, no jump scare, no drums, about 2 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
