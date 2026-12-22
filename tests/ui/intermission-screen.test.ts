@@ -112,18 +112,18 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
     expect(index).toBeGreaterThanOrEqual(0);
     const merge = view.pool[index];
     expect(merge?.improved).toContain('uses');
-    expect(merge?.uses).toBe(45); // リナの使用回数係数による実効初期使用回数
+    expect(merge?.uses).toBe(27); // リナの使用回数係数による実効初期使用回数
 
     const root = renderIntermission(view, (id) => id, actionName, handlers) as unknown as FakeElement;
     const heroCard = (): FakeElement | undefined =>
       root.find('hero-body')?.findAll('hero-act').find((card) => card.text().includes('息吹・一'));
-    expect(heroCard()?.text()).toContain('30 / 30');
+    expect(heroCard()?.text()).toContain('20 / 20');
 
     const card = root.findAll('inherit-card')[index];
     expect(card?.text()).toContain('息吹・一');
     root.find('pool')?.dispatch('mousemove', { target: card });
 
-    expect(heroCard()?.text()).toContain('45 / 45');
+    expect(heroCard()?.text()).toContain('27 / 27');
     expect(heroCard()?.className).toContain('changed');
     // [M-UI-INTERMISSION]「資質の詳細」「説明の帯」乗せた資質の名と効果の説明を示す。
     expect(merge?.detail).toBeTruthy();
@@ -131,7 +131,7 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
     expect(root.find('im-detail')?.text()).toContain(merge?.detail ?? '');
 
     root.find('pool')?.dispatch('mouseleave', {});
-    expect(heroCard()?.text()).toContain('30 / 30');
+    expect(heroCard()?.text()).toContain('20 / 20');
     expect(root.find('im-detail')?.text()).not.toContain('息吹・一');
   });
 });

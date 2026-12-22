@@ -260,7 +260,7 @@ export function buildRecord(classIdValue, displayName, baseUsesCenti, inheritabl
 }
 
 // [M-BASE-USES] 基礎使用回数。
-export const USES_BASIC = 1000; // 10.00 回
+export const USES_BASIC = 600; // 6.00 回
 export const USES_HEAVY = 300; // 3.00 回
 export const USES_SPECIAL = 100; // 1.00 回（特殊アクション）
 
@@ -467,7 +467,7 @@ export function generateHeroInitActions() {
     buildRecord(slashAr3, tieredName(VARIANT_DISPLAY['MARTIAL/BASIC'], 30), USES_BASIC, true, martial('basic', 30)),
     buildRecord(slashAr6, tieredName(VARIANT_DISPLAY['MARTIAL/BASIC'], 60), USES_BASIC, true, martial('basic', 60)),
     // base_uses は [M-DATA-HERO-INIT] の個別上書き（[M-BASE-PRINCIPLE]）により 10 回とする。
-    buildRecord(heavyAr7, tieredName(VARIANT_DISPLAY['MARTIAL/HEAVY'], 70), USES_BASIC, true, martial('heavy', 70)),
+    buildRecord(heavyAr7, tieredName(VARIANT_DISPLAY['MARTIAL/HEAVY'], 70), USES_HEAVY, true, martial('heavy', 70)),
     rootCounterRecord(),
     rootMartialRecord(),
   ];
@@ -477,7 +477,7 @@ export function generateHeroInitActions() {
     order: [mindAr3, slashAr3, slashAr6, heavyAr7, 'ACT_ROOT_COUNTER', 'ACT_ROOT_MARTIAL'],
     // ［初期使用回数の上書き］実回数。共有レコードの base_uses は変えない。
     // [M-DATA-HERO-INIT]［初期使用回数の上書き］武技（重撃）AR7 はレコードの 10 回を変えず、初期キットに限り 12 回とする。
-    uses: { [mindAr3]: 30, [slashAr3]: 30, [slashAr6]: 30, [heavyAr7]: 12 },
+    uses: { [mindAr3]: 20, [slashAr3]: 20, [slashAr6]: 20, [heavyAr7]: 12 },
   };
 }
 

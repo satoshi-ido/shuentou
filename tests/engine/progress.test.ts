@@ -90,7 +90,7 @@ describe('[M-INHERIT-POOL] [M-INHERIT-MERGE] 継承', () => {
     confirmInherit(session, ctx, 'ATTENDANT_01', { kind: 'ACTION', class_id: 'ACT_SLASH_AR3' });
     const slash = actOf(session, 'ACT_SLASH_AR3');
     expect(slash.instance_id).toBe('IID0001');
-    expect([slash.uses_initial, slash.uses_left]).toEqual([45, 45]); // round(10.00 × 4.50)
+    expect([slash.uses_initial, slash.uses_left]).toEqual([27, 27]); // round(6.00 × 4.50)
     expect(session.data.run.hero_acts).toHaveLength(6);
     expect(session.data.run.party[0]?.inherit_state).toBe('SPENT');
   });
@@ -116,12 +116,12 @@ describe('[M-INHERIT-POOL] [M-INHERIT-MERGE] 継承', () => {
     confirmInherit(session, ctx, 'ATTENDANT_01', { kind: 'ACTION', class_id: 'ACT_GUARD_AR6' });
     const before = actOf(session, 'ACT_GUARD_AR6');
     expect(before.base_params.cost_pp).toBe(2);
-    expect(before.uses_left).toBe(45); // round(10.00 × 4.50)
+    expect(before.uses_left).toBe(27); // round(6.00 × 4.50)
     confirmInherit(session, ctx, 'ATTENDANT_03', { kind: 'ACTION', class_id: 'ACT_GUARD_AR6' });
     const after = actOf(session, 'ACT_GUARD_AR6');
     expect(after.base_params.cost_pp).toBe(1); // min(2, round(2 × 0.67))
     expect(after.merge_params.cost_pp).toBe(2); // 統合キーは再算出しない
-    expect(after.uses_left).toBe(45); // max(45, round(10.00 × 3.00))
+    expect(after.uses_left).toBe(27); // max(27, round(6.00 × 3.00))
   });
 
   it('最大HP加算は hpAddRate を乗じて最大HP基礎値へ累積し、現在HPは据え置く', () => {

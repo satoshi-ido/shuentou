@@ -104,7 +104,7 @@ const VARIANT_NAME = {
 // [M-STATE-ACTIONMASTER]［表示名の付け方］共有のレコードは変種ごとの名に段を添える。
 const sharedDisplayName = (key, arTenths) => tieredName(VARIANT_DISPLAY[key], arTenths);
 
-// [M-BASE-USES] 基礎使用回数。10回＝単一効果の基本型、3回＝重撃・急襲・無想・召喚（基本）。
+// [M-BASE-USES] 基礎使用回数。6回＝単一効果の基本型、3回＝重撃・急襲・無想・召喚（基本）。
 const BASE_USES = {
   'MIND/BASIC': USES_BASIC,
   'MIND/MUSOU': USES_HEAVY,
