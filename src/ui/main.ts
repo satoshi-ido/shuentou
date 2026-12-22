@@ -77,7 +77,7 @@ import {
   stancePoseOf,
 } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush, type EnsembleOptions, type MonoPart } from './audio/driver.js';
-import { CHORDAL, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, scaleOfScene, SCENE_SCORES, STAND_IN, VOICES, type Score } from './audio/ensemble.js';
+import { CHORDAL, CHORD_RELEASE_SEC, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, scaleOfScene, SCENE_SCORES, STAND_IN, VOICE_LEVEL, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
 import {
   renderConfigOverlay,
@@ -357,10 +357,12 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
       const tuning = rateOfCents(correction?.cents ?? 0);
       parts[key] = readScore(voice, score[voice], tone, scale).map((rate) => (rate === null ? null : rate * tuning));
       leads[key] = correction?.leadSec ?? 0;
-      gains[key] = readGains(score[voice]);
+      gains[key] = readGains(score[voice]).map((gain) => gain * (VOICE_LEVEL[voice] ?? 1));
       const player = MONOPHONIC[voice];
       if (player !== undefined) {
         mono[key] = { player, attackSec: correction?.attackSec ?? 0 };
+      } else if (chordal) {
+        mono[key] = { player: key, attackSec: 0, releaseSec: CHORD_RELEASE_SEC }; // 和音の3つの音は、それぞれ次の和音の同じ番号の音へ移る
       }
     }
   }

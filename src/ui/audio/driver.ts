@@ -28,6 +28,7 @@ export type AudioCue =
 export interface MonoPart {
   readonly player: string;
   readonly attackSec: number;
+  readonly releaseSec?: number; // 次の音の始まりから、前の音を引かせる長さ（秒）。省くと、次の音の直前で短く絞る
 }
 
 export interface EnsembleOptions {
@@ -534,14 +535,15 @@ export class WebAudioDriver extends RecordingAudioDriver {
   }
 
   // 【戦闘の合奏】「単音の声部」前の音を、次の音の始まりに合わせて短く絞って止め、次の音を鳴らす。
-  private playMono({ player, attackSec }: MonoPart, buffer: AudioBuffer, when: number, rate: number, level: number, lead: number): void {
+  private playMono({ player, attackSec, releaseSec }: MonoPart, buffer: AudioBuffer, when: number, rate: number, level: number, lead: number): void {
     const context = this.context as AudioContext;
     const last = this.monoVoices.get(player);
     if (last !== undefined) {
-      const from = Math.max(context.currentTime, when - MONO_RELEASE_SEC);
+      const from = Math.max(context.currentTime, releaseSec === undefined ? when - MONO_RELEASE_SEC : when);
+      const until = Math.max(from, when + (releaseSec ?? 0));
       last.gain.gain.setValueAtTime(last.level, from);
-      last.gain.gain.linearRampToValueAtTime(0, Math.max(from, when));
-      last.source.stop(Math.max(from, when) + 0.01);
+      last.gain.gain.linearRampToValueAtTime(0, until);
+      last.source.stop(until + 0.01);
     }
     const gain = context.createGain();
     if (attackSec > 0) {

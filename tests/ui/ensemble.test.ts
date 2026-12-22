@@ -97,7 +97,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     // act 2 の IV は長三和音（G・B・D）。
     const [root, third] = [0, 1].map((tone) => readScore('STRINGS', '4', tone, DORIAN_CENTS)[0] ?? 0);
     expect(root).toBeCloseTo(rateOfCents(500), 6);
-    expect(third).toBeCloseTo(rateOfCents(900), 6);
+    expect(third).toBeCloseTo(rateOfCents(900 - 1200), 6);
   });
 
   it('打楽器と鐘は x を一打とし、打弦は数字を音階の度数として音の高さへ写す', () => {
@@ -113,12 +113,13 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     const chordOf = (mark: string): number[] => [0, 1, 2].map((tone) => readScore('STRINGS', mark, tone)[0] ?? 0);
     const [root, third, fifth] = chordOf('5'); // A・C♯・E
     expect(root).toBeCloseTo(rateOfCents(700), 6);
-    expect(third).toBeCloseTo(rateOfCents(1100), 6);
-    expect(fifth).toBeCloseTo(rateOfCents(1400), 6);
+    // A3 より上の音はオクターブ下げて転回する。
+    expect(third).toBeCloseTo(rateOfCents(1100 - 1200), 6);
+    expect(fifth).toBeCloseTo(rateOfCents(1400 - 1200), 6);
     const [vi, viThird, viFifth] = chordOf('6'); // B♭・D・F
-    expect(vi).toBeCloseTo(rateOfCents(800), 6);
-    expect(viThird).toBeCloseTo(rateOfCents(1200), 6);
-    expect(viFifth).toBeCloseTo(rateOfCents(1500), 6);
+    expect(vi).toBeCloseTo(rateOfCents(800 - 1200), 6);
+    expect(viThird).toBeCloseTo(rateOfCents(0), 6);
+    expect(viFifth).toBeCloseTo(rateOfCents(300), 6);
   });
 
   it('審査範囲の6シーンが譜を持ち、声部の鳴らす資産が ENSEMBLE にそろう', () => {
