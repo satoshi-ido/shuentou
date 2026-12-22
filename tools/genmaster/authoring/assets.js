@@ -93,6 +93,11 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_SE_WATCH_PAUSE', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'WATCH_PAUSE', path: 'art/audio/se-watch-pause.mp3' },
   { asset_id: 'ASSET_SE_UI_CONFIRM', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'UI_CONFIRM', path: 'art/audio/se-ui-confirm.mp3' },
   { asset_id: 'ASSET_SE_UI_CANCEL', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'UI_CANCEL', path: 'art/audio/se-ui-cancel.mp3' },
+  { asset_id: 'ASSET_SE_INHERIT', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'INHERIT', path: 'art/audio/se-inherit.mp3' },
+  { asset_id: 'ASSET_SE_SACRIFICE', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'SACRIFICE', path: 'art/audio/se-sacrifice.mp3' },
+  { asset_id: 'ASSET_SE_RECRUIT', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'RECRUIT', path: 'art/audio/se-recruit.mp3' },
+  { asset_id: 'ASSET_SE_VICTORY', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'VICTORY', path: 'art/audio/se-victory.mp3' },
+  { asset_id: 'ASSET_SE_DEFEAT', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'DEFEAT', path: 'art/audio/se-defeat.mp3' },
   // アクションの発動時（[M-DATA-AUDIO-CUE] ACTION_TRIGGER）。系統ごとに1件を置き、代表のアクションを所有者とする（src/ui/audio/cues.ts）。
   { asset_id: 'ASSET_SE_ACTION_MIND', owner_kind: 'ACTION', owner_id: 'ACT_MIND_AR3', slot: 'SE', cue: 'ACTION_TRIGGER', path: 'art/audio/se-action-mind.mp3' },
   { asset_id: 'ASSET_SE_ACTION_MARTIAL', owner_kind: 'ACTION', owner_id: 'ACT_SLASH_AR3', slot: 'SE', cue: 'ACTION_TRIGGER', path: 'art/audio/se-action-martial.mp3' },

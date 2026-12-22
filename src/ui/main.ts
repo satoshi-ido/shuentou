@@ -95,7 +95,7 @@ import {
   type RollbackTarget,
   type ScreenHandlers,
 } from './dom/screens.js';
-import { playInherit, playSacrifice } from './dom/intermission-fx.js';
+import { AWAKE_HOLD_MS, playInherit, playSacrifice } from './dom/intermission-fx.js';
 import { PARAM_LABEL } from './format.js';
 import { PlaybackLoop, stepsPerFrame } from './playback.js';
 import { BattleCueTracker } from './script-cues.js';
@@ -1236,6 +1236,7 @@ const screenHandlers: ScreenHandlers = {
     notice = inheritDoneText(attendantId, target);
     confirmInherit(requireSession(), ctx, attendantId, target);
     render();
+    playSe('INHERIT'); // [M-DATA-AUDIO-CUE] INHERIT：継承の確定時
     playInherit(attendantId, config.simplifyEffects); // [M-UI-INTERMISSION]「継承の演出」
   },
   onSelectAttendant: (attendantId) => {
@@ -1256,7 +1257,10 @@ const screenHandlers: ScreenHandlers = {
         () => {
           // [M-UI-INTERMISSION]「供犠の演出」確認を閉じた場で、目覚めの画へ替えて燃やし、燃え尽きてから確定して〈目覚め〉へ進む。
           render();
+          // [M-DATA-AUDIO-CUE] SACRIFICE：従者が燃え始めた時。その前に演出を飛ばした場合は鳴らさない。
+          const burnSound = window.setTimeout(() => playSe('SACRIFICE'), AWAKE_HOLD_MS);
           playSacrifice(attendantId, awakeFigureOf(attendantId), config.simplifyEffects, () => {
+            window.clearTimeout(burnSound);
             confirmSacrifice(requireSession(), ctx, attendantId);
             notice = strings.resolve('STR_SACRIFICE_DONE', { common: commonKeys(), bundles: { ATTENDANT: attendantBundle(attendantId) } });
             playScript([triggerSegment('SACRIFICE_EXECUTE', attendantId)], sceneId, () => render(), true);
@@ -1315,6 +1319,7 @@ const screenHandlers: ScreenHandlers = {
     });
     openConfirm('STR_CONFIRM_REFILL', [row], () => {
       confirmRefill(requireSession(), ctx, attendantId);
+      playSe('RECRUIT'); // [M-DATA-AUDIO-CUE] RECRUIT：候補を迎え入れた時
       notice = resolveString('STR_REFILL_DONE');
       render();
     });
@@ -1417,6 +1422,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
     playSe('WATCH_PAUSE');
   }
   if (result === 'WIN' || result === 'LOSS') {
+    playSe(result === 'WIN' ? 'VICTORY' : 'DEFEAT'); // [M-DATA-AUDIO-CUE] 決着時
     const text = strings.resolve(result === 'WIN' ? 'STR_RESULT_WIN' : 'STR_RESULT_LOSE', {
       common: commonKeys(),
       bundles: { ENEMY: { EnemyName: enemy?.display_name ?? '─', EnemyRoleName: enemy?.role_name ?? '─' } },

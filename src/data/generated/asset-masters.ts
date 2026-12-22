@@ -20593,6 +20593,14 @@ export const ASSET_MASTERS = {
     "cue": "ACTION_TRIGGER",
     "path": "art/audio/se-action-swap.mp3"
   },
+  "ASSET_SE_DEFEAT": {
+    "asset_id": "ASSET_SE_DEFEAT",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "DEFEAT",
+    "path": "art/audio/se-defeat.mp3"
+  },
   "ASSET_SE_HIT": {
     "asset_id": "ASSET_SE_HIT",
     "owner_kind": "GLOBAL",
@@ -20617,6 +20625,14 @@ export const ASSET_MASTERS = {
     "cue": "HIT",
     "path": "art/audio/se-hit-root-martial.mp3"
   },
+  "ASSET_SE_INHERIT": {
+    "asset_id": "ASSET_SE_INHERIT",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "INHERIT",
+    "path": "art/audio/se-inherit.mp3"
+  },
   "ASSET_SE_MISS": {
     "asset_id": "ASSET_SE_MISS",
     "owner_kind": "GLOBAL",
@@ -20624,6 +20640,22 @@ export const ASSET_MASTERS = {
     "slot": "SE",
     "cue": "MISS",
     "path": "art/audio/se-miss.mp3"
+  },
+  "ASSET_SE_RECRUIT": {
+    "asset_id": "ASSET_SE_RECRUIT",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "RECRUIT",
+    "path": "art/audio/se-recruit.mp3"
+  },
+  "ASSET_SE_SACRIFICE": {
+    "asset_id": "ASSET_SE_SACRIFICE",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "SACRIFICE",
+    "path": "art/audio/se-sacrifice.mp3"
   },
   "ASSET_SE_UI_CANCEL": {
     "asset_id": "ASSET_SE_UI_CANCEL",
@@ -20648,6 +20680,14 @@ export const ASSET_MASTERS = {
     "slot": "SE",
     "cue": "UNIT_DESTROY",
     "path": "art/audio/se-unit-destroy.mp3"
+  },
+  "ASSET_SE_VICTORY": {
+    "asset_id": "ASSET_SE_VICTORY",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "VICTORY",
+    "path": "art/audio/se-victory.mp3"
   },
   "ASSET_SE_WATCH_PAUSE": {
     "asset_id": "ASSET_SE_WATCH_PAUSE",

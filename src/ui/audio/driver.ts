@@ -17,7 +17,12 @@ export type AudioCue =
   | 'UNIT_DESTROY'
   | 'WATCH_PAUSE'
   | 'UI_CONFIRM'
-  | 'UI_CANCEL';
+  | 'UI_CANCEL'
+  | 'INHERIT'
+  | 'SACRIFICE'
+  | 'RECRUIT'
+  | 'VICTORY'
+  | 'DEFEAT';
 
 // 戦闘の合奏の鳴らし方。どちらも声部の鍵で引く。
 export interface MonoPart {

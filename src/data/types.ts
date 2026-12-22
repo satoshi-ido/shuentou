@@ -209,7 +209,12 @@ export type AudioCueKey =
   | 'UNIT_DESTROY'
   | 'WATCH_PAUSE'
   | 'UI_CONFIRM'
-  | 'UI_CANCEL';
+  | 'UI_CANCEL'
+  | 'INHERIT'
+  | 'SACRIFICE'
+  | 'RECRUIT'
+  | 'VICTORY'
+  | 'DEFEAT';
 
 export interface AssetMasterRecord {
   readonly asset_id: string; // ASSET_ を接頭とする
