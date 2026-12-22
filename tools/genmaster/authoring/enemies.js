@@ -88,7 +88,7 @@ export const ENEMIES = [
     owned_display_names: { 'STANCE/BASIC': '崩れ構え', 'MARTIAL/RUSH': '号令突撃' },
     // [M-TMPL-ENEMY-1-02]【急襲の圧力】武技（急襲）の APコストを1・PPコストを0とし、崩れる壁の残りAPで体勢1回につき
     // 急襲を2回撃てるようにする。APコストを0にしないことで、APを持たないバトル開始時には撃てない。
-    rush_override: { cost_ap: 1, cost_pp: 0, base_uses: 1000, dmg_hp: 50 }, // 欠点：軽いHPダメージ
+    rush_override: { cost_ap: 1, cost_pp: 0, base_uses: 500, dmg_hp: 50 }, // 欠点：軽いHPダメージ
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
       {

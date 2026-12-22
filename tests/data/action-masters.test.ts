@@ -17,15 +17,20 @@ const USES_HEAVY = 300; // 3回
 const USES_SPECIAL = 100; // 1回
 const USES_REMNANT = 15; // 0.15回（残滓）
 const ALLOWED: readonly number[] = [INFINITE_USES, USES_REMNANT, USES_SPECIAL, USES_HEAVY, USES_BASIC];
+// ［個別の上書き］（[M-BASE-PRINCIPLE]）。区分に一致しない値は、レコードと値の組で挙げたものに限る。
+const OVERRIDES: Readonly<Record<string, number>> = { ACT_RUSH_AR4_DORN: 500 }; // [M-TMPL-ENEMY-1-02]【急襲の圧力】5回
 
 // [M-STATE-FLAGS-EXCEPTION] 効果を持たない空振りアクション。所持者側の実効初期使用回数は 0 であり、
 // 0.15回 は継承経路で従者01リナの usesRate ×4.50 を乗じたときにのみ 1 回となる（[M-BASE-USES]）。
 const BLANK_CLASS_IDS: readonly string[] = ['ACT_REMNANT'];
 
 describe('[M-BASE-USES] 基礎使用回数', () => {
-  it('base_uses は centi であり、5区分のいずれかに一致する', () => {
+  it('base_uses は centi であり、個別の上書きを除き5区分のいずれかに一致する', () => {
     const offenders = Object.values(actions)
-      .filter((record) => !ALLOWED.includes(record.base_uses))
+      .filter((record) => {
+        const override = OVERRIDES[record.class_id];
+        return override === undefined ? !ALLOWED.includes(record.base_uses) : record.base_uses !== override;
+      })
       .map((record) => `${record.class_id}=${record.base_uses}`);
     expect(offenders).toEqual([]);
   });

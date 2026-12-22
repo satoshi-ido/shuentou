@@ -7264,7 +7264,7 @@ export const ACTION_MASTERS = {
     "class_id": "ACT_RUSH_AR4_DORN",
     "display_name": "号令突撃",
     "description": "APを払い、思考を待たずに打ち込む武技。威力は控えめだが、構えのあいだも防御を保ち、ひとつ離れた敵まで届く。命中すれば構えている相手を中断させる。発動の後に長い硬直が残る。",
-    "base_uses": 1000,
+    "base_uses": 500,
     "inheritable": true,
     "is_root": false,
     "manual_sys_flag": null,
