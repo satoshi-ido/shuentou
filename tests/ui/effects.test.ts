@@ -8,7 +8,7 @@ import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { deriveSysFlags } from '../../src/engine/flags.js';
-import { effectMarksOf, effectOf, hitTierOf, SPECIAL_MOTIF, strikeOf } from '../../src/ui/dom/effects.js';
+import { effectMarksOf, effectOf, hitTierOf, isWholeEnd, SPECIAL_MOTIF, strikeOf } from '../../src/ui/dom/effects.js';
 
 function cue(kind: ActionCue['kind'], flags: ActionCue['sysFlags'], posIdx = 2): BattleCue {
   return { kind, unitId: 'U0000', posIdx, classId: 'ACT_TEST', sysFlags: flags };
@@ -26,6 +26,20 @@ describe('[M-DATA-AUDIO-CUE] 演出の選択', () => {
     expect(effectOf(cue('HIT', ['FLAG_MARTIAL'], 3))).toBeNull();
     expect(effectOf(cue('MISS', ['FLAG_MARTIAL'], 1))).toBeNull();
     expect(strikeOf(cue('MISS', ['FLAG_MARTIAL'], 1), { shape: 'BASIC', special: false })).toBeNull();
+  });
+
+  it('印は全体の動きの終わりでだけ取り除き、斬り筋（::before）と粒の終わりでは残す', () => {
+    const node = new EventTarget();
+    expect(isWholeEnd({ target: node, pseudoElement: '' }, node)).toBe(true);
+    expect(isWholeEnd({ target: node, pseudoElement: '::before' }, node)).toBe(false);
+    expect(isWholeEnd({ target: new EventTarget(), pseudoElement: '' }, node)).toBe(false);
+  });
+
+  it('APの欠片は殻の側（相手陣営の側）から落とす', () => {
+    const at = (posIdx: number): number | undefined =>
+      effectMarksOf({ ...cue('HIT', ['FLAG_MARTIAL'], posIdx), effects: ['AP'] } as BattleCue)[0]?.x;
+    expect(at(1)).toBeGreaterThan(480);
+    expect(at(2)).toBeLessThan(800);
   });
 
   it('命中の示し方：型・重さ・スタンから印を決め、特殊だけ手ごとの印を持つ', () => {

@@ -143,8 +143,9 @@ body {
 .fx-strike-basic::before {
   width: calc(90px * var(--s));
   height: 3px;
+  border-radius: 50%;
   background: linear-gradient(90deg, transparent, var(--c) 30%, #fff 55%, var(--c) 80%, transparent);
-  box-shadow: 0 0 10px var(--glow);
+  filter: drop-shadow(0 0 5px var(--glow));
   transform: translate(-50%, -50%) rotate(calc(-35deg * var(--dir, 1)));
   animation: fx-slash 0.28s ease-out;
 }
@@ -152,8 +153,9 @@ body {
 .fx-strike-heavy::before {
   width: calc(150px * var(--s));
   height: calc(7px * var(--s));
+  border-radius: 50%;
   background: linear-gradient(90deg, transparent, var(--c) 25%, #fff 50%, var(--c) 75%, transparent);
-  box-shadow: 0 0 22px var(--glow), 0 0 6px #fff;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--glow));
   transform: translate(-50%, -50%) rotate(calc(58deg * var(--dir, 1)));
   animation: fx-slash 0.36s ease-out;
 }
@@ -171,25 +173,25 @@ body {
   width: calc(150px * var(--s));
   height: 3px;
   background: linear-gradient(calc(90deg * var(--dir, 1)), transparent, var(--c) 60%, #fff);
-  box-shadow: 0 0 10px var(--glow);
+  filter: drop-shadow(0 0 5px var(--glow));
   transform: translate(-50%, -50%);
   animation: fx-thrust 0.22s ease-out;
 }
 /* 打ち据えない手：斬り筋を出さず、念が届いたことを示す柔らかな輪 */
 .fx-strike-unstruck::before,
 .fx-strike-special::before {
-  width: calc(70px * var(--s));
-  height: calc(70px * var(--s));
+  width: calc(84px * var(--s));
+  height: calc(84px * var(--s));
   border-radius: 50%;
-  border: 2px solid rgba(196, 166, 228, 0.85);
-  box-shadow: 0 0 16px rgba(144, 112, 200, 0.6), inset 0 0 12px rgba(144, 112, 200, 0.4);
+  border: 4px solid #dcc6f6;
+  box-shadow: 0 0 18px rgba(164, 128, 224, 0.95), inset 0 0 14px rgba(164, 128, 224, 0.7);
   transform: translate(-50%, -50%) scale(1.2);
   opacity: 0;
-  animation: fx-ring 0.55s ease-out;
+  animation: fx-ring 0.7s ease-out;
 }
 .fx-strike-special::before {
-  border-color: rgba(235, 50, 70, 0.9);
-  box-shadow: 0 0 16px rgba(235, 50, 70, 0.6), inset 0 0 12px rgba(235, 50, 70, 0.4);
+  border-color: #ff6a78;
+  box-shadow: 0 0 18px rgba(235, 50, 70, 0.9), inset 0 0 14px rgba(235, 50, 70, 0.6);
 }
 
 /* 特殊の印（審査範囲）。色は手の性格に合わせる。 */
@@ -214,12 +216,14 @@ body {
   transform-origin: 50% 0;
   animation: fx-split 0.32s ease-out;
 }
-/* 萎えの旋律：広がる音の波紋（VPの色） */
+/* 終わらない歌：広がる音の波紋（VPの色） */
+.fx-strike-ripple { animation-duration: 1s; }
 .fx-strike-ripple i {
-  width: calc(80px * var(--s));
-  height: calc(80px * var(--s));
+  width: calc(100px * var(--s));
+  height: calc(100px * var(--s));
   border-radius: 50%;
-  border: 2px solid var(--vp);
+  border: 4px solid var(--vp);
+  box-shadow: 0 0 14px var(--vp), inset 0 0 10px var(--vp);
   transform: translate(-50%, -50%) scale(1.3);
   opacity: 0;
   animation: fx-ring 0.6s ease-out;
@@ -261,14 +265,14 @@ body {
 }
 /* 骸の念撒き：外へ散る骨片（くすんだ骨の色。念の暗い縁取り） */
 .fx-strike-bones i {
-  width: 5px;
-  height: 12px;
-  border-radius: 2px 2px 1px 1px;
+  width: 7px;
+  height: 17px;
+  border-radius: 3px 3px 2px 2px;
   background: linear-gradient(180deg, #f2ead6, #c9b993);
   box-shadow: 0 0 5px rgba(40, 30, 36, 0.9);
   transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot, 0deg));
   opacity: 0;
-  animation: fx-bone 0.5s ease-out;
+  animation: fx-bone 0.75s ease-out;
 }
 /* 鉤の念引き：攻め手の側へ引く鉤の線 */
 .fx-strike-hook::before {
@@ -281,7 +285,19 @@ body {
   transform: translate(calc(-50% - 40px * var(--dir, 1)), -50%) scaleX(var(--dir, 1));
   animation: fx-hook 0.45s ease-in;
 }
-/* 結晶の重圧：上から落ちて砕ける結晶 */
+/* 結晶の重圧・結晶の雪崩：上から落ちて砕ける結晶。::before が砕けて散る欠片 */
+.fx-strike-crystal { animation-duration: 1s; }
+.fx-strike-crystal::before {
+  width: 7px;
+  height: 7px;
+  color: #cfe6fa;
+  background: #fff;
+  box-shadow: -46px -20px 0 0 currentColor, -30px 26px 0 -1px #9fc6e8, -14px -40px 0 -1px currentColor, 16px -36px 0 0 #9fc6e8,
+    44px -14px 0 -1px currentColor, 34px 24px 0 0 currentColor, 4px 40px 0 -1px #9fc6e8, -56px 6px 0 -2px #fff, 58px 8px 0 -2px #fff;
+  filter: drop-shadow(0 0 4px #9fc6e8);
+  transform: translate(-50%, -50%);
+  animation: fx-crystal-burst 0.5s ease-out 0.38s backwards;
+}
 .fx-strike-crystal i {
   width: calc(14px * var(--s));
   height: calc(14px * var(--s));
@@ -296,11 +312,11 @@ body {
 /* [M-UI-HUD]「根源の手の示し方」拍止め：頭上から足元へ落ちる白い楔の線と、外から内へ縮む拍の輪 */
 .fx-strike-root-counter::before {
   width: 10px;
-  height: 210px;
+  height: 232px;
   background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.85) 60%, rgba(220, 232, 255, 0.2));
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   filter: drop-shadow(0 0 6px #fff);
-  transform: translate(-50%, -27%); /* 頭上（胸から約 56px 上）から足元まで */
+  transform: translate(-50%, -124px); /* 頭上（胸の高さから 124px 上）から足元（108px 下）まで */
   animation: fx-wedge 0.22s ease-in;
 }
 .fx-strike-root-counter i {
@@ -320,8 +336,9 @@ body {
 .fx-strike-root-martial::before {
   width: 240px;
   height: 11px;
+  border-radius: 50%;
   background: linear-gradient(90deg, transparent, var(--ember) 18%, #ffd9a0 45%, #fff 70%, transparent);
-  box-shadow: 0 0 28px var(--ember), 0 0 10px #fff;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px var(--ember));
   transform: translate(-50%, -50%) rotate(calc(-35deg * var(--dir, 1)));
   animation: fx-slash 0.32s ease-out;
 }
@@ -371,19 +388,21 @@ body {
   opacity: 1;
 }
 .fx-strike.simple i { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); }
+.fx-strike-ripple.simple i { transform: translate(-50%, -50%) scale(calc(0.45 + var(--k) * 0.4)); } /* 三重の輪が重ならないようにする */
 .fx-break.simple { animation: fx-strike-life 0.18s linear forwards; opacity: 1; transform: translate(-50%, -50%); }
 
 /* 斬り筋は攻め手の側（後ろ）の端から伸ばす（[M-UI-HUD]「系統の向き」：基本は後ろ下から前上、大振りは後ろ上から前下）。
    敵が打つ（--dir が -1、.rev）ときは右の端から伸ばす。 */
 .fx-strike-basic.rev:not(.simple)::before,
 .fx-strike-heavy.rev:not(.simple)::before { animation-name: fx-slash-rev; }
+/* 切り抜きは縁の外へ 40px 広げ、伸びる間も周りの光を残す */
 @keyframes fx-slash {
-  0% { clip-path: inset(0 100% 0 0); }
-  100% { clip-path: inset(0 0 0 0); }
+  0% { clip-path: inset(-40px 100% -40px -40px); }
+  100% { clip-path: inset(-40px); }
 }
 @keyframes fx-slash-rev {
-  0% { clip-path: inset(0 0 0 100%); }
-  100% { clip-path: inset(0 0 0 0); }
+  0% { clip-path: inset(-40px -40px -40px 100%); }
+  100% { clip-path: inset(-40px); }
 }
 @keyframes fx-thrust {
   0% { transform: translate(calc(-50% - 120px * var(--dir, 1)), -50%); opacity: 0; }
@@ -396,6 +415,7 @@ body {
 }
 @keyframes fx-ring {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  60% { opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
 }
 @keyframes fx-rebound {
@@ -423,6 +443,7 @@ body {
 }
 @keyframes fx-bone {
   0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+  65% { opacity: 1; }
   100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(200deg); opacity: 0; }
 }
 @keyframes fx-hook {
@@ -433,6 +454,12 @@ body {
   0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(45deg) scale(1); opacity: 1; }
   70% { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
   100% { transform: translate(-50%, -50%) rotate(45deg) scale(0.4); opacity: 0; }
+}
+@keyframes fx-crystal-burst {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  10% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-50%, -30%) scale(1.15); opacity: 0; }
 }
 @keyframes fx-break {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
@@ -457,25 +484,25 @@ body {
 .fx-mark-seal { --mark-c: #e2626d; }
 .fx-mark i {
   position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--mark-c);
-  box-shadow: 0 0 8px var(--mark-c);
-  animation: fx-mark-spark 0.6s ease-out forwards;
+  box-shadow: 0 0 8px var(--mark-c), 0 0 3px #fff;
+  animation: fx-mark-spark 0.7s ease-out forwards;
 }
 .fx-mark-ap i {
-  width: 7px;
-  height: 4px;
+  width: 11px;
+  height: 7px;
   border-radius: 1px;
-  box-shadow: none;
-  animation: fx-mark-shard 0.6s ease-in forwards;
+  box-shadow: 0 0 5px var(--mark-c);
+  animation: fx-mark-shard 0.7s ease-out forwards;
 }
 .fx-mark-slip i {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 .fx-mark-debuff::before {
   content: '';
@@ -501,7 +528,7 @@ body {
 .fx-mark.simple i,
 .fx-mark.simple::before {
   animation: none;
-  transform: translate(calc(var(--dx, 0px) * 0.4), calc(var(--dy, 0px) * 0.4));
+  transform: translate(calc(var(--dx, 0px) * 0.8), calc(var(--dy, 0px) * 0.8));
 }
 
 @keyframes fx-mark-life {
@@ -511,10 +538,12 @@ body {
 }
 @keyframes fx-mark-spark {
   0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; }
 }
 @keyframes fx-mark-shard {
   0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  65% { opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) rotate(160deg); opacity: 0; }
 }
 @keyframes fx-mark-bind {
@@ -556,7 +585,7 @@ body {
 }
 .fx-omen-mark {
   --mark-c: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
   padding: 1px 4px 1px 3px;
   border-radius: 6px;

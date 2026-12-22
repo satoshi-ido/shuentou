@@ -20,7 +20,8 @@ const MAX_EFFECTS = 24; // 高速再生で積み上がらないよう上限を�
 const CHEST_Y = FIELD_CENTER_Y - 24; // 粒が抜け出る胸の高さ
 const FEET_Y = FIELD_CENTER_Y + 84; // 輪と火の粉の足元の高さ
 const SPARKS: readonly (readonly [number, number])[] = [[-26, -58], [-12, -74], [4, -66], [16, -80], [28, -54], [-4, -46]];
-const SHARDS: readonly (readonly [number, number])[] = [[-10, 40], [0, 56], [10, 46], [18, 62], [-18, 52]];
+const SHARDS: readonly (readonly [number, number])[] = [[-26, 42], [-12, 62], [2, 48], [16, 68], [28, 54]];
+const SHELL_X = 52; // 欠片が落ちる殻の側（相手陣営の側）への寄せ
 const EMBERS: readonly (readonly [number, number])[] = [[-20, -30], [-6, -44], [8, -36], [22, -26]];
 
 export interface EffectMarkView {
@@ -46,10 +47,11 @@ export function effectMarksOf(cue: BattleCue): EffectMarkView[] {
     return [];
   }
   const x = COLUMN_WIDTH * cue.posIdx + COLUMN_WIDTH / 2;
+  const shellX = x + (cue.posIdx < COLUMNS / 2 ? SHELL_X : -SHELL_X);
   return cue.effects.map((effect) => ({
     effect,
     posIdx: cue.posIdx,
-    x,
+    x: effect === 'AP' ? shellX : x,
     y: effect === 'DEBUFF' || effect === 'SLIP' ? FEET_Y : CHEST_Y,
     pieces: MARK_PIECES[effect],
   }));
@@ -173,6 +175,11 @@ export function effectOf(cue: BattleCue): EffectView | null {
   return { className: `fx fx-trigger ${SYSTEM_CLASS[system]}`, glyph: SYSTEM_ICON_GLYPH[system], posIdx: cue.posIdx, icon: system };
 }
 
+// 印の全体の動きが終わったか。印の一部（子の粒と ::before の斬り筋）の動きの終わりも同じ要素へ届くため、除いて判定する。
+export function isWholeEnd(event: Pick<AnimationEvent, 'target' | 'pseudoElement'>, node: EventTarget): boolean {
+  return event.target === node && event.pseudoElement === '';
+}
+
 export class EffectLayer {
   constructor(
     readonly root: HTMLElement,
@@ -247,7 +254,7 @@ export class EffectLayer {
     });
     const removeOnEnd = (target: HTMLElement): void =>
       target.addEventListener('animationend', (event) => {
-        if (event.target === target) {
+        if (isWholeEnd(event, target)) {
           target.remove();
         }
       });
@@ -283,7 +290,7 @@ export class EffectLayer {
       node.append(piece);
     }
     node.addEventListener('animationend', (event) => {
-      if (event.target === node) {
+      if (isWholeEnd(event, node)) {
         node.remove();
       }
     });
