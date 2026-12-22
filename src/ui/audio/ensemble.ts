@@ -68,6 +68,11 @@ export const CHORDAL: readonly Voice[] = ['STRINGS'];
 
 // 【戦闘の合奏】「音階」D の和声的短音階（D・E・F・G・A・B♭・C♯）。1度を D とし、各度の D からの隔たり（セント）。
 export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100];
+// 【戦闘の合奏】「音階」act 2 は D のドリア（D・E・F・G・A・B・C）とする（2026-12-22 の試み）。暗さを残しつつ、6度を上げて明るさを持たせる。
+export const DORIAN_CENTS: readonly number[] = [0, 200, 300, 500, 700, 900, 1000];
+const ACT_SCALES: Readonly<Record<number, readonly number[]>> = { 2: DORIAN_CENTS };
+// シーンの音階（シーンIDの幕の番号で引く）。
+export const scaleOfScene = (sceneId: string): readonly number[] => ACT_SCALES[Number(/^SCENE_(\d+)_/.exec(sceneId)?.[1])] ?? SCALE_CENTS;
 
 export type Score = Readonly<Record<Voice, string>>;
 
@@ -186,11 +191,11 @@ function withBars(base: Score, bars: Partial<Record<Voice, Readonly<Record<numbe
   return result;
 }
 
-// 和音。i–i–VI–V（act 2）。
-const STRINGS_ACT2 = '1...............|1...............|6...............|5...............';
+// 和音。i–IV–i–VII（act 2。ドリアの長三和音の IV で明るさを出す）。
+const STRINGS_ACT2 = '1...............|4...............|1...............|7...............';
 
 // 【戦闘の合奏】「動く低音」act 2 の低音の前の句とタンバリン。後のシーンでも変えない。
-const BASS_ACT2 = '..1..1.8..5.1.3.|..1..3.5..8.5.3.|..6..6.8..6.5.3.|..5..5.7..2.5.7.';
+const BASS_ACT2 = '..1..1.8..5.1.3.|..4..4.8..6.4.2.|..1..3.5..8.5.3.|..7..7.2..4.7.5.';
 const TAMBOURINE_ACT2 = 'o.X.o.X.o.X.o.Xo';
 
 export const SCENE_SCORES: Readonly<Record<string, Score>> = {
@@ -222,24 +227,24 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
   SCENE_2_01: score(2, 1, 0, {}),
   // act 2 の打楽器のパート（低い太鼓の裏の刻み）とタンバリンを足す。
   SCENE_2_02: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2 }),
-  // 弦の和音と低音を足す。i–i–VI–V。
+  // 弦の和音と低音を足す。i–IV–i–VII。
   SCENE_2_03: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2, STRINGS: STRINGS_ACT2, BASS: BASS_ACT2 }),
   // ボス。2句。旋律・拍子木・フィルイン・ブレイクを足す（【戦闘の合奏】「動く低音」）。
   // 低音は拍の頭を重低音に譲り、裏で跳ねる。4拍目は太鼓のフィルイン、8拍目は打楽器を抜いて低音だけが動き、強い一打で断つ。
   SCENE_2_04: withBars(
     score(2, 2, 1, {
-      STRINGS: STRINGS_ACT2,
+      STRINGS: [STRINGS_ACT2, '1...............|4...............|7...............|5...............'].join('|'),
       TAMBOURINE: TAMBOURINE_ACT2,
       CLAPPER: '....X..o.o..X...',
-      BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..3.35.8..5.3.2.|..6.68.6..5.4.3.|..57..8.7.5.2-..'].join('|'),
-      // ショームの旋律。どの拍も同じリズム（長・中・短・休み）で、隣の音へ触れて戻る。2つ目の音は裏から入って次の強い位置をまたぎ、3つ目の音も裏に置く（シンコペーション）。拍の終わりの4区切りは低音に譲る。
-      // D–E–D、F–G–F、B♭–A–B♭、C♯–D–C♯ / A–B♭–A、F–G–F、B♭–A–B♭、C♯。D4〜G4 は低い一音、A4 から上は高い一音の資産で吹く。
+      BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..4.46.8..6.4.2.|..7.72.4..5.4.2.|..57..8.7.5.2-..'].join('|'),
+      // ショームの旋律（2026-12-22 の試み）。率直で跳ねる旋律とする。どの拍も同じ3-3-4のリズム（トレシージョ）で、和音の音を跳躍でたどる。
+      // 拍の終わりの6区切りは低音に譲る。D–A–F、G–B–D、A–F–D、E–G–C / D–C–A、B–D–G、C–E–D、A。D4〜G4 は低い一音、A4 から上は高い一音の資産で吹く。
       SHAWM:
-        '1.....2...1.-...|3.....4...3.-...|................|................|' +
-        '................|3.....4...3.-...|................|................',
+        '1.....3...-.....|4...............|...3..1...-.....|2..4............|' +
+        '................|......4...-.....|................|................',
       SHAWM_HIGH:
-        '................|................|b.....a...b.-...|c.....1...c.-...|' +
-        'a.....b...a.-...|................|b.....a...b.-...|c...-...........',
+        '...a............|...b..1...-.....|a...............|......c...-.....|' +
+        '1..c..a...-.....|b..1............|c..2..1...-.....|a...-...........',
     }),
     {
       DRUM_HIGH: { 3: '..x..x....xoxxxX', 7: 'x...............' },
@@ -252,9 +257,9 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
 };
 
 // 度数（1〜7、8 は1オクターブ上の1度）から、D からの隔たり（セント）。
-function centsOf(index: number): number {
-  const octave = Math.floor(index / SCALE_CENTS.length);
-  return (SCALE_CENTS[index % SCALE_CENTS.length] ?? 0) + 1200 * octave;
+function centsOf(index: number, scale: readonly number[]): number {
+  const octave = Math.floor(index / scale.length);
+  return (scale[index % scale.length] ?? 0) + 1200 * octave;
 }
 
 export const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
@@ -268,7 +273,7 @@ function degreeOf(mark: string): number | null {
 const LOWERED: Readonly<Record<string, number>> = { a: 5, b: 6, c: 7 };
 
 // 譜の1文字の再生の速さ。休みは Null。旋律の声部の数字は度数を、和音の声部は根音から数えた音（tone 番目）を速さへ写す。
-function rateOf(voice: Voice, mark: string, tone: number): number | null {
+function rateOf(voice: Voice, mark: string, tone: number, scale: readonly number[]): number | null {
   if (mark === '.') {
     return null;
   }
@@ -280,20 +285,20 @@ function rateOf(voice: Voice, mark: string, tone: number): number | null {
   }
   const lowered = LOWERED[mark];
   if (lowered !== undefined) {
-    return rateOfCents(centsOf(lowered - 1) - 1200);
+    return rateOfCents(centsOf(lowered - 1, scale) - 1200);
   }
   const degree = degreeOf(mark);
   if (degree === null) {
     return null;
   }
   // 和音は音階の音を3度ずつ重ねる（根音・3度・5度）。
-  return rateOfCents(centsOf(degree + 2 * tone));
+  return rateOfCents(centsOf(degree + 2 * tone, scale));
 }
 
 // 声部の譜を、区切りごとの再生の速さ（休みは Null）へ読む。'|' は読み飛ばす。
 // 和音の声部は tone（0: 根音、1: 3度、2: 5度）ごとに読む。
-export function readScore(voice: Voice, line: string, tone = 0): (number | null)[] {
-  return [...line.replace(/\|/g, '')].map((mark) => rateOf(voice, mark, tone));
+export function readScore(voice: Voice, line: string, tone = 0, scale: readonly number[] = SCALE_CENTS): (number | null)[] {
+  return [...line.replace(/\|/g, '')].map((mark) => rateOf(voice, mark, tone, scale));
 }
 
 // 声部の譜を、区切りごとの一打の大きさ（資産の音量に対する倍率）へ読む。

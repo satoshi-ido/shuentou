@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import type { AssetMasterRecord } from '../../src/data/types.js';
-import { ACT_RHYTHMS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
+import { ACT_RHYTHMS, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
@@ -90,8 +90,14 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     expect(phrasesOf('SCENE_5_10')).toBe(4);
   });
 
-  it('音階は D の和声的短音階で、短3度・短6度・導音を持つ', () => {
+  it('音階は D の和声的短音階で、短3度・短6度・導音を持つ。act 2 は D のドリア（長6度・短7度）とする', () => {
     expect(SCALE_CENTS).toEqual([0, 200, 300, 500, 700, 800, 1100]);
+    expect(DORIAN_CENTS).toEqual([0, 200, 300, 500, 700, 900, 1000]);
+    expect(['SCENE_1_02', 'SCENE_2_01', 'SCENE_2_04'].map(scaleOfScene)).toEqual([SCALE_CENTS, DORIAN_CENTS, DORIAN_CENTS]);
+    // act 2 の IV は長三和音（G・B・D）。
+    const [root, third] = [0, 1].map((tone) => readScore('STRINGS', '4', tone, DORIAN_CENTS)[0] ?? 0);
+    expect(root).toBeCloseTo(rateOfCents(500), 6);
+    expect(third).toBeCloseTo(rateOfCents(900), 6);
   });
 
   it('打楽器と鐘は x を一打とし、打弦は数字を音階の度数として音の高さへ写す', () => {
@@ -146,10 +152,10 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const voice of ['TAMBOURINE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
   });
 
-  it('［管の旋律］ショームは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じシンコペーションのリズムで吹く', () => {
+  it('［管の旋律］ショームは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じ3-3-4のリズムで吹く', () => {
     const { SHAWM, SHAWM_HIGH } = SCENE_SCORES.SCENE_2_04!;
     for (const [voice, line] of [['SHAWM', SHAWM], ['SHAWM_HIGH', SHAWM_HIGH]] as const) {
-      for (const rate of readScore(voice, line)) {
+      for (const rate of readScore(voice, line, 0, DORIAN_CENTS)) {
         if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
       }
     }
@@ -166,7 +172,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
         .join('')
         .replace(/[1-8a-c]/g, 'n'),
     );
-    expect(new Set(bars.slice(0, 7))).toEqual(new Set(['n.....n...n.-...']));
+    expect(new Set(bars.slice(0, 7))).toEqual(new Set(['n..n..n...-.....']));
   });
 
   it('［主導する声部］アクトごとに旋律を担う楽器が異なる', () => {

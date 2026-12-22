@@ -77,7 +77,7 @@ import {
   stancePoseOf,
 } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush, type EnsembleOptions, type MonoPart } from './audio/driver.js';
-import { CHORDAL, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, SCENE_SCORES, STAND_IN, VOICES, type Score } from './audio/ensemble.js';
+import { CHORDAL, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, scaleOfScene, SCENE_SCORES, STAND_IN, VOICES, type Score } from './audio/ensemble.js';
 import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
 import {
   renderConfigOverlay,
@@ -330,7 +330,7 @@ function playSe(cue: AudioCue): void {
 
 // 【戦闘の合奏】譜を、声部（variant）ごとの資産IDと区切りごとの再生の速さへ写す。資産の無い声部は代わりの声部（STAND_IN）の資産で
 // 鳴らし（同じ資産を2つの声部で鳴らすため、鍵に「#声部」を付ける）、代わりも無ければ鳴らさない。
-function ensembleOf(score: Score): { parts: Record<string, (number | null)[]>; options: EnsembleOptions } {
+function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<string, (number | null)[]>; options: EnsembleOptions } {
   const parts: Record<string, (number | null)[]> = {};
   const gains: Record<string, number[]> = {};
   const mono: Record<string, MonoPart> = {};
@@ -353,7 +353,7 @@ function ensembleOf(score: Score): { parts: Record<string, (number | null)[]>; o
       // 補正は声部自身の資産を測った値のため、代わりの資産には掛けない。
       const correction = own === undefined ? undefined : CORRECTION[voice];
       const tuning = rateOfCents(correction?.cents ?? 0);
-      parts[key] = readScore(voice, score[voice], tone).map((rate) => (rate === null ? null : rate * tuning));
+      parts[key] = readScore(voice, score[voice], tone, scale).map((rate) => (rate === null ? null : rate * tuning));
       leads[key] = correction?.leadSec ?? 0;
       gains[key] = readGains(score[voice]);
       const player = MONOPHONIC[voice];
@@ -428,7 +428,7 @@ function syncBgm(): void {
     if (score === undefined) {
       audio.setEnsemble(null);
     } else {
-      const { parts, options } = ensembleOf(score);
+      const { parts, options } = ensembleOf(score, scaleOfScene(sceneId));
       audio.setEnsemble(parts, options);
     }
   }
