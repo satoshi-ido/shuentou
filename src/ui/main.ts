@@ -298,6 +298,8 @@ let script: {
   readonly awakening: boolean;
   // [M-UI-SCRIPT]「勝利の後の二人」勝利の決着から継承の場までに再生する脚本か。
   readonly victory: boolean;
+  // [M-UI-SCRIPT]［戦闘中の提示］盤面を残し、戦闘の合奏を鳴らし続ける提示か。
+  readonly overBattle: boolean;
 } | null = null;
 // [M-UI-INTERMISSION]「並び」直前のバトルの決着の時点に、セインと敵マスターがいたマスと、敵マスターの倒れの画。
 // 表示のためだけに持ち、ステートに持たせない。再開などで分からないときは Null（両陣の前のマスに置く）。
@@ -378,7 +380,7 @@ function layerCue(): AudioCue | null {
   if (screen === 'ENDING') {
     return 'ENDING';
   }
-  if (script !== null) {
+  if (script !== null && !script.overBattle) {
     return script.player.view().lantern ? null : 'CALM';
   }
   switch (screen) {
@@ -419,7 +421,7 @@ function syncBgm(): void {
   }
 
   // 【戦闘の合奏】バトルの間、シーンの譜を重低音の拍に合わせて鳴らす。時間停止中も止めない。
-  const inBattle = session !== null && screenOf(session.data.run) === 'BATTLE' && script === null;
+  const inBattle = session !== null && screenOf(session.data.run) === 'BATTLE' && (script === null || script.overBattle);
   const sceneId = session?.data.run.current_scene_id ?? '';
   const score = inBattle ? SCENE_SCORES[sceneId] : undefined;
   const nextEnsembleScene = score === undefined ? null : sceneId;
@@ -859,14 +861,17 @@ function ensureScriptLoop(): void {
 
 // レコード列を1回の提示として再生し、終えたら onDone を呼ぶ。再生するレコードがなければ直ちに呼ぶ。
 // awakening は供犠の後の〈目覚め〉の提示であること（寄りの燈を置く。[S-BG-INTERMISSION]「寄りの燈」）。
-function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone: () => void, awakening = false, victory = false): void {
-  const player = new ScriptPlayer(segments.filter((segment) => segment.records.length > 0));
+function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone: () => void, awakening = false, victory = false, overBattle = false): void {
+  const player = new ScriptPlayer(
+    segments.filter((segment) => segment.records.length > 0),
+    overBattle,
+  );
   if (player.done) {
     onDone();
     return;
   }
   scriptSkipped = false;
-  script = { player, hue: sceneHue(sceneId), sceneId, onDone, awakening, victory };
+  script = { player, hue: sceneHue(sceneId), sceneId, onDone, awakening, victory, overBattle };
   runDirectives(player.currentDirectives);
   drawScript();
   ensureScriptLoop();
@@ -957,11 +962,18 @@ function playDueCues(): void {
   const sceneId = requireSession().data.run.current_scene_id;
   const anchors = dueCues;
   dueCues = [];
-  playScript(cueSegments(anchors), sceneId, () => {
-    battleResult = 'RUNNING';
-    runAdvance(() => resumeBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
-    render();
-  });
+  playScript(
+    cueSegments(anchors),
+    sceneId,
+    () => {
+      battleResult = 'RUNNING';
+      runAdvance(() => resumeBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
+      render();
+    },
+    false,
+    false,
+    true,
+  );
 }
 
 // 勝利の決着：勝敗の確定の直前の契機 → 撃破後（SCENE_CLEAR）→ 種別Aの残響 の順に1回の提示とする。

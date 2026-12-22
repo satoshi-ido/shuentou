@@ -29,6 +29,23 @@ function record(scriptId: string, lines: ScriptLineRecord[]): ScriptMasterRecord
   };
 }
 
+describe('[M-UI-SCRIPT]［戦闘中の提示］', () => {
+  it('盤面に重ねる提示は、立ち絵が無くても本文を足元の線より下に積む', () => {
+    const segments = [{ records: [record('A', [line('灰が降る。')])], lantern: false }];
+    expect(new ScriptPlayer(segments, true).view()).toMatchObject({ overBattle: true, lowered: true });
+    expect(new ScriptPlayer(segments).view()).toMatchObject({ overBattle: false, lowered: false });
+  });
+
+  it('BATTLE_CUE のレコードは背景と立ち絵を指定しない', () => {
+    const cues = Object.values(scripts).filter((script) => script.trigger === 'BATTLE_CUE');
+    expect(cues.length).toBeGreaterThan(0);
+    for (const shown of cues.flatMap((script) => script.lines)) {
+      expect(shown.background ?? null).toBeNull();
+      expect(shown.figures ?? null).toBeNull();
+    }
+  });
+});
+
 describe('[M-UI-SCRIPT]【文字送り】', () => {
   it('テキスト送り速度に従って1文字ずつ現れ、途中のクリックで行の全体を示す', () => {
     const player = new ScriptPlayer([{ records: [record('A', [line('灰が降る。')])], lantern: false }]);

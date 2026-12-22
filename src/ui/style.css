@@ -2786,6 +2786,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .script-screen.lowered .script-page { top: calc(420px + var(--script-shift)); gap: 8px; }
 .script-screen.lowered .script-wait { bottom: 18px; }
+/* ［戦闘中の提示］盤面を残し、足元の線より下のカードとプレートだけを、本文を読める濃さまで暗くする。 */
+.script-screen.over-battle .script-ground-shade { background: linear-gradient(rgba(5, 4, 6, 0) 16px, rgba(5, 4, 6, 0.92) 22px, rgba(5, 4, 6, 0.95)); }
+.script-screen.over-battle .script-page { top: calc(455px + var(--script-shift)); }
 
 /* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

@@ -68,15 +68,18 @@ function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
 }
 
 export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, handlers: ScriptHandlers): HTMLElement {
-  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}${view.lowered ? ' lowered' : ''}`);
+  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}${view.lowered ? ' lowered' : ''}${view.overBattle ? ' over-battle' : ''}`);
   const background = element('div', 'script-bg');
   background.style.setProperty('--script-hue', String(backdrop.hue));
   if (backdrop.url !== null) {
     background.style.setProperty('--script-image', `url("${backdrop.url}")`);
   }
-  root.append(background);
-  root.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
-  if (backdrop.figures !== undefined && backdrop.figures.length > 0) {
+  if (!view.overBattle) {
+    // ［戦闘中の提示］では背後の盤面（背景・立ち絵）をそのまま見せるため、背景も立ち絵も描かない。
+    root.append(background);
+    root.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
+  }
+  if (!view.overBattle && backdrop.figures !== undefined && backdrop.figures.length > 0) {
     root.append(renderFigures(backdrop.figures));
   }
   if (view.lowered) {

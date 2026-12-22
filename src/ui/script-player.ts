@@ -38,6 +38,8 @@ export interface ScriptView {
   readonly figures: readonly string[];
   // [M-UI-SCRIPT]【画面の構成】「本文の位置」この提示のいずれかの行に立ち絵があり、本文を足元の線より下に積む。
   readonly lowered: boolean;
+  // [M-UI-SCRIPT]［戦闘中の提示］盤面を消さず、その上に本文だけを重ねる提示（BATTLE_CUE）。
+  readonly overBattle: boolean;
 }
 
 // 飛ばした行のうち、音と進行に関わるものは実行する（[M-UI-SCRIPT]【飛ばす】）。
@@ -70,7 +72,10 @@ export class ScriptPlayer {
   private finished = false;
   private readonly lowered: boolean;
 
-  constructor(segments: readonly ScriptSegment[]) {
+  constructor(
+    segments: readonly ScriptSegment[],
+    private readonly overBattle = false,
+  ) {
     let recordIndex = 0;
     for (const segment of segments) {
       for (const record of segment.records) {
@@ -94,7 +99,7 @@ export class ScriptPlayer {
         recordIndex += 1;
       }
     }
-    this.lowered = this.queue.some((line) => line.figures.length > 0);
+    this.lowered = overBattle || this.queue.some((line) => line.figures.length > 0);
     this.finished = this.queue.length === 0;
   }
 
@@ -195,6 +200,7 @@ export class ScriptPlayer {
         background: line.background,
         figures: [],
         lowered: this.lowered,
+        overBattle: this.overBattle,
       };
     }
     const lines: ShownLine[] = this.queue.slice(this.pageStart, this.index).map((shown) => ({
@@ -215,6 +221,7 @@ export class ScriptPlayer {
       background: line?.background ?? null,
       figures: line?.figures ?? [],
       lowered: this.lowered,
+      overBattle: this.overBattle,
     };
   }
 }
