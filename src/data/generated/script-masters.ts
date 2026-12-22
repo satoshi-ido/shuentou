@@ -265,7 +265,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "冬の朝の祠。炉の前に、九つの少女と、六つの少年がしゃがんでいる。",
+        "text": "冬の朝の祠。炉の前に、九つの少女と、六つの少年。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -300,14 +300,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "少年が、言われたとおりに息を吐く。火口の赤が、ゆっくりと膨らむ。",
+        "text": "少年が息を吐く。言われたとおりに。火口の赤が、膨らむ。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "揺れていた芯の火が、元の細さへ戻る。",
+        "text": "芯の火が、元の細さへ戻る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -325,7 +325,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "歌の止んだ市場で、燈の中の芯の火が一本だけ、まだ揺れている。歌の拍から外れたまま、揺れが収まらない。",
+        "text": "歌は止んだ。燈の中で、芯の火が一本だけ、まだ揺れている。歌の拍とは、合っていない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -360,21 +360,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "半年の後。男は隊商を護る別の契約で、同じ砦の門をくぐっている。",
+        "text": "半年の後。男は別の契約で、同じ砦の門をくぐる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "広間から狂った号令が響き、守備兵が居住区から押し寄せる。",
+        "text": "広間から、狂った号令。居住区から、守備兵が押し寄せる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "居住区から回廊へ続く門扉の前で、男は大斧を下ろし、扉の幅を目で測る。",
+        "text": "門扉の前で、男は大斧を下ろす。扉の幅を、目で測る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -395,14 +395,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は門扉の前に立ち、自分の身体で、そこを塞ぐ。",
+        "text": "男の身体が、門を塞ぐ。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "揺れていた芯の火が、歌の消えた拍へ、ゆっくりと戻っていく。",
+        "text": "芯の火が、歌の消えた拍へ、ゆっくりと戻っていく。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -985,21 +985,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインはレフの手も、リナと同じように胸の上で組ませる。",
+        "text": "セインはレフの手も、胸の上で組ませる。リナと同じ形に。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "それからリナの傍らに膝をつき、炉へ火を移すときの小さな息を、一度だけ吐く。",
+        "text": "リナの傍らで、息を一度だけ吐く。炉へ火を移すときの、小さな息。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "燈を提げて境の石をまたぎ、左手の小道を、焼けた村のほうへ下りていく。",
+        "text": "燈を提げて、境の石をまたぐ。小道は、焼けた村へ下りていく。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1027,7 +1027,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "立ち上がった彼へ、瘴気に冒され異形の怪物と化したレフが襲い来る。",
+        "text": "祠の奥で、レフが動く。瘴気に冒された爪が、今度はセインへ向く。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1049,7 +1049,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "赤黒い炎が、くすぶっている。グレンフィルの村の、焼け跡。",
+        "text": "グレンフィルの村が、くすぶっている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1057,14 +1057,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "祠の前に、胸の上で手を組んだリナが横たえられている。",
+        "text": "祠の前に、リナが横たわっている。手は、胸の上で組まれている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインの手の中で、立ったばかりの燈火が揺れている。",
+        "text": "セインの手の中に、立ったばかりの燈火がある。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1089,7 +1089,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "赤黒い炎が、まだくすぶっている。グレンフィルの村は、もう村の形をしていない。",
+        "text": "灰が降る。グレンフィルの村は、もう村の形をしていない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1097,28 +1097,28 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "降り注ぐ灰の中、村の小さな祠の前で、セインは膝をついている。",
+        "text": "祠の前で、セインは膝をついている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "腕の中に、リナがいる。異形と化した祠守レフの爪に、胸を貫かれている。呼吸は、ついいましがた止まったばかりだった。",
+        "text": "腕の中に、リナがいる。胸に、爪の痕。息は、いま止まった。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは彼女の胸の傷を見ない。自分の両手を見ている。",
+        "text": "セインは傷を見ない。自分の両手を見ている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "祠の奥では、異形となったレフが爪を地に垂らしたまま、背を丸めて動かない。",
+        "text": "爪の主は、祠の奥で背を丸めている。祠守のレフ。もう、人の形をしていない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1128,7 +1128,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "目を上げると、漆黒の外套を纏い、頭巾を被った男が立っている。顔は頭巾の影に沈んでいて、見えない。",
+        "text": "目を上げると、黒い外套の男が立っている。頭巾の影に沈んで、顔は見えない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1139,35 +1139,35 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は祠の境の石の外にいて、一歩も内へ入らない。頭巾は腕の中の少女のほうへ向いていて、セインには向かない。",
+        "text": "男は、境の石の内へ入らない。頭巾は少女へ向いている。セインへは向かない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "背には、黒鉄の壺を幾つも負っている。",
+        "text": "背に、黒鉄の壺が幾つもある。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "男は黒鉄の古びたランタンを、胸の高さに掲げている。火皿の底が赤く熱を持っているだけで、燈火は立っていない。",
+        "text": "手に、黒鉄のランタン。火皿の底は赤い。燈火は立っていない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "その奥で、一本だけ据えられた芯が、音もなく灯っている。細く、長く、揺れている。",
+        "text": "その奥で、芯が一本だけ灯っている。細く、長く、揺れている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "男は少女のほうを向いたまま、ランタンをセインの足元へ投げ落とす。",
+        "text": "ランタンが、セインの足元へ投げ落とされる。頭巾は、少女へ向いたまま。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1188,7 +1188,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は、そのまま立ち去る。",
+        "text": "男は立ち去る。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1198,21 +1198,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "腕の中の身体から、もう体温が引き始めている。セインは、消えた祠の炉のほうへ目をやる。",
+        "text": "腕の中が冷えていく。セインは祠の炉を見る。火は消えている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "リナを地に横たえ、その手を胸の上で組ませる。",
+        "text": "リナを横たえ、胸の上で手を組ませる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "それから、震える手でランタンを拾い上げる。",
+        "text": "ランタンを拾う。手が震えている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1221,14 +1221,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "こらえていた息が、震えたまま火皿へかかる。",
+        "text": "こらえていた息が、火皿へかかる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "火皿の赤が膨らみ、燈火が立つ。",
+        "text": "赤が膨らむ。燈火が立つ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1246,21 +1246,21 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "ドルンが倒れる。セインは広間を抜けて、砦の外へ出る。",
+        "text": "ドルンが倒れる。出口が開く。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "回廊に身を寄せていた避難民が、その後に続く。",
+        "text": "避難民が、セインの後に続く。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "背後の砦からは、もう何の音もしない。",
+        "text": "背後の砦から、もう音はしない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1268,14 +1268,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは山道を下りはじめる。",
+        "text": "セインは山道を下る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "炉端で子に言い聞かせていた老人が、砦を振り返る。",
+        "text": "炉端の老人が、砦を振り返る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1300,7 +1300,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "山道を下りきった辻に、巡礼の小屋が一つある。",
+        "text": "下りきった辻に、巡礼の小屋がある。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1308,21 +1308,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "炉の前に、頭巾を被った黒い外套の男が座っている。背には、黒鉄の壺を幾つも負っている。",
+        "text": "炉の前に、黒い外套の男が座っている。頭巾を被り、背に黒鉄の壺を負っている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは、その輪郭に見覚えがある。",
+        "text": "セインは、その輪郭を知っている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "男は炉の火から顔を上げない。セインの提げた燈のほうも見ない。",
+        "text": "男は炉の火だけを見ている。セインの燈は見ない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1350,14 +1350,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは何も問わない。男も名乗らない。",
+        "text": "セインは問わない。男は名乗らない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "後ろから小屋を覗き込んだ避難民の子が、男に名を訊きかける。老人が、その肩を引く。",
+        "text": "避難民の子が、男に名を訊きかける。老人が、その肩を引く。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1382,14 +1382,14 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "男が燈火から顔を背けて、座り直す。",
+        "text": "男が、燈火から顔を背ける。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは、燈を男から遠い側の手へ持ち替える。",
+        "text": "セインは燈を、男から遠い手へ持ち替える。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1414,7 +1414,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "門扉の向こうから届いていた大斧の音が、いつのまにか間遠になっている。",
+        "text": "門扉の向こうの大斧の音が、間遠になっている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1432,7 +1432,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "険しい山道にそびえる辺境の防衛線、ドルン砦。",
+        "text": "険しい山道の上に、ドルン砦がある。辺境の防衛線。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1440,14 +1440,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "砦へ逃げ込んだ辺境の民が、炉端で先の村の被害を語り合っている。セインもそこにいるが、会話には加わらない。",
+        "text": "逃げてきた民が、炉端で、先の村の話をしている。セインは加わらない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "泣き出した子に、老いた避難民が言い聞かせる。",
+        "text": "子が泣き出す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1461,7 +1461,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "子が泣き止む。老人は火を見たまま、独り言のように足す。",
+        "text": "子は泣き止む。老人は火を見たまま、足す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1475,7 +1475,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "同じ老人が、火の番をしながら、聖堂の祈りの文句を低く唱える。",
+        "text": "老人は火の番をしながら、聖堂の祈りを唱える。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1489,14 +1489,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "その一句のところで、セインだけが顔を上げる。",
+        "text": "その一句で、セインだけが顔を上げる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "大司教オルバンが、砦に集まった全員の前に立つ。",
+        "text": "大司教オルバンが、全員の前に立つ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1517,14 +1517,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "応じて天疵へ向かうと答えたのは、セイン一人だった。",
+        "text": "天疵へ向かうと答えたのは、一人。セインだった。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "オルバンは宣告を終えるとすぐ、次の村へ発つ。",
+        "text": "オルバンは、すぐ次の村へ発つ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1542,7 +1542,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "砦の主である辺境伯ドルンが、発狂した。防衛線は、内側から崩れ始める。",
+        "text": "砦の主、辺境伯ドルンが狂った。号令は、まだ届く。兵は、まだ従う。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1550,21 +1550,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "広間から回廊を伝って、狂った主の号令が響く。それを受けた守備兵が、居住区から押し寄せてくる。",
+        "text": "兵は、居住区から押し寄せてくる。砦が、内側から崩れていく。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "砦の外へ出る道は、ドルンが立つ広間を抜けるほかにない。",
+        "text": "出口は一つ。ドルンのいる広間の、向こうにある。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "ミレイユは避難民を門扉の回廊側へ通し、広間の手前の回廊に身を寄せさせる。",
+        "text": "ミレイユは避難民を、門扉の先の回廊へ通す。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1575,7 +1575,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "それから腰の天秤の印章を外し、毛布を掛けた荷台の子どもの手に握らせる。",
+        "text": "腰から天秤の印章を外し、荷台の子どもに握らせる。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1589,7 +1589,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ミレイユは門扉の居住区側に残り、外套の上から帳簿を押さえる。",
+        "text": "自分は、兵の来る側に残る。外套の上から、帳簿を押さえる。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1603,7 +1603,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ガルドは大斧を担ぎ、押し寄せる兵の側に立つ。",
+        "text": "ガルドも残る。大斧を担いで、兵のほうを向く。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1621,7 +1621,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインが門扉をくぐると、二人は背後で門扉を閉ざす。",
+        "text": "セインが門扉をくぐる。二人が、背後で閉ざす。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1644,7 +1644,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。",
+        "text": "大斧を担いだ髭の男が、セインの前に立つ。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1677,7 +1677,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "名乗った覚えのない名を呼ばれて、男は一瞬だけ眉を寄せる。",
+        "text": "男は、まだ名乗っていない。眉が、一瞬だけ寄る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1691,14 +1691,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ガルドは笑って聞き流す。",
+        "text": "笑って、聞き流す。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
+        "text": "隊商の女が、荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1709,7 +1709,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "女は外套の内側から一冊の帳簿を取り出し、セインのほうへ差し出しかける。",
+        "text": "女は外套から帳簿を出し、セインへ差し出しかける。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1723,21 +1723,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "そのとき、砦の鐘が鳴る。",
+        "text": "砦の鐘が鳴る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは鐘のほうを見ない。帳簿にも、手を伸ばさない。",
+        "text": "セインは鐘を見ない。帳簿にも、手を伸ばさない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "受け取る素振りが返らないので、ミレイユはそのまま帳簿を外套の内側へ戻す。",
+        "text": "ミレイユは、帳簿を外套へ戻す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1755,7 +1755,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "大斧を担いだ髭の男が、天疵へ行くと答えた青年の前に立つ。",
+        "text": "大斧を担いだ髭の男が、セインの前に立つ。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1788,7 +1788,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "荷馬車の脇では、隊商の女が荷を検めている。値の付かない古い毛布を、荷台の子どもへ掛けてやる。",
+        "text": "隊商の女が、荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1799,7 +1799,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "女は外套の内側から一冊の帳簿を取り出し、セインのほうへ差し出しかける。",
+        "text": "女は外套から帳簿を出し、セインへ差し出しかける。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1813,21 +1813,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "そのとき、砦の鐘が鳴る。",
+        "text": "砦の鐘が鳴る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは鐘のほうへ顔を向ける。",
+        "text": "セインは鐘を見る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "ミレイユは帳簿を外套の内側へ戻す。",
+        "text": "ミレイユは、帳簿を外套へ戻す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1845,14 +1845,14 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "シャルムへと続く並木道は、灰に覆われている。",
+        "text": "シャルムへ続く並木道は、灰に覆われている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "街道の入口に、まだ戸を開けている宿場が一軒だけ残っている。",
+        "text": "街道の入口に、宿場が一軒だけ残っている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1860,14 +1860,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "炉の脇の長椅子に、山道の小屋で見た巡礼の男が、炉へ顔を向けて座っている。",
+        "text": "山道の小屋にいた男が、炉の脇に座っている。顔は、炉へ向いている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "日が傾いたころ、宿の主人がセインの提げた燈に目を留める。",
+        "text": "日が傾く。宿の主人が、セインの燈に目を留める。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1891,7 +1891,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "主人は眉を寄せ、立ち枯れた並木へ目をやる。",
+        "text": "主人は眉を寄せ、立ち枯れた並木を見る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1912,7 +1912,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "主人は、空いた部屋の鍵を卓に置く。主人の言葉のあいだ、巡礼の男は炉から顔を上げない。",
+        "text": "主人は、部屋の鍵を卓に置く。巡礼の男は、顔を上げない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1926,7 +1926,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは鍵に手を触れずに、日の沈む街道へ出ていく。戸を出るときも、男はまだ炉の前にいる。",
+        "text": "鍵は、卓に残る。セインは日の沈む街道へ出ていく。男は、まだ炉の前にいる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1934,7 +1934,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "白く乾いた灰の並木道に、腑分け師ヴォルグが立っている。",
+        "text": "白く乾いた灰の上に、腑分け師ヴォルグがいる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1945,7 +1945,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ヴォルグが死体に瘴気を流し込むと、死体は使役体となって立ち上がる。倒しても、倒した端から、別の一体が起き上がる。",
+        "text": "ヴォルグが触れると、死体が立つ。倒せば、次が立つ。死体は、足りている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1957,7 +1957,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "街道の半ばで、少年の斥候がセインの前に立つ。避難の列を迎えに、シャルムから出てきたのだという。",
+        "text": "街道の半ばで、少年がセインの前に立つ。避難の列を迎えに来た、シャルムの斥候。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1975,21 +1975,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "少年はカイと名乗り、先に立って歩き出す。",
+        "text": "少年はカイと名乗る。もう、先を歩いている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "カイは灰に残った轍を指でなぞり、避難の列が通った道を示していく。抜け道の話になると、彼は早口になる。",
+        "text": "カイは灰の轍を指でなぞる。避難の列が、ここを通った。抜け道の話になると、早口になる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "その先の並木道に、ヴォルグが立ちふさがる。",
+        "text": "その先に、ヴォルグが立っている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2025,7 +2025,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "膝をつく戦士たちのあいだを、セインは同じ歩調で進む。",
+        "text": "戦士たちは膝をつく。セインの歩調は、変わらない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2043,14 +2043,14 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "自由都市シャルムの市場跡は、避難民で溢れかえっている。",
+        "text": "自由都市シャルムの市場跡。並んでいるのは、避難民だけだ。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "家族を亡くした男が、瓦礫の前から動かない。隣の老人が、男の肩に手を置く。",
+        "text": "家族を亡くした男が、瓦礫の前から動かない。隣の老人が、肩に手を置く。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2071,7 +2071,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "老人は、同じ言葉をセインへも向ける。",
+        "text": "老人は、セインにも言う。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2095,14 +2095,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "配給の列に、小皿を両手で包んだ女が並んでいる。皿の上には、炉から分けた種火が一つ載っている。",
+        "text": "配給の列に、小皿を両手で包んだ女がいる。炉から分けた種火が、一つ載っている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "前に並ぶ男が振り返って何かを言いかけ、皿を見て黙る。",
+        "text": "前の男が振り返る。皿を見て、黙る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2116,21 +2116,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "列の誰も、それ以上を尋ねない。",
+        "text": "誰も、それ以上を尋ねない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは皿の火を見る。それから、自分の燈の中の一本の芯に、目を落とす。",
+        "text": "セインは皿の火を見る。それから、燈の中の、一本の芯を見る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "市場の真ん中で、吟遊詩人イシュが低く歌い始める。",
+        "text": "市場の真ん中で、吟遊詩人イシュが歌い始める。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2141,14 +2141,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "歌を聞いた戦士から順に、武器を取り落として膝をつく。",
+        "text": "歌を聞いた戦士から、武器を落とし、膝をつく。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "配給の列の脇を、黄色い襷の子どもが、戸口の数を小声で数えながら走り抜けていく。伝令の走り子の、トトである。",
+        "text": "黄色い襷の子どもが、戸口を数えながら走り抜けていく。伝令のトト。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2160,21 +2160,21 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、ドルン砦が落ちたことをどこの詰所へ伝えればよいかを尋ねる。",
+        "text": "ドルン砦が落ちた。どこへ伝えればいいかと、セインは尋ねる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "トトは数えるのをやめずに、守備隊なら魔導区の門にいると答え、ついて来いと手を振る。",
+        "text": "守備隊なら、魔導区の門。トトは数えながら答え、ついて来いと手を振る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "市場の真ん中では、イシュの歌が続いている。",
+        "text": "イシュの歌は、まだ続いている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2196,14 +2196,14 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "防衛結界の崩れたシャルムの魔導区。結界の消えた空は、雲一つなく晴れている。",
+        "text": "シャルムの魔導区。結界は消えた。空は、雲一つなく晴れている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "魔導区の門で、守備兵の一人が、倒れた同僚の傍らに膝をついている。",
+        "text": "門で、守備兵が膝をついている。傍らに、倒れた同僚。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2217,7 +2217,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "その門まで、トトが古文書館の司書を連れてくる。セルヴィスという老人である。",
+        "text": "トトが、古文書館の司書を連れてくる。セルヴィスという老人。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2235,14 +2235,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "焼け残った書庫の前で、セルヴィスが足を止める。焦げた背表紙の題を、一冊ずつ読み上げていく。",
+        "text": "焼け残った書庫の前で、セルヴィスは足を止める。焦げた背表紙を、一冊ずつ読み上げる。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "中央広場へ通じる路地の只中に、異端の魔導士カルヴァが立ち、黒い霧を放つ。",
+        "text": "広場へ通じる路地に、異端の魔導士カルヴァがいる。黒い霧を放つ。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2253,7 +2253,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "霧に触れた守備兵の手から、構えた術の光が消えていく。光を失った者から、倒れていく。",
+        "text": "霧に触れた手から、術の光が消える。光を失った者から、倒れていく。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2279,7 +2279,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、冷たくなった瓦礫の中に立っている。",
+        "text": "セインは、冷えた瓦礫の中に立っている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2297,7 +2297,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "北門へ向かう途中、セインは瓦礫に塞がれた路地の口を通る。",
+        "text": "北門への途中、路地の口が瓦礫に塞がれている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2305,28 +2305,28 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カイが石畳に描いた路地の一本だった。避難の列の先頭が、そこで折り重なって倒れている。",
+        "text": "カイが描いた路地の一本。避難の列の先頭が、折り重なって倒れている。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "続いて、崩れた古文書館の前を通る。",
+        "text": "崩れた古文書館の前を通る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "瓦礫の隙間に、最奥の棚の前で倒れたセルヴィスの袖口が見える。その棚の扉には「七」と刻まれている。",
+        "text": "瓦礫の隙間に、セルヴィスの袖口が見える。最奥の棚の前。扉の刻みは「七」。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "鍵束からは、一本が抜かれている。棚の中は、見えない。",
+        "text": "鍵束から、一本が抜かれている。棚の中は、見えない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2344,7 +2344,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "都市の三箇所で、カイ、セルヴィス、トトの持ち場が、同時に潰えていく。",
+        "text": "カイ、セルヴィス、トト。三つの持ち場が、同時に潰える。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2369,7 +2369,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "セルヴィスが腰の鍵束から鍵を一本だけ選り分け、袖口へ移す。",
+        "text": "セルヴィスは鍵束から一本を選り分け、袖口へ移す。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2380,7 +2380,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "トトが東区画の戸を順に唱え、唱え終わらないうちに走り出す。",
+        "text": "トトは東区画の戸を順に唱える。唱え終わらないうちに、走り出す。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2391,7 +2391,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "広場の隅の老人が、その背へ声をかける。",
+        "text": "広場の隅の老人が、その背へ言う。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2405,7 +2405,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カイが露店の跡から萎れた花を一本拾い、そのまま置き直す。",
+        "text": "カイは露店の跡から、萎れた花を一本拾う。そのまま、置き直す。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2416,7 +2416,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "三人が、別々の方角へ出ていく。北門へ抜ける道は、この広場を通る。セインは広場に残る。",
+        "text": "三人は、別々の方角へ出ていく。北門への道は、この広場を通る。セインは残る。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2426,7 +2426,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "崩れ落ちる広場に、瘴気結晶の巨腕が振り下ろされる。",
+        "text": "広場が崩れる。瘴気結晶の巨腕が、振り下ろされる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2455,7 +2455,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "北門までの道筋を確かめるため、セインはセルヴィスの案内で古文書館へ地図を取りに寄る。",
+        "text": "北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2467,42 +2467,42 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "差し出された灯りを受け取り、棚を一つずつ見て回る。",
+        "text": "灯りを受け取り、棚を一つずつ見て回る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セルヴィスはセインの提げた燈に目を留め、何も言わずに後ろを歩く。",
+        "text": "セルヴィスは、セインの燈に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "第七棚の前でだけ、セインは扉に目を向けず、次の棚へ移る。",
+        "text": "第七棚の前でだけ、セインは扉を見ない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セルヴィスはその棚の前で止まりかけ、すぐに歩き出す。",
+        "text": "セルヴィスは止まりかけ、また歩き出す。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "第七棚は開かれない。二人は地図を携えて、広場へ向かう。",
+        "text": "第七棚は開かれない。二人は地図を持って、広場へ向かう。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "崩れかけた自由都市シャルムの、防衛中央広場。",
+        "text": "自由都市シャルム、防衛中央広場。もう、崩れかけている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2519,14 +2519,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは略図の一本の路地に目を留め、何も言わずに顔を上げる。",
+        "text": "セインは、路地の一本に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "カイは気づかずに、説明を続ける。",
+        "text": "カイは気づかない。説明を続ける。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2544,7 +2544,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "北門までの道筋を確かめるため、セインはセルヴィスの案内で古文書館へ地図を取りに寄る。",
+        "text": "北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2556,35 +2556,35 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "差し出された灯りを受け取り、棚を一つずつ見て回る。",
+        "text": "灯りを受け取り、棚を一つずつ見て回る。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セルヴィスはセインの提げた燈に目を留め、何も言わずに後ろを歩く。",
+        "text": "セルヴィスは、セインの燈に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは第七棚の扉にも、他の棚と同じように目を向ける。",
+        "text": "セインは、第七棚の扉も見る。他の棚と同じように。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "第七棚は開かれない。二人は地図を携えて、広場へ向かう。",
+        "text": "第七棚は開かれない。二人は地図を持って、広場へ向かう。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "崩れかけた自由都市シャルムの、防衛中央広場。",
+        "text": "自由都市シャルム、防衛中央広場。もう、崩れかけている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2601,7 +2601,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは略図を見て、うなずく。",
+        "text": "セインは、うなずく。",
         "directives": [
           "WAIT_INPUT"
         ]
