@@ -2,8 +2,9 @@
 // [S-SCRIPT-TRIGGER]【バトル中の契機】の成立判定・再生済みの管理。
 
 import { describe, expect, it } from 'vitest';
+import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import { SCRIPT_MASTERS } from '../../src/data/generated/script-masters.js';
-import type { ScriptLineRecord, ScriptMasterRecord } from '../../src/data/types.js';
+import type { AssetMasterRecord, ScriptLineRecord, ScriptMasterRecord } from '../../src/data/types.js';
 import { BattleCueTracker, cueSatisfied } from '../../src/ui/script-cues.js';
 import { ScriptPlayer } from '../../src/ui/script-player.js';
 import { createDuel, findUnit } from '../ai/fixtures.js';
@@ -28,6 +29,27 @@ function record(scriptId: string, lines: ScriptLineRecord[]): ScriptMasterRecord
     lines,
   };
 }
+
+describe('[M-UI-SCRIPT]「勝利の後の二人」', () => {
+  it('二人を描く行は足元より下に積み、別の場所へ移ったら中央に積み直す', () => {
+    const here = line('ドルンが倒れる。');
+    const away = { ...line('山道を下りはじめる。'), background: 'AWAY' };
+    const player = new ScriptPlayer([{ records: [record('A', [here, away])], lantern: false }], false, (background) => background !== 'AWAY');
+    expect(player.view().lowered).toBe(true);
+    player.click(); // 行の全体を示す
+    player.click(); // 次の行へ
+    expect(player.view().lowered).toBe(false);
+    expect(player.view().lines).toHaveLength(1); // 前の場所の行を残さない
+  });
+
+  it('撃破後の別の場所の画は elsewhere を持ち、同じ広場の画は持たない', () => {
+    const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
+    for (const id of ['ASSET_BG_1_02_AFTER', 'ASSET_BG_1_02_PILGRIM', 'ASSET_BG_2_04_AFTER_UNKNOWN']) {
+      expect(assets[id]?.elsewhere).toBe(true);
+    }
+    expect(assets.ASSET_BG_2_04_AFTER?.elsewhere).toBeUndefined();
+  });
+});
 
 describe('[M-UI-SCRIPT]［戦闘中の提示］', () => {
   it('盤面に重ねる提示は、立ち絵が無くても本文を足元の線より下に積む', () => {

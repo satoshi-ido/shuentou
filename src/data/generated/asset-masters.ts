@@ -2264,6 +2264,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "AFTER",
+    "elsewhere": true,
     "path": "art/bg/1-02-after.png"
   },
   "ASSET_BG_1_02_GATE": {
@@ -2273,6 +2274,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "GATE",
+    "elsewhere": true,
     "path": "art/bg/1-02-gate.png"
   },
   "ASSET_BG_1_02_HEARTH": {
@@ -2282,6 +2284,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "HEARTH",
+    "elsewhere": true,
     "path": "art/bg/1-02-hearth.png"
   },
   "ASSET_BG_1_02_PILGRIM": {
@@ -2291,6 +2294,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "PILGRIM",
+    "elsewhere": true,
     "path": "art/bg/1-02-pilgrim.png"
   },
   "ASSET_BG_2_01": {
@@ -2308,6 +2312,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "INN",
+    "elsewhere": true,
     "path": "art/bg/2-01-inn.png"
   },
   "ASSET_BG_2_02": {
@@ -2350,6 +2355,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "AFTER_UNKNOWN",
+    "elsewhere": true,
     "path": "art/bg/2-04-after-unknown.png"
   },
   "ASSET_BG_2_04_ARCHIVE": {
@@ -2359,6 +2365,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "ARCHIVE",
+    "elsewhere": true,
     "path": "art/bg/2-04-archive.png"
   },
   "ASSET_BG_2_04_SKETCH": {

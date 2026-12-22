@@ -687,7 +687,14 @@ const DEFAULT_FOE_POS = 2; // 敵陣の中央側
 
 // [M-UI-SCRIPT]「勝利の後の二人」行の立ち絵に、セインの立ち姿と敵マスターの倒れの画を決着の時点のマスで加える。
 // 行の figures が同じ人物の画を指すときは、その画を描く。
-function victoryFigures(assetIds: readonly string[]): ScriptFigure[] {
+// 行の背景が戦闘背景と別の場所の画（elsewhere）のときは、二人を描かない。
+const victoryPairAt = (background: string | null): boolean =>
+  background === null || (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.elsewhere !== true;
+
+function victoryFigures(assetIds: readonly string[], background: string | null): ScriptFigure[] {
+  if (!victoryPairAt(background)) {
+    return scriptFiguresOf(assetIds);
+  }
   const owners = assetIds.map((assetId) => (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[assetId]?.owner_kind);
   const stage = victoryStage;
   const extra: ScriptFigure[] = [];
@@ -791,7 +798,7 @@ function drawScript(): void {
         url: backgroundUrl,
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && session !== null ? lanternView(session.data.run, masters, session.data.meta.total_rewind_count) : null,
-        figures: script.victory ? victoryFigures(script.player.view().figures) : scriptFiguresOf(script.player.view().figures),
+        figures: script.victory ? victoryFigures(script.player.view().figures, script.player.view().background) : scriptFiguresOf(script.player.view().figures),
       },
       {
       onAdvance: () => {
@@ -874,6 +881,7 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
   const player = new ScriptPlayer(
     segments.filter((segment) => segment.records.length > 0),
     overBattle,
+    victory ? victoryPairAt : null,
   );
   if (player.done) {
     onDone();

@@ -36,7 +36,8 @@ export interface ScriptView {
   readonly background: string | null;
   // [S-SCRIPT-SCHEMA]「立ち絵」現在の行の時点で描く立ち絵の asset_id（`figures` に挙げた順）。燈の中の声では空とする。
   readonly figures: readonly string[];
-  // [M-UI-SCRIPT]【画面の構成】「本文の位置」この提示のいずれかの行に立ち絵があり、本文を足元の線より下に積む。
+  // [M-UI-SCRIPT]【画面の構成】「本文の位置」本文を足元の線より下に積む。提示のいずれかの行に立ち絵があるとき真とし、
+  // 勝利の後の脚本では行ごとに定める。
   readonly lowered: boolean;
   // [M-UI-SCRIPT]［戦闘中の提示］戦闘背景と立ち絵を残し、戦闘の UI を消して本文を重ねる提示（BATTLE_CUE）。
   readonly overBattle: boolean;
@@ -70,11 +71,13 @@ export class ScriptPlayer {
   private shownChars = 0;
   private frames = 0;
   private finished = false;
-  private readonly lowered: boolean;
+  private readonly anyFigure: boolean;
 
   constructor(
     segments: readonly ScriptSegment[],
     private readonly overBattle = false,
+    // 「勝利の後の二人」勝利の後の脚本で、その背景の行に二人を描くか。勝利の後の脚本でなければ Null。
+    private readonly pairShownAt: ((background: string | null) => boolean) | null = null,
   ) {
     let recordIndex = 0;
     for (const segment of segments) {
@@ -99,7 +102,7 @@ export class ScriptPlayer {
         recordIndex += 1;
       }
     }
-    this.lowered = overBattle || this.queue.some((line) => line.figures.length > 0);
+    this.anyFigure = this.queue.some((line) => line.figures.length > 0);
     this.finished = this.queue.length === 0;
   }
 
@@ -114,6 +117,16 @@ export class ScriptPlayer {
 
   private get current(): QueuedLine | undefined {
     return this.queue[this.index];
+  }
+
+  private loweredAt(line: QueuedLine | undefined): boolean {
+    if (this.overBattle) {
+      return true;
+    }
+    if (this.pairShownAt === null || line === undefined) {
+      return this.anyFigure;
+    }
+    return line.figures.length > 0 || this.pairShownAt(line.background);
   }
 
   private get lineComplete(): boolean {
@@ -181,8 +194,10 @@ export class ScriptPlayer {
     const titleBoundary =
       next.directives.includes('ACT_TITLE_CARD') || previous?.directives.includes('ACT_TITLE_CARD') === true;
     const rows = this.queue.slice(this.pageStart, this.index + 1).reduce((sum, line) => sum + rowsOf(line), 0);
-    const pageRows = this.lowered ? LOWERED_PAGE_ROWS : PAGE_ROWS;
-    if (previous === undefined || next.recordIndex !== previous.recordIndex || rows > pageRows || titleBoundary) {
+    const lowered = this.loweredAt(next);
+    const pageRows = lowered ? LOWERED_PAGE_ROWS : PAGE_ROWS;
+    const moved = lowered !== this.loweredAt(previous);
+    if (previous === undefined || next.recordIndex !== previous.recordIndex || rows > pageRows || titleBoundary || moved) {
       this.pageStart = this.index;
     }
   }
@@ -199,7 +214,7 @@ export class ScriptPlayer {
         waiting: true,
         background: line.background,
         figures: [],
-        lowered: this.lowered,
+        lowered: this.loweredAt(line),
         overBattle: this.overBattle,
       };
     }
@@ -220,7 +235,7 @@ export class ScriptPlayer {
       waiting: line !== undefined && this.lineComplete && line.directives.includes('WAIT_INPUT'),
       background: line?.background ?? null,
       figures: line?.figures ?? [],
-      lowered: this.lowered,
+      lowered: this.loweredAt(line),
       overBattle: this.overBattle,
     };
   }
