@@ -58,8 +58,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_DULCIMER_HIGH` | 同上 | 同じくハンマーダルシマーの高い一音。**D（D5）** の高さ。明るく短い余韻 |
 | `ASSET_BGM_ENSEMBLE_SHAWM` | 同上（act 2 の旋律） | 低いショーム（中世の二枚リードの管楽器）の一音。**D（D4）** の高さ。暗く荒い、張りのある音で、強さを保ったまま約1.5秒延ばして自然に切る。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | 同上（act 2 の旋律） | 同じくショームの高い一音。**D（D5）** の高さ。張りがあり耳に刺さらない音で、約1.5秒延ばして自然に切る。石の広間の短い響き |
-| `ASSET_BGM_ENSEMBLE_TRUMPET` | 同上（act 2 の旋律の試み。伸びやかな管） | ナチュラルトランペット（弁を持たないバロックの金管）の一音。**D（D4）** の高さ。明るく開いた、気高い音。吹き始めから音量が満ち、膨らみもビブラートも持たず、同じ強さのまま約2秒延ばして自然に切る。石の広間の短い響き |
-| `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | 同上（act 2 の旋律の試み。伸びやかな管） | 同じくナチュラルトランペットの高い一音。**D（D5）** の高さ。輝きがあり耳に刺さらない音。吹き始めから音量が満ち、同じ強さのまま約2秒延ばして自然に切る。石の広間の短い響き |
+| `ASSET_BGM_ENSEMBLE_TRUMPET` | 同上（act 2 の旋律の試み。伸びやかな管） | ナチュラルトランペット（弁を持たないバロックの金管）の一音。**D（D4）** の高さ。明るく開いた、気高い音。吹き始めから音量が満ち、膨らみもビブラートも持たず、同じ強さのまま約2秒延ばして自然に切る（短く吹いて減衰する音は採らない）。石の広間の短い響き |
+| `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | 同上（act 2 の旋律の試み。伸びやかな管） | 同じくナチュラルトランペットの高い一音。**D（D5）** の高さ。輝きがあり耳に刺さらない音。吹き始めから音量が満ち、同じ強さのまま約2秒延ばして自然に切る（短く吹いて減衰する音は採らない）。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 同上 | 低い弦楽合奏（チェロ・コントラバス）の持続音の一音。**D（D3）** の高さ。弓で弾き始め、1.5〜2 秒で静かに消える。プログラムが3つの高さで同時に鳴らし、和音にする |
 | `ASSET_BGM_ENSEMBLE_BELL` | 同上 | 聖堂の大鐘の一打。**D（D2）** 付近の低い響きと、長い余韻 |
 
@@ -127,8 +127,8 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_DULCIMER_HIGH` | Single struck hammered dulcimer note, medieval European folk instrument, pitch D5, bright crisp attack with short ringing decay, one note only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_SHAWM` | Single sustained note on a tenor shawm, medieval double reed wind instrument, pitch D4, dark rich reedy tone, strong and steady, held for about 1.5 seconds then a natural release, short stone hall reverb, solemn, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | Single sustained note on a medieval shawm, double reed wind instrument, pitch D5, full reedy tone, steady, held for about 1.5 seconds then a natural release, short stone hall reverb, solemn, one note only, no melody, no music |
-| `ASSET_BGM_ENSEMBLE_TRUMPET` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D4, bright open noble tone, starts at full volume immediately with a clean attack and no swell, steady even volume with no vibrato, held for about two seconds then a natural release, short stone hall reverb, heroic, one note only, no melody, no music |
-| `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D5, bright ringing tone that is not piercing, starts at full volume immediately with a clean attack and no swell, steady even volume with no vibrato, held for about two seconds then a natural release, short stone hall reverb, heroic, one note only, no melody, no music |
+| `ASSET_BGM_ENSEMBLE_TRUMPET` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D4, bright open noble tone, one long held note like the final held note of a fanfare, starts at full volume immediately with a clean attack and no swell, sustained at the same loudness for the full two seconds with no fading and no vibrato, then a short natural release, short stone hall reverb, heroic, one note only, no melody, no music |
+| `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | Single sustained note on a baroque natural trumpet, valveless brass, pitch D5, bright ringing tone that is not piercing, one long held note like the final held note of a fanfare, starts at full volume immediately with a clean attack and no swell, sustained at the same loudness for the full two seconds with no fading and no vibrato, then a short natural release, short stone hall reverb, heroic, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | Single sustained note D3 (146.8 Hz) in the key of D, low string section (cellos), soft bowed attack, warm and dark, held for about two seconds then fades out, one note only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_BELL` | Single strike of a huge cathedral bell, low pitch around D2, deep resonant hum, long decay about three seconds, one hit only, no music, sound effect |
 
