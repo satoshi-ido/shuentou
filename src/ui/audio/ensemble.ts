@@ -27,6 +27,8 @@ export type Voice =
   | 'DULCIMER_HIGH'
   | 'SHAWM'
   | 'SHAWM_HIGH'
+  | 'TRUMPET'
+  | 'TRUMPET_HIGH'
   | 'STRINGS'
   | 'BELL';
 export const VOICES: readonly Voice[] = [
@@ -40,28 +42,37 @@ export const VOICES: readonly Voice[] = [
   'DULCIMER_HIGH',
   'SHAWM',
   'SHAWM_HIGH',
+  'TRUMPET',
+  'TRUMPET_HIGH',
   'STRINGS',
   'BELL',
 ];
 
 // 【戦闘の合奏】「主導する声部」旋律を担う声部の組（低い一音と高い一音で1パート）。アクトごとに異なる楽器とする。
-// act 1 はハンマーダルシマー、act 2 はショーム。act 3 以降は旋律を作るときに定める。
+// act 1 はハンマーダルシマー、act 2 はナチュラルトランペット（2026-12-22 の試み。それまではショーム）。act 3 以降は旋律を作るときに定める。
 export const LEAD_VOICES: Readonly<Record<number, readonly Voice[]>> = {
   1: ['DULCIMER', 'DULCIMER_HIGH'],
-  2: ['SHAWM', 'SHAWM_HIGH'],
+  2: ['TRUMPET', 'TRUMPET_HIGH'],
 };
 
 // 【戦闘の合奏】「単音の声部」管の声部と撥弦の低音は、一人の奏者のように一度に1音だけを鳴らす。次の音が鳴ると前の音を止める。
 // 譜の休み（.）は前の音を延ばし、音の長さは次の音までとなる（資産の長さを超えない）。
-// 値は奏者の名。ショームの2声部は一人の奏者が音域を分けて吹くものとし、一方の音が他方の音も止める。
-export const MONOPHONIC: Readonly<Partial<Record<Voice, string>>> = { BASS: 'BASS', SHAWM: 'SHAWM', SHAWM_HIGH: 'SHAWM' };
+// 値は奏者の名。管の2声部は一人の奏者が音域を分けて吹くものとし、一方の音が他方の音も止める。
+export const MONOPHONIC: Readonly<Partial<Record<Voice, string>>> = {
+  BASS: 'BASS',
+  SHAWM: 'SHAWM',
+  SHAWM_HIGH: 'SHAWM',
+  TRUMPET: 'TRUMPET',
+  TRUMPET_HIGH: 'TRUMPET',
+};
 
 // 資産がまだ無い声部の代わりに鳴らす声部。ショームの資産が揃うまで、同じ高さのダルシマーで鳴らす。
+// ショームの声部は、act 2 の旋律をトランペットに替えた後も、元に戻せるよう資産とともに残す（どの譜でも鳴らさない）。
 export const STAND_IN: Readonly<Partial<Record<Voice, Voice>>> = { SHAWM: 'DULCIMER', SHAWM_HIGH: 'DULCIMER_HIGH' };
 
 // 音の高さを持つ声部。譜の数字は音階の度数を表し、資産（D の一音）の再生の速さを変えて鳴らす。
 // 鐘は x を資産そのままの高さ（D）とし、数字で高さを変える。
-const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'BELL'];
+const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'TRUMPET', 'TRUMPET_HIGH', 'BELL'];
 
 // 和音の声部。譜の数字は和音の根音の度数を表し、音階の音を3度ずつ重ねた三和音を同時に鳴らす。
 export const CHORDAL: readonly Voice[] = ['STRINGS'];
@@ -84,6 +95,9 @@ export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: numbe
   CLAPPER: { leadSec: 0.022 },
   SHAWM: { leadSec: 0.4, attackSec: 0.02 },
   SHAWM_HIGH: { leadSec: 0.1, attackSec: 0.02 },
+  // トランペットは吹き始めから音量が満ちるため、頭の無音だけを読み飛ばす。
+  TRUMPET: { leadSec: 0.09 },
+  TRUMPET_HIGH: { leadSec: 0.07 },
 };
 
 // 【戦闘の合奏】「強弱」打楽器の一打の大きさ（資産の音量に対する倍率。暫定値）。X は強打、x は普通、o は弱い打。
@@ -237,12 +251,12 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
       TAMBOURINE: TAMBOURINE_ACT2,
       CLAPPER: '....X..o.o..X...',
       BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..4.46.8..6.4.2.|..7.72.4..5.4.2.|..57..8.7.5.2-..'].join('|'),
-      // ショームの旋律（2026-12-22 の試み）。率直で跳ねる旋律とする。どの拍も同じ3-3-4のリズム（トレシージョ）で、和音の音を跳躍でたどる。
+      // ナチュラルトランペットの旋律（2026-12-22 の試み）。率直で跳ねる旋律とする。どの拍も同じ3-3-4のリズム（トレシージョ）で、和音の音を跳躍でたどる。
       // 拍の終わりの6区切りは低音に譲る。D–A–F、G–B–D、A–F–D、E–G–C / D–C–A、B–D–G、C–E–D、A。D4〜G4 は低い一音、A4 から上は高い一音の資産で吹く。
-      SHAWM:
+      TRUMPET:
         '1.....3...-.....|4...............|...3..1...-.....|2..4............|' +
         '................|......4...-.....|................|................',
-      SHAWM_HIGH:
+      TRUMPET_HIGH:
         '...a............|...b..1...-.....|a...............|......c...-.....|' +
         '1..c..a...-.....|b..1............|c..2..1...-.....|a...-...........',
     }),

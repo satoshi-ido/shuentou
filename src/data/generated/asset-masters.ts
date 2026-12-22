@@ -2189,6 +2189,24 @@ export const ASSET_MASTERS = {
     "variant": "TAMBOURINE",
     "path": "art/audio/bgm-ensemble-tambourine.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_TRUMPET": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_TRUMPET",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "TRUMPET",
+    "path": "art/audio/bgm-ensemble-trumpet.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_TRUMPET_HIGH": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_TRUMPET_HIGH",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "TRUMPET_HIGH",
+    "path": "art/audio/bgm-ensemble-trumpet-high.mp3"
+  },
   "ASSET_BGM_INTERMISSION": {
     "asset_id": "ASSET_BGM_INTERMISSION",
     "owner_kind": "GLOBAL",

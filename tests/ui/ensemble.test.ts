@@ -12,7 +12,7 @@ const ADDED: Readonly<Record<string, { readonly added: readonly string[]; readon
   SCENE_1_02: { added: ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'STRINGS'], thickened: ['DRUM_HIGH'] },
   SCENE_2_02: { added: ['TAMBOURINE'], thickened: ['DRUM_LOW'] },
   SCENE_2_03: { added: ['BASS', 'STRINGS'], thickened: [] },
-  SCENE_2_04: { added: ['CLAPPER', 'SHAWM', 'SHAWM_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
+  SCENE_2_04: { added: ['CLAPPER', 'TRUMPET', 'TRUMPET_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
 };
 
 describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
@@ -54,7 +54,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
         const melodic = added.some((voice) => lead.includes(voice));
         expect(melodic, scenes[i]).toBe(last);
         // 旋律は、そのアクトの主導する声部だけが担う。
-        const leads = VOICES.filter((voice) => (voice.startsWith('DULCIMER') || voice.startsWith('SHAWM')) && /[1-8]/.test(next[voice]));
+        const leads = VOICES.filter((voice) => (voice.startsWith('DULCIMER') || voice.startsWith('TRUMPET')) && /[1-8]/.test(next[voice]));
         expect(leads.every((voice) => lead.includes(voice)), scenes[i]).toBe(true);
         expect({ added, thickened }, scenes[i]).toEqual(ADDED[scenes[i]!]);
       }
@@ -152,17 +152,17 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const voice of ['TAMBOURINE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
   });
 
-  it('［管の旋律］ショームは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じ3-3-4のリズムで吹く', () => {
-    const { SHAWM, SHAWM_HIGH } = SCENE_SCORES.SCENE_2_04!;
-    for (const [voice, line] of [['SHAWM', SHAWM], ['SHAWM_HIGH', SHAWM_HIGH]] as const) {
+  it('［管の旋律］トランペットは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じ3-3-4のリズムで吹く', () => {
+    const { TRUMPET, TRUMPET_HIGH } = SCENE_SCORES.SCENE_2_04!;
+    for (const [voice, line] of [['TRUMPET', TRUMPET], ['TRUMPET_HIGH', TRUMPET_HIGH]] as const) {
       for (const rate of readScore(voice, line, 0, DORIAN_CENTS)) {
         if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
       }
     }
-    expect(readScore('SHAWM_HIGH', 'a')[0]).toBeCloseTo(rateOfCents(-500), 6); // A4
-    const high = SHAWM_HIGH.split('|');
+    expect(readScore('TRUMPET_HIGH', 'a')[0]).toBeCloseTo(rateOfCents(-500), 6); // A4
+    const high = TRUMPET_HIGH.split('|');
     // 2声部は一人の奏者が吹くため、同じ区切りで重ならない。
-    const bars = SHAWM.split('|').map((bar, k) =>
+    const bars = TRUMPET.split('|').map((bar, k) =>
       [...bar]
         .map((mark, i) => {
           const other = high[k]![i]!;
