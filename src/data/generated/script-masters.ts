@@ -325,7 +325,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "歌は止んだ。燈の中で、芯の火が一本だけ、まだ揺れている。歌の拍とは、合っていない。",
+        "text": "歌は止んだ。燈の中で、芯の火が一本だけ、まだ揺れている。歌の拍とは合わない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -339,14 +339,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": "ガルド",
-        "text": "砦は持たん。抗うだけ損だ。",
+        "text": "あの砦は持たねえ。抗うだけ損だ。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": "ガルド",
-        "text": "……そう言ってやったんだ、辺境伯の使いにな。前金が用意できねえってんなら、鉄鎖の頭数は出せねえ。",
+        "text": "……辺境伯の使いに、そう言った。前金が無えなら、鉄鎖は出せねえ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1282,7 +1282,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": "老いた避難民",
-        "text": "あの髭の男も、帳簿の娘も、わしより若かった。……環の順が違う。",
+        "text": "あの髭の男も、帳簿の娘も、わしより若かった。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "老いた避難民",
+        "text": "……環の順が違う。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1582,7 +1589,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": "ミレイユ",
-        "text": "これを持っていれば、カルナ商会のどの支店でも、あなたを引き受けてくれる。",
+        "text": "カルナ商会で、これを見せなさい。どの支店でも、引き受けるわ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1905,7 +1912,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": "宿の主人",
-        "text": "……まあいい。燈を借りたら朝まで返すな、だ。",
+        "text": "……泊まっていきな。燈を借りたら朝まで返すな、だ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1957,7 +1964,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "街道の半ばで、少年がセインの前に立つ。避難の列を迎えに来た、シャルムの斥候。",
+        "text": "街道の半ばで、少年がセインの前に立つ。避難の列を迎えに来た斥候。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1982,7 +1989,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カイは灰の轍を指でなぞる。避難の列が、ここを通った。抜け道の話になると、早口になる。",
+        "text": "カイは轍を指でなぞる。避難の列の跡。抜け道の話になると、早口になる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "カイ",
+        "text": "半年前に見つけた道だ。細いけど、誰も知らない。瓦礫ひとつ無いんだぜ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2095,7 +2109,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "配給の列に、小皿を両手で包んだ女がいる。炉から分けた種火が、一つ載っている。",
+        "text": "配給の列に、小皿を両手で包んだ女がいる。炉の種火が、一つ載っている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2166,8 +2180,15 @@ export const SCRIPT_MASTERS = {
         ]
       },
       {
-        "speaker": null,
-        "text": "守備隊なら、魔導区の門。トトは数えながら答え、ついて来いと手を振る。",
+        "speaker": "トト",
+        "text": "……十五、十六。守備隊なら、魔導区の門だよ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "トト",
+        "text": "ついて来て、にいちゃん。……十七。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2235,7 +2256,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "焼け残った書庫の前で、セルヴィスは足を止める。焦げた背表紙を、一冊ずつ読み上げる。",
+        "text": "焼け残った書庫の前で、セルヴィスは足を止める。焦げた背表紙を、一冊ずつ読む。",
         "directives": [
           "WAIT_INPUT"
         ]
