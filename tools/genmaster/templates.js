@@ -383,7 +383,7 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
   }
   const slots = resolveUpperPicks(entry, templateSlots);
   const ownerKey = entry.enemy_id.replace(/^ENEMY_/, '');
-  // stance_override・martial_override・rush_override・heavy_override・summon_override：当該敵マスターの体勢（基本）・武技（基本）・武技（急襲）・武技（重撃）・召喚（基本）の全行
+  // stance_override・martial_override・rush_override・heavy_override：当該敵マスターの体勢（基本）・武技（基本）・武技（急襲）・武技（重撃）の全行
   // （共通基底・追加枠）に重ねる個別定義（[M-TMPL-ENEMY-1-01]【温存を問う大振り】・[M-TMPL-ENEMY-1-02]）。base_uses は基礎使用回数を、その他のキーはパラメータを上書きする。
   // 値が変わる行のクラスIDには所持者のキーが付く（[M-DATA-CLASSID]）。ar_mult を挙げた定義は、その AR倍率（百分率）の行だけに重ねる
   // （レフの掠め爪は武技（基本）AR6 だけを変え、AR3 は基本型のまま継承させる）。定義は配列で複数を挙げられ、当てはまるものを順に重ねる
@@ -393,7 +393,6 @@ export function expandEnemyTemplate(entry, level, summonIdOf) {
     ['MARTIAL', 'BASIC', entry.martial_override],
     ['MARTIAL', 'RUSH', entry.rush_override],
     ['MARTIAL', 'HEAVY', entry.heavy_override],
-    ['SUMMON', 'BASIC', entry.summon_override],
   ].flatMap(([c, v, o]) => (o === undefined ? [] : (Array.isArray(o) ? o : [o]).map((one) => [c, v, one])));
   const withVariantOverride = (row) => {
     const hits = variantOverrides.filter(

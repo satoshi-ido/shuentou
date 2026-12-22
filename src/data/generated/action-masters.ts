@@ -13682,7 +13682,7 @@ export const ACTION_MASTERS = {
       "def_efficiency": 100,
       "target_scope": "SELF",
       "cost_hp": 0,
-      "cost_vp": 9,
+      "cost_vp": 6,
       "cost_pp": 0,
       "cost_ap": 0,
       "step_thought": 0,

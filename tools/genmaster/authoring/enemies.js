@@ -202,9 +202,6 @@ export const ENEMIES = [
   },
   {
     enemy_id: 'ENEMY_ASHAL',
-    // 2026-12-22：大腕の芽吹き（AR27）の VPコストを式の 6 から 9 とする。小腕を防御の役割（[M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］）とした後、
-    // 小腕が長く残る間にアシャルが VP をため、討つ寸前に大腕を呼んで、均衡型の編成 BP-03 が 2-04 にどの再挑戦でも敗れたため。
-    summon_override: { ar_mult: 300, cost_vp: 9 },
     owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', ACT_SUMMON_AR27_ASHAL: '大腕の芽吹き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
