@@ -4,7 +4,7 @@
 
 import type { ValueSet } from '../../engine/cue.js';
 import type { PlateView } from '../view/battle-view.js';
-import { SYMBOL } from '../format.js';
+import { formatFactor, SYMBOL } from '../format.js';
 
 export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
 
@@ -38,11 +38,6 @@ interface Active {
 type PendingOp =
   | { readonly kind: 'MUL'; readonly factor: number; readonly before: number; readonly after: number }
   | { readonly kind: 'SET'; readonly label: string; readonly before: number; readonly after: number };
-
-// 掛ける数・効率を小数第2位までで示し、末尾の0を省く（0.5・0.67・2・0）。
-export function formatFactor(factor: number): string {
-  return String(Math.round(factor * 100) / 100);
-}
 
 function push(tokens: ChangeToken[], token: ChangeToken): void {
   if (token.kind === 'SET') {

@@ -9,7 +9,7 @@ import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
 import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { hitExtrasOf, iconOfFlags } from './battle-view.js';
+import { baseEffectsOf, iconOfFlags } from './battle-view.js';
 import {
   HERO_MAX_HP_CHANGE,
   NEW_SLOT_INSTANCE_ID,
@@ -32,7 +32,7 @@ function costsOf(params: ActionParams): { readonly label: string; readonly value
   })).filter((entry) => entry.value !== 0); // ［数値書式］8 既定値の非描画
 }
 
-// [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明（効果説明と、ダメージを除く命中時の効果）。
+// [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明。効き目は行を改めて添える。
 export function actionDetailOf(
   masters: GameMasters | undefined,
   classId: string,
@@ -40,9 +40,10 @@ export function actionDetailOf(
 ): { readonly icon: SystemIcon | null; readonly detail: string | null } {
   const flags = deriveSysFlags(params);
   const description = masters?.actions[classId]?.description ?? null;
-  const extras = hasFlag(flags, 'FLAG_MARTIAL') ? hitExtrasOf(params) : [];
-  const hit = extras.length === 0 ? null : `命中時：${extras.join('・')}`;
-  const text = [description, hit].filter((part) => part !== null && part !== '').join('　');
+  const effects = baseEffectsOf(params, hasFlag(flags, 'FLAG_MARTIAL'), (id) => masters?.creatures[id]?.display_name ?? '─')
+    .map((effect) => `${effect.cap}：${effect.parts.join('・')}`)
+    .join('　');
+  const text = [description, effects].filter((part) => part !== null && part !== '').join('\n');
   return { icon: iconOfFlags(flags), detail: text === '' ? null : text };
 }
 

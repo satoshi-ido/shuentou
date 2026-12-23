@@ -1482,7 +1482,7 @@ export const ACTION_MASTERS = {
   "ACT_GUARD_AR4_DORN": {
     "class_id": "ACT_GUARD_AR4_DORN",
     "display_name": "崩れ構え・一",
-    "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
+    "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、壁は着地のたびに大きく崩れ、発動の後に長い硬直が残る。",
     "base_uses": 600,
     "inheritable": true,
     "is_root": false,
@@ -2179,7 +2179,7 @@ export const ACTION_MASTERS = {
   "ACT_GUARD_AR8_DORN": {
     "class_id": "ACT_GUARD_AR8_DORN",
     "display_name": "崩れ構え・二",
-    "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、発動の後に長い硬直が残る。",
+    "description": "PPを払って構え直す体勢。APの壁を張り直し、自らの減衰・灼け・封印を弱める。思考を待たずに構えられるが、壁は着地のたびに大きく崩れ、発動の後に長い硬直が残る。",
     "base_uses": 600,
     "inheritable": true,
     "is_root": false,
@@ -2302,7 +2302,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR117": {
     "class_id": "ACT_HEAVY_AR117",
     "display_name": "大振り・六",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2343,7 +2343,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR12": {
     "class_id": "ACT_HEAVY_AR12",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2384,7 +2384,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR136": {
     "class_id": "ACT_HEAVY_AR136",
     "display_name": "大振り・六",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2425,7 +2425,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR15": {
     "class_id": "ACT_HEAVY_AR15",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2466,7 +2466,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR17": {
     "class_id": "ACT_HEAVY_AR17",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2507,7 +2507,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR18": {
     "class_id": "ACT_HEAVY_AR18",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2548,7 +2548,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR19": {
     "class_id": "ACT_HEAVY_AR19",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2589,7 +2589,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR20": {
     "class_id": "ACT_HEAVY_AR20",
     "display_name": "大振り・三",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2630,7 +2630,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR204": {
     "class_id": "ACT_HEAVY_AR204",
     "display_name": "大振り・七",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2671,7 +2671,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR24": {
     "class_id": "ACT_HEAVY_AR24",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2712,7 +2712,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR27": {
     "class_id": "ACT_HEAVY_AR27",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2753,7 +2753,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR28": {
     "class_id": "ACT_HEAVY_AR28",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2794,7 +2794,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR31": {
     "class_id": "ACT_HEAVY_AR31",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2835,7 +2835,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR335": {
     "class_id": "ACT_HEAVY_AR335",
     "display_name": "大振り・七",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2876,7 +2876,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR34": {
     "class_id": "ACT_HEAVY_AR34",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2917,7 +2917,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR36": {
     "class_id": "ACT_HEAVY_AR36",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2958,7 +2958,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR38": {
     "class_id": "ACT_HEAVY_AR38",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -2999,7 +2999,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR39": {
     "class_id": "ACT_HEAVY_AR39",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3040,7 +3040,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR3_LEF": {
     "class_id": "ACT_HEAVY_AR3_LEF",
     "display_name": "爪落とし",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3081,7 +3081,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR4": {
     "class_id": "ACT_HEAVY_AR4",
     "display_name": "大振り・一",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3122,7 +3122,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR44": {
     "class_id": "ACT_HEAVY_AR44",
     "display_name": "大振り・四",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3163,7 +3163,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR49": {
     "class_id": "ACT_HEAVY_AR49",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3204,7 +3204,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR53": {
     "class_id": "ACT_HEAVY_AR53",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3245,7 +3245,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR57": {
     "class_id": "ACT_HEAVY_AR57",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3286,7 +3286,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR6": {
     "class_id": "ACT_HEAVY_AR6",
     "display_name": "大振り・二",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3327,7 +3327,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR60": {
     "class_id": "ACT_HEAVY_AR60",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3368,7 +3368,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR63": {
     "class_id": "ACT_HEAVY_AR63",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3409,7 +3409,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR65": {
     "class_id": "ACT_HEAVY_AR65",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3450,7 +3450,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR67": {
     "class_id": "ACT_HEAVY_AR67",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3491,7 +3491,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR68": {
     "class_id": "ACT_HEAVY_AR68",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3532,7 +3532,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR7": {
     "class_id": "ACT_HEAVY_AR7",
     "display_name": "大振り・二",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 1000,
     "inheritable": true,
     "is_root": false,
@@ -3573,7 +3573,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR78": {
     "class_id": "ACT_HEAVY_AR78",
     "display_name": "大振り・五",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3614,7 +3614,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR8": {
     "class_id": "ACT_HEAVY_AR8",
     "display_name": "大振り・二",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3655,7 +3655,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_AR9": {
     "class_id": "ACT_HEAVY_AR9",
     "display_name": "大振り・二",
-    "description": "思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに構え、長い溜めの後に重い一撃を放つ武技。ひとつ離れた敵まで届き、命中すれば構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -3696,7 +3696,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_CRUSH_SHARD_ARM_3": {
     "class_id": "ACT_HEAVY_CRUSH_SHARD_ARM_3",
     "display_name": "結晶の重圧",
-    "description": "思考を待たずに結晶の重みを溜め、長い溜めの後にその重圧を浴びせる。ひとつ離れた敵まで届く。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "PPを払い、思考を待たずに結晶の重みを溜め、長い溜めの後にその重圧を浴びせる。ひとつ離れた敵まで届く。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -3737,7 +3737,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_MIRE_FAMILIAR": {
     "class_id": "ACT_HEAVY_MIRE_FAMILIAR",
     "display_name": "腐れの澱み",
-    "description": "思考を待たずに瘴気を澱ませ、ひときわ長い溜めの後に重い澱みを浴びせる。溜めのあいだは無防備で、打たれれば中断する。",
+    "description": "PPを払い、思考を待たずに瘴気を澱ませ、ひときわ長い溜めの後に重い澱みを浴びせる。溜めのあいだは無防備で、打たれれば中断する。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -10379,7 +10379,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_AVALANCHE_SHARD_ARM_3": {
     "class_id": "ACT_SPEC_AVALANCHE_SHARD_ARM_3",
     "display_name": "結晶の雪崩",
-    "description": "思考を待たずに結晶を積み上げ、長い溜めの後に崩れ落とし、ひとつ離れた敵まで重く打つ。打ち下ろした後、自らにAPの壁を張る。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "PPを払い、思考を待たずに結晶を積み上げ、長い溜めの後に崩れ落とし、ひとつ離れた敵まで重く打つ。打ち下ろした後、自らにAPの壁を張る。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10850,7 +10850,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_CLEAVE_DORN": {
     "class_id": "ACT_SPEC_CLEAVE_DORN",
     "display_name": "断ち割り",
-    "description": "思考を待たずに振りかぶり、長い溜めの後に叩き割る武技。ひとつ離れた敵まで届き、当たれば深い傷を負わせ、構えている相手を中断させる。溜めのあいだは無防備になるが、放った後に硬直はない。",
+    "description": "PPを払い、思考を待たずに振りかぶり、長い溜めの後に叩き割る武技。ひとつ離れた敵まで届き、当たれば深い傷を負わせ、構えている相手を中断させる。溜めのあいだも、放った後の長い硬直のあいだも無防備になる。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,

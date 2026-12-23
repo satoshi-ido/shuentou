@@ -546,6 +546,7 @@ const naming: UnitNaming = {
         ? HERO_INIT_UNIT.role_name
         : (enemies[currentScene().enemy_id]?.role_name ?? null),
   actionName: (action: ActionInstance) => actionName(action.master_ref),
+  creatureName: (creatureId: string) => masters.creatures[creatureId]?.display_name ?? '─',
   actionDescription: (action: ActionInstance) => actions[action.master_ref]?.description ?? null,
   // [S-LOOK-PRINCIPLE]「盤面に置く姿」主人公・敵マスター・仮身。セインの仮身は元の敵の仮身と同じ画を用いる。
   // [M-DATA-ASSETMASTER]［構えの選択］発生中は系統ごとの構えの画を示す。発動の後は「画の最短の表示」を重ねる。

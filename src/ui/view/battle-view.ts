@@ -6,14 +6,18 @@ import { isInstant } from '../../engine/decision.js';
 import { partnerOf } from '../../engine/resolve/partner.js';
 import {
   effectiveAtk,
+  effectiveChargePpCenti,
   effectiveCostAp,
   effectiveCostHp,
   effectiveCostPp,
   effectiveCostVp,
+  effectiveDecayApRateCenti,
+  effectiveDeployAp,
   effectiveDmgApCenti,
   effectiveDmgHpCenti,
   effectiveDmgPpCenti,
   effectiveDmgVpCenti,
+  effectiveGainVp,
   effectiveRange,
   effectiveStepRecovery,
   effectiveStepStartup,
@@ -28,7 +32,7 @@ import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/time
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
 import { evaluateActionWatch, type WatchStatus } from '../../engine/watch.js';
-import { correctionSign, formatCenti, formatHp, formatSteps, formatUses, PARAM_LABEL, WATCH_SYMBOL } from '../format.js';
+import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
 import { isMuso, isSpecialClass, poseOfAction } from './figure-motion.js';
@@ -102,14 +106,20 @@ export interface WatchToggleView {
   readonly status: WatchStatus;
 }
 
+// [M-UI-HUD]「効き目の示し方」アクションが何をどれだけ起こすかの1件。
+export interface EffectView {
+  readonly kind: 'HIT' | 'WALL' | 'MIND' | 'BUFF' | 'SUMMON' | 'DEFENSE';
+  readonly cap: string;
+  readonly parts: readonly string[];
+}
+
 export interface ActionCardView {
   readonly instanceId: string;
   readonly unitId: string;
   readonly side: Side;
   readonly name: string;
   readonly description: string | null; // [M-STATE-ACTIONMASTER] 効果説明
-  // [M-UI-HUD]「命中時の効果」武技のアクションが命中した対象それぞれへ及ぶ効果。武技でなければ Null。
-  readonly hitEffects: string | null;
+  readonly effects: readonly EffectView[]; // [M-UI-HUD]「効き目の示し方」
   readonly icon: SystemIcon | null;
   readonly rank: 0 | 1 | 2 | 3;
   readonly executable: boolean;
@@ -171,7 +181,7 @@ export function iconOfFlags(flags: ActionInstance['sys_flags']): SystemIcon | nu
 function chipsOf(unit: Unit): ChipView[] {
   const chips: ChipView[] = [];
   if (unit.slip !== 0) {
-    chips.push({ kind: 'SLIP', label: '被スリップ', value: formatCenti(unit.slip), sign: '' });
+    chips.push({ kind: 'SLIP', label: '灼け', value: formatCenti(unit.slip), sign: '' });
   }
   for (const kind of ['BUFF', 'DEBUFF'] as const) {
     const source = kind === 'BUFF' ? unit.buff : unit.debuff;
@@ -215,6 +225,8 @@ export interface UnitNaming {
   readonly roleName: (unit: Unit) => string | null;
   readonly actionName: (action: ActionInstance) => string;
   // [M-STATE-ACTIONMASTER] 効果説明（UI表示専用）。未執筆のレコードはプレースホルダ（[I-PLAN-TEXT]）。
+  // [M-DATA-CREATUREMASTER] 召喚で配置される仮身の表示名。
+  readonly creatureName?: (creatureId: string) => string;
   readonly actionDescription?: (action: ActionInstance) => string | null;
   // [I-PLAN-ASSETS] 盤面の立ち絵の実体（表示アセットマスタの STANDING）。Null はプレースホルダの人形。
   readonly figure?: (unit: Unit) => string | null;
@@ -276,9 +288,9 @@ const INTERFERE_LABEL = { PUSH: '斥け', PULL: '招き', BOTH: '斥け／招き
 
 // [M-UI-HUD]「命中時の効果」[M-RESOLVE-MARTIAL] の解決順に、命中した対象それぞれへ及ぶ効果を実効値で並べる。
 // ダメージはレベル補正後の値とする。既定値のものは描画しない（［数値書式］8）。
-function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): string | null {
+function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): string[] {
   if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
-    return null;
+    return [];
   }
   const params = action.base_params;
   const level = state.scene_level;
@@ -295,21 +307,21 @@ function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): s
     }
   }
   parts.push(...hitExtrasOf(params));
-  return parts.length === 0 ? null : parts.join('・');
+  return parts;
 }
 
-// 命中時の効果のうち、ダメージを除く部分（スタン・封印・スリップ・デバフ・剥奪・コピー・位置干渉）。
+// 命中時の効果のうち、ダメージを除く部分（中断・封印・灼け・デバフ・剥奪・写し・位置干渉）。
 // ダメージはシーンのレベルで変わるため、バトルの外（[M-UI-INTERMISSION]「資質の詳細」）ではこれだけを示す。
-export function hitExtrasOf(params: ActionInstance['base_params']): string[] {
+function hitExtrasOf(params: ActionInstance['base_params']): string[] {
   const parts: string[] = [];
   if (params.stun) {
-    parts.push('スタン');
+    parts.push('中断');
   }
   if (params.give_seal !== 0) {
     parts.push(`封印 +${formatCenti(params.give_seal)}`);
   }
   if (params.give_slip !== 0) {
-    parts.push(`スリップ ${formatCenti(params.give_slip)}`);
+    parts.push(`灼け ${formatCenti(params.give_slip)}`);
   }
   for (const id of PARAM_IDS) {
     const value = params.give_debuff[id] ?? 0;
@@ -321,12 +333,89 @@ export function hitExtrasOf(params: ActionInstance['base_params']): string[] {
     parts.push(`剥奪 ${params.strip_rate}%`);
   }
   if (params.initial_copy_val !== 0) {
-    parts.push(`コピー ${formatCenti(params.initial_copy_val)}`);
+    parts.push(`写し ${formatCenti(params.initial_copy_val)}`);
   }
   if (params.interfere_pos !== 'NONE') {
     parts.push(INTERFERE_LABEL[params.interfere_pos]);
   }
   return parts;
+}
+
+interface EffectValues {
+  readonly hit: readonly string[]; // 命中時の効果。武技でなければ空
+  readonly deployAp: number;
+  readonly decayCenti: number;
+  readonly gainVp: number;
+  readonly chargeCenti: number;
+  readonly stepsWhileActing: number; // 必要発生＋必要硬直
+}
+
+// [M-UI-HUD]「効き目の示し方」の順に、既定値でないものを並べる。
+function effectsOfValues(params: ActionInstance['base_params'], values: EffectValues, creatureName: (id: string) => string): EffectView[] {
+  const effects: EffectView[] = [];
+  const add = (kind: EffectView['kind'], cap: string, parts: readonly string[]): void => {
+    if (parts.length > 0) {
+      effects.push({ kind, cap, parts });
+    }
+  };
+  add('HIT', '命中時', values.hit);
+  if (values.deployAp !== 0) {
+    const wall = [`${SYMBOL.ap} ${values.deployAp}`];
+    if (params.target_scope === 'PARTY') {
+      wall.push('自陣の全員');
+    }
+    if (values.decayCenti !== 0) {
+      wall.push(`着地で ×${formatFactor((100 - values.decayCenti) / 100)}`);
+    }
+    add('WALL', '壁', wall);
+  }
+  add('MIND', '気', [
+    ...(values.gainVp === 0 ? [] : [`${SYMBOL.vp} +${values.gainVp}`]),
+    ...(values.chargeCenti === 0 ? [] : [`${SYMBOL.pp} = ${SYMBOL.vp}×${formatFactor(values.chargeCenti / 100)}`]),
+  ]);
+  add(
+    'BUFF',
+    '付与',
+    PARAM_IDS.filter((id) => (params.give_buff[id] ?? 0) !== 0).map(
+      (id) => `${PARAM_LABEL[id] ?? id} ${correctionSign(id, 'BUFF')}${formatCenti(params.give_buff[id] ?? 0)}`,
+    ),
+  );
+  add('SUMMON', '仮身', params.summon_id === null ? [] : [creatureName(params.summon_id)]);
+  if (params.def_efficiency !== 100 && values.stepsWhileActing > 0) {
+    add('DEFENSE', '発・硬の間', [`${SYMBOL.defense} ×${formatFactor(params.def_efficiency / 100)}`]);
+  }
+  return effects;
+}
+
+function cardEffectsOf(state: BattleState, unit: Unit, action: ActionInstance, naming: UnitNaming): EffectView[] {
+  return effectsOfValues(
+    action.base_params,
+    {
+      hit: hitEffectsOf(state, unit, action),
+      deployAp: effectiveDeployAp(unit, action),
+      decayCenti: effectiveDecayApRateCenti(unit, action),
+      gainVp: effectiveGainVp(unit, action),
+      chargeCenti: effectiveChargePpCenti(unit, action),
+      stepsWhileActing: effectiveStepStartup(unit, action) + effectiveStepRecovery(unit, action),
+    },
+    (id) => naming.creatureName?.(id) ?? '─',
+  );
+}
+
+// [M-UI-INTERMISSION]「説明の帯」バトルの外では補正が無いため基礎値で示し、レベルで変わるダメージを除く。
+export function baseEffectsOf(params: ActionInstance['base_params'], martial: boolean, creatureName: (id: string) => string): EffectView[] {
+  return effectsOfValues(
+    params,
+    {
+      hit: martial ? hitExtrasOf(params) : [],
+      deployAp: params.deploy_ap,
+      decayCenti: params.decay_ap,
+      gainVp: params.gain_vp,
+      chargeCenti: params.charge_pp,
+      stepsWhileActing: params.step_startup + params.step_recovery,
+    },
+    creatureName,
+  );
 }
 
 function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {
@@ -340,7 +429,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     side: unit.side,
     name: naming.actionName(action),
     description: naming.actionDescription?.(action) ?? null,
-    hitEffects: hitEffectsOf(state, unit, action),
+    effects: cardEffectsOf(state, unit, action, naming),
     icon: iconOf(action),
     rank,
     executable: rank === 0 && unit.side === 'MINE',

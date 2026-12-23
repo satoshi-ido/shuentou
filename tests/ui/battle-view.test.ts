@@ -148,7 +148,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     const plate = view.plates.find((candidate) => candidate.side === 'MINE')!;
     expect(plate).toMatchObject({ name: 'セイン', roleName: 'マスター', hp: '60 / 60', ap: 30 });
     expect(plate.chips).toEqual([
-      { kind: 'SLIP', label: '被スリップ', value: '1.50', sign: '' },
+      { kind: 'SLIP', label: '灼け', value: '1.50', sign: '' },
       { kind: 'BUFF', label: '必要思考', value: '0.20', sign: '−' },
       { kind: 'DEBUFF', label: '攻撃力', value: '0.33', sign: '−' },
     ]);
@@ -190,7 +190,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(hit).toMatchObject({ range: 1, atk: 20, seal: null });
   });
 
-  it('命中時の効果：武技の命中で対象へ及ぶ効果を実効値で並べ、武技でなければ持たない', () => {
+  it('効き目：武技は命中時の効果を、体勢は壁を、心気は気の得かたを実効値で並べ、発・硬の間の防御効率を添える', () => {
     const RICH = martialAction('RICH', {
       atk: 20,
       dmg_hp: 300,
@@ -206,8 +206,16 @@ describe('[M-UI-HUD] ビューモデル', () => {
     syncWatchKeys(state);
     const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
     const rich = view.cards.find((card) => card.name === 'RICH')!;
-    expect(rich.hitEffects).toMatch(/^HP −\d+・VP −\d+・スタン・封印 \+0\.30・スリップ 0\.25・攻撃力 −0\.10・剥奪 40%・斥け$/);
-    expect(view.cards.find((card) => card.name === 'MIND')!.hitEffects).toBeNull();
+    expect(rich.effects[0]).toMatchObject({ kind: 'HIT', cap: '命中時' });
+    expect(rich.effects[0]?.parts.join('・')).toMatch(/^HP −\d+・VP −\d+・中断・封印 \+0\.30・灼け 0\.25・攻撃力 −0\.10・剥奪 40%・斥け$/);
+    expect(view.cards.find((card) => card.name === 'MIND')!.effects).toEqual([{ kind: 'MIND', cap: '気', parts: ['VP +2', 'PP = VP×1'] }]);
+    const both = martialAction('BOTH', { atk: 5, dmg_hp: 100, deploy_ap: 26, decay_ap: 70, def_efficiency: 0, target_scope: 'PARTY', step_recovery: 5 });
+    const mixed = createDuel({ heroMaxHp: 60, heroActs: [MIND], enemyMaxHp: 40, enemyActs: [both] });
+    syncWatchKeys(mixed);
+    const foe = buildBattleView({ state: mixed, deps: NO_SUMMON_DEPS, naming }).columns.flatMap((column) => column.cards).find((card) => card.name === 'BOTH')!;
+    // 敵軍の手でも、2つの効果（攻撃と壁）を両方示す
+    expect(foe.effects.map((effect) => effect.kind)).toEqual(['HIT', 'WALL', 'DEFENSE']);
+    expect(foe.effects.slice(1).map((effect) => effect.parts.join('・'))).toEqual(['AP 26・自陣の全員・着地で ×0.3', '防 ×0']);
   });
 
   it('タイムラインと停止事由を含み、指示可能かどうかを示す', () => {

@@ -1742,7 +1742,7 @@ button:focus-visible {
   min-width: 0;
 }
 
-/* [M-STATE-ACTIONMASTER] 効果説明。空いた幅いっぱいを使い、あふれる分は省略する。 */
+/* [M-STATE-ACTIONMASTER] 効果説明。2行まで折り返す（[M-UI-HUD]「効き目の示し方」「置き場所」）。 */
 .ibox-foot .act-desc:empty::before {
   /* [M-UI-HUD]［判定プレビュー］「何も注目していないとき」 */
   content: 'カードに乗せると、発動の見込みと効果の説明が出る';
@@ -1753,10 +1753,13 @@ button:focus-visible {
 .ibox-foot .act-desc {
   flex: 1 1 auto;
   min-width: 0;
+  height: 28px; /* 2行ぶん。文の長さで行の高さを変えない */
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 11px;
+  line-height: 14px;
   color: var(--muted);
 }
 
@@ -1782,7 +1785,7 @@ button:focus-visible {
   align-items: baseline;
   gap: 6px;
   flex: 0 0 auto;
-  padding: 0 10px;
+  padding: 0 7px;
   border-right: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -3003,7 +3006,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   bottom: -12px; /* 欄の下の余白まで貼り付け、資質の一覧が長くても見える所に置く */
   margin-top: 10px;
   padding: 7px 10px;
-  min-height: 44px;
+  min-height: 72px; /* 説明2行と効き目1行。乗せる手で高さを変えず、下のカードを隠さない */
   border: 1px solid var(--line);
   background: #120f16;
   font-size: 12px;
@@ -3011,5 +3014,6 @@ button:disabled { opacity: 0.4; cursor: default; }
   color: var(--muted);
 }
 .im-detail.shown { color: var(--ink); border-color: rgba(255, 138, 43, 0.45); }
+.im-detail-text { white-space: pre-line; }
 .im-detail-name { margin-right: 10px; color: var(--ember); font-weight: 700; }
 .im-detail-name:empty { display: none; }

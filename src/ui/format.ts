@@ -129,3 +129,8 @@ export function isDefaultValue(centi: number): boolean {
 export function formatHp(hp: number, maxHp: number): string {
   return `${Math.max(hp, 0)} / ${maxHp}`;
 }
+
+// 掛ける数・効率を小数第2位までで示し、末尾の0を省く（0.5・0.67・2・0）。
+export function formatFactor(factor: number): string {
+  return String(Math.round(factor * 100) / 100);
+}

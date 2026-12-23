@@ -14,7 +14,7 @@ let cardKeys: Record<string, string> = {};
 let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import type { PlaybackSpeed } from '../config.js';
-import { formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
+import { formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
 import type {
   ActionCardView,
   BattleView,
@@ -31,7 +31,7 @@ import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline } from '../../engine/timeline.js';
-import { formatFactor, type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
+import { type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
   readonly onSelect: (instanceId: string) => void;
@@ -861,7 +861,9 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
   switch (preview.kind) {
     case 'INTERRUPT':
       return [{ cap: '結果', rows: [{ key: '', value: '不発', tone: 'stop' }] }];
-    case 'MARTIAL':
+    case 'MARTIAL': {
+      // 対象が2体のときは、1行に収めるため式を省く（[M-UI-HUD]［判定プレビュー］「結果を先に示す」）。
+      const withFormula = preview.targets.length === 1;
       return preview.targets.map((target) => ({
         cap: nameOf(target.unitId),
         rows: target.hit
@@ -870,7 +872,7 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
                 key: '命中',
                 value: `${SYMBOL.hp} ${target.hpBefore} → ${target.hpAfter}`,
                 tone: 'hit' as const,
-                note: `${SYMBOL.atk}${preview.atk} ≧ ${SYMBOL.defense}${target.defense}`,
+                ...(withFormula ? { note: `${SYMBOL.atk}${preview.atk} ≧ ${SYMBOL.defense}${target.defense}` } : {}),
               },
             ]
           : [
@@ -878,10 +880,11 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
                 key: '回避',
                 value: '無傷',
                 tone: 'no' as const,
-                note: `${SYMBOL.atk}${preview.atk} ＜ ${SYMBOL.defense}${target.defense}`,
+                ...(withFormula ? { note: `${SYMBOL.atk}${preview.atk} ＜ ${SYMBOL.defense}${target.defense}` } : {}),
               },
             ],
       }));
+    }
     case 'MARTIAL_NO_TARGET':
       return [{ cap: '武技', rows: [{ key: '対象', value: '射程内に不在', tone: 'no' }] }];
     case 'STANCE':
@@ -919,16 +922,24 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
     case 'SWAP':
       return [{ cap: '隊列交代', rows: [{ key: '交代後', value: POS_LABEL[preview.posIdxAfter] ?? '' }] }];
     case 'SUMMON':
-      return [{ cap: '召喚', rows: [{ key: '配置', value: preview.creatureId }] }];
+      return []; // 配置される仮身の表示名は効き目の側で示す（effectGroups）
     default:
       return [];
   }
 }
 
-// [M-UI-HUD]「命中時の効果」効果説明の後に、武技の命中時の効果を添える。
-function descriptionText(card: ActionCardView): string {
-  const hit = card.hitEffects === null ? null : `命中時：${card.hitEffects}`;
-  return [card.description, hit].filter((part) => part !== null && part !== '').join('　');
+// [M-UI-HUD]「効き目の示し方」見込みまたは詳細の後ろに並べる。見込みと同じ値（心気の VP・PP、
+// 命中する対象の HP）は重ねて示さない。
+function effectGroups(card: ActionCardView, preview: ActionPreview | null): PreviewGroup[] {
+  const hpShown = preview?.kind === 'MARTIAL' && preview.targets.some((target) => target.hit);
+  return card.effects
+    .filter((effect) => !(effect.kind === 'MIND' && preview?.kind === 'MIND'))
+    .map((effect) => ({
+      cap: effect.cap,
+      parts: effect.kind === 'HIT' && hpShown ? effect.parts.filter((part) => !part.startsWith(`${SYMBOL.hp} `)) : effect.parts,
+    }))
+    .filter((effect) => effect.parts.length > 0)
+    .map((effect) => ({ cap: effect.cap, rows: [{ key: '', value: effect.parts.join('・') }] }));
 }
 
 interface Inspector {
@@ -941,13 +952,13 @@ interface Inspector {
 // 実行できないアクションの詳細（[M-UI-HUD]［表示要素］アクションカードと同じ値）。
 function detailGroup(card: ActionCardView): PreviewGroup {
   const rows: PreviewRow[] = [
-    { key: 'ステップ', value: `${SYMBOL.stepThought}${card.stepThought} ${STEP_ARROW} ${SYMBOL.stepStartup}${card.stepStartup} ${STEP_ARROW} ${SYMBOL.stepRecovery}${card.stepRecovery}` },
+    { key: '', value: `${SYMBOL.stepThought}${card.stepThought} ${STEP_ARROW} ${SYMBOL.stepStartup}${card.stepStartup} ${STEP_ARROW} ${SYMBOL.stepRecovery}${card.stepRecovery}` },
   ];
   if (card.costs.length > 0) {
-    rows.push({ key: 'コスト', value: card.costs.map((cost) => `${cost.label} ${cost.value}`).join(' ') });
+    rows.push({ key: '', value: card.costs.map((cost) => `${cost.label} ${cost.value}`).join(' ') });
   }
   if (card.range !== null) {
-    rows.push({ key: `${SYMBOL.range} / ${SYMBOL.atk}`, value: `${card.range} / ${card.atk ?? 0}` });
+    rows.push({ key: SYMBOL.range, value: String(card.range) }, { key: SYMBOL.atk, value: String(card.atk ?? 0) });
   }
   rows.push({ key: SYMBOL.remaining, value: card.uses });
   if (card.seal !== null) {
@@ -1064,12 +1075,14 @@ function fillPreview(
   fireStep: number | null,
   step: number,
   nameOf: (unitId: string) => string,
+  card: ActionCardView | undefined,
 ): void {
+  const effects = card === undefined ? [] : effectGroups(card, preview);
   if (preview === null || preview.kind === 'NONE') {
-    fillGroups(prev, []);
+    fillGroups(prev, effects);
     return;
   }
-  fillGroups(prev, [...(fireStep === null ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf)]);
+  fillGroups(prev, [...(fireStep === null ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
 }
 
 // [M-UI-HUD]「回帰の数の増加」示した回数と、増えた時刻。画面は描き直すたびに組み直すため、増えた後の光りは
@@ -1269,28 +1282,29 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   // 注目を解いたときの姿：選択中のアクションがあればその見込み、なければ実行中カードそのもの。
   const restore = (): void => {
     live(inspector.name).textContent = selectedCard === undefined ? '' : selectedCard.name;
-    live(inspector.desc).textContent = selectedCard === undefined ? '' : descriptionText(selectedCard);
-    fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf);
+    live(inspector.desc).textContent = selectedCard?.description ?? '';
+    fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf, selectedCard);
     restoreBoard();
   };
 
   const focusOn = (column: BoardColumnView, card: ActionCardView): void => {
     const focus = screen.focusFor(card.instanceId);
     live(inspector.name).textContent = card.name;
-    live(inspector.desc).textContent = descriptionText(card);
+    live(inspector.desc).textContent = card.description ?? '';
     if (focus.preview === null) {
       // 見込みを提示しない注目（敵軍の手札・実行できない自軍アクション）。
       // 判定欄にはアクションの詳細を、自軍に限り実行できない理由を添えて示す（[M-UI-HUD]［判定語彙］）。
       fillGroups(live(inspector.prev), [
-        detailGroup(card),
+        ...effectGroups(card, null),
+        // 自軍では理由を並べる。ステップ・コスト・射程・使用回数は、注目しているカード自身が同じ値を示している。
         ...(focus.lock === null
-          ? []
+          ? [detailGroup(card)]
           : [{ cap: '実行不可', rows: focus.lock.reasons.map((reason) => lockRow(reason, screen.lockText)) }]),
       ]);
       restoreBoard(); // 盤面の提示（実行中の着弾予測など）は素のまま保つ
       return;
     }
-    fillPreview(live(inspector.prev), focus.preview, focus.fireStep, view.step, nameOf);
+    fillPreview(live(inspector.prev), focus.preview, focus.fireStep, view.step, nameOf, card);
     for (const other of view.columns) {
       const dock = docks[other.posIdx];
       const plate = other.plate;
