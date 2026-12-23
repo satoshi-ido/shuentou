@@ -33,6 +33,8 @@ export interface ScriptBackdrop {
   readonly lantern?: LanternView | null;
   // 描く立ち絵（figures に挙げた順）。side は所有種別から定めた陣。実体の無い画は除いて渡す。
   readonly figures?: readonly ScriptFigure[];
+  // 「場面の人物」立ち絵より奥に、画の下端の中央を (x, y)（背景の画の座標）に置く。
+  readonly staged?: readonly { readonly url: string; readonly x: number; readonly y: number }[];
 }
 
 export interface ScriptFigure {
@@ -46,8 +48,15 @@ export interface ScriptFigure {
 // 「並び」各陣の内で、挙げた順に中央の側から外側へ置くマスの中心（論理解像度の px。盤面の4つのマスと同じ）。
 const FIGURE_CENTERS: Readonly<Record<ScriptFigure['side'], readonly number[]>> = { MINE: [480, 160], FOE: [800, 1120] };
 
-function renderFigures(figures: readonly ScriptFigure[]): HTMLElement {
+function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<ScriptBackdrop['staged']>): HTMLElement {
   const layer = element('div', 'script-figures');
+  for (const figure of staged) {
+    const slot = element('div', 'script-figure staged');
+    slot.style.left = `${figure.x}px`;
+    slot.style.setProperty('--ground', `${figure.y}px`);
+    slot.append(figureNode('figure', figure.url)); // 立ち姿の呼吸（腰から上の動き）は当てはまらないため、動かさない
+    layer.append(slot);
+  }
   const counts = { MINE: 0, FOE: 0 };
   for (const figure of figures) {
     let center = figure.x;
@@ -79,8 +88,10 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
     root.append(background);
     root.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
   }
-  if (!view.overBattle && backdrop.figures !== undefined && backdrop.figures.length > 0) {
-    root.append(renderFigures(backdrop.figures));
+  const figures = backdrop.figures ?? [];
+  const staged = backdrop.staged ?? [];
+  if (!view.overBattle && figures.length + staged.length > 0) {
+    root.append(renderFigures(figures, staged));
   }
   if (view.lowered && !view.overBattle) {
     root.append(element('div', 'script-ground-shade')); // 「本文の位置」「読みやすさ」足元の線から下を暗くする

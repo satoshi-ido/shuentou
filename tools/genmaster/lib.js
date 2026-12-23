@@ -692,6 +692,16 @@ export function buildAssetRecords(assets) {
 export function checkScriptFigures(scriptRecords, assetRecords) {
   for (const record of Object.values(scriptRecords)) {
     for (const line of record.lines) {
+      // 「場面の人物」立ち姿でない人物の画。画の下端は、本文に掛からない高さまでとする
+      for (const { asset_id: assetId, x, y } of line.staged ?? []) {
+        const asset = assetRecords[assetId];
+        if (asset === undefined || asset.slot !== 'STANDING' || (asset.pose ?? null) !== null) {
+          throw new Error(`staged は構えを持たない STANDING の asset_id に限る: ${record.script_id} ${assetId}`);
+        }
+        if (!(x >= 0 && x <= 1280 && y >= 0 && y <= 420)) {
+          throw new Error(`staged の位置が範囲の外にある: ${record.script_id} ${assetId}`);
+        }
+      }
       const counts = { MINE: 0, FOE: 0 };
       for (const assetId of line.figures ?? []) {
         const asset = assetRecords[assetId];
@@ -734,6 +744,7 @@ export function buildScriptRecords(scripts, scenes) {
         directives: [...line.directives],
         ...(line.background === undefined ? {} : { background: line.background }),
         ...(line.figures === undefined ? {} : { figures: [...line.figures] }),
+        ...(line.staged === undefined ? {} : { staged: line.staged.map((figure) => ({ ...figure })) }),
       })),
     };
   };

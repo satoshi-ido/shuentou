@@ -16,7 +16,13 @@ const BASE_ASSETS = [
   // 立ち絵（[S-LOOK-PRINCIPLE] 以下）。主人公の外套の差分は [S-LOOK-SEIN]【外套の差分】の condition で選ぶ。
   { asset_id: 'ASSET_HERO_STANDING', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, path: 'art/standing/hero.png' },
   { asset_id: 'ASSET_HERO_STANDING_COAT_ACT2', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'COAT_ACT2', condition: 'ActNumber == 2', path: 'art/standing/hero-coat-act2.png' },
+  // [S-LOOK-SEIN]「差分 EMBRACE」リナを抱いて膝をつく姿。脚本の staged だけが指す
+  { asset_id: 'ASSET_HERO_STANDING_EMBRACE', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'EMBRACE', path: 'art/standing/hero-embrace.png' },
   { asset_id: 'ASSET_RINA_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, path: 'art/standing/rina.png' },
+  // [S-LOOK-RINA]「CHILDHOOD」・[S-LOOK-RETAINER-02]「差分 GATE」・[S-LOOK-ENEMY-1-01]「差分 HUMAN」残響の記憶の中の人物。脚本の staged だけが指す
+  { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, variant: 'CHILDHOOD', path: 'art/standing/rina-childhood.png' },
+  { asset_id: 'ASSET_GARUD_STANDING_GATE', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_02', slot: 'STANDING', cue: null, variant: 'GATE', path: 'art/standing/garud-gate.png' },
+  { asset_id: 'ASSET_LEF_STANDING_HUMAN', owner_kind: 'ENEMY', owner_id: 'ENEMY_LEF', slot: 'STANDING', cue: null, variant: 'HUMAN', path: 'art/standing/lef-human.png' },
   { asset_id: 'ASSET_GARUD_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_02', slot: 'STANDING', cue: null, path: 'art/standing/garud.png' },
   { asset_id: 'ASSET_MIREILLE_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_03', slot: 'STANDING', cue: null, path: 'art/standing/mireille.png' },
   { asset_id: 'ASSET_KAI_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_04', slot: 'STANDING', cue: null, path: 'art/standing/kai.png' },
@@ -30,6 +36,10 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_ASHAL_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ASHAL', slot: 'STANDING', cue: null, path: 'art/standing/ashal.png' },
   // [S-LOOK-VEIN]「HOODED_LANTERN」1-01 の開幕の脚本だけに描く姿（docs/asset-brief.md 143）。盤面に立たないため構えの画を持たない。
   { asset_id: 'ASSET_VEIN_STANDING_HOODED_LANTERN', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_LANTERN', path: 'art/standing/vein-hooded-lantern.png' },
+  // [S-LOOK-VEIN]「HOODED_SEATED」炉のそばに座る姿。脚本の staged だけが指す
+  { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_SEATED', path: 'art/standing/vein-hooded-seated.png' },
+  // [S-LOOK-ORBAN] 脚本だけに立つ。盤面に立たないため、構えの画を持たない
+  { asset_id: 'ASSET_ORBAN_STANDING', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'ORBAN', path: 'art/standing/orban.png' },
   // 仮身（[S-LOOK-SUMMON-ENEMY]）。所有者はクリーチャーマスタ。2-04 の三体は同じ画を用いる。
   { asset_id: 'ASSET_STITCHED_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STITCHED', slot: 'STANDING', cue: null, path: 'art/standing/stitched.png' },
   { asset_id: 'ASSET_LISTENER_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_LISTENER', slot: 'STANDING', cue: null, path: 'art/standing/listener.png' },
@@ -42,6 +52,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_TITLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BACKGROUND', cue: null, variant: 'TITLE', path: 'art/bg/title.png' },
   { asset_id: 'ASSET_BG_1_01', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/1-01.png' },
   { asset_id: 'ASSET_BG_1_01_OPENING', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'OPENING', path: 'art/bg/1-01-opening.png' },
+  { asset_id: 'ASSET_BG_1_01_ECHO', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'ECHO', elsewhere: true, path: 'art/bg/1-01-echo.png' },
   { asset_id: 'ASSET_BG_1_01_IGNITE', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'IGNITE', path: 'art/bg/1-01-ignite.png' },
   { asset_id: 'ASSET_BG_1_02', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/1-02.png' },
   { asset_id: 'ASSET_BG_1_02_HEARTH', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'HEARTH', elsewhere: true, path: 'art/bg/1-02-hearth.png' },
@@ -208,7 +219,7 @@ const STAGGER_MOTIONS = {
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 23 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
-const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN'];
+const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
 
 function poseRecord(base, pose, phase, name) {
   return {
@@ -270,5 +281,5 @@ export const ASSETS = [
   ...BASE_ASSETS,
   ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && POSED_OWNER_KINDS.includes(record.owner_kind) && !SCRIPT_ONLY.includes(record.asset_id)).flatMap(poseRecords),
   // [M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」従者の立ち絵ごとに1枚。実体の無い従者は元の立ち絵を用いる。
-  ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && record.owner_kind === 'ATTENDANT').map((base) => poseRecord(base, 'AWAKE', null, 'AWAKE')),
+  ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && record.owner_kind === 'ATTENDANT' && !SCRIPT_ONLY.includes(record.asset_id)).map((base) => poseRecord(base, 'AWAKE', null, 'AWAKE')),
 ];

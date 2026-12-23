@@ -19,6 +19,7 @@ import { STRING_MASTERS } from '../data/generated/string-masters.js';
 import type {
   ActionMasterRecord,
   AssetMasterRecord,
+  StagedFigure,
   AssetPose,
   AssetPosePhase,
   EnemyMasterRecord,
@@ -712,6 +713,14 @@ function scriptFiguresOf(assetIds: readonly string[]): ScriptFigure[] {
   });
 }
 
+// 同「場面の人物」人物の画を、行が定める位置に描く。
+function stagedFiguresOf(staged: readonly StagedFigure[]): { url: string; x: number; y: number }[] {
+  return staged.flatMap(({ asset_id, x, y }) => {
+    const url = assetUrlById(ASSET_MASTERS, asset_id);
+    return url === null ? [] : [{ url, x, y }];
+  });
+}
+
 // [M-UI-INTERMISSION]「並び」盤面のマス（0〜3）の中心の x（論理解像度の px）。
 function cellCenterX(posIdx: number): number {
   return 160 + 320 * posIdx;
@@ -724,12 +733,6 @@ const DEFAULT_FOE_POS = 2; // 敵陣の中央側
 // 行の背景が戦闘背景と別の場所の画（elsewhere）のときは、二人を描かない。
 const victoryPairAt = (background: string | null): boolean =>
   background === null || (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.elsewhere !== true;
-
-// 「人物を描いた背景」画の実体が無い間は、暗い地に中央へ積む。
-const peopledAt = (background: string | null): boolean =>
-  background !== null &&
-  (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.peopled === true &&
-  assetUrlById(ASSET_MASTERS, background) !== null;
 
 function victoryFigures(assetIds: readonly string[], background: string | null): ScriptFigure[] {
   if (!victoryPairAt(background)) {
@@ -842,6 +845,7 @@ function drawScript(): void {
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && lanternData !== undefined ? lanternView(lanternData.run, masters, lanternData.meta.total_rewind_count) : null,
         figures: script.victory ? victoryFigures(script.player.view().figures, script.player.view().background) : scriptFiguresOf(script.player.view().figures),
+        staged: stagedFiguresOf(script.player.view().staged),
       },
       {
       onAdvance: () => {
@@ -928,7 +932,6 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
     segments.filter((segment) => segment.records.length > 0),
     overBattle,
     victory ? victoryPairAt : null,
-    peopledAt,
   );
   if (player.done) {
     onDone();

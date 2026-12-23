@@ -268,6 +268,14 @@ export const SCRIPT_MASTERS = {
         "text": "冬の朝の祠。炉の前に、九つの少女と、六つの少年。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_1_01_ECHO",
+        "staged": [
+          {
+            "asset_id": "ASSET_RINA_STANDING_CHILDHOOD",
+            "x": 478,
+            "y": 352
+          }
         ]
       },
       {
@@ -317,6 +325,18 @@ export const SCRIPT_MASTERS = {
         "text": "戸口に、祠守のレフがいる。二人を引き取り、育てた男。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_RINA_STANDING_CHILDHOOD",
+            "x": 478,
+            "y": 352
+          },
+          {
+            "asset_id": "ASSET_LEF_STANDING_HUMAN",
+            "x": 1030,
+            "y": 352
+          }
         ]
       },
       {
@@ -377,7 +397,8 @@ export const SCRIPT_MASTERS = {
         "text": "燈の奥に、別の夜が見える。",
         "directives": [
           "WAIT_INPUT"
-        ]
+        ],
+        "background": "ASSET_BG_1_02_GATE"
       },
       {
         "speaker": null,
@@ -398,6 +419,13 @@ export const SCRIPT_MASTERS = {
         "text": "門扉の前で、男は大斧を下ろす。扉の幅を、目で測る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_GARUD_STANDING_GATE",
+            "x": 949,
+            "y": 398
+          }
         ]
       },
       {
@@ -1114,7 +1142,14 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_01_OPENING"
+        "background": "ASSET_BG_1_01_OPENING",
+        "staged": [
+          {
+            "asset_id": "ASSET_HERO_STANDING_EMBRACE",
+            "x": 320,
+            "y": 398
+          }
+        ]
       },
       {
         "speaker": null,
@@ -1229,7 +1264,9 @@ export const SCRIPT_MASTERS = {
         "text": "リナを横たえ、胸の上で手を組ませる。",
         "directives": [
           "WAIT_INPUT"
-        ]
+        ],
+        "background": "ASSET_BG_1_01",
+        "staged": []
       },
       {
         "speaker": null,
@@ -1332,7 +1369,14 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_PILGRIM"
+        "background": "ASSET_BG_1_02_PILGRIM",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
+            "x": 490,
+            "y": 415
+          }
+        ]
       },
       {
         "speaker": null,
@@ -1414,7 +1458,14 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_1_02_PILGRIM"
+        "background": "ASSET_BG_1_02_PILGRIM",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
+            "x": 490,
+            "y": 415
+          }
+        ]
       },
       {
         "speaker": null,
@@ -1535,6 +1586,10 @@ export const SCRIPT_MASTERS = {
         "text": "大司教オルバンが、全員の前に立つ。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING",
+          "ASSET_ORBAN_STANDING"
         ]
       },
       {
@@ -1563,6 +1618,9 @@ export const SCRIPT_MASTERS = {
         "text": "オルバンはすぐ次の村へ発つ。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING"
         ]
       }
     ]
@@ -1892,7 +1950,14 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_01_INN"
+        "background": "ASSET_BG_2_01_INN",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
+            "x": 950,
+            "y": 393
+          }
+        ]
       },
       {
         "speaker": null,
@@ -1966,7 +2031,8 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_2_01"
+        "background": "ASSET_BG_2_01",
+        "staged": []
       },
       {
         "speaker": null,

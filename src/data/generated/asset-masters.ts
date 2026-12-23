@@ -2258,6 +2258,16 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/bg/1-01.png"
   },
+  "ASSET_BG_1_01_ECHO": {
+    "asset_id": "ASSET_BG_1_01_ECHO",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_1_01",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "ECHO",
+    "elsewhere": true,
+    "path": "art/bg/1-01-echo.png"
+  },
   "ASSET_BG_1_01_IGNITE": {
     "asset_id": "ASSET_BG_1_01_IGNITE",
     "owner_kind": "SCENE",
@@ -7412,6 +7422,15 @@ export const ASSET_MASTERS = {
     "pose": "AWAKE",
     "pose_phase": null
   },
+  "ASSET_GARUD_STANDING_GATE": {
+    "asset_id": "ASSET_GARUD_STANDING_GATE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_02",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "GATE",
+    "path": "art/standing/garud-gate.png"
+  },
   "ASSET_HERO_PLATE": {
     "asset_id": "ASSET_HERO_PLATE",
     "owner_kind": "HERO",
@@ -10322,6 +10341,15 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 9
+  },
+  "ASSET_HERO_STANDING_EMBRACE": {
+    "asset_id": "ASSET_HERO_STANDING_EMBRACE",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "EMBRACE",
+    "path": "art/standing/hero-embrace.png"
   },
   "ASSET_HERO_STANDING_HEAVY": {
     "asset_id": "ASSET_HERO_STANDING_HEAVY",
@@ -15017,6 +15045,15 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 3
   },
+  "ASSET_LEF_STANDING_HUMAN": {
+    "asset_id": "ASSET_LEF_STANDING_HUMAN",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_LEF",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "HUMAN",
+    "path": "art/standing/lef-human.png"
+  },
   "ASSET_LEF_STANDING_MARTIAL": {
     "asset_id": "ASSET_LEF_STANDING_MARTIAL",
     "owner_kind": "ENEMY",
@@ -18688,6 +18725,15 @@ export const ASSET_MASTERS = {
     "pose": "AWAKE",
     "pose_phase": null
   },
+  "ASSET_ORBAN_STANDING": {
+    "asset_id": "ASSET_ORBAN_STANDING",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "ORBAN",
+    "path": "art/standing/orban.png"
+  },
   "ASSET_RINA_STANDING": {
     "asset_id": "ASSET_RINA_STANDING",
     "owner_kind": "ATTENDANT",
@@ -18706,6 +18752,15 @@ export const ASSET_MASTERS = {
     "variant": "AWAKE",
     "pose": "AWAKE",
     "pose_phase": null
+  },
+  "ASSET_RINA_STANDING_CHILDHOOD": {
+    "asset_id": "ASSET_RINA_STANDING_CHILDHOOD",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_01",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "CHILDHOOD",
+    "path": "art/standing/rina-childhood.png"
   },
   "ASSET_ROTTED_FAMILIAR_STANDING": {
     "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING",
@@ -29224,6 +29279,15 @@ export const ASSET_MASTERS = {
     "cue": null,
     "variant": "HOODED_LANTERN",
     "path": "art/standing/vein-hooded-lantern.png"
+  },
+  "ASSET_VEIN_STANDING_HOODED_SEATED": {
+    "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_VEIN",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "HOODED_SEATED",
+    "path": "art/standing/vein-hooded-seated.png"
   },
   "ASSET_VOLG_STANDING": {
     "asset_id": "ASSET_VOLG_STANDING",

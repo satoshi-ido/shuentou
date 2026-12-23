@@ -14,6 +14,12 @@ export const FIGURE_HEIGHTS = {
   ASSET_SERVIS_STANDING: { height: 84 },
   ASSET_TOTO_STANDING: { height: 68 },
   ASSET_VEIN_STANDING_HOODED_LANTERN: { height: 92 }, // セインと同じ背丈
+  ASSET_HERO_STANDING_EMBRACE: { height: 55 }, // 膝をついた高さ（[S-LOOK-SEIN]）
+  ASSET_VEIN_STANDING_HOODED_SEATED: { height: 55 }, // 座った高さ（[S-LOOK-VEIN]）
+  ASSET_RINA_STANDING_CHILDHOOD: { height: 44 }, // しゃがんだリナの高さ（[S-LOOK-RINA]）
+  ASSET_GARUD_STANDING_GATE: { height: 96 },
+  ASSET_LEF_STANDING_HUMAN: { height: 88 },
+  ASSET_ORBAN_STANDING: { height: 86 }, // 脚本だけに立つ（[S-LOOK-ORBAN]）
   ASSET_LEF_STANDING: { height: 84 },
   ASSET_DORN_STANDING: { height: 104, body: 89 }, // 軍旗の穂先。背丈 92 では上限の 104 を越えるため、上限に収める
   ASSET_VOLG_STANDING: { height: 96 },

@@ -30,23 +30,43 @@ function record(scriptId: string, lines: ScriptLineRecord[]): ScriptMasterRecord
   };
 }
 
-describe('[M-UI-SCRIPT]「人物を描いた背景」', () => {
-  const peopled = (background: string | null): boolean => background === 'PEOPLED';
+describe('[M-UI-SCRIPT]「場面の人物」', () => {
+  const seated = [{ asset_id: 'ASSET_SEATED', x: 490, y: 415 }];
+  const seen = (player: ScriptPlayer): [number, number, boolean][] => {
+    const rows: [number, number, boolean][] = [];
+    while (!player.done) {
+      player.tick('INSTANT');
+      const { figures, staged, lowered } = player.view();
+      rows.push([figures.length, staged.length, lowered]);
+      player.click();
+    }
+    return rows;
+  };
 
-  it('立ち絵の無い提示でも、画を指す行があれば、すべての行を足元より下に積む', () => {
-    const lines = [line('燈の中で、芯の火が揺れる。'), { ...line('冬の朝の祠。'), background: 'PEOPLED' }];
-    const player = new ScriptPlayer([{ records: [record('A', lines)], lantern: true }], false, null, peopled);
-    expect(player.view().lowered).toBe(true);
-    expect(new ScriptPlayer([{ records: [record('A', lines)], lantern: true }]).view().lowered).toBe(false);
+  it('立ち絵とは独立に、省略した行は直前を保ち、空配列で消す。一行でもあれば、すべての行を足元より下に積む', () => {
+    const lines = [line('一'), { ...line('二'), staged: seated }, { ...line('三'), figures: ['ASSET_A'] }, { ...line('四'), staged: [] }];
+    expect(seen(new ScriptPlayer([{ records: [record('A', lines)], lantern: false }]))).toEqual([
+      [0, 0, true],
+      [0, 1, true],
+      [1, 1, true],
+      [1, 0, true],
+    ]);
   });
 
-  it('勝利の後の脚本では、二人を描かない別の場所の画でも、その行を足元より下に積む', () => {
-    const lines = [{ ...line('山道を下る。'), background: 'AWAY' }, { ...line('小屋がある。'), background: 'PEOPLED' }];
-    const player = new ScriptPlayer([{ records: [record('A', lines)], lantern: false }], false, () => false, peopled);
-    expect(player.view().lowered).toBe(false);
-    player.click();
-    player.click();
-    expect(player.view().lowered).toBe(true);
+  it('勝利の後の脚本では、置いた行だけを足元より下に積む', () => {
+    const lines = [line('一'), { ...line('二'), staged: seated }];
+    expect(seen(new ScriptPlayer([{ records: [record('A', lines)], lantern: false }], false, () => false))).toEqual([
+      [0, 0, false],
+      [0, 1, true],
+    ]);
+  });
+
+  it('残響でも、記憶の中の人物を置く。立ち絵は描かない', () => {
+    const lines = [line('一'), { ...line('二'), figures: ['ASSET_A'], staged: seated }];
+    expect(seen(new ScriptPlayer([{ records: [record('A', lines)], lantern: true }]))).toEqual([
+      [0, 0, true],
+      [0, 1, true],
+    ]);
   });
 });
 

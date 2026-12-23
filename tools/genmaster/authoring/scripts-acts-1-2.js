@@ -12,6 +12,10 @@ const at = (background, line) => ({ ...line, background });
 // [S-SCRIPT-SCHEMA]「立ち絵」この行から立ち絵を差し替える（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。省略した行は直前の立ち絵を保つ。
 // 本文が述べる姿と食い違う画（膝をつくセインなど）は指さない。SCENE_INTRO の最後の行はバトル開始時の配置（セインと敵マスター）に揃える。
 const show = (figures, line) => ({ ...line, figures });
+// 「場面の人物」この行から、立ち姿でない人物を背景の画の座標 (x, y) に置く（同「場面の人物」）。省略した行は直前を保つ。
+const stage = (staged, line) => ({ ...line, staged });
+const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x, y }];
+const CHILDREN = { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', x: 478, y: 352 };
 const SEIN = 'ASSET_HERO_STANDING';
 const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
 
@@ -36,7 +40,10 @@ const SCENE_1_01 = [
     'SCENE_1_01',
     2,
     [
-      at('ASSET_BG_1_01_OPENING', narrate('灰が降る。グレンフィルの村に、赤黒い炎がくすぶっている。')),
+      at(
+        'ASSET_BG_1_01_OPENING',
+        stage([{ asset_id: 'ASSET_HERO_STANDING_EMBRACE', x: 320, y: 398 }], narrate('灰が降る。グレンフィルの村に、赤黒い炎がくすぶっている。')),
+      ),
       narrate('祠の前で、セインは膝をついている。'),
       narrate('腕の中に、リナがいる。胸に、爪の痕。息は、いま止まった。'),
       narrate('セインは傷を見ない。自分の両手を見ている。'),
@@ -51,7 +58,7 @@ const SCENE_1_01 = [
       say('黒衣の男', 'それは、私が五百年前に捨てた燃え殻だ。'),
       show(['ASSET_LEF_STANDING'], narrate('男は立ち去る。')),
       narrate('腕の中が冷えていく。セインは祠の炉を見る。火は消えている。'),
-      narrate('リナを横たえ、胸の上で手を組ませる。'),
+      stage([], at('ASSET_BG_1_01', narrate('リナを横たえ、胸の上で手を組ませる。'))),
       show([], at('ASSET_BG_1_01_IGNITE', narrate('ランタンを拾う。手が震えている。'))),
       narrate('こらえていた息が、火皿へかかる。'),
       narrate('赤が膨らむ。燈火が立つ。'),
@@ -98,11 +105,11 @@ const SCENE_1_02 = [
     say('老いた避難民', '疵は天の傷口であり、天へ通じる。'),
     narrate('その一句で、セインだけが顔を上げる。'),
     narrate('天疵は大地に開いた疵。瘴気はそこから漏れる。'),
-    narrate('大司教オルバンが、全員の前に立つ。'),
+    show([SEIN, 'ASSET_ORBAN_STANDING'], narrate('大司教オルバンが、全員の前に立つ。')),
     say('オルバン', '環の子らよ。天疵の底には、疵に棲む主がいる。主を討てば疵は塞がり、瘴気は退く。'),
     say('オルバン', '王と枢機卿の裁可が下りれば、わたしが灰の入口で送り出そう。'),
     narrate('天疵へ向かうと答えたのは、一人。セインだった。'),
-    narrate('オルバンはすぐ次の村へ発つ。'),
+    show([SEIN], narrate('オルバンはすぐ次の村へ発つ。')),
   ]),
   record(
     'SCRIPT_SCENE_1_02_MEET_KNOWN',
@@ -173,7 +180,7 @@ const SCENE_1_02 = [
   // 撃破後（巡礼小屋）。ヴェインがセインと行き合う最初の場面。話者欄は「男」とし、名を出さない。
   // セインが輪郭で男を知ることだけを示し、1-01 の男だと地の文で断定しない（[S-SCENE-1-02]［設計注記］）。
   record('SCRIPT_SCENE_1_02_CLEAR_PILGRIM', 'SCENE_CLEAR', 'SCENE_1_02', 2, [
-    at('ASSET_BG_1_02_PILGRIM', narrate('下りきった辻に、巡礼の小屋がある。')),
+    stage(seatedVein(490, 415), at('ASSET_BG_1_02_PILGRIM', narrate('下りきった辻に、巡礼の小屋がある。'))),
     narrate('炉の前に、黒い外套の男が座っている。頭巾を被り、背に黒鉄の壺を負っている。'),
     narrate('セインはその輪郭を知っている。'),
     narrate('男は炉の火だけを見ている。セインの燈は見ない。'),
@@ -191,7 +198,7 @@ const SCENE_1_02 = [
     'SCENE_1_02',
     3,
     [
-      at('ASSET_BG_1_02_PILGRIM', narrate('男が、燈火から顔を背ける。')),
+      stage(seatedVein(490, 415), at('ASSET_BG_1_02_PILGRIM', narrate('男が、燈火から顔を背ける。'))),
       narrate('セインは燈を、男から遠い手へ持ち替える。'),
       narrate('男は気づかない。'),
     ],
@@ -203,7 +210,7 @@ const SCENE_1_02 = [
 const SCENE_2_01 = [
   record('SCRIPT_SCENE_2_01_INTRO', 'SCENE_INTRO', 'SCENE_2_01', 1, [
     narrate('王都への道はシャルムを通る。並木道は灰に覆われている。'),
-    at('ASSET_BG_2_01_INN', narrate('街道の入口に、宿場が一軒だけ残っている。')),
+    stage(seatedVein(950, 393), at('ASSET_BG_2_01_INN', narrate('街道の入口に、宿場が一軒だけ残っている。'))),
     narrate('山道の小屋にいた男が、炉の脇に座っている。顔は炉へ向いている。'),
     show([SEIN_ACT2], narrate('日が傾く。宿の主人が、セインの燈に目を留める。')),
     say('宿の主人', 'その燈、どこまで提げていくんだい。'),
@@ -213,7 +220,7 @@ const SCENE_2_01 = [
     say('宿の主人', '……泊まっていきな。燈を借りたら朝まで返すな、だ。'),
     narrate('主人は部屋の鍵を卓に置く。巡礼の男は顔を上げない。'),
     say('セイン', '礼を言う。'),
-    at('ASSET_BG_2_01', narrate('鍵は卓に残る。セインは日の沈む街道へ出ていく。男はまだ炉の前にいる。')),
+    stage([], at('ASSET_BG_2_01', narrate('鍵は卓に残る。セインは日の沈む街道へ出ていく。男はまだ炉の前にいる。'))),
     show([SEIN_ACT2, 'ASSET_VOLG_STANDING'], narrate('白く乾いた灰の上に、腑分け師ヴォルグがいる。')),
     show([SEIN_ACT2, 'ASSET_VOLG_STANDING', 'ASSET_STITCHED_STANDING'], narrate('ヴォルグが触れると、死体が立つ。倒せば、次が立つ。死体は、足りている。')),
     show([SEIN_ACT2, 'ASSET_KAI_STANDING'], narrate('街道の半ばで、少年がセインの前に立つ。避難の列を迎えに来た斥候。')),
@@ -351,14 +358,14 @@ const SCENE_2_04 = [
 // [S-RETAINER-01] 種別D の残響。[S-RETAINER-01]「漏れる記憶」の要約を、本人の声と地の文へ書き起こす（[S-ECHO-DESIGN]）。
 const ECHO_01 = record('SCRIPT_ECHO_01', 'SACRIFICE_CONFIRM', null, 1, [
   narrate('燈の中で、芯の火が一本だけ、大きく揺れる。'),
-  narrate('冬の朝の祠。炉の前に、九つの少女と、六つの少年。'),
+  stage([CHILDREN], at('ASSET_BG_1_01_ECHO', narrate('冬の朝の祠。炉の前に、九つの少女と、六つの少年。'))),
   say('リナ', '火口は、ここ。灰の上に、そっと置くの。'),
   say('リナ', '息はね、火口のすこし下に当てるの。上からだと、灰が舞っちゃうから。'),
   say('リナ', 'それで、待つの。赤くなるまで。……まだ。まだだよ。'),
   say('リナ', '強く吹いたら、消えちゃうよ。ちいさく、ながく。'),
   narrate('少年が息を吐く。言われたとおりに。火口の赤が、膨らむ。'),
   say('リナ', 'ついた。レフ、見て。セインがつけたよ。'),
-  narrate('戸口に、祠守のレフがいる。二人を引き取り、育てた男。'),
+  stage([CHILDREN, { asset_id: 'ASSET_LEF_STANDING_HUMAN', x: 1030, y: 352 }], narrate('戸口に、祠守のレフがいる。二人を引き取り、育てた男。')),
   narrate('レフは薪を下ろし、二人の頭に手を置く。'),
   narrate('芯の火が、元の細さへ戻る。'),
 ]);
@@ -369,10 +376,10 @@ const ECHO_02 = record('SCRIPT_ECHO_02', 'SCENE_CLEAR', null, 1, [
   narrate('燈の奥から、低い声が漏れる。'),
   say('ガルド', 'あの砦は持たねえ。抗うだけ損だ。'),
   say('ガルド', '……辺境伯の使いに、そう言った。前金が無えなら、鉄鎖は出せねえ。'),
-  narrate('燈の奥に、別の夜が見える。'),
+  at('ASSET_BG_1_02_GATE', narrate('燈の奥に、別の夜が見える。')),
   narrate('半年の後。男は別の契約で、同じ砦の門をくぐる。'),
   narrate('広間から、狂った号令。居住区から、守備兵が押し寄せる。'),
-  narrate('門扉の前で、男は大斧を下ろす。扉の幅を、目で測る。'),
+  stage([{ asset_id: 'ASSET_GARUD_STANDING_GATE', x: 949, y: 398 }], narrate('門扉の前で、男は大斧を下ろす。扉の幅を、目で測る。')),
   say('ガルド', '持たねえとは言ったがな。'),
   say('ガルド', '誰も払わねえ門だ。なら、こいつは俺の勘定でいい。'),
   narrate('男の身体が、門を塞ぐ。'),

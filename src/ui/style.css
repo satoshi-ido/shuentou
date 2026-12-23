@@ -2858,8 +2858,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* [M-UI-SCRIPT]【画面の構成】「立ち絵」背景の上、本文の背後に、盤面と同じ倍率で、足元を盤面の地面の帯の高さに置く
    （背景の画の上端を画面の上端から 68px 上へはみ出させて置き、足元は画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
-.script-figure { position: absolute; top: 0; height: calc(393px + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
+.script-figure { position: absolute; top: 0; height: calc(var(--ground, 393px) + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
 .script-figure .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; filter: brightness(0.85); }
+.script-screen.lantern .script-figure .figure-img { filter: brightness(0.6); } /* 「残響の画」記憶の中の人物は、他の提示の人物より暗くする */
 
 /* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 325）より下に積み、
    足元の線から下へ背景をさらに暗くする。枠は描かない。1頁は6行まで（script-player.ts）。 */

@@ -1,7 +1,7 @@
 // [M-UI-SCRIPT] 脚本の提示の進行。1回の発火で再生するレコードの列を1回の提示とし、行の文字送り・
 // 入力待ち・頁の積み直し・飛ばす操作を扱う。DOM を持たず、描画は src/ui/dom/script-screen.ts が行う。
 
-import type { ScriptDirective, ScriptMasterRecord } from '../data/types.js';
+import type { ScriptDirective, ScriptMasterRecord, StagedFigure } from '../data/types.js';
 import type { TextSpeed } from './config.js';
 
 // 燈の中の声（[M-UI-SCRIPT]【燈の中の声】）として示すかどうかは、レコードの組ごとに呼び出し側が決める。
@@ -18,6 +18,7 @@ interface QueuedLine {
   readonly lantern: boolean;
   readonly background: string | null; // 当該行の時点の背景の asset_id。Null は発火点の既定の背景
   readonly figures: readonly string[]; // 当該行の時点の立ち絵の asset_id（[M-UI-SCRIPT]【画面の構成】「立ち絵」）
+  readonly staged: readonly StagedFigure[]; // 当該行の時点の場面の人物（同「場面の人物」）
 }
 
 export interface ShownLine {
@@ -36,6 +37,8 @@ export interface ScriptView {
   readonly background: string | null;
   // [S-SCRIPT-SCHEMA]「立ち絵」現在の行の時点で描く立ち絵の asset_id（`figures` に挙げた順）。燈の中の声では空とする。
   readonly figures: readonly string[];
+  // 「場面の人物」現在の行の時点で背景の決まった位置に置く人物の画。残響でも描く。
+  readonly staged: readonly StagedFigure[];
   // [M-UI-SCRIPT]【画面の構成】「本文の位置」本文を足元の線より下に積む。提示のいずれかの行に立ち絵があるとき真とし、
   // 勝利の後の脚本では行ごとに定める。
   readonly lowered: boolean;
@@ -78,8 +81,6 @@ export class ScriptPlayer {
     private readonly overBattle = false,
     // 「勝利の後の二人」勝利の後の脚本で、その背景の行に二人を描くか。勝利の後の脚本でなければ Null。
     private readonly pairShownAt: ((background: string | null) => boolean) | null = null,
-    // 「人物を描いた背景」画の中に場面の人物を描いた背景（peopled）か。本文の位置では立ち絵と同じに扱う。
-    private readonly peopledAt: (background: string | null) => boolean = () => false,
   ) {
     let recordIndex = 0;
     for (const segment of segments) {
@@ -88,9 +89,11 @@ export class ScriptPlayer {
         let background: string | null = null;
         // 「立ち絵」非Nullの行で差し替え、省略した行は直前を保ち、レコードの最初の行で省略した場合は描かない。
         let figures: readonly string[] = [];
+        let staged: readonly StagedFigure[] = []; // 「場面の人物」扱いは立ち絵と同じ
         for (const line of record.lines) {
           background = line.background ?? background;
           figures = segment.lantern ? [] : (line.figures ?? figures);
+          staged = line.staged ?? staged; // 残響では、記憶の中の人物を置く
           this.queue.push({
             recordIndex,
             speaker: line.speaker,
@@ -99,12 +102,13 @@ export class ScriptPlayer {
             lantern: segment.lantern,
             background,
             figures,
+            staged,
           });
         }
         recordIndex += 1;
       }
     }
-    this.anyFigure = this.queue.some((line) => line.figures.length > 0 || this.peopledAt(line.background));
+    this.anyFigure = this.queue.some((line) => line.figures.length > 0 || line.staged.length > 0);
     this.finished = this.queue.length === 0;
   }
 
@@ -128,7 +132,7 @@ export class ScriptPlayer {
     if (this.pairShownAt === null || line === undefined) {
       return this.anyFigure;
     }
-    return line.figures.length > 0 || this.pairShownAt(line.background) || this.peopledAt(line.background);
+    return line.figures.length > 0 || line.staged.length > 0 || this.pairShownAt(line.background);
   }
 
   private get lineComplete(): boolean {
@@ -216,6 +220,7 @@ export class ScriptPlayer {
         waiting: true,
         background: line.background,
         figures: [],
+        staged: [],
         lowered: this.loweredAt(line),
         overBattle: this.overBattle,
       };
@@ -237,6 +242,7 @@ export class ScriptPlayer {
       waiting: line !== undefined && this.lineComplete && line.directives.includes('WAIT_INPUT'),
       background: line?.background ?? null,
       figures: line?.figures ?? [],
+      staged: line?.staged ?? [],
       lowered: this.loweredAt(line),
       overBattle: this.overBattle,
     };
