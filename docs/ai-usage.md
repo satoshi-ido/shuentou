@@ -63,6 +63,10 @@
 | `ASSET_BGM_ENSEMBLE_DULCIMER_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_SHAWM` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_SHAWM_HIGH` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_TRUMPET` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_RECORDER` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_RECORDER_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_BELL` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_HIT` | 生成AI（同上） | Stable Audio | |
