@@ -2153,6 +2153,24 @@ export const ASSET_MASTERS = {
     "variant": "DULCIMER_HIGH",
     "path": "art/audio/bgm-ensemble-dulcimer-high.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_RECORDER": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_RECORDER",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "RECORDER",
+    "path": "art/audio/bgm-ensemble-recorder.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_RECORDER_HIGH": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_RECORDER_HIGH",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "RECORDER_HIGH",
+    "path": "art/audio/bgm-ensemble-recorder-high.mp3"
+  },
   "ASSET_BGM_ENSEMBLE_SHAWM": {
     "asset_id": "ASSET_BGM_ENSEMBLE_SHAWM",
     "owner_kind": "GLOBAL",

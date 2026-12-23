@@ -80,6 +80,8 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BGM_ENSEMBLE_SHAWM_HIGH', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'SHAWM_HIGH', path: 'art/audio/bgm-ensemble-shawm-high.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_TRUMPET', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'TRUMPET', path: 'art/audio/bgm-ensemble-trumpet.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_TRUMPET_HIGH', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'TRUMPET_HIGH', path: 'art/audio/bgm-ensemble-trumpet-high.mp3' },
+  { asset_id: 'ASSET_BGM_ENSEMBLE_RECORDER', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'RECORDER', path: 'art/audio/bgm-ensemble-recorder.mp3' },
+  { asset_id: 'ASSET_BGM_ENSEMBLE_RECORDER_HIGH', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'RECORDER_HIGH', path: 'art/audio/bgm-ensemble-recorder-high.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_STRINGS', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'STRINGS', path: 'art/audio/bgm-ensemble-strings.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_BELL', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'BELL', path: 'art/audio/bgm-ensemble-bell.mp3' },
   { asset_id: 'ASSET_BGM_ENDING', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENDING', path: 'art/audio/bgm-ending.mp3' },

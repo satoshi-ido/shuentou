@@ -339,7 +339,7 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
   const leads: Record<string, number> = {};
   const records: readonly AssetMasterRecord[] = Object.values(ASSET_MASTERS);
   const recordOf = (variant: string): AssetMasterRecord | undefined =>
-    records.find((candidate) => candidate.cue === 'ENSEMBLE' && candidate.variant === variant);
+    records.find((candidate) => candidate.cue === 'ENSEMBLE' && candidate.variant === variant && assetUrlById(ASSET_MASTERS, candidate.asset_id) !== null);
   for (const voice of VOICES) {
     const own = recordOf(voice);
     const standIn = STAND_IN[voice];
@@ -352,8 +352,8 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
     const chordal = CHORDAL.includes(voice);
     for (const tone of chordal ? [0, 1, 2] : [0]) {
       const key = chordal ? `${record.asset_id}#${tone}` : own === undefined ? `${record.asset_id}#${voice}` : record.asset_id;
-      // 補正は声部自身の資産を測った値のため、代わりの資産には掛けない。
-      const correction = own === undefined ? undefined : CORRECTION[voice];
+      // 補正は資産を測った値のため、代わりの資産で鳴らすときは、その資産の声部の値を用いる。
+      const correction = CORRECTION[own === undefined && standIn !== undefined ? standIn : voice];
       const tuning = rateOfCents(correction?.cents ?? 0);
       parts[key] = readScore(voice, score[voice], tone, scale).map((rate) => (rate === null ? null : rate * tuning));
       leads[key] = correction?.leadSec ?? 0;

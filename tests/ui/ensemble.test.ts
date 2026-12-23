@@ -9,10 +9,10 @@ const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
 // 【戦闘の合奏】「重ね方」「動く低音」各シーンで加わる声部と、打を足す声部。
 const ADDED: Readonly<Record<string, { readonly added: readonly string[]; readonly thickened: readonly string[] }>> = {
-  SCENE_1_02: { added: ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'STRINGS'], thickened: ['DRUM_HIGH'] },
+  SCENE_1_02: { added: ['BASS', 'TRUMPET', 'TRUMPET_HIGH', 'STRINGS'], thickened: ['DRUM_HIGH'] },
   SCENE_2_02: { added: ['TAMBOURINE'], thickened: ['DRUM_LOW'] },
   SCENE_2_03: { added: ['BASS', 'STRINGS'], thickened: [] },
-  SCENE_2_04: { added: ['CLAPPER', 'TRUMPET', 'TRUMPET_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
+  SCENE_2_04: { added: ['CLAPPER', 'RECORDER_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
 };
 
 describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
@@ -54,7 +54,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
         const melodic = added.some((voice) => lead.includes(voice));
         expect(melodic, scenes[i]).toBe(last);
         // 旋律は、そのアクトの主導する声部だけが担う。
-        const leads = VOICES.filter((voice) => (voice.startsWith('DULCIMER') || voice.startsWith('TRUMPET')) && /[1-8]/.test(next[voice]));
+        const leads = VOICES.filter((voice) => /^(DULCIMER|SHAWM|TRUMPET|RECORDER)/.test(voice) && /[1-8a-c]/.test(next[voice]));
         expect(leads.every((voice) => lead.includes(voice)), scenes[i]).toBe(true);
         expect({ added, thickened }, scenes[i]).toEqual(ADDED[scenes[i]!]);
       }
@@ -153,27 +153,37 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const voice of ['TAMBOURINE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
   });
 
-  it('［管の旋律］トランペットは資産から5半音を超えて音を動かさず、最後の拍を除くすべての拍を同じ3-3-4のリズムで吹く', () => {
-    const { TRUMPET, TRUMPET_HIGH } = SCENE_SCORES.SCENE_2_04!;
+  it('［祈りの旋律］2-04 のリコーダーは、高い一音の資産から5半音の内で、1拍に1〜2音の長い音だけを吹く', () => {
+    const line = SCENE_SCORES.SCENE_2_04!.RECORDER_HIGH;
+    for (const rate of readScore('RECORDER_HIGH', line, 0, DORIAN_CENTS)) {
+      if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
+    }
+    expect(readScore('RECORDER_HIGH', 'a')[0]).toBeCloseTo(rateOfCents(-500), 6); // A4
+    for (const bar of line.split('|')) expect(bar.replace(/[.-]/g, '').length).toBeLessThanOrEqual(2);
+    // どの音も8区切り（0.8 秒）以上延ばす。
+    const marks = line.replace(/\|/g, '');
+    const starts = [...marks].flatMap((mark, k) => (mark === '.' ? [] : [k]));
+    starts.forEach((at, n) => {
+      if (marks[at] !== '-') expect((starts[n + 1] ?? marks.length) - at).toBeGreaterThanOrEqual(8);
+    });
+  });
+
+  it('［号令の旋律］1-02 のトランペットは、最後の拍を除くすべての拍で同じ高さの3音で呼びかけ、拍の終わりの4区切りを空ける', () => {
+    const { TRUMPET, TRUMPET_HIGH } = SCENE_SCORES.SCENE_1_02!;
     for (const [voice, line] of [['TRUMPET', TRUMPET], ['TRUMPET_HIGH', TRUMPET_HIGH]] as const) {
-      for (const rate of readScore(voice, line, 0, DORIAN_CENTS)) {
+      for (const rate of readScore(voice, line)) {
         if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
       }
     }
-    expect(readScore('TRUMPET_HIGH', 'a')[0]).toBeCloseTo(rateOfCents(-500), 6); // A4
     const high = TRUMPET_HIGH.split('|');
-    // 2声部は一人の奏者が吹くため、同じ区切りで重ならない。
-    const bars = TRUMPET.split('|').map((bar, k) =>
-      [...bar]
-        .map((mark, i) => {
-          const other = high[k]![i]!;
-          expect(mark === '.' || other === '.').toBe(true);
-          return mark !== '.' ? mark : other;
-        })
-        .join('')
-        .replace(/[1-8a-c]/g, 'n'),
-    );
-    expect(new Set(bars.slice(0, 7))).toEqual(new Set(['n..n..n...-.....']));
+    const bars = TRUMPET.split('|').map((bar, k) => {
+      const other = high[k]!;
+      // 2声部は一人の奏者が吹くため、同じ区切りで重ならない。
+      expect([...bar].every((mark, i) => mark === '.' || other[i] === '.')).toBe(true);
+      return [...bar].map((mark, i) => (mark === '.' ? other[i]! : mark)).join('');
+    });
+    for (const bar of bars.slice(0, 7)) expect(bar).toMatch(/^([1-4a-c])\.-\1-\1-\.[1-4a-c]\.[.a]-\.{4}$/);
+    expect(bars[7]).toBe('c...-...........');
   });
 
   it('［主導する声部］アクトごとに旋律を担う楽器が異なる', () => {
