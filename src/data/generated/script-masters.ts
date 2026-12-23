@@ -353,7 +353,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "燈は、その声に別の夜を重ねる。",
+        "text": "燈の奥に、別の夜が見える。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -999,7 +999,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "燈を提げて、境の石をまたぐ。小道は、焼けた村へ下りていく。",
+        "text": "燈を提げて、境の石をまたぐ。小道は焼けた村へ下りていく。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1057,7 +1057,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "祠の前に、リナが横たわっている。手は、胸の上で組まれている。",
+        "text": "祠の前に、リナが横たわっている。手は胸の上で組まれている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1071,7 +1071,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "吐いた息は、まだ震えている。",
+        "text": "吐いた息はまだ震えている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1089,7 +1089,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "灰が降る。グレンフィルの村は、もう村の形をしていない。",
+        "text": "灰が降る。グレンフィルの村に、赤黒い炎がくすぶっている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1118,7 +1118,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "爪の主は、祠の奥で背を丸めている。祠守のレフ。もう、人の形をしていない。",
+        "text": "爪の主は祠の奥で背を丸めている。祠守のレフ。もう、人の形をしていない。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1139,7 +1139,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は、境の石の内へ入らない。頭巾は少女へ向いている。",
+        "text": "男は境の石の内へ入らない。頭巾は少女へ向いている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1322,7 +1322,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、その輪郭を知っている。",
+        "text": "セインはその輪郭を知っている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1357,7 +1357,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは問わない。男は名乗らない。",
+        "text": "男は名乗らない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1531,7 +1531,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "オルバンは、すぐ次の村へ発つ。",
+        "text": "オルバンはすぐ次の村へ発つ。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1549,7 +1549,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "砦の主、辺境伯ドルンが狂った。号令は、まだ届く。兵は、まだ従う。",
+        "text": "砦の主、辺境伯ドルンが狂った。号令はまだ届く。兵はまだ従う。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1557,7 +1557,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "兵は、居住区から押し寄せてくる。砦が、内側から崩れていく。",
+        "text": "兵は居住区から押し寄せてくる。砦が、内側から崩れていく。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1596,7 +1596,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "自分は、兵の来る側に残る。外套の上から、帳簿を押さえる。",
+        "text": "自分は兵の来る側に残る。外套の上から、帳簿を押さえる。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1744,7 +1744,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ミレイユは、帳簿を外套へ戻す。",
+        "text": "ミレイユは帳簿を外套へ戻す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1834,7 +1834,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "ミレイユは、帳簿を外套へ戻す。",
+        "text": "ミレイユは帳簿を外套へ戻す。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1867,7 +1867,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "山道の小屋にいた男が、炉の脇に座っている。顔は、炉へ向いている。",
+        "text": "山道の小屋にいた男が、炉の脇に座っている。顔は炉へ向いている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1919,7 +1919,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "主人は、部屋の鍵を卓に置く。巡礼の男は、顔を上げない。",
+        "text": "主人は部屋の鍵を卓に置く。巡礼の男は顔を上げない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1933,7 +1933,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "鍵は、卓に残る。セインは日の沈む街道へ出ていく。男は、まだ炉の前にいる。",
+        "text": "鍵は卓に残る。セインは日の沈む街道へ出ていく。男はまだ炉の前にいる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2039,7 +2039,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "戦士たちは膝をつく。セインの歩調は、変わらない。",
+        "text": "戦士たちは膝をつく。セインの歩調は変わらない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2085,7 +2085,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "老人は、セインにも言う。",
+        "text": "老人はセインにも言う。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2195,7 +2195,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "イシュの歌は、まだ続いている。",
+        "text": "イシュの歌はまだ続いている。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2217,7 +2217,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "シャルムの魔導区。結界は消えた。空は、雲一つなく晴れている。",
+        "text": "シャルムの魔導区。結界は消えた。空は雲一つなく晴れている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2292,7 +2292,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "都市は沈黙する。",
+        "text": "都市から、音が消える。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2300,7 +2300,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、冷えた瓦礫の中に立っている。",
+        "text": "セインは冷えた瓦礫の中に立っている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2437,7 +2437,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "三人は、別々の方角へ出ていく。北門への道は、この広場を通る。セインは残る。",
+        "text": "三人は別々の方角へ出ていく。北門への道はこの広場を通る。セインは残る。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2495,7 +2495,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セルヴィスは、セインの燈に目を留める。何も言わない。",
+        "text": "セルヴィスはセインの燈に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2540,7 +2540,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、路地の一本に目を留める。何も言わない。",
+        "text": "セインは路地の一本に目を留め、顔を上げる。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2584,14 +2584,14 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セルヴィスは、セインの燈に目を留める。何も言わない。",
+        "text": "セルヴィスはセインの燈に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
       },
       {
         "speaker": null,
-        "text": "セインは、第七棚の扉も見る。他の棚と同じように。",
+        "text": "セインは第七棚の扉も見る。他の棚と同じように。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2622,7 +2622,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは、うなずく。",
+        "text": "セインはうなずく。",
         "directives": [
           "WAIT_INPUT"
         ]
