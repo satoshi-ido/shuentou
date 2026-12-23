@@ -2092,10 +2092,29 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "家族を亡くした男が、瓦礫の前から動かない。隣の老人が、肩に手を置く。",
+        "text": "カイは避難の列に付いて、ここで別れる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_KAI_STANDING"
+        ]
+      },
+      {
+        "speaker": "カイ",
+        "text": "列を寝床へ入れたら、広場で待ってる。北門へは、そこからだ。",
         "directives": [
           "WAIT_INPUT"
         ]
+      },
+      {
+        "speaker": null,
+        "text": "家族を亡くした男が、瓦礫の前から動かない。隣の老人が、肩に手を置く。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": []
       },
       {
         "speaker": "老人",
@@ -2246,6 +2265,13 @@ export const SCRIPT_MASTERS = {
       {
         "speaker": null,
         "text": "シャルムの魔導区。結界は消えた。空は雲一つなく晴れている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "結界の燃料は、聖堂の巡回僧が来る前に尽きた。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2567,7 +2593,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カイが石畳に、抜け道の略図を描いてみせる。",
+        "text": "先に来ていたカイが、石畳に抜け道の略図を描いてみせる。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2649,7 +2675,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "カイが石畳に、抜け道の略図を描いてみせる。",
+        "text": "先に来ていたカイが、石畳に抜け道の略図を描いてみせる。",
         "directives": [
           "WAIT_INPUT"
         ],

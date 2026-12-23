@@ -229,7 +229,9 @@ const SCENE_2_01 = [
 const SCENE_2_02 = [
   record('SCRIPT_SCENE_2_02_INTRO', 'SCENE_INTRO', 'SCENE_2_02', 1, [
     narrate('自由都市シャルムの市場跡。並んでいるのは、避難民だけだ。'),
-    narrate('家族を亡くした男が、瓦礫の前から動かない。隣の老人が、肩に手を置く。'),
+    show([SEIN_ACT2, 'ASSET_KAI_STANDING'], narrate('カイは避難の列に付いて、ここで別れる。')),
+    say('カイ', '列を寝床へ入れたら、広場で待ってる。北門へは、そこからだ。'),
+    show([], narrate('家族を亡くした男が、瓦礫の前から動かない。隣の老人が、肩に手を置く。')),
     say('老人', '灰を数えるな。'),
     say('家族を亡くした男', '……二度は灯らぬ、か。'),
     show([SEIN_ACT2], narrate('老人はセインにも言う。')),
@@ -259,6 +261,7 @@ const SCENE_2_02 = [
 const SCENE_2_03 = [
   record('SCRIPT_SCENE_2_03_INTRO', 'SCENE_INTRO', 'SCENE_2_03', 1, [
     narrate('シャルムの魔導区。結界は消えた。空は雲一つなく晴れている。'),
+    narrate('結界の燃料は、聖堂の巡回僧が来る前に尽きた。'),
     narrate('門で、守備兵が膝をついている。傍らに、倒れた同僚。'),
     say('守備兵', '……環に還ったか。'),
     show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], narrate('トトが、古文書館の司書を連れてくる。セルヴィスという老人。')),
@@ -278,7 +281,7 @@ const SCENE_2_04_OPEN_COMMON_HEAD = [
 const SCENE_2_04_STAGE = [
   narrate('第七棚は開かれない。二人は地図を持って、広場へ向かう。'),
   show([], at('ASSET_BG_2_04', narrate('自由都市シャルム、防衛中央広場。もう、崩れかけている。'))),
-  at('ASSET_BG_2_04_SKETCH', narrate('カイが石畳に、抜け道の略図を描いてみせる。')),
+  at('ASSET_BG_2_04_SKETCH', narrate('先に来ていたカイが、石畳に抜け道の略図を描いてみせる。')),
 ];
 
 const SCENE_2_04 = [
