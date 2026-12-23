@@ -172,12 +172,15 @@ export function maxDeploy(pool) {
 // [M-BASE-AR-SYSTEM] 拍止め（[M-GUARD-ROOTWAIT]）。
 const ROOT_COUNTER_ID = 'ACT_ROOT_COUNTER';
 
-// [V-AUDIT-SYMBOLS] max_cycle(N)：シーン N の敵マスターが所持する、マスター根源武技と拍止め以外のアクションの
-// step_startup + step_recovery 基礎値の最大値（[M-GUARD-ROOTWAIT]）。
+// [M-GUARD-ROOTWAIT]【不変条件】「長い硬直の例外」：長い硬直を欠点として負う2件。max_cycle(N) に数えない。
+const ROOT_WAIT_EXEMPT_IDS = ['ACT_SPEC_CLEAVE_DORN', 'ACT_SPEC_CORPSE_WALL_VOLG'];
+
+// [V-AUDIT-SYMBOLS] max_cycle(N)：シーン N の敵マスターが所持する、マスター根源武技・拍止め・長い硬直の例外以外の
+// アクションの step_startup + step_recovery 基礎値の最大値（[M-GUARD-ROOTWAIT]）。
 export function maxCycle(scene) {
   let best = 0;
   for (const record of scene.enemy_records) {
-    if (record.is_root || record.class_id === ROOT_COUNTER_ID) {
+    if (record.is_root || record.class_id === ROOT_COUNTER_ID || ROOT_WAIT_EXEMPT_IDS.includes(record.class_id)) {
       continue;
     }
     best = Math.max(best, record.params.step_startup + record.params.step_recovery);

@@ -192,3 +192,23 @@ describe('[M-GUARD-LETHAL] D-14', () => {
     expect(doctoredResult.fails.some((fail) => fail.startsWith('D-14 SCENE_4_08'))).toBe(true);
   });
 });
+
+describe('[M-GUARD-ROOTWAIT] D-15', () => {
+  const failsWith = (classId: 'ACT_SPEC_CLEAVE_DORN' | 'ACT_HEAVY_AR4', recovery: number) => {
+    const record = ACTION_MASTERS[classId];
+    const doctored = { ...ACTION_MASTERS, [classId]: { ...record, params: { ...record.params, step_recovery: recovery } } };
+    const doctoredResult = audit({ actions: doctored, enemies: ENEMY_MASTERS, scenes: SCENE_MASTERS }) as { fails: string[] };
+    return doctoredResult.fails.filter((entry) => entry.startsWith('D-15 SCENE_1_02')).length;
+  };
+
+  it('「長い硬直の例外」は断ち割り・死骸の盾に限り、他の手の長い硬直は違反として検出する', () => {
+    expect(failsWith('ACT_SPEC_CLEAVE_DORN', 120)).toBe(0);
+    expect(failsWith('ACT_HEAVY_AR4', 120)).toBe(1);
+  });
+});
+
+describe('[V-AUDIT-SCRIPT] 違反の有無', () => {
+  it('全シーンで違反（fails）がない', () => {
+    expect(result.fails).toEqual([]);
+  });
+});
