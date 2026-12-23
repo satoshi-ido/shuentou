@@ -7976,32 +7976,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 4
   },
-  "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_SWING_5": {
-    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_SWING_5",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "variant": "COAT_ACT2_HEAVY_SWING_5",
-    "condition": "ActNumber == 2",
-    "path": "art/standing/hero-coat-act2-heavy-swing-5.png",
-    "pose": "HEAVY",
-    "pose_phase": "SWING",
-    "frame": 5
-  },
-  "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_SWING_6": {
-    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_HEAVY_SWING_6",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "variant": "COAT_ACT2_HEAVY_SWING_6",
-    "condition": "ActNumber == 2",
-    "path": "art/standing/hero-coat-act2-heavy-swing-6.png",
-    "pose": "HEAVY",
-    "pose_phase": "SWING",
-    "frame": 6
-  },
   "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL",
     "owner_kind": "HERO",
@@ -15914,30 +15888,6 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "RETURN",
     "frame": 23
-  },
-  "ASSET_LEF_STANDING_MIND_RETURN_24": {
-    "asset_id": "ASSET_LEF_STANDING_MIND_RETURN_24",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-mind-return-24.png",
-    "variant": "MIND_RETURN_24",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 24
-  },
-  "ASSET_LEF_STANDING_MIND_RETURN_25": {
-    "asset_id": "ASSET_LEF_STANDING_MIND_RETURN_25",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-mind-return-25.png",
-    "variant": "MIND_RETURN_25",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 25
   },
   "ASSET_LEF_STANDING_MIND_RETURN_3": {
     "asset_id": "ASSET_LEF_STANDING_MIND_RETURN_3",

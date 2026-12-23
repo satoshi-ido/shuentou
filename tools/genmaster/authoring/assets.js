@@ -132,14 +132,14 @@ const MOTIONS = {
   ASSET_HERO_STANDING_STANCE: { charge: 6, swing: 7, ret: 20 }, // 受けへまっすぐ入る振り（溜めで刃を起こし、振りで垂らす）と顔を隠す受けの戻りの GIF（12-15）
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
   ASSET_HERO_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。大振りは硬直を持たないため、戻りのコマを持たない
-  ASSET_HERO_STANDING_COAT_ACT2_HEAVY: { charge: 10, swing: 6 }, // 外套の差分の頭上の弧の振りの GIF 1本（4本目）から作る（12-16）
+  ASSET_HERO_STANDING_COAT_ACT2_HEAVY: { charge: 10, swing: 4 }, // 外套の差分の頭上の弧の振りの GIF 1本（4本目）から作る（12-16）。ランタンの手が空に描かれた2コマは用いない（12-23）
   ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 3, swing: 3, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 7, swing: 3, ret: 28 }, // 切り上げの振り（鉤の爪を後上へ掲げる。12-15）と戻りの GIF（12-14）
   ASSET_LEF_STANDING_HEAVY: { charge: 9, swing: 3 }, // 頭上の弧の振りの GIF 1本から作る（12-15）。構えは両腕を肩の上へ担いだコマ
   ASSET_LEF_STANDING_STANCE: { charge: 12, swing: 10, ret: 27 },
-  ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 25 },
+  ASSET_LEF_STANDING_MIND: { charge: 15, swing: 10, ret: 23 }, // 戻りは、灯の炎が崩れた2コマを用いない（12-23）
   ASSET_DORN_STANDING_MARTIAL: { charge: 11, swing: 3, ret: 29 }, // 切り上げの振りと戻りの GIF（12-14）
   ASSET_DORN_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-14）。止めでは竿を前へ傾ける
   ASSET_DORN_STANDING_STANCE: { charge: 7, swing: 6, ret: 28 }, // 受けへ入る振り（溜めで手を胸へ上げ、振りで顔の前へ上げて刃を垂らす）と戻りの GIF（12-16）
