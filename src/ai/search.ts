@@ -21,7 +21,7 @@ import { cloneBattleState } from './clone.js';
 import { INF, MATE_TH, TTK_MAX } from './constants.js';
 import { evaluateLeafPosition, mateScore, quiescenceMateScore } from './evaluate.js';
 import { markDecisionPoints } from './quiesce.js';
-import { generateMoves, idleSpecialRefundOf, isIdleStripSpecial, moveBonusOf, opposingMaster, reswapPenaltyOf, type AiMove } from './movegen.js';
+import { generateMoves, idleSpecialRefundOf, isIdleStrip, moveBonusOf, opposingMaster, reswapPenaltyOf, type AiMove } from './movegen.js';
 import type { EffectiveProfile } from './profile.js';
 import { advanceIdle, firstPendingUnit, idleAdvanceCount, isStalled, runPreP8, runStepEnd } from './step-driver.js';
 
@@ -612,11 +612,11 @@ function searchRoot(state: BattleState, unit: Unit, prof: EffectiveProfile, deps
       if (suicide && Math.abs(candidate.value) < MATE_TH) {
         continue;
       }
-      // [A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない、削る特殊は選ばない（詰みの筋を除く）。
-      // 一度きりの手の削る効果を空撃ちで失う損は、評価に表れないためである。パスは該当しないため必ず残る。
+      // [A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない、削る手は選ばない（詰みの筋を除く）。
+      // 空撃ちで回数と PP を失う損は、評価に表れにくいためである。パスは該当しないため必ず残る。
       const idle =
-        isIdleStripSpecial(state, unit, candidate.move) ||
-        (candidate.partner !== null && isIdleStripSpecial(state, candidate.partner.unit, candidate.partner.move));
+        isIdleStrip(state, unit, candidate.move) ||
+        (candidate.partner !== null && isIdleStrip(state, candidate.partner.unit, candidate.partner.move));
       if (idle && Math.abs(candidate.value) < MATE_TH) {
         continue;
       }

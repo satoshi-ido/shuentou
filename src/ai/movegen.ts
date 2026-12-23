@@ -25,6 +25,7 @@ import { ROOT_COUNTER_ID } from './constants.js';
 import { actionBonusOf, type ActionTag, type EffectiveProfile } from './profile.js';
 
 const SPECIAL_PREFIX = 'ACT_SPEC_';
+const isSpecialMove = (move: AiMove): boolean => move.kind === 'ACT' && move.action.master_ref.startsWith(SPECIAL_PREFIX);
 
 // WAIT は待機手（[A-SEARCH-MOVEGEN]）。適用・約定・発射は [A-SEARCH-NODE]［待機手の約定］に従い、探索器が扱う。
 export type AiMove =
@@ -321,7 +322,7 @@ export function tagsOf(move: AiMove): readonly ActionTag[] {
   if (params.initial_copy_val > 0) tags.push('COPY');
   if (params.cost_hp > 0) tags.push('SELF_HARM');
   // 特殊アクション（[M-BASE-AR-SPECIAL]）は class_id の接頭辞 ACT_SPEC_ で見分ける。変則（ACT_VARIANT_）は含まない。
-  if (move.action.master_ref.startsWith(SPECIAL_PREFIX)) tags.push('SPECIAL');
+  if (isSpecialMove(move)) tags.push('SPECIAL');
   return tags;
 }
 
@@ -334,17 +335,21 @@ export function moveBonusOf(move: AiMove, prof: EffectiveProfile): number {
   return total;
 }
 
-// [A-PROFILE-BONUS]「特殊の選好の条件」：VP・PP を削る特殊アクションは、着弾の時点で削る相手がいない見込みのとき、
-// SPECIAL の加点を受けず、根で選ばれない（詰みの筋を除く。[A-SEARCH-ALGORITHM]#3）。射程内の相手は武技の解決
+// [A-PROFILE-BONUS]「特殊の選好の条件」：VP・PP を削る特殊アクションと、HPダメージ係数を持たず VP・PP を削る武技（変則）
+// などの手は、着弾の時点で削る相手がいない見込みのとき、根で選ばれない（詰みの筋を除く。[A-SEARCH-ALGORITHM]#3）。
+// 特殊アクションは SPECIAL の加点も受けない。射程内の相手は武技の解決
 // （[M-RESOLVE-MARTIAL]）と同じく、相手陣の全ユニットのうち実効射程の内にあるものとする。
-// 着弾の時点で削る相手がいない見込み：射程内の相手のいずれも、いま削る資源を持たず、かつ当該の特殊の発生が満ちるまでに
+// 着弾の時点で削る相手がいない見込み：射程内の相手のいずれも、いま削る資源を持たず、かつ当該の手の発生が満ちるまでに
 // 解決する発生中のアクションで削る資源を得ない（VP は VP加算を持つアクション、PP は PP充填効率を持つ心気。全体の
 // アクションは相方も得る）。
-export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove): boolean {
-  if (move.kind !== 'ACT' || !move.action.master_ref.startsWith(SPECIAL_PREFIX)) {
+export function isIdleStrip(state: BattleState, unit: Unit, move: AiMove): boolean {
+  if (move.kind !== 'ACT') {
     return false;
   }
   const params = move.action.base_params;
+  if (!isSpecialMove(move) && params.dmg_hp > 0) {
+    return false; // HPダメージを与える手は、削る相手がいなくても無駄にならない
+  }
   if (params.dmg_vp <= 0 && params.dmg_pp <= 0) {
     return false;
   }
@@ -378,7 +383,7 @@ export function isIdleStripSpecial(state: BattleState, unit: Unit, move: AiMove)
 }
 
 // [A-PROFILE-BONUS]「特殊の選好の条件」の「削る選好」：STRIP_VP・STRIP_PP・STRIP_AP を持つ手（待機手を含む）は、射程内の
-// 相手のいずれも当該の資源を持たないとき、当該タグの加点を受けない。射程内の相手は isIdleStripSpecial と同じ定めとする。
+// 相手のいずれも当該の資源を持たないとき、当該タグの加点を受けない。射程内の相手は isIdleStrip と同じ定めとする。
 function idleStripTags(state: BattleState, unit: Unit, move: AiMove): ActionTag[] {
   if (move.kind === 'PASS') {
     return [];
@@ -398,7 +403,7 @@ function idleStripTags(state: BattleState, unit: Unit, move: AiMove): ActionTag[
 
 // 加点を打ち消す値：削る相手のいない削りの特殊の SPECIAL と、削る相手のいない削る選好（STRIP_*）。
 export function idleSpecialRefundOf(state: BattleState, unit: Unit, move: AiMove, prof: EffectiveProfile): number {
-  const special = isIdleStripSpecial(state, unit, move) ? -actionBonusOf(prof, 'SPECIAL') : 0;
+  const special = isSpecialMove(move) && isIdleStrip(state, unit, move) ? -actionBonusOf(prof, 'SPECIAL') : 0;
   return special - idleStripTags(state, unit, move).reduce((sum, tag) => sum + actionBonusOf(prof, tag), 0);
 }
 

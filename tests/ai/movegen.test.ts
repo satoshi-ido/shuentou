@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest';
 import type { Unit } from '../../src/engine/types.js';
 import { runStepEnd } from '../../src/engine/pipeline/stepend.js';
 import { applyMove } from '../../src/ai/apply.js';
-import { BONUS_DEFAULT_PASS } from '../../src/ai/constants.js';
+import { BONUS_DEFAULT_PASS, MATE_TH } from '../../src/ai/constants.js';
 import { actionBonusOf, defaultProfile } from '../../src/ai/profile.js';
-import { generateMoves, isIdleStripSpecial, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
+import { decideActionDetailed } from '../../src/ai/search.js';
+import { generateMoves, isIdleStrip, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
 import { createDuel, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit, setStartup } from './fixtures.js';
 
 function findUnit(state: ReturnType<typeof createDuel>, side: 'MINE' | 'FOE'): Unit {
@@ -257,7 +258,7 @@ describe('[A-SEARCH-MOVEGEN] 拍止め', () => {
   });
 });
 
-describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない特殊', () => {
+describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない手', () => {
   const SONG = makeAction('ACT_SPEC_SONG_TEST', { range: 2, dmg_vp: 400, gain_vp: 4, step_startup: 10, step_recovery: 5 });
   const HERO_MIND = makeAction('ACT_HERO_MIND_TEST', { gain_vp: 3, charge_pp: 67, step_startup: 6, step_recovery: 5 });
   const songMove = (state: ReturnType<typeof createDuel>): AiMove => {
@@ -269,13 +270,13 @@ describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削�
   it('射程内の相手が VP を持たず、得る見込みもないときは削る相手がいない', () => {
     const state = duel();
     findUnit(state, 'MINE').vp = 0;
-    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
   });
 
   it('射程内の相手が VP を持つときは削る相手がいる', () => {
     const state = duel();
     findUnit(state, 'MINE').vp = 2;
-    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
   });
 
   it('相手の VP を得る心気が着弾より前に解決するときは、いま VP が 0 でも削る相手がいる', () => {
@@ -283,7 +284,7 @@ describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削�
     const hero = findUnit(state, 'MINE');
     hero.vp = 0;
     setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 6 ≦ 着弾 10
-    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
   });
 
   it('相手の心気の解決が着弾より後なら、削る相手がいない', () => {
@@ -292,6 +293,48 @@ describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削�
     const hero = findUnit(state, 'MINE');
     hero.vp = 0;
     setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 30 > 着弾 10
-    expect(isIdleStripSpecial(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+  });
+
+  const stripDuel = (dmgHp: number) => {
+    const rot = makeAction('ACT_VARIANT_ROT_TEST', { range: 1, dmg_hp: dmgHp, dmg_pp: 300, step_startup: 9, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [HERO_MIND], enemyMaxHp: 14, enemyActs: [rot] });
+    const foe = findUnit(state, 'FOE');
+    return { state, foe, hero: findUnit(state, 'MINE'), move: { kind: 'ACT', action: foe.acts[0]! } as AiMove };
+  };
+
+  it('HPダメージを持たない変則の削る手は、相手が PP を持たないとき、削る相手がいない', () => {
+    const { state, foe, hero, move } = stripDuel(0);
+    hero.pp = 0;
+    expect(isIdleStrip(state, foe, move)).toBe(true);
+    hero.pp = 1;
+    expect(isIdleStrip(state, foe, move)).toBe(false);
+  });
+
+  it('射程内に相手が一人もいないとき、相手が PP を持っていても削る相手がいない', () => {
+    const { state, foe, hero, move } = stripDuel(0);
+    hero.pp = 2;
+    moveUnit(state, foe, 3);
+    expect(isIdleStrip(state, foe, move)).toBe(true);
+  });
+
+  it('HPダメージを持つ変則の手は対象としない', () => {
+    const { state, foe, hero, move } = stripDuel(100);
+    hero.pp = 0;
+    expect(isIdleStrip(state, foe, move)).toBe(false);
+  });
+
+  it('次のステップで倒される局面でも、削る相手のいない手をパスの減点の差で選ばない', () => {
+    const rot = makeAction('ACT_VARIANT_ROT_TEST', { range: 1, dmg_pp: 300, step_startup: 9, step_recovery: 5 });
+    const blow = makeAction('ACT_BLOW_TEST', { range: 2, atk: 99, dmg_hp: 9900, step_startup: 5, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [blow], enemyMaxHp: 2, enemyActs: [rot] });
+    const foe = findUnit(state, 'FOE');
+    const hero = findUnit(state, 'MINE');
+    moveUnit(state, foe, 3);
+    placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 2, maxHp: 99, acts: [], counter: { instance_id_seq: 50 } });
+    setStartup(hero, 'ACT_BLOW_TEST', 4); // 次のステップで倒される
+    const result = decideActionDetailed(state, foe, defaultProfile(), NO_SUMMON_DEPS);
+    expect(result.score).toBeLessThan(-MATE_TH);
+    expect(result.decision.kind).toBe('PASS');
   });
 });
