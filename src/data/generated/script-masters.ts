@@ -1413,7 +1413,8 @@ export const SCRIPT_MASTERS = {
         "text": "男が、燈火から顔を背ける。",
         "directives": [
           "WAIT_INPUT"
-        ]
+        ],
+        "background": "ASSET_BG_1_02_PILGRIM"
       },
       {
         "speaker": null,

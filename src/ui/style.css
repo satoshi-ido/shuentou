@@ -2563,7 +2563,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .script-screen.lantern .script-bg {
   background:
-    linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.9)),
+    linear-gradient(rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.8)),
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat, /* 「残響の画」画の無い行では none */
     radial-gradient(ellipse at 50% 55%, rgba(255, 138, 43, 0.22), transparent 60%),
     #050406; /* 背後の画面を透かさない */
 }

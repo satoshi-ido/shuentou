@@ -48,6 +48,7 @@ import type { BattleCue } from '../engine/cue.js';
 import { conditionReader, evaluateCondition } from '../engine/script/condition.js';
 import { scriptById, scriptsAt } from '../engine/script/select.js';
 import type { ActionInstance, BattleState, SysFlags, Unit, WatchKind } from '../engine/types.js';
+import type { RunState } from '../engine/run/state.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
 import { AmbientLayer } from './dom/ambient.js';
@@ -652,7 +653,28 @@ function downFigureOf(unitId: string): DownedFigure | null {
 // 差分の条件式（[M-DATA-ASSETMASTER]【差分の選択】）。ランの開始前は基準の画を用いる。
 function assetTest(): AssetCondition | null {
   const source = session ?? (review === null ? null : { data: review.data, battle_start_run: null });
-  return source === null ? null : (condition) => evaluateCondition(condition, conditionReader(source, masters));
+  if (source === null) {
+    return null;
+  }
+  const { run } = source.data;
+  const sceneId = artSceneOf(run);
+  const seen = sceneId === run.current_scene_id ? source : { ...source, data: { ...source.data, run: { ...run, current_scene_id: sceneId } } };
+  return (condition) => evaluateCondition(condition, conditionReader(seen, masters));
+}
+
+// ［差分の選択］「クリアの後の評価」進行位置はクリアの時点で次のシーンへ進むため、次のシーンのバトル開始前フェーズへ入るまでは、
+// 直前にクリアしたシーンで評価する。シナリオ確認では、確認しているシーンで評価する。
+function artSceneOf(run: RunState): string {
+  if (session === null && review !== null) {
+    return review.sceneId;
+  }
+  const screen = screenOf(run);
+  return screen === 'INTERMISSION' || screen === 'REFILL' ? (previousSceneOf(run)?.scene_id ?? run.current_scene_id) : run.current_scene_id;
+}
+
+function previousSceneOf(run: RunState): SceneMasterRecord | undefined {
+  const { order } = scenes[run.current_scene_id];
+  return Object.values(scenes).find((candidate) => candidate.order === order - 1);
 }
 
 // [M-DATA-ASSETMASTER]［構えの選択］「大振り」「画が無い場合」大振り（HEAVY）の画を選べない姿は、同じ構えの段の武技（MARTIAL）の画で示す。
@@ -703,6 +725,12 @@ const DEFAULT_FOE_POS = 2; // 敵陣の中央側
 const victoryPairAt = (background: string | null): boolean =>
   background === null || (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.elsewhere !== true;
 
+// 「人物を描いた背景」画の実体が無い間は、暗い地に中央へ積む。
+const peopledAt = (background: string | null): boolean =>
+  background !== null &&
+  (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.peopled === true &&
+  assetUrlById(ASSET_MASTERS, background) !== null;
+
 function victoryFigures(assetIds: readonly string[], background: string | null): ScriptFigure[] {
   if (!victoryPairAt(background)) {
     return scriptFiguresOf(assetIds);
@@ -743,7 +771,7 @@ function screenBackgroundUrl(): string | null {
   const scene = scenes[run.current_scene_id];
   const screen = screenOf(run);
   if (screen === 'INTERMISSION' || screen === 'REFILL') {
-    const previous = Object.values(scenes).find((candidate) => candidate.order === scene.order - 1);
+    const previous = previousSceneOf(run);
     return previous === undefined ? null : sceneBackgroundUrl(previous.scene_id);
   }
   return sceneBackgroundUrl(scene.scene_id);
@@ -802,7 +830,9 @@ function drawScript(): void {
     return;
   }
   const lanternData = session?.data ?? review?.data;
-  const backgroundUrl = absoluteUrl(assetUrlById(ASSET_MASTERS, script.player.view().background) ?? sceneBackgroundUrl(script.sceneId));
+  // 「残響の画」燈の中の声では、行が背景を指すときだけ画を敷き、戦闘背景で代えない。
+  const { background, lantern: voice } = script.player.view();
+  const backgroundUrl = absoluteUrl(assetUrlById(ASSET_MASTERS, background) ?? (voice ? null : sceneBackgroundUrl(script.sceneId)));
   scriptRoot.append(
     renderScriptScreen(
       script.player.view(),
@@ -898,6 +928,7 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
     segments.filter((segment) => segment.records.length > 0),
     overBattle,
     victory ? victoryPairAt : null,
+    peopledAt,
   );
   if (player.done) {
     onDone();

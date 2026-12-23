@@ -30,6 +30,32 @@ function record(scriptId: string, lines: ScriptLineRecord[]): ScriptMasterRecord
   };
 }
 
+describe('[M-UI-SCRIPT]「人物を描いた背景」', () => {
+  const peopled = (background: string | null): boolean => background === 'PEOPLED';
+
+  it('立ち絵の無い提示でも、画を指す行があれば、すべての行を足元より下に積む', () => {
+    const lines = [line('燈の中で、芯の火が揺れる。'), { ...line('冬の朝の祠。'), background: 'PEOPLED' }];
+    const player = new ScriptPlayer([{ records: [record('A', lines)], lantern: true }], false, null, peopled);
+    expect(player.view().lowered).toBe(true);
+    expect(new ScriptPlayer([{ records: [record('A', lines)], lantern: true }]).view().lowered).toBe(false);
+  });
+
+  it('勝利の後の脚本では、二人を描かない別の場所の画でも、その行を足元より下に積む', () => {
+    const lines = [{ ...line('山道を下る。'), background: 'AWAY' }, { ...line('小屋がある。'), background: 'PEOPLED' }];
+    const player = new ScriptPlayer([{ records: [record('A', lines)], lantern: false }], false, () => false, peopled);
+    expect(player.view().lowered).toBe(false);
+    player.click();
+    player.click();
+    expect(player.view().lowered).toBe(true);
+  });
+});
+
+describe('[S-SCENE-1-02] 撃破後（縁の話を聞いた道行き）', () => {
+  it('巡礼小屋の続きのレコードは、小屋の背景から始まる', () => {
+    expect(scripts.SCRIPT_SCENE_1_02_CLEAR_PILGRIM_KNOWN.lines[0]?.background).toBe('ASSET_BG_1_02_PILGRIM');
+  });
+});
+
 describe('[M-UI-SCRIPT]「勝利の後の二人」', () => {
   it('二人を描く行は足元より下に積み、別の場所へ移ったら中央に積み直す', () => {
     const here = line('ドルンが倒れる。');

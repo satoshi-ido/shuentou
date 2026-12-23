@@ -191,7 +191,7 @@ const SCENE_1_02 = [
     'SCENE_1_02',
     3,
     [
-      narrate('男が、燈火から顔を背ける。'),
+      at('ASSET_BG_1_02_PILGRIM', narrate('男が、燈火から顔を背ける。')),
       narrate('セインは燈を、男から遠い手へ持ち替える。'),
       narrate('男は気づかない。'),
     ],

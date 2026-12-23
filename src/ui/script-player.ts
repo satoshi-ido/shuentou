@@ -78,6 +78,8 @@ export class ScriptPlayer {
     private readonly overBattle = false,
     // 「勝利の後の二人」勝利の後の脚本で、その背景の行に二人を描くか。勝利の後の脚本でなければ Null。
     private readonly pairShownAt: ((background: string | null) => boolean) | null = null,
+    // 「人物を描いた背景」画の中に場面の人物を描いた背景（peopled）か。本文の位置では立ち絵と同じに扱う。
+    private readonly peopledAt: (background: string | null) => boolean = () => false,
   ) {
     let recordIndex = 0;
     for (const segment of segments) {
@@ -102,7 +104,7 @@ export class ScriptPlayer {
         recordIndex += 1;
       }
     }
-    this.anyFigure = this.queue.some((line) => line.figures.length > 0);
+    this.anyFigure = this.queue.some((line) => line.figures.length > 0 || this.peopledAt(line.background));
     this.finished = this.queue.length === 0;
   }
 
@@ -126,7 +128,7 @@ export class ScriptPlayer {
     if (this.pairShownAt === null || line === undefined) {
       return this.anyFigure;
     }
-    return line.figures.length > 0 || this.pairShownAt(line.background);
+    return line.figures.length > 0 || this.pairShownAt(line.background) || this.peopledAt(line.background);
   }
 
   private get lineComplete(): boolean {
