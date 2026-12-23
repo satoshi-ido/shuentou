@@ -41,7 +41,7 @@ import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
 import { executableActions } from '../engine/decision.js';
 import { inheritPool, previewInherit, type InheritTarget } from '../engine/progress/inherit.js';
-import { canEnterTransition, canSettleIntermission } from '../engine/progress/refill.js';
+import { canEnterTransition, canSettleIntermission, forfeitingSlots } from '../engine/progress/refill.js';
 import { canSacrifice } from '../engine/progress/sacrifice.js';
 import type { GameMasters } from '../engine/run/masters.js';
 import type { BattleCue } from '../engine/cue.js';
@@ -1355,7 +1355,13 @@ const screenHandlers: ScreenHandlers = {
   },
   onSettleIntermission: () => {
     const current = requireSession();
-    if (canEnterTransition(current.data.run, masters)) {
+    // [M-INHERIT-POOL]［継承枠の失効］どの従者の枠が失効するかを明示した確認を1度だけ行う。
+    // アクト最終シーンのクリア後は、補充の画面へ進む操作で失効するため、その前に確かめる。
+    const forfeited = forfeitingSlots(current.data.run);
+    const rows = forfeited.map((slot) =>
+      strings.resolve('STR_CONFIRM_FORFEIT_ROW', { common: commonKeys(), bundles: { ATTENDANT: attendantBundle(slot.attendant_id) } }),
+    );
+    const toRefill = (): void => {
       // [M-UI-SCREENS]［継承の場から従者の補充へのつなぎ］継承の場を描き替えた補充の画面の上に残して溶かす。
       const previous = screenRoot.firstElementChild;
       enterTransition(current, ctx); // アクト移行の段（[M-PROG-REFILL]）へ進む
@@ -1365,13 +1371,18 @@ const screenHandlers: ScreenHandlers = {
       if (previous instanceof HTMLElement && previous.classList.contains('screen-intermission')) {
         bridgeIntermissionOut(previous);
       }
+    };
+    if (canEnterTransition(current.data.run, masters)) {
+      if (forfeited.length === 0) {
+        toRefill();
+        return;
+      }
+      openConfirm('STR_CONFIRM_FORFEIT', rows, () => {
+        render(); // 確認を閉じた継承の場から溶かす
+        toRefill();
+      });
       return;
     }
-    // [M-INHERIT-POOL]［継承枠の失効］どの従者の枠が失効するかを明示した確認を1度だけ行う。
-    const forfeited = current.data.run.party.filter((slot) => slot.inherit_state === 'UNUSED');
-    const rows = forfeited.map((slot) =>
-      strings.resolve('STR_CONFIRM_FORFEIT_ROW', { common: commonKeys(), bundles: { ATTENDANT: attendantBundle(slot.attendant_id) } }),
-    );
     openConfirm(forfeited.length === 0 ? 'STR_CONFIRM_IM_COMMIT' : 'STR_CONFIRM_FORFEIT', rows, () => {
       const settle = (): void => {
         settleIntermission(requireSession(), ctx);

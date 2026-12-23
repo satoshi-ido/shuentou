@@ -11,7 +11,7 @@ import {
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameSession } from '../../src/engine/game/session.js';
 import { inheritPool } from '../../src/engine/progress/inherit.js';
-import { refillCapacity, refillPool } from '../../src/engine/progress/refill.js';
+import { forfeitingSlots, refillCapacity, refillPool } from '../../src/engine/progress/refill.js';
 import type { ActionInstance } from '../../src/engine/types.js';
 import { createContext, playBattle } from './game-fixtures.js';
 
@@ -199,6 +199,17 @@ describe('[M-PROG-REFILL] インターミッションの段・アクト移行・
     expect(refillPool(run, ctx.masters)).toEqual(['ATTENDANT_02']);
     expect(() => confirmRefill(session, ctx, 'ATTENDANT_02')).toThrow(); // 定員到達
     expect(session.data.meta.enshrine_anchor.ATTENDANT_03).toEqual({ playthrough: 1, rewind_count: 0 });
+  });
+
+  it('失効する枠は、補充の段へ進む前の未行使の枠に限り、補充で加わった従者の枠を含まない', () => {
+    const { session, ctx } = clearActOne();
+    const { run } = session.data;
+    expect(forfeitingSlots(run).map((slot) => slot.attendant_id)).toEqual(['ATTENDANT_01']);
+    enterTransition(session, ctx);
+    confirmRefill(session, ctx, 'ATTENDANT_03');
+    expect(forfeitingSlots(run)).toEqual([]);
+    settleIntermission(session, ctx);
+    expect(run.party.at(-1)).toEqual({ attendant_id: 'ATTENDANT_03', inherit_state: 'UNUSED' });
   });
 
   it('補充は任意であり、満たないまま決済を確定できる', () => {
