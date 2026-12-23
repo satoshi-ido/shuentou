@@ -306,6 +306,27 @@ export const SCRIPT_MASTERS = {
         ]
       },
       {
+        "speaker": "リナ",
+        "text": "ついた。レフ、見て。セインがつけたよ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "戸口に、祠守のレフがいる。二人を引き取り、育てた男。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "レフは薪を下ろし、二人の頭に手を置く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
         "speaker": null,
         "text": "芯の火が、元の細さへ戻る。",
         "directives": [
@@ -1503,6 +1524,13 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
+        "text": "天疵は大地に開いた疵。瘴気はそこから漏れる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
         "text": "大司教オルバンが、全員の前に立つ。",
         "directives": [
           "WAIT_INPUT"
@@ -1549,7 +1577,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "砦の主、辺境伯ドルンが狂った。号令はまだ届く。兵はまだ従う。",
+        "text": "砦の主、辺境伯ドルンが瘴気に狂った。号令はまだ届く。兵はまだ従う。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1705,7 +1733,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "隊商の女が、荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
+        "text": "隊商のミレイユが荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1716,7 +1744,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "女は外套から帳簿を出し、セインへ差し出しかける。",
+        "text": "ミレイユは外套から帳簿を出し、セインへ差し出しかける。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1795,7 +1823,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "隊商の女が、荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
+        "text": "隊商のミレイユが荷を検めている。値の付かない毛布を、荷台の子どもに掛ける。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -1806,7 +1834,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "女は外套から帳簿を出し、セインへ差し出しかける。",
+        "text": "ミレイユは外套から帳簿を出し、セインへ差し出しかける。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -1852,7 +1880,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "シャルムへ続く並木道は、灰に覆われている。",
+        "text": "王都への道はシャルムを通る。並木道は灰に覆われている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2437,12 +2465,19 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "三人は別々の方角へ出ていく。北門への道はこの広場を通る。セインは残る。",
+        "text": "カイは避難の列へ、セルヴィスは館へ、トトは東区画へ出ていく。",
         "directives": [
           "WAIT_INPUT"
         ],
         "figures": [
           "ASSET_HERO_STANDING_COAT_ACT2"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "北門への道はこの広場を通る。セインは残る。",
+        "directives": [
+          "WAIT_INPUT"
         ]
       },
       {
