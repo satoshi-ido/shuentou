@@ -135,6 +135,13 @@
 | `ASSET_ISH_STANDING_DOWN`・`_FALL_1`〜`_FALL_22` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_KAI_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LEF_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ORBAN_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VEIN_STANDING_HOODED_LANTERN` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VEIN_STANDING_HOODED_SEATED` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_HERO_STANDING_EMBRACE` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_RINA_STANDING_CHILDHOOD` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_LEF_STANDING_HUMAN` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_GARUD_STANDING_GATE` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LISTENER_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LISTENER_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_18`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_LISTENER_STANDING_STANCE`・`_CHARGE_1`〜`_CHARGE_13`・`_SWING_1`〜`_SWING_7`・`_RETURN_1`〜`_RETURN_14`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
@@ -181,6 +188,6 @@
 | `ASSET_HERO_STANDING_COAT_ACT2_MIND`・`_CHARGE_1`〜`_CHARGE_10`・`_SWING_1`〜`_SWING_11`・`_RETURN_1`〜`_RETURN_27`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_HERO_STANDING_COAT_ACT2_STAGGER`・`_RISE_1`〜`_RISE_22` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_HERO_STANDING_COAT_ACT2_DOWN`・`_FALL_1`〜`_FALL_24` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
-| `ASSET_BG_1_01`・`ASSET_BG_1_01_IGNITE`・`ASSET_BG_1_01_OPENING`・`ASSET_BG_1_02`・`ASSET_BG_1_02_AFTER`・`ASSET_BG_1_02_GATE`・`ASSET_BG_1_02_HEARTH`・`ASSET_BG_2_01`・`ASSET_BG_2_01_INN`・`ASSET_BG_2_02`・`ASSET_BG_2_03`・`ASSET_BG_2_04`・`ASSET_BG_2_04_AFTER`・`ASSET_BG_2_04_AFTER_UNKNOWN`・`ASSET_BG_2_04_ARCHIVE`・`ASSET_BG_2_04_SKETCH`・`ASSET_BG_TITLE` | 生成AI（`docs/asset-brief.md` の背景の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_1_01`・`ASSET_BG_1_01_ECHO`・`ASSET_BG_1_01_IGNITE`・`ASSET_BG_1_01_OPENING`・`ASSET_BG_1_02`・`ASSET_BG_1_02_AFTER`・`ASSET_BG_1_02_GATE`・`ASSET_BG_1_02_HEARTH`・`ASSET_BG_2_01`・`ASSET_BG_2_01_INN`・`ASSET_BG_2_02`・`ASSET_BG_2_03`・`ASSET_BG_2_04`・`ASSET_BG_2_04_AFTER`・`ASSET_BG_2_04_AFTER_UNKNOWN`・`ASSET_BG_2_04_ARCHIVE`・`ASSET_BG_2_04_SKETCH`・`ASSET_BG_TITLE` | 生成AI（`docs/asset-brief.md` の背景の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：Suno の利用規約の確認） |
 | `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | （要記入：Anthropic の利用規約の確認） |
