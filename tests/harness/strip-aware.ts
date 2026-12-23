@@ -11,6 +11,7 @@ import {
   effectiveChargePpCenti,
   effectiveCostAp,
   effectiveCostPp,
+  effectiveCostVp,
   effectiveDecayApRateCenti,
   effectiveDeployAp,
   effectiveDmgHpCenti,
@@ -145,7 +146,8 @@ function guardDrain(state: BattleState, unit: Unit, rival: Unit, excluded: (stan
       effectiveDmgHpCenti(rival, drain) > 0 ||
       !drains ||
       drain.uses_left === 0 ||
-      rival.pp < effectiveCostPp(rival, drain)
+      rival.pp < effectiveCostPp(rival, drain) ||
+      rival.vp < effectiveCostVp(rival, drain)
     ) {
       continue;
     }

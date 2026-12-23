@@ -115,6 +115,10 @@ describe('[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と
     expect(costless).toEqual([]);
   });
 
+  it('イシュの萎えの旋律は、PP に代えて VP 1 を払う', () => {
+    expect([params('ACT_VARIANT_STRIP_VP_ISH').cost_pp, params('ACT_VARIANT_STRIP_VP_ISH').cost_vp]).toEqual([0, 1]);
+  });
+
   it('ドルンの崩れ構え：AR4 は必要硬直を短くし、AR8 は PPコストを1少なくする', () => {
     expect([params('ACT_GUARD_AR4_DORN').cost_pp, params('ACT_GUARD_AR4_DORN').step_recovery]).toEqual([1, 77]);
     expect(params('ACT_GUARD_AR8_DORN').cost_pp).toBe(2);

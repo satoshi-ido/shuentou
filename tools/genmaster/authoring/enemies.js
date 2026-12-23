@@ -150,7 +150,8 @@ export const ENEMIES = [
       // [M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「萎えの旋律の攻撃力」例外：攻撃力を重撃の式によらず、
       // 武技（基本）の式のままとし、体勢の壁で外せる手とする（2-02 は防ぐ時機を、2-03 は使い切る時機を問う）。
       // 同「萎えの旋律の射程」例外：射程を1に代えて2とする（イシュの急襲・終わらない歌と同じ）。射程1では、後列のイシュから届かなかった。
-      { ...martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'), atk_from: undefined, override: { stun: false, dmg_hp: 0, range: 2 } },
+      // 同「萎えの旋律のコスト」例外：PP 4 に代えて VP 1 を払う。イシュは召喚の後に PP をためられず、PPコストでは撃てなかった。
+      { ...martialVariant('ACT_VARIANT_STRIP_VP_ISH', '萎えの旋律', 'dmg_vp'), atk_from: undefined, override: { stun: false, dmg_hp: 0, range: 2, cost_pp: 0, cost_vp: 1 } },
       {
         // [M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」特殊アクション：心気と武技の複合。
         // 自分の VP を積みつつ（PP は充填しない）、射程2で相手の HP を削る。スタンはない。
