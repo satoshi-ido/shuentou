@@ -88,7 +88,8 @@ const CHORD_TOP_CENTS = 700;
 // 【戦闘の合奏】「和音」次の和音が鳴ると、前の和音をこの長さ（秒）で引かせる。資産が1拍より長く続き、前の和音が濁って残るのを避ける。
 export const CHORD_RELEASE_SEC = 0.1;
 // 声部ごとの音量の倍率（暫定値）。続けて鳴る和音を、旋律より小さくする。
-export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5 };
+// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。
+export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2 };
 
 // 【戦闘の合奏】「音階」D の和声的短音階（D・E・F・G・A・B♭・C♯）。1度を D とし、各度の D からの隔たり（セント）。
 export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100];
