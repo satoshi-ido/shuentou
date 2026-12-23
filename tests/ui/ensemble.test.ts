@@ -3,16 +3,16 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import type { AssetMasterRecord } from '../../src/data/types.js';
-import { ACT_RHYTHMS, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
+import { ACT_RHYTHMS, CORRECTION, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
 // 【戦闘の合奏】「重ね方」「動く低音」各シーンで加わる声部と、打を足す声部。
 const ADDED: Readonly<Record<string, { readonly added: readonly string[]; readonly thickened: readonly string[] }>> = {
   SCENE_1_02: { added: ['BASS', 'TRUMPET', 'TRUMPET_HIGH', 'STRINGS'], thickened: ['DRUM_HIGH'] },
-  SCENE_2_02: { added: ['TAMBOURINE'], thickened: ['DRUM_LOW'] },
+  SCENE_2_02: { added: ['RATTLE'], thickened: ['DRUM_LOW'] },
   SCENE_2_03: { added: ['BASS', 'STRINGS'], thickened: [] },
-  SCENE_2_04: { added: ['CLAPPER', 'RECORDER_HIGH'], thickened: ['DRUM_HIGH', 'TAMBOURINE'] },
+  SCENE_2_04: { added: ['CLAPPER', 'RECORDER_HIGH'], thickened: ['DRUM_HIGH', 'RATTLE'] },
 };
 
 describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
@@ -149,8 +149,22 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const sceneId of ['SCENE_1_02', 'SCENE_2_04']) {
       for (const voice of VOICES) expect(SCENE_SCORES[sceneId]![voice].split('|')[7], `${sceneId} ${voice}`).toMatch(/\.{2}$/);
     }
-    // タンバリンと拍子木は act 2 に限る。
-    for (const voice of ['TAMBOURINE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
+    // 鳴子と拍子木は act 2 に限る。タンバリンはどの譜でも鳴らさない。
+    for (const score of Object.values(SCENE_SCORES)) expect(score.TAMBOURINE).not.toMatch(/[xXo]/);
+    for (const voice of ['RATTLE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
+  });
+
+  it('［打楽器とアクトの主題］鳴子は拍の頭を空け、1文字の2打（その区切りと次の区切り）を重ねず、長い振りと短い振りを交互にする', () => {
+    expect(CORRECTION.RATTLE?.lengthSec).toBeLessThanOrEqual(0.2);
+    for (const sceneId of ['SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']) {
+      for (const bar of SCENE_SCORES[sceneId]!.RATTLE.split('|')) {
+        expect(bar, sceneId).toMatch(/^\./);
+        expect(bar, sceneId).not.toMatch(/[xXo]{2}|[xXo]$/);
+      }
+    }
+    for (const sceneId of ['SCENE_2_02', 'SCENE_2_03']) {
+      for (const bar of SCENE_SCORES[sceneId]!.RATTLE.split('|')) expect(bar, sceneId).toBe('...X.x...x......');
+    }
   });
 
   it('［祈りの旋律］2-04 のリコーダーは、高い一音の資産から5半音の内で、1拍に1〜2音の長い音だけを吹く', () => {

@@ -35,6 +35,7 @@ export interface EnsembleOptions {
   // 次の音が鳴ると前の音を止める声部（【戦闘の合奏】「単音の声部」）。player が同じ声部は互いの音も止める。attackSec は音の立ち上がり（秒）
   readonly mono?: Readonly<Record<string, MonoPart>>;
   readonly leads?: Readonly<Record<string, number>>; // 資産の頭を読み飛ばす長さ（秒。【戦闘の合奏】「資産の補正」）
+  readonly lengths?: Readonly<Record<string, number>>; // 資産を鳴らす長さ（秒。省くと最後まで。単音の声部には効かない。同上）
   readonly gains?: Readonly<Record<string, readonly number[]>>; // 区切りごとの一打の大きさ（【戦闘の合奏】「強弱」）
 }
 
@@ -211,6 +212,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
   private ensembleOrigin = 0; // 譜の1文字目に当たる一打の番号
   private ensembleMono: Readonly<Record<string, MonoPart>> = {}; // 単音で鳴らす声部の鍵
   private ensembleLeads: Readonly<Record<string, number>> = {}; // 声部の鍵 → 資産の頭を読み飛ばす長さ（秒）
+  private ensembleLengths: Readonly<Record<string, number>> = {}; // 声部の鍵 → 資産を鳴らす長さ（秒）
   private ensembleGains: Readonly<Record<string, readonly number[]>> = {}; // 声部の鍵 → 区切りごとの一打の大きさ
   private readonly monoVoices = new Map<string, { source: AudioBufferSourceNode; gain: GainNode; level: number }>(); // 単音の声部の、鳴っている音
   private readonly ready: Record<string, AudioBuffer> = {}; // 読み込みを終えた合奏の一打
@@ -301,6 +303,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
     this.ensembleMono = options.mono ?? {};
     this.ensembleGains = options.gains ?? {};
     this.ensembleLeads = options.leads ?? {};
+    this.ensembleLengths = options.lengths ?? {};
     if (parts !== null && this.ensemble === null) {
       this.ensembleOrigin = this.pulseCount; // 次に予約する一打から譜を数える
     }
@@ -497,7 +500,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
         if (rate !== null && mono !== undefined) {
           this.playMono(mono, buffer, when + index * step, rate, level, lead);
         } else if (rate !== null) {
-          this.playOnce(buffer, this.ensembleGain as GainNode, when + index * step, rate, level, lead);
+          this.playOnce(buffer, this.ensembleGain as GainNode, when + index * step, rate, level, lead, this.ensembleLengths[key]);
         }
       }
     }
@@ -561,20 +564,28 @@ export class WebAudioDriver extends RecordingAudioDriver {
     this.monoVoices.set(player, { source, gain, level });
   }
 
-  private playOnce(buffer: AudioBuffer, destination: AudioNode, when: number, rate = 1, level = 1, lead = 0): void {
+  private playOnce(buffer: AudioBuffer, destination: AudioNode, when: number, rate = 1, level = 1, lead = 0, length?: number): void {
     const context = this.context as AudioContext;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    if (level === 1) {
+    if (level === 1 && length === undefined) {
       source.connect(destination);
     } else {
       const gain = context.createGain();
       gain.gain.value = level;
       gain.connect(destination);
       source.connect(gain);
+      if (length !== undefined) {
+        // 資産の一部だけを鳴らす。途中で切る音が割れないよう、終わりを短く絞る。
+        gain.gain.setValueAtTime(level, when + length - MONO_RELEASE_SEC);
+        gain.gain.linearRampToValueAtTime(0, when + length);
+      }
     }
     source.start(when, lead);
+    if (length !== undefined) {
+      source.stop(when + length + 0.01);
+    }
   }
 
   private fadeOutLayer(): void {

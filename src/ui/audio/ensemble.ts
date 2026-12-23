@@ -21,6 +21,7 @@ export type Voice =
   | 'DRUM_LOW'
   | 'DRUM_BASS'
   | 'TAMBOURINE'
+  | 'RATTLE'
   | 'CLAPPER'
   | 'BASS'
   | 'DULCIMER'
@@ -38,6 +39,7 @@ export const VOICES: readonly Voice[] = [
   'DRUM_LOW',
   'DRUM_BASS',
   'TAMBOURINE',
+  'RATTLE',
   'CLAPPER',
   'BASS',
   'DULCIMER',
@@ -88,8 +90,8 @@ const CHORD_TOP_CENTS = 700;
 // 【戦闘の合奏】「和音」次の和音が鳴ると、前の和音をこの長さ（秒）で引かせる。資産が1拍より長く続き、前の和音が濁って残るのを避ける。
 export const CHORD_RELEASE_SEC = 0.1;
 // 声部ごとの音量の倍率（暫定値）。続けて鳴る和音を、旋律より小さくする。
-// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。
-export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2 };
+// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。鳴子も同じく埋もれるため、大きくする。
+export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2, RATTLE: 1.6 };
 
 // 【戦闘の合奏】「音階」D の和声的短音階（D・E・F・G・A・B♭・C♯）。1度を D とし、各度の D からの隔たり（セント）。
 export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100];
@@ -102,11 +104,14 @@ export const scaleOfScene = (sceneId: string): readonly number[] => ACT_SCALES[N
 export type Score = Readonly<Record<Voice, string>>;
 
 // 【戦闘の合奏】「資産の補正」資産を測った音の高さと頭の無音のずれを直す。cents は再生の高さに足す値、leadSec は読み飛ばす頭の長さ（秒）、
-// attackSec は音の途中から鳴らすときの立ち上がり（秒。単音の声部に限る）。ショームは膨らみ切った所から鳴らし、短い音と長い音の大きさをそろえる。
-export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: number; readonly leadSec?: number; readonly attackSec?: number }>>> = {
+// attackSec は音の途中から鳴らすときの立ち上がり（秒。単音の声部に限る）、lengthSec は鳴らす長さ（秒。打楽器に限る。省くと最後まで鳴らす）。
+// ショームは膨らみ切った所から鳴らし、短い音と長い音の大きさをそろえる。
+export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: number; readonly leadSec?: number; readonly attackSec?: number; readonly lengthSec?: number }>>> = {
   BASS: { cents: 22, leadSec: 0.022 },
   STRINGS: { cents: 9, leadSec: 0.03 },
   TAMBOURINE: { leadSec: 0.022 },
+  // 鳴子は、続けて当たる初めの2打（約 0.09 秒の間隔）だけを鳴らす。後の打は区切りから外れ、太鼓とずれて聞こえる。
+  RATTLE: { leadSec: 0.287, lengthSec: 0.19 },
   CLAPPER: { leadSec: 0.022 },
   SHAWM: { leadSec: 0.4, attackSec: 0.02 },
   SHAWM_HIGH: { leadSec: 0.1, attackSec: 0.02 },
@@ -229,9 +234,10 @@ function withBars(base: Score, bars: Partial<Record<Voice, Readonly<Record<numbe
 // 和音。i–IV–i–VII（act 2。ドリアの長三和音の IV で明るさを出す）。
 const STRINGS_ACT2 = '1...............|4...............|1...............|7...............';
 
-// 【戦闘の合奏】「動く低音」act 2 の低音の前の句とタンバリン。後のシーンでも変えない。
+// 【戦闘の合奏】「動く低音」act 2 の低音の前の句と鳴子。後のシーンでも変えない。
+// 鳴子は1文字で2打（その区切りと次の区切り）を鳴らす。4打の長い振りと2打の短い振りを交互にし、片足を引きずる歩みとする（「打楽器とアクトの主題」）。
 const BASS_ACT2 = '..1..1.8..5.1.3.|..4..4.8..6.4.2.|..1..3.5..8.5.3.|..7..7.2..4.7.5.';
-const TAMBOURINE_ACT2 = 'o.X.o.X.o.X.o.Xo';
+const RATTLE_ACT2 = '...X.x...x......';
 
 export const SCENE_SCORES: Readonly<Record<string, Score>> = {
   // act 1 の基準（ACT_FIRST）。最も素朴な開幕とする。
@@ -263,16 +269,16 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
   ),
   // act 2 の基準（ACT_FIRST）。
   SCENE_2_01: score(2, 1, 0, {}),
-  // act 2 の打楽器のパート（低い太鼓の裏の刻み）とタンバリンを足す。
-  SCENE_2_02: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2 }),
+  // act 2 の打楽器のパート（低い太鼓の裏の刻み）と鳴子を足す。
+  SCENE_2_02: score(2, 1, 1, { RATTLE: RATTLE_ACT2 }),
   // 弦の和音と低音を足す。i–IV–i–VII。
-  SCENE_2_03: score(2, 1, 1, { TAMBOURINE: TAMBOURINE_ACT2, STRINGS: STRINGS_ACT2, BASS: BASS_ACT2 }),
+  SCENE_2_03: score(2, 1, 1, { RATTLE: RATTLE_ACT2, STRINGS: STRINGS_ACT2, BASS: BASS_ACT2 }),
   // ボス。2句。旋律・拍子木・フィルイン・ブレイクを足す（【戦闘の合奏】「動く低音」）。
   // 低音は拍の頭を重低音に譲り、裏で跳ねる。4拍目は太鼓のフィルイン、8拍目は打楽器を抜いて低音だけが動き、強い一打で断つ。
   SCENE_2_04: withBars(
     score(2, 2, 1, {
       STRINGS: [STRINGS_ACT2, '1...............|4...............|7...............|5...............'].join('|'),
-      TAMBOURINE: TAMBOURINE_ACT2,
+      RATTLE: RATTLE_ACT2,
       CLAPPER: '....X..o.o..X...',
       BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..4.46.8..6.4.2.|..7.72.4..5.4.2.|..57..8.7.5.2-..'].join('|'),
       // リコーダーの旋律（「祈りの旋律」）。1拍に1〜2音の長く静かな音とし、太鼓・拍子木の激しさに応じない。拍の頭を重低音に譲って3区切り目から吹く。
@@ -285,7 +291,7 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
       DRUM_HIGH: { 3: '..x..x..x.xoxxxX', 7: 'x...............' },
       DRUM_LOW: { 7: 'x...............' },
       DRUM_BASS: { 7: 'x...........X...' },
-      TAMBOURINE: { 3: 'o.X.o.X.o.XoXoXo', 7: REST },
+      RATTLE: { 3: '...X.x.x.X.x.x..', 7: REST },
       CLAPPER: { 3: '....X..o.o..X.xx', 7: '............X...' },
     },
   ),

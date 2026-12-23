@@ -2153,6 +2153,15 @@ export const ASSET_MASTERS = {
     "variant": "DULCIMER_HIGH",
     "path": "art/audio/bgm-ensemble-dulcimer-high.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_RATTLE": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_RATTLE",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "RATTLE",
+    "path": "art/audio/bgm-ensemble-rattle.mp3"
+  },
   "ASSET_BGM_ENSEMBLE_RECORDER": {
     "asset_id": "ASSET_BGM_ENSEMBLE_RECORDER",
     "owner_kind": "GLOBAL",

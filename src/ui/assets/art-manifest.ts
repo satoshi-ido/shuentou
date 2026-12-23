@@ -11,6 +11,7 @@ export const ART_FILES: readonly string[] = [
   "art/audio/bgm-ensemble-drum-low.mp3",
   "art/audio/bgm-ensemble-dulcimer-high.mp3",
   "art/audio/bgm-ensemble-dulcimer.mp3",
+  "art/audio/bgm-ensemble-rattle.mp3",
   "art/audio/bgm-ensemble-recorder-high.mp3",
   "art/audio/bgm-ensemble-recorder.mp3",
   "art/audio/bgm-ensemble-shawm-high.mp3",

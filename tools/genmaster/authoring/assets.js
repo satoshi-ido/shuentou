@@ -72,6 +72,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BGM_ENSEMBLE_DRUM_LOW', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'DRUM_LOW', path: 'art/audio/bgm-ensemble-drum-low.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_DRUM_BASS', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'DRUM_BASS', path: 'art/audio/bgm-ensemble-drum-bass.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_TAMBOURINE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'TAMBOURINE', path: 'art/audio/bgm-ensemble-tambourine.mp3' },
+  { asset_id: 'ASSET_BGM_ENSEMBLE_RATTLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'RATTLE', path: 'art/audio/bgm-ensemble-rattle.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_CLAPPER', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'CLAPPER', path: 'art/audio/bgm-ensemble-clapper.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_BASS', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'BASS', path: 'art/audio/bgm-ensemble-bass.mp3' },
   { asset_id: 'ASSET_BGM_ENSEMBLE_DULCIMER', owner_kind: 'GLOBAL', owner_id: null, slot: 'BGM', cue: 'ENSEMBLE', variant: 'DULCIMER', path: 'art/audio/bgm-ensemble-dulcimer.mp3' },

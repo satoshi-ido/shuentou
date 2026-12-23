@@ -337,6 +337,7 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
   const gains: Record<string, number[]> = {};
   const mono: Record<string, MonoPart> = {};
   const leads: Record<string, number> = {};
+  const lengths: Record<string, number> = {};
   const records: readonly AssetMasterRecord[] = Object.values(ASSET_MASTERS);
   const recordOf = (variant: string): AssetMasterRecord | undefined =>
     records.find((candidate) => candidate.cue === 'ENSEMBLE' && candidate.variant === variant && assetUrlById(ASSET_MASTERS, candidate.asset_id) !== null);
@@ -357,6 +358,9 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
       const tuning = rateOfCents(correction?.cents ?? 0);
       parts[key] = readScore(voice, score[voice], tone, scale).map((rate) => (rate === null ? null : rate * tuning));
       leads[key] = correction?.leadSec ?? 0;
+      if (correction?.lengthSec !== undefined) {
+        lengths[key] = correction.lengthSec;
+      }
       gains[key] = readGains(score[voice]).map((gain) => gain * (VOICE_LEVEL[voice] ?? 1));
       const player = MONOPHONIC[voice];
       if (player !== undefined) {
@@ -366,7 +370,7 @@ function ensembleOf(score: Score, scale: readonly number[]): { parts: Record<str
       }
     }
   }
-  return { parts, options: { mono, gains, leads } };
+  return { parts, options: { mono, gains, leads, lengths } };
 }
 
 // [M-DATA-AUDIO-CUE]【BGM の構成】重低音の間隔（暫定値）。燈の中の声の間は延ばす。
