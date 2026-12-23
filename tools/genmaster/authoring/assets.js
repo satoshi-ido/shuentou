@@ -157,7 +157,7 @@ const MOTIONS = {
   ASSET_ISH_STANDING_STANCE: { charge: 8, swing: 6, ret: 22 }, // 受けへまっすぐ入る振りと顔を隠す受けの戻りの GIF（(d)、12-17）
   ASSET_ISH_STANDING_MIND: { charge: 11, swing: 15, ret: 20 },
   ASSET_LISTENER_STANDING_MARTIAL: { charge: 10, swing: 3, ret: 20 }, // 下からの切り上げの振りの GIF と、その振り抜きから戻る GIF（12-18）
-  ASSET_LISTENER_STANDING_HEAVY: { charge: 10, swing: 4 }, // 袖を後ろ下へ垂らして溜め、頭上を越えて前の地面へ叩きつける振りの GIF 1本（3本目）から、弧を塗り消して作る（12-18）
+  ASSET_LISTENER_STANDING_HEAVY: { charge: 10, swing: 4 }, // 袖を頭上へ振りかぶって溜め、前の地面へ叩きつける。溜めと振り始めは4本目、振り下ろしは3本目の GIF から取り、1本につないだ複製で作る（12-23）
   ASSET_LISTENER_STANDING_STANCE: { charge: 13, swing: 7, ret: 14 },
   ASSET_LISTENER_STANDING_MIND: { charge: 12, swing: 9, ret: 16 },
   ASSET_CALVA_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 下からの切り上げの振りの GIF（黒い弧、12-18）と、その振り抜きからの戻り（12-19 の GIF、12-21 に取り込み）
