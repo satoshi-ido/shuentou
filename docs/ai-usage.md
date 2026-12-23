@@ -57,6 +57,7 @@
 | `ASSET_BGM_ENSEMBLE_DRUM_LOW` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DRUM_BASS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_TAMBOURINE` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_RATTLE` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_CLAPPER` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_BASS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DULCIMER` | 生成AI（同上） | Stable Audio | |

@@ -33,9 +33,9 @@
 - **保存**：リポジトリの中の `art-src\` に、`asset_id` に `.mp3` を付けた名前で置く（例：`ASSET_BGM_PULSE.mp3`）。
 - **記録**：生成した日付・ツール・依頼文を `art-src\log.txt` に1行ずつ残す。
 
-## 3. BGM（重低音1件・層2件・戦闘の合奏16件）
+## 3. BGM（重低音1件・層2件・戦闘の合奏17件）
 
-BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする（[M-DATA-AUDIO-CUE]【BGM の構成】）。重低音は曲ではなく一打の音とし、プログラムが 1.6 秒ごとに鳴らす。バトル中は、フレームドラム・大太鼓・タンバリン・拍子木・低い撥弦・ハンマーダルシマー・ショーム・ナチュラルトランペット・リコーダー・低い弦・聖堂の大鐘の一打を、プログラムが重低音の拍に合わせて譜どおりに鳴らす（【戦闘の合奏】）。バトル以外の画面では、打楽器を持たない持続音の層を重ねる。
+BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする（[M-DATA-AUDIO-CUE]【BGM の構成】）。重低音は曲ではなく一打の音とし、プログラムが 1.6 秒ごとに鳴らす。バトル中は、フレームドラム・大太鼓・鳴子・拍子木・低い撥弦・ハンマーダルシマー・ショーム・ナチュラルトランペット・リコーダー・低い弦・聖堂の大鐘の一打を、プログラムが重低音の拍に合わせて譜どおりに鳴らす（【戦闘の合奏】）。バトル以外の画面では、打楽器を持たない持続音の層を重ねる。
 
 - **調**：すべて **D**（重低音の音高を D とし、層は D の短調か、D を主音とする旋法）。
 - **重低音**：1〜2 秒の一打。頭に無音を入れず、余韻は 1 秒以内に収める。拍子の感じを持たない、深い低音とする。ノートPCや小さなスピーカーは 100Hz より低い音をほとんど鳴らせないため、低い基音（D2 付近）だけにせず、100〜300Hz の倍音と、打った瞬間の短い打撃の立ち上がりを含める。生成した音は、ノートPCのスピーカーでも聞こえることを確かめて採る。
@@ -51,7 +51,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_DRUM_HIGH` | バトル中、戦闘の合奏の譜どおり | フレームドラムの縁を叩いた、乾いた高い一打。中世の行軍を思わせる、鋭く短い音 |
 | `ASSET_BGM_ENSEMBLE_DRUM_LOW` | 同上 | 同じフレームドラムの中央を叩いた、低めの一打。高い一打と噛み合わせる |
 | `ASSET_BGM_ENSEMBLE_DRUM_BASS` | 同上 | 管弦楽の大太鼓の、深く短い一打。拍の頭を支える |
-| `ASSET_BGM_ENSEMBLE_TAMBOURINE` | 同上（2-02 から 2-04） | 小さなタンバリンの、細かな金物の一打。乾いて短く、0.15秒ほどで消える |
+| `ASSET_BGM_ENSEMBLE_TAMBOURINE` | 同上（いまはどの譜でも鳴らさない） | 小さなタンバリンの、細かな金物の一打。乾いて短く、0.15秒ほどで消える |
+| `ASSET_BGM_ENSEMBLE_RATTLE` | 同上（2-02 から 2-04。タンバリンに替える） | 鳴子（紐で緩く束ねた木片。中世の病者が人に近づくことを知らせた道具）の一打。数枚の木片が僅かにずれて当たる、乾いて低くこもった音。拍子木より鈍く、金物の響きを持たない。0.2秒ほどで消える。設定する長さは1秒 |
 | `ASSET_BGM_ENSEMBLE_CLAPPER` | 同上（2-04） | 硬い木の板を打ち合わせた、乾いた鋭い一打。0.1秒ほど |
 | `ASSET_BGM_ENSEMBLE_BASS` | 同上（1-02・2-03・2-04） | テオルボ（低音の大きなリュート）の低い一音。**D（D2）** の高さ。指で強く弾いた硬い立ち上がりと、張りのある短い余韻。小さなスピーカーでも聞こえるよう、中音域の倍音をはっきり含める |
 | `ASSET_BGM_ENSEMBLE_DULCIMER` | 同上（いまはどの譜でも鳴らさない） | ハンマーダルシマーの一音。**D（D4）** の高さ。弦を叩いた硬い立ち上がりと、弦の余韻 |
@@ -99,6 +100,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 - **拍止めの命中の音の作り直し**（2026-12-21）：楽器の語で書いた依頼文の1本目は、0.18秒の無音の後に始まり、低音が全体のほとんどを占めて、命中の音（ASSET_SE_HIT）と同じ低い一打になった（弦の音がほぼ聞こえない）。弦の切れる音を主とし、太鼓を下に添える順に書き、音の頭の無音を許さない依頼文に改めた。
 
 - **リコーダー**（2026-12-23）：高い一音は D5 で鳴り、約2秒のあいだほぼ同じ大きさで続く（約8セント高い分は再生のときに直す）。低い一音は、依頼した D4 ではなく D5 で鳴った。2-04 の旋律を A4〜G5 に収めて高い一音だけで吹かせるため、作り直さない。
+- **鳴子**（2026-12-23）：届いた素材は、木片の打が約0.2〜0.7秒に散らばって鳴る。低めの中音域が主で、狙いの鈍い音である。鳴子は木片が続けて当たる道具であり、一打だけを切り出すと不自然なため（利用者の指摘）、続けて当たる初めの2打（0.287秒からの0.19秒）を単位として鳴らし、作り直さない。後の3打は合奏の刻みから0.02〜0.04秒外れ、太鼓とずれて散らかって聞こえたため用いない。
 - **低い弦の作り直し**（2026-12-22）：今の素材は約0.3秒で最も大きくなった後すぐに弱まり、約1.1秒でほぼ消える。1拍は1.6秒のため、和音が拍の後半で途切れる。約20セント低い点は、再生のときに直している。延びる長さと高さを指定した依頼文に替え、同日に作り直した。新しい素材は約0.1秒で立ち上がり、約2秒のあいだほぼ同じ大きさで続く。高さのずれは約9セントで、再生のときに直す。
 
 ## 5. 受け渡しの後
@@ -131,6 +133,7 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_DRUM_LOW` | Single hit in the center of a medieval frame drum, lower and rounder, short, no reverb, one hit only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_DRUM_BASS` | Single hit on an orchestral bass drum, deep and short, tight decay, no reverb, one hit only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_TAMBOURINE` | Single short tap on a small medieval tambourine, crisp bright metal jingles, dry, very short decay, starts immediately with no silence, no reverb, one hit only, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_RATTLE` | Single short shake of a medieval wooden clapper rattle, a few loose worn wooden slats tied with cord knocking together almost at once, dry hollow bony clatter, dull and low-mid, no metal, no jingles, about 0.2 seconds, starts immediately with no silence, no reverb, one shake only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_CLAPPER` | Single sharp clack of two hard wooden slats struck together, dry and bright, very short, starts immediately with no silence, no reverb, one hit only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_BASS` | Single low plucked note on a theorbo, large baroque bass lute, pitch D2, firm finger pluck with a punchy attack, strong mid harmonics clearly heard on small speakers, tight decay of about one second, starts immediately with no silence, dry, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_DULCIMER` | Single struck hammered dulcimer note, medieval European folk instrument, pitch D4, crisp attack with ringing string decay, one note only, no music, sound effect |
