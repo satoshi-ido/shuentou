@@ -20,7 +20,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
       const beats = phrasesOf(sceneId) * 4;
       for (const voice of VOICES) {
-        const marks = `[xXo.1-8a-c-${voice === 'STRINGS' ? 'A-F' : voice === 'BASS' ? 'p-t' : ''}]{16}`;
+        const marks = `[xXo.1-8a-c-${voice === 'STRINGS' ? 'A-F' : voice === 'BASS' ? 'p-u' : ''}]{16}`;
         expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^(${marks}\\|){${beats - 1}}${marks}$`));
         // 書いた文字はすべて音になる。
         expect(readScore(voice, score[voice]).filter((rate) => rate !== null), `${sceneId} ${voice}`).toHaveLength(score[voice].replace(/[.|]/g, '').length);
@@ -141,6 +141,11 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
       const last = bar.replace(/\./g, '').at(-1)!;
       if (/[p-t]/.test(last)) expect(bars[(k + 1) % bars.length]!.replace(/^\.+/, '')[0]).toBe(last);
     });
+    // 1-02 は前の句を D–C–B♭–A と一段ずつ下ろし、V の後を VI へ外す。
+    const act1 = SCENE_SCORES.SCENE_1_02!;
+    expect(act1.BASS.split('|').map((bar) => bar.replace(/^\.+/, '')[0]).join('')).toBe('8u656465');
+    expect(act1.STRINGS.replace(/[.|]/g, '')).toBe('11456645');
+    expect(readScore('BASS', '8u65').map((rate) => Math.round(1200 * Math.log2(rate!)))).toEqual([1200, 1000, 800, 700]);
     expect(readScore('BASS', 'prs')).toEqual([100, 600, 800].map(rateOfCents));
     expect(readScore('RECORDER_HIGH', 'p')).toEqual([null]); // 低音に限る
   });
