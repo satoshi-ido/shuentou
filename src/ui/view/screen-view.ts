@@ -8,7 +8,7 @@ import type { RunState } from '../../engine/run/state.js';
 import type { SystemIcon } from '../assets/placeholder.js';
 
 export type ScreenKind = 'TITLE' | 'PRE_BATTLE' | 'BATTLE' | 'INTERMISSION' | 'REFILL' | 'ENDING';
-export type OverlayKind = 'NONE' | 'CONFIG' | 'DICTIONARY' | 'CONFIRM' | 'ROLLBACK' | 'FIRST_SIGHT' | 'SCENE_SELECT';
+export type OverlayKind = 'NONE' | 'CONFIG' | 'DICTIONARY' | 'CONFIRM' | 'ROLLBACK' | 'FIRST_SIGHT' | 'SCENE_SELECT' | 'SCENARIO_REVIEW';
 
 // [M-UI-SCREENS] 画面は phase から定まる。従者補充は INTERMISSION のうちアクト移行の段（[M-PROG-REFILL]）。
 export function screenOf(run: RunState): ScreenKind {

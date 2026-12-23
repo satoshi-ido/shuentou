@@ -2815,6 +2815,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dev-scene-select { margin-top: 12px; opacity: 0.7; }
 .scene-select-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
 .scene-select-item { text-align: left; padding: 6px 10px; }
+.scenario-review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.scenario-review-label { width: 170px; font-size: 13px; }
+.scenario-review-bar { position: absolute; top: 16px; left: 20px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+.scenario-review-bar .script-skip { position: static; }
 .scene-select-toggle { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
 
 

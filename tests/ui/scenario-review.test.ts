@@ -1,0 +1,42 @@
+// [M-UI-SCREENS]［開発用のシナリオ確認］戦わずに脚本だけを読む項目。
+
+import { describe, expect, it } from 'vitest';
+import { SCRIPT_MASTERS } from '../../src/data/generated/script-masters.js';
+import type { ScriptMasterRecord } from '../../src/data/types.js';
+import { isWritten, reviewRows, type ReviewStep } from '../../src/ui/dev/scenario-review.js';
+import { MASTERS } from '../engine/game-fixtures.js';
+
+const scripts = SCRIPT_MASTERS as unknown as Readonly<Record<string, ScriptMasterRecord>>;
+const rows = reviewRows(MASTERS, scripts);
+const idsOf = (steps: readonly ReviewStep[]) => steps.flatMap((step) => step.segments.flatMap((segment) => segment.records.map((record) => record.script_id)));
+const entriesAt = (label: string) => rows.find((row) => row.label.startsWith(label))?.entries ?? [];
+
+describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
+  it('書き終えた脚本のすべてに、いずれかの項目から届く', () => {
+    const reached = new Set(rows.flatMap((row) => row.entries.flatMap((entry) => idsOf(entry.steps))));
+    const written = Object.values(scripts).filter(isWritten).map((record) => record.script_id);
+    // 表題だけを書き終えた先のアクトは、シーンの脚本を書くまで並べない。
+    const missing = written.filter((id) => !reached.has(id) && !id.startsWith('SCRIPT_ACT_TITLE_'));
+    expect(missing).toEqual([]);
+    expect([...reached].filter((id) => !written.includes(id))).toEqual([]);
+  });
+
+  it('脚本を書いていないアクトは並べない', () => {
+    expect(rows.map((row) => row.label).filter((label) => label.startsWith('アクト'))).toEqual(['アクト1', 'アクト2']);
+  });
+
+  it('版で脚本が分かれるときだけ、初見と既知を分ける', () => {
+    expect(entriesAt('2-04').map((entry) => entry.label)).toEqual(['開幕（初見）', '開幕（既知）', '戦闘中', '撃破後（初見）', '撃破後（既知）']);
+    expect(entriesAt('2-01').map((entry) => entry.label)).toEqual(['開幕']);
+    const [first, known] = entriesAt('1-01');
+    expect(idsOf(first.steps)).toContain('SCRIPT_SCENE_1_01_PRE');
+    expect(idsOf(known.steps)).toContain('SCRIPT_SCENE_1_01_LANDING');
+  });
+
+  it('アクトを続けて読む項目は、開幕・戦闘中・撃破後の順に並ぶ', () => {
+    const ids = idsOf(entriesAt('アクト2')[0].steps);
+    expect(ids[0]).toBe('SCRIPT_ACT_TITLE_2');
+    expect(ids.slice(2, 5)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_CUE', 'SCRIPT_ECHO_02']);
+    expect(ids.at(-1)).toBe('SCRIPT_SCENE_2_04_CLEAR_UNKNOWN');
+  });
+});

@@ -52,6 +52,7 @@ import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
 import { AmbientLayer } from './dom/ambient.js';
 import { preloadFigures, setFigureLookup } from './dom/art.js';
+import { reviewRows, type ReviewStep } from './dev/scenario-review.js';
 import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-select.js';
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
@@ -90,6 +91,7 @@ import {
   renderRefill,
   renderRollbackOverlay,
   renderSceneSelectOverlay,
+  renderScenarioReviewOverlay,
   renderTitle,
   type ConfirmDialog,
   type RollbackTarget,
@@ -280,6 +282,8 @@ const SCENE_SELECT = sceneSelectEnabled(window.location.search);
 let config: DisplayConfig = loadConfig(window.localStorage);
 audio.setVolumes(config.bgmVolume, config.seVolume); // [M-UI-CONFIG] 起動時の音量
 let session: GameSession | null = null;
+// [M-UI-SCREENS]［開発用のシナリオ確認］再生中の提示。セッションを持たずに、仮のステートで画の差分と音を選ぶ。
+let review: ReviewStep | null = null;
 let client: AiDecisionClient | null = null;
 let overlay: OverlayKind = 'NONE';
 let dialog: ConfirmDialog | null = null;
@@ -305,7 +309,7 @@ let script: {
 // 表示のためだけに持ち、ステートに持たせない。再開などで分からないときは Null（両陣の前のマスに置く）。
 let refillGlide = false; // 継承の場から補充の画面へ移る描き直しの間だけ真
 let refillShown = false; // 直前の描き直しが補充の画面であった（迎え入れ・取消で滑らせる）
-let victoryStage: { readonly heroPos: number; readonly foePos: number; readonly foeUrl: string | null } | null = null;
+let victoryStage: { readonly heroPos: number; readonly foePos: number; readonly foeUrl: string | null; readonly foeStanding?: boolean } | null = null;
 let introShown = false; // 現在の PRE_BATTLE で開幕の脚本を提示したか。PRE_BATTLE を離れると戻す。
 // [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」に用いる、直前の脚本の提示の控え。
 let scriptSkipped = false; // 「飛ばす」で終えたか
@@ -380,7 +384,8 @@ const PULSE_SLOW_INTERVAL_MS = 3200;
 // 状況に応じて重ねる層。Null は層を鳴らさない（タイトル・燈の中の声）。
 function layerCue(): AudioCue | null {
   if (session === null) {
-    return null;
+    // ［開発用のシナリオ確認］本編で同じ脚本を示すときの層に合わせる。
+    return review === null || review.kind === 'CUE' || script === null || script.player.view().lantern ? null : 'CALM';
   }
   const screen = screenOf(session.data.run);
   if (screen === 'ENDING') {
@@ -412,7 +417,7 @@ function syncBgm(): void {
   }
 
   const cue = layerCue();
-  const assetId = cue === null ? null : bgmAssetOf(cue, session?.data.run.current_scene_id ?? null, ASSET_MASTERS);
+  const assetId = cue === null ? null : bgmAssetOf(cue, session?.data.run.current_scene_id ?? review?.sceneId ?? null, ASSET_MASTERS);
   const key = `${cue}/${assetId}`;
   if (silencedLayer !== null && silencedLayer !== key) {
     silencedLayer = null; // 状況が変わったので、止めた層を再開する
@@ -427,8 +432,9 @@ function syncBgm(): void {
   }
 
   // 【戦闘の合奏】バトルの間、シーンの譜を重低音の拍に合わせて鳴らす。時間停止中も止めない。
-  const inBattle = session !== null && screenOf(session.data.run) === 'BATTLE' && (script === null || script.overBattle);
-  const sceneId = session?.data.run.current_scene_id ?? '';
+  const inBattle =
+    session === null ? review?.kind === 'CUE' : screenOf(session.data.run) === 'BATTLE' && (script === null || script.overBattle);
+  const sceneId = session?.data.run.current_scene_id ?? review?.sceneId ?? '';
   const score = inBattle ? SCENE_SCORES[sceneId] : undefined;
   const nextEnsembleScene = score === undefined ? null : sceneId;
   if (nextEnsembleScene !== ensembleScene) {
@@ -644,7 +650,8 @@ function downFigureOf(unitId: string): DownedFigure | null {
 
 // 差分の条件式（[M-DATA-ASSETMASTER]【差分の選択】）。ランの開始前は基準の画を用いる。
 function assetTest(): AssetCondition | null {
-  return session === null ? null : (condition) => evaluateCondition(condition, conditionReader(session as GameSession, masters));
+  const source = session ?? (review === null ? null : { data: review.data, battle_start_run: null });
+  return source === null ? null : (condition) => evaluateCondition(condition, conditionReader(source, masters));
 }
 
 // [M-DATA-ASSETMASTER]［構えの選択］「大振り」「画が無い場合」大振り（HEAVY）の画を選べない姿は、同じ構えの段の武技（MARTIAL）の画で示す。
@@ -707,7 +714,7 @@ function victoryFigures(assetIds: readonly string[], background: string | null):
     extra.push({ url: hero, side: 'MINE', x: cellCenterX(stage?.heroPos ?? DEFAULT_HERO_POS) });
   }
   if (stage?.foeUrl !== null && stage?.foeUrl !== undefined && !owners.includes('ENEMY')) {
-    extra.push({ url: stage.foeUrl, side: 'FOE', x: cellCenterX(stage.foePos), downed: true });
+    extra.push({ url: stage.foeUrl, side: 'FOE', x: cellCenterX(stage.foePos), downed: stage.foeStanding !== true });
   }
   return [...extra, ...scriptFiguresOf(assetIds)];
 }
@@ -771,7 +778,7 @@ function runDirectives(directives: readonly ScriptDirective[]): void {
     // [S-SCRIPT-DIRECTIVE] 層を止める。重低音は止めない。次に状況が変わったときに層を再開する。
     audio.silence();
     const cue = layerCue();
-    silencedLayer = `${cue}/${cue === null ? null : bgmAssetOf(cue, session?.data.run.current_scene_id ?? null, ASSET_MASTERS)}`;
+    silencedLayer = `${cue}/${cue === null ? null : bgmAssetOf(cue, session?.data.run.current_scene_id ?? review?.sceneId ?? null, ASSET_MASTERS)}`;
     currentBgm = '';
   }
 }
@@ -793,6 +800,7 @@ function drawScript(): void {
   if (script === null) {
     return;
   }
+  const lanternData = session?.data ?? review?.data;
   const backgroundUrl = absoluteUrl(assetUrlById(ASSET_MASTERS, script.player.view().background) ?? sceneBackgroundUrl(script.sceneId));
   scriptRoot.append(
     renderScriptScreen(
@@ -801,7 +809,7 @@ function drawScript(): void {
         hue: script.hue,
         url: backgroundUrl,
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
-        lantern: script.awakening && session !== null ? lanternView(session.data.run, masters, session.data.meta.total_rewind_count) : null,
+        lantern: script.awakening && lanternData !== undefined ? lanternView(lanternData.run, masters, lanternData.meta.total_rewind_count) : null,
         figures: script.victory ? victoryFigures(script.player.view().figures, script.player.view().background) : scriptFiguresOf(script.player.view().figures),
       },
       {
@@ -818,6 +826,9 @@ function drawScript(): void {
       },
     }),
   );
+  if (review !== null) {
+    scriptRoot.append(reviewBar(review.caption));
+  }
   const directives = script.player.currentDirectives;
   if (directives !== fadeLine) {
     fadeLine = directives;
@@ -896,6 +907,51 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
   runDirectives(player.currentDirectives);
   drawScript();
   ensureScriptLoop();
+}
+
+// [M-UI-SCREENS]［開発用のシナリオ確認］選んだ項目の提示を順に再生し、終えたら一覧へ戻る。
+function playReview(steps: readonly ReviewStep[], index = 0): void {
+  const step = steps[index];
+  if (step === undefined) {
+    closeReview();
+    return;
+  }
+  review = step;
+  const enemyId = scenes[step.sceneId].enemy_id;
+  // 戦闘中は立ち姿、撃破後は倒れの画の敵を、既定のマスに置く。
+  victoryStage = {
+    heroPos: DEFAULT_HERO_POS,
+    foePos: DEFAULT_FOE_POS,
+    foeUrl: step.kind === 'CUE' ? figureOf('ENEMY', enemyId) : fallenFoeOf(scenes[step.sceneId].order + 1),
+    foeStanding: step.kind === 'CUE',
+  };
+  playScript(step.segments, step.sceneId, () => playReview(steps, index + 1), step.kind === 'WAKE', step.kind === 'CUE' || step.kind === 'CLEAR');
+}
+
+function closeReview(): void {
+  script = null;
+  review = null;
+  victoryStage = null;
+  scriptRoot.replaceChildren();
+  render();
+}
+
+// 脚本は描画フレームごとに組み直すため、「飛ばす」と同じく押した時点で受ける。
+function reviewBar(caption: string): HTMLElement {
+  const bar = document.createElement('div');
+  bar.className = 'scenario-review-bar';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'script-skip';
+  back.textContent = '一覧へ戻る';
+  back.addEventListener('mousedown', (event) => {
+    if (event.button === 0) {
+      event.preventDefault();
+      closeReview();
+    }
+  });
+  bar.append(back, document.createTextNode(caption));
+  return bar;
 }
 
 // [S-SCRIPT-TRIGGER] SCENE_INTRO：バトル開始前演出フェーズに入ったとき1度提示する。
@@ -1167,6 +1223,10 @@ function startAfterIntro(): boolean {
 const screenHandlers: ScreenHandlers = {
   onOpenSceneSelect: () => {
     overlay = 'SCENE_SELECT';
+    render();
+  },
+  onOpenScenarioReview: () => {
+    overlay = 'SCENARIO_REVIEW';
     render();
   },
   onNewGame: () => {
@@ -1776,6 +1836,8 @@ function renderOverlay(): HTMLElement | null {
           render();
         },
       );
+    case 'SCENARIO_REVIEW':
+      return renderScenarioReviewOverlay(reviewRows(masters, scripts), (entry) => playReview(entry.steps), screenHandlers);
     case 'CONFIG':
       return renderConfigOverlay(config, screenHandlers);
     case 'DICTIONARY':

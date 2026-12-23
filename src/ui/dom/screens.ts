@@ -45,6 +45,7 @@ export interface ScreenHandlers {
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択を開く。
   readonly onOpenRollback: () => void;
   readonly onOpenSceneSelect?: () => void; // 開発用のシーン選択（[M-UI-SCREENS]［開発用のシーン選択］）
+  readonly onOpenScenarioReview?: () => void; // 同［開発用のシナリオ確認］
 }
 
 function element(tag: string, className: string, text?: string): HTMLElement {
@@ -98,6 +99,9 @@ export function renderTitle(view: TitleView, strings: (id: string) => string, ha
   if (view.sceneSelect === true && handlers.onOpenSceneSelect !== undefined) {
     root.append(button('menu dev-scene-select', '開発用：シーン選択', handlers.onOpenSceneSelect));
   }
+  if (view.sceneSelect === true && handlers.onOpenScenarioReview !== undefined) {
+    root.append(button('menu dev-scene-select', '開発用：シナリオ確認', handlers.onOpenScenarioReview));
+  }
   root.append(overlayBar(handlers));
   return root;
 }
@@ -126,6 +130,27 @@ export function renderSceneSelectOverlay(
     grid.append(button('scene-select-item', entry.label, () => onPick(entry.sceneId)));
   }
   root.append(grid);
+  root.append(button('menu', '閉じる', handlers.onCloseOverlay));
+  return root;
+}
+
+// [M-UI-SCREENS]［開発用のシナリオ確認］選んだ項目の脚本だけを再生する。
+export function renderScenarioReviewOverlay<Entry extends { readonly label: string }>(
+  rows: readonly { readonly label: string; readonly entries: readonly Entry[] }[],
+  onPick: (entry: Entry) => void,
+  handlers: ScreenHandlers,
+): HTMLElement {
+  const root = element('div', 'overlay overlay-scenario-review');
+  root.append(element('h2', 'overlay-title', '開発用：シナリオ確認'));
+  root.append(element('p', 'notice', '戦わずに脚本だけを読む。セーブは読み書きしない。'));
+  for (const row of rows) {
+    const line = element('div', 'scenario-review-row');
+    line.append(element('span', 'scenario-review-label', row.label));
+    for (const entry of row.entries) {
+      line.append(button('scene-select-item', entry.label, () => onPick(entry)));
+    }
+    root.append(line);
+  }
   root.append(button('menu', '閉じる', handlers.onCloseOverlay));
   return root;
 }
