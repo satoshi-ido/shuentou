@@ -83,15 +83,25 @@ export const STAND_IN: Readonly<Partial<Record<Voice, Voice>>> = { SHAWM: 'DULCI
 // 鐘は x を資産そのままの高さ（D）とし、数字で高さを変える。
 const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'TRUMPET', 'TRUMPET_HIGH', 'RECORDER', 'RECORDER_HIGH', 'BELL'];
 
-// 和音の声部。譜の数字は和音の根音の度数を表し、音階の音を3度ずつ重ねた三和音を同時に鳴らす。
+// 和音の声部。譜の数字は和音の根音の度数を表し、音階の音を3度ずつ重ねた三和音を同時に鳴らす。大文字は CHORD_VOICINGS の3音を鳴らす。
 export const CHORDAL: readonly Voice[] = ['STRINGS'];
 // 和音の音の上限（D3 からのセント）。資産を速く鳴らすほど音が短く細くなり、拍の途中で和音が消えるため、近い高さに収める。
 const CHORD_TOP_CENTS = 700;
+// 【戦闘の合奏】「和声の方針」和音の声部の大文字が表す3音（D3 からのセント）。根音は低音に任せ、7度・9度・11度を選んで置く。
+// 音は A2〜A3 に収め、隣り合う半音を作らない。
+export const CHORD_VOICINGS: Readonly<Record<string, readonly [number, number, number]>> = {
+  A: [-200, 200, 700], // C・E・A（低音 D で Dm9）
+  B: [0, 500, 700], // D・G・A（低音 B で Gadd9/B）
+  C: [-200, 300, 700], // C・F・A（低音 A で F/A。E が加わると Fmaj7/A）
+  D: [-200, 0, 500], // C・D・G（低音 G で Cadd9/G、低音 A で Am11）
+  E: [0, 300, 700], // D・F・A（低音 B♭ で B♭maj7）
+  F: [-200, 200, 500], // C・E・G（低音 B♭ で C/B♭）
+};
 // 【戦闘の合奏】「和音」次の和音が鳴ると、前の和音をこの長さ（秒）で引かせる。資産が1拍より長く続き、前の和音が濁って残るのを避ける。
 export const CHORD_RELEASE_SEC = 0.1;
 // 声部ごとの音量の倍率（暫定値）。続けて鳴る和音を、旋律より小さくする。
-// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。鳴子も同じく埋もれるため、大きくする。
-export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2, RATTLE: 1.6 };
+// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。高い太鼓・鳴子・撥弦の低音は、利用者が聴き比べて定めた大きさとする（【戦闘の合奏】「声部の大きさ」）。
+export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2, DRUM_HIGH: 0.8, RATTLE: 0.4, BASS: 0.7 };
 
 // 【戦闘の合奏】「音階」D の和声的短音階（D・E・F・G・A・B♭・C♯）。1度を D とし、各度の D からの隔たり（セント）。
 export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100];
@@ -231,12 +241,13 @@ function withBars(base: Score, bars: Partial<Record<Voice, Readonly<Record<numbe
   return result;
 }
 
-// 和音。i–IV–i–VII（act 2。ドリアの長三和音の IV で明るさを出す）。
-const STRINGS_ACT2 = '1...............|4...............|1...............|7...............';
+// 和音（「和声の方針」）。act 2 の前の句は Dm9・Gadd9/B・F/A・Cadd9/G とし、低音を D–B–A–G と下ろす。終止形を作らない。
+const STRINGS_ACT2 = 'A...............|B...............|C...............|D...............';
 
 // 【戦闘の合奏】「動く低音」act 2 の低音の前の句と鳴子。後のシーンでも変えない。
 // 鳴子は1文字で2打（その区切りと次の区切り）を鳴らす。4打の長い振りと2打の短い振りを交互にし、片足を引きずる歩みとする（「打楽器とアクトの主題」）。
-const BASS_ACT2 = '..1..1.8..5.1.3.|..4..4.8..6.4.2.|..1..3.5..8.5.3.|..7..7.2..4.7.5.';
+// 低音は拍ごとの軸（D・B・A・G）から入り、拍の終わりの音階の外の半音で次の軸へ滑り込む。半音は重低音の D に掛からないよう拍の内で止める。
+const BASS_ACT2 = '..1..8.3..5.8.7.|..6..6.4..1.6.s-|..5..5.3..2.5.r-|..4..4.2..7.2.p-';
 const RATTLE_ACT2 = '...X.x...x......';
 
 export const SCENE_SCORES: Readonly<Record<string, Score>> = {
@@ -271,16 +282,17 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
   SCENE_2_01: score(2, 1, 0, {}),
   // act 2 の打楽器のパート（低い太鼓の裏の刻み）と鳴子を足す。
   SCENE_2_02: score(2, 1, 1, { RATTLE: RATTLE_ACT2 }),
-  // 弦の和音と低音を足す。i–IV–i–VII。
+  // 弦の和音と低音を足す（「和声の方針」）。
   SCENE_2_03: score(2, 1, 1, { RATTLE: RATTLE_ACT2, STRINGS: STRINGS_ACT2, BASS: BASS_ACT2 }),
   // ボス。2句。旋律・拍子木・フィルイン・ブレイクを足す（【戦闘の合奏】「動く低音」）。
   // 低音は拍の頭を重低音に譲り、裏で跳ねる。4拍目は太鼓のフィルイン、8拍目は打楽器を抜いて低音だけが動き、強い一打で断つ。
   SCENE_2_04: withBars(
     score(2, 2, 1, {
-      STRINGS: [STRINGS_ACT2, '1...............|4...............|7...............|5...............'].join('|'),
+      // 後の句は B♭maj7（借用和音）・C/B♭・F/A・Am11。B♭ を2拍保ち、最後は E♭ から半音で頭の D へ戻る。
+      STRINGS: [STRINGS_ACT2, 'E...............|F...............|C...............|D...............'].join('|'),
       RATTLE: RATTLE_ACT2,
       CLAPPER: '....X..o.o..X...',
-      BASS: [BASS_ACT2, '..1.11.8..5.6.5.|..4.46.8..6.4.2.|..7.72.4..5.4.2.|..57..8.7.5.2-..'].join('|'),
+      BASS: [BASS_ACT2, '..s.ss.1..3.5.s.|..s.ss.2..s.4.s-|..5.55.3..7.5.r-|..57..8.5.4.p-..'].join('|'),
       // リコーダーの旋律（「祈りの旋律」）。1拍に1〜2音の長く静かな音とし、太鼓・拍子木の激しさに応じない。拍の頭を重低音に譲って3区切り目から吹く。
       // A–B–D–E–C と昇り、F–E–D–C–A と降りる。8拍目は打楽器が抜けた中に A だけを残し、強い一打で断つ。A4〜G5 に収め、高い一音の資産だけで吹く。
       RECORDER_HIGH:
@@ -313,6 +325,9 @@ function degreeOf(mark: string): number | null {
 // 音階の5〜7度を1オクターブ下げた文字。高い一音の資産をわずかに遅くして、A4〜C♯5 を鳴らす。
 const LOWERED: Readonly<Record<string, number>> = { a: 5, b: 6, c: 7 };
 
+// 低音に限る、音階の外の半音（D からのセント）。E♭・F♯・A♭・B♭・C♯。
+const CHROMATIC: Readonly<Record<string, number>> = { p: 100, q: 400, r: 600, s: 800, t: 1100 };
+
 // 譜の1文字の再生の速さ。休みは Null。旋律の声部の数字は度数を、和音の声部は根音から数えた音（tone 番目）を速さへ写す。
 function rateOf(voice: Voice, mark: string, tone: number, scale: readonly number[]): number | null {
   if (mark === '.') {
@@ -323,6 +338,14 @@ function rateOf(voice: Voice, mark: string, tone: number, scale: readonly number
   }
   if (!MELODIC.includes(voice) && !CHORDAL.includes(voice)) {
     return null;
+  }
+  const voicing = CHORDAL.includes(voice) ? CHORD_VOICINGS[mark] : undefined;
+  if (voicing !== undefined) {
+    return rateOfCents(voicing[tone] ?? 0);
+  }
+  const chromatic = voice === 'BASS' ? CHROMATIC[mark] : undefined;
+  if (chromatic !== undefined) {
+    return rateOfCents(chromatic);
   }
   const lowered = LOWERED[mark];
   if (lowered !== undefined) {

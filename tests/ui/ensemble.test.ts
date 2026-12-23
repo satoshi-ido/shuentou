@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import type { AssetMasterRecord } from '../../src/data/types.js';
-import { ACT_RHYTHMS, CORRECTION, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
+import { ACT_RHYTHMS, CHORD_VOICINGS, CORRECTION, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
@@ -20,7 +20,10 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
       const beats = phrasesOf(sceneId) * 4;
       for (const voice of VOICES) {
-        expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^([xXo.1-8a-c-]{16}\\|){${beats - 1}}[xXo.1-8a-c-]{16}$`));
+        const marks = `[xXo.1-8a-c-${voice === 'STRINGS' ? 'A-F' : voice === 'BASS' ? 'p-t' : ''}]{16}`;
+        expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^(${marks}\\|){${beats - 1}}${marks}$`));
+        // 書いた文字はすべて音になる。
+        expect(readScore(voice, score[voice]).filter((rate) => rate !== null), `${sceneId} ${voice}`).toHaveLength(score[voice].replace(/[.|]/g, '').length);
         expect(readScore(voice, score[voice]), `${sceneId} ${voice}`).toHaveLength(SCORE_STEPS * phrasesOf(sceneId));
       }
     }
@@ -120,6 +123,26 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     expect(vi).toBeCloseTo(rateOfCents(800 - 1200), 6);
     expect(viThird).toBeCloseTo(rateOfCents(0), 6);
     expect(viFifth).toBeCloseTo(rateOfCents(300), 6);
+  });
+
+  it('［和声の方針］弦の3音は A2〜A3 に収めて隣り合う半音を作らず、低音は act 2 の拍ごとの軸を D–B–A–G–B♭–B♭–A–A と動かす', () => {
+    for (const [mark, cents] of Object.entries(CHORD_VOICINGS)) {
+      expect(cents.every((value) => value >= -500 && value <= 700), mark).toBe(true);
+      expect(Math.min(cents[1] - cents[0], cents[2] - cents[1]), mark).toBeGreaterThanOrEqual(200);
+      expect([0, 1, 2].map((tone) => readScore('STRINGS', mark, tone)[0])).toEqual(cents.map(rateOfCents));
+    }
+    const { BASS, STRINGS } = SCENE_SCORES.SCENE_2_04!;
+    const bars = BASS.split('|');
+    expect(bars.map((bar) => bar.replace(/^\.+/, '')[0]).join('')).toBe('1654ss55');
+    expect(SCENE_SCORES.SCENE_2_03!.BASS).toBe(bars.slice(0, 4).join('|'));
+    expect(SCENE_SCORES.SCENE_2_03!.STRINGS).toBe(STRINGS.split('|').slice(0, 4).join('|'));
+    // 拍の終わりの音階の外の音は、次の拍の重低音（D）に掛からないよう止める。同じ B♭ を保つ拍だけは延ばす。
+    bars.forEach((bar, k) => {
+      const last = bar.replace(/\./g, '').at(-1)!;
+      if (/[p-t]/.test(last)) expect(bars[(k + 1) % bars.length]!.replace(/^\.+/, '')[0]).toBe(last);
+    });
+    expect(readScore('BASS', 'prs')).toEqual([100, 600, 800].map(rateOfCents));
+    expect(readScore('RECORDER_HIGH', 'p')).toEqual([null]); // 低音に限る
   });
 
   it('審査範囲の6シーンが譜を持ち、声部の鳴らす資産が ENSEMBLE にそろう', () => {
