@@ -1139,7 +1139,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "男は、境の石の内へ入らない。頭巾は少女へ向いている。セインへは向かない。",
+        "text": "男は、境の石の内へ入らない。頭巾は少女へ向いている。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2137,7 +2137,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セインは皿の火を見る。それから、燈の中の、一本の芯を見る。",
+        "text": "セインは皿の火を見る。燈の中の、一本の芯を見る。",
         "directives": [
           "WAIT_INPUT"
         ]
