@@ -62,11 +62,13 @@ import { captureListeners, materialize, morph } from './dom/morph.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
-import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, type GuideSkill } from './view/guide.js';
+import { UndoFx } from './dom/undo-fx.js';
+import { changedValues, InstructedLog } from './view/undo-view.js';
+import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, PASS_SHOWS, type Guide, type GuideSkill } from './view/guide.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { ValueChanges } from './dom/value-change.js';
 import {
@@ -207,12 +209,34 @@ scriptRoot.className = 'script-root';
 // 脚本の上に残す層。入力は受けない。
 const bridgeRoot = document.createElement('div');
 bridgeRoot.className = 'bridge-root';
+const BATTLE_HOST = 'screen-host';
 // [M-UI-GUIDE] 操作の誘導の層と、習得の記録（端末ローカル）。
 const guideLayer = new GuideLayer(stageElement, screenRoot);
 let guideLearned = loadGuide(window.localStorage);
 let guideStruck = false; // セインが敵の武技で被弾し、その後まだ時間を進めていないか
+let guideUndone = false; // 「取消」で戻った場面か（次の確定操作まで）
+let guideShown: Guide | null = null; // 示している誘導
+let guidePassShows = 0; // 「見送り」を示した後に、別の操作をした回数
 let guideView: BattleView | null = null; // 描いているバトル画面
-stageElement.append(screenRoot, guideLayer.root, effects.root, scriptRoot, bridgeRoot);
+// [M-REWIND-UNDO]「巻き戻しの示し方」
+const undoFx = new UndoFx(stageElement, screenRoot);
+const instructedLog = new InstructedLog();
+let undoneInstanceId: string | null = null; // 戻った場面で前に選んだ手。次の確定操作まで示す
+// [M-UI-PLAYBACK]「余白の印」静止中かどうかは screenRoot の time-stopped で切り替える（style.css）。
+const resumeMark = resumeMarkNode();
+stageElement.addEventListener('mousemove', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const blank = target !== null && target.closest(`.${BATTLE_HOST}`) !== null && isBlank(target);
+  resumeMark.classList.toggle('on', blank);
+  if (blank) {
+    const base = stageElement.getBoundingClientRect();
+    const scale = base.width / stageElement.offsetWidth || 1;
+    resumeMark.style.left = `${(event.clientX - base.left) / scale + 14}px`;
+    resumeMark.style.top = `${(event.clientY - base.top) / scale + 12}px`;
+  }
+});
+stageElement.addEventListener('mouseleave', () => resumeMark.classList.remove('on'));
+stageElement.append(screenRoot, resumeMark, undoFx.root, guideLayer.root, effects.root, scriptRoot, bridgeRoot);
 // [M-UI-SCREENS]［常の動き］灰と火の粉・立ち姿の呼吸。バトルの静止中は粒を止める。
 const ambient = new AmbientLayer({
   roots: [scriptRoot, screenRoot],
@@ -1154,6 +1178,7 @@ function openConfirm(
 // [I-ENV-WORKER] 当該シーンの探索ワーカーを繋ぐ。バトルの進行より先に行う必要がある。
 // 決定主体が不在のまま進行させると、敵軍が常にパスとなり時間停止事由が成立しない。
 function attachClient(sceneId: string): void {
+  resetUndoMarks();
   resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で先頭へ戻す
   client?.dispose();
   deferredFoeResume = false;
@@ -1471,7 +1496,11 @@ const screenHandlers: ScreenHandlers = {
     }
     notice = '';
     playSe('UI_CANCEL'); // [M-DATA-AUDIO-CUE] UI_CANCEL：アンドゥ実行時
+    const before = requireSession().data.run.phase === 'BATTLE' ? guideView : null;
+    const ghost = before === null ? null : undoFx.capture();
     undo(requireSession(), ctx);
+    guideUndone = true;
+    undoneInstanceId = before === null ? null : instructedLog.at(requireSession().data.run.history_stack.length);
     // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
     figureMotion.clear();
     valueChanges.clear();
@@ -1489,6 +1518,9 @@ const screenHandlers: ScreenHandlers = {
     battleResult = 'PAUSED';
     restartLoopInBattle();
     render();
+    if (ghost !== null && before !== null && guideView !== null) {
+      undoFx.play(ghost, changedValues(before, guideView));
+    }
   },
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択。バトル画面・インターミッション画面・従者補充画面から開く。
   onOpenRollback: () => {
@@ -1501,6 +1533,7 @@ const screenHandlers: ScreenHandlers = {
       deferredFoeResume = false; // 確認を開いている間に届いた応答は、巻き戻す前のもの
       // 再開は再生速度に従う（1回の呼び出しで時間停止まで進めきらない）。
       cueTracker.reset(); // ステップ0へ巻き戻す
+      resetUndoMarks();
       resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」再挑戦でも先頭へ戻す
       resultText = ''; // 決着の提示は、やり直したバトルには残さない
       runAdvance(() => rollbackBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
@@ -1638,6 +1671,7 @@ function leaveBattle(): void {
   selectedInstanceId = null;
   focusedInstanceId = null;
   effects.clear();
+  resetUndoMarks();
   figureMotion.clear();
   valueChanges.clear();
 }
@@ -1664,6 +1698,7 @@ const battleHandlers: BattleScreenHandlers = {
     focusedInstanceId = null;
     learnGuide('CARD');
     guideStruck = false;
+    noteOperation(instanceId);
     const instructed = guideView?.columns.flatMap((column) => column.cards).find((card) => card.instanceId === instanceId);
     if (instructed !== undefined && spendsPp(instructed)) {
       learnGuide('MARTIAL');
@@ -1689,6 +1724,7 @@ const battleHandlers: BattleScreenHandlers = {
   onResume: () => {
     learnGuide('RESUME');
     guideStruck = false;
+    noteOperation(null);
     loop.speed = 'PAUSE';
     stepForward(1);
     render();
@@ -1706,6 +1742,7 @@ const battleHandlers: BattleScreenHandlers = {
     if (speed !== 'PAUSE' && isTimeStopped()) {
       learnGuide('RESUME');
       guideStruck = false;
+      noteOperation(null);
     }
     loop.speed = speed;
     if (speed !== 'PAUSE') {
@@ -1739,8 +1776,6 @@ const battleHandlers: BattleScreenHandlers = {
   onOpenDictionary: () => screenHandlers.onOpenDictionary(),
 };
 
-const BATTLE_HOST = 'screen-host';
-
 function renderBattle(): HTMLElement | null {
   const state = requireSession().data.run.battle_state;
   if (state === null) {
@@ -1769,6 +1804,7 @@ function renderBattle(): HTMLElement | null {
       noticeText: takeNotice(),
       resultText,
       selectedInstanceId,
+      undoneInstanceId,
       figureMotion,
       valueChanges,
       focusedInstanceId,
@@ -1901,6 +1937,7 @@ function renderOverlay(): HTMLElement | null {
           overlay = 'NONE';
           introShown = false;
           if (sceneId === GUIDE_SCENE) {
+            guidePassShows = 0;
             guideLearned = new Set(); // [M-UI-GUIDE]「習得の記録」確かめ直せるよう消す
             saveGuide(window.localStorage, guideLearned);
           }
@@ -2027,10 +2064,35 @@ function syncGuide(): void {
     overlay === 'NONE' &&
     resultText === '' &&
     fallenHold === null;
-  guideLayer.show(
-    shown ? guideOf({ view: guideView as BattleView, learned: guideLearned, worldStopped: isTimeStopped(), struck: guideStruck }) : null,
-    focusedInstanceId,
-  );
+  guideShown = shown
+    ? guideOf({ view: guideView as BattleView, learned: guideLearned, worldStopped: isTimeStopped(), undone: guideUndone, struck: guideStruck })
+    : null;
+  guideLayer.show(guideShown, focusedInstanceId);
+}
+
+// [M-REWIND-UNDO]「前に選んだ手」確定操作の直前に、いまの深さと指示した手（待って進めたときは Null）を控える。
+function noteOperation(instanceId: string | null): void {
+  guideUndone = false;
+  instructedLog.note(requireSession().data.run.history_stack.length, instanceId);
+  // [M-UI-GUIDE]「見送り」手があるまま進めたら習得とする。示しても別の操作をした回数が上限に達したら終える。
+  if (instanceId === null) {
+    if (guideView?.columns.some((column) => column.cards.some((card) => card.side === 'MINE' && card.executable)) === true) {
+      learnGuide('PASS');
+    }
+  } else if (guideShown?.kind === 'PASS') {
+    guidePassShows += 1;
+    if (guidePassShows >= PASS_SHOWS) {
+      learnGuide('PASS');
+    }
+  }
+  undoneInstanceId = null;
+}
+
+function resetUndoMarks(): void {
+  guideUndone = false;
+  instructedLog.clear();
+  undoneInstanceId = null;
+  undoFx.clear();
 }
 
 function learnGuide(skill: GuideSkill): void {

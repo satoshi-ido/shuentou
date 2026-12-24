@@ -3030,12 +3030,16 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* 待つ：指すカードだけを残して暗くする */
 .guide-hole { border: 1px solid var(--ember); box-shadow: 0 0 0 2000px rgba(5, 4, 8, 0.55); animation: guide-in 0.4s linear; }
 .guide-ring { border: 2px solid var(--ember); box-shadow: 0 0 14px 2px rgba(255, 138, 43, 0.65); animation: guide-pulse 1.2s ease-in-out infinite; }
+/* 見送り：使える手を淡く囲み、タイムラインに時の進む向きの光を走らせる */
+.guide-choice { border: 1px solid #ffd08a; animation: guide-pulse 2.4s ease-in-out infinite; }
+.guide-flow { background: linear-gradient(90deg, transparent, rgba(255, 138, 43, 0.3) 40%, rgba(255, 208, 138, 0.6) 55%, transparent) no-repeat; background-size: 320px 100%; animation: guide-flow 1.5s ease-in-out 0.3s both; }
 .guide-press { width: 33px; height: 48px; color: var(--ink); filter: drop-shadow(0 0 5px #000); animation: guide-press 1.2s ease-in-out infinite; }
 .guide-mouse { display: block; width: 33px; height: 48px; }
 .guide-spark { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #ffd08a; box-shadow: 0 0 12px 4px rgba(255, 138, 43, 0.9); animation: guide-spark 1.6s ease-in-out infinite; }
 /* 取消：HPから画面の隅のボタンまで視線を運ぶ、大きな光 */
 .guide-spark-far { width: 16px; height: 16px; margin: -8px 0 0 -8px; box-shadow: 0 0 26px 10px rgba(255, 138, 43, 0.9); animation-duration: 1.8s; }
 @keyframes guide-in { from { opacity: 0; } }
+@keyframes guide-flow { from { background-position: -320px 0; } to { background-position: 1280px 0; } }
 @keyframes guide-pulse { 50% { opacity: 0.35; } }
 @keyframes guide-press {
   0%, 100% { transform: none; --mouse-press: #5a3a1c; }
@@ -3046,6 +3050,34 @@ button:disabled { opacity: 0.4; cursor: default; }
   15% { opacity: 1; }
   80%, 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
 }
+.simplify-effects .guide-flow,
 .simplify-effects .guide-spark { display: none; }
 .simplify-effects .guide-press { animation: guide-press-still 1.2s ease-in-out infinite; }
 @keyframes guide-press-still { 0%, 100% { --mouse-press: #5a3a1c; } 45%, 65% { --mouse-press: #ff8a2b; } }
+
+/* ── [M-REWIND-UNDO]「巻き戻しの示し方」 ── */
+.undo-layer { position: absolute; inset: 0; z-index: 18; overflow: hidden; pointer-events: none; }
+.undo-layer * { pointer-events: none !important; }
+/* 残像：適用の直前の画面の写しのうち、立ち絵だけを見せる */
+.undo-ghost { position: absolute; inset: 0; visibility: hidden; filter: grayscale(1) brightness(1.7); animation: undo-ghost 0.6s ease-out both; }
+.undo-ghost * { visibility: hidden !important; }
+.undo-ghost .pose,
+.undo-ghost .pose * { visibility: visible !important; }
+.undo-sweep {
+  position: absolute;
+  background: linear-gradient(270deg, transparent, rgba(255, 208, 138, 0.75) 45%, rgba(255, 138, 43, 0.35) 60%, transparent) no-repeat;
+  background-size: 320px 100%;
+  animation: undo-sweep 0.6s ease-in-out both;
+}
+.undo-value { position: absolute; border: 1px solid #ffd08a; background: rgba(255, 208, 138, 0.35); box-shadow: 0 0 12px 3px rgba(255, 170, 80, 0.7); animation: undo-value 0.9s ease-out both; }
+/* 前に選んだ手：「取消」のボタンと同じ記号を、表示名の後ろに小さく添える */
+.action-card.undone .nm::after { content: '⟲'; margin-left: 7px; font-family: var(--font-ui); font-size: 12px; font-weight: 400; color: #b07a4c; }
+@keyframes undo-ghost { from { opacity: 0.8; } to { opacity: 0; transform: translateX(28px); } }
+@keyframes undo-sweep { from { background-position: 1280px 0; } to { background-position: -320px 0; } }
+@keyframes undo-value { from { opacity: 1; } to { opacity: 0; } }
+.simplify-effects .undo-ghost { animation-name: undo-value; }
+.simplify-effects .undo-sweep { display: none; }
+
+/* [M-UI-PLAYBACK]「余白の印」 */
+.resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.screen-root.time-stopped ~ .resume-mark.on { display: block; }

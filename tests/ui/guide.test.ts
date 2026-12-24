@@ -14,8 +14,8 @@ function view(cards: readonly ActionCardView[], running = false): BattleView {
   const foe = { unitId: 'foe', side: 'FOE', isMaster: true, running: null };
   return { plates: [hero, foe], columns: [{ posIdx: 1, plate: hero, cards }, { posIdx: 2, plate: foe, cards: [card('foe-act', { executable: true })] }] } as unknown as BattleView;
 }
-const pick = (cards: readonly ActionCardView[], learned: readonly GuideSkill[], over: { worldStopped?: boolean; struck?: boolean; running?: boolean } = {}) =>
-  guideOf({ view: view(cards, over.running), learned: new Set(learned), worldStopped: over.worldStopped ?? true, struck: over.struck ?? false });
+const pick = (cards: readonly ActionCardView[], learned: readonly GuideSkill[], over: { worldStopped?: boolean; struck?: boolean; undone?: boolean; running?: boolean } = {}) =>
+  guideOf({ view: view(cards, over.running), learned: new Set(learned), worldStopped: over.worldStopped ?? true, undone: over.undone ?? false, struck: over.struck ?? false });
 
 describe('[M-UI-GUIDE] 示す誘導', () => {
   it('最初の手が使えるまでは、最も早く使える手を待たせる', () => {
@@ -33,7 +33,16 @@ describe('[M-UI-GUIDE] 示す誘導', () => {
     expect(pick([strike(true)], ['CARD'], { struck: true })).toEqual({ kind: 'UNDO', heroId: 'hero' });
     expect(pick([strike(true)], ['CARD', 'UNDO'], { struck: true })).toEqual({ kind: 'MARTIAL', heroId: 'hero', foeId: 'foe', cards: ['strike'] });
     expect(pick([strike(false)], ['CARD'])).toEqual({ kind: 'RESUME' });
-    expect(pick([strike(true)], ['CARD', 'MARTIAL', 'RESUME'])).toBeNull();
+    expect(pick([strike(true)], ['CARD', 'MARTIAL', 'RESUME'])).toEqual({ kind: 'PASS', cards: ['strike'] });
+    expect(pick([strike(true)], ['CARD', 'MARTIAL', 'RESUME', 'PASS'])).toBeNull();
+  });
+
+  it('見送りは、武技と再開を習得した後、使える手があるときに限って示す', () => {
+    const mind = card('mind', { executable: true, rank: 0 });
+    expect(pick([mind], ['CARD', 'RESUME'])).toBeNull();
+    expect(pick([strike(false)], ['CARD', 'MARTIAL', 'RESUME'])).toBeNull();
+    expect(pick([mind], ['CARD', 'MARTIAL', 'RESUME'])).toEqual({ kind: 'PASS', cards: ['mind'] });
+    expect(pick([mind], ['CARD', 'MARTIAL', 'RESUME'], { undone: true })).toBeNull();
   });
 
   it('時間が進んでいる間は、指示を習得した後の誘導を示さない', () => {

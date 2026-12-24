@@ -742,6 +742,7 @@ function renderColumn(
   pauseFocus: readonly string[],
   handlers: BattleScreenHandlers,
   figureMotion: FigureMotion | undefined,
+  undoneInstanceId: string | null,
 ): ColumnNodes {
   const plate = column.plate;
   const side = plate === null ? 'empty' : plate.side.toLowerCase();
@@ -837,8 +838,17 @@ function renderColumn(
     const selected = card.instanceId === selectedInstanceId;
     const focused = pauseFocus.includes(card.instanceId);
     // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
-    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${JSON.stringify(card)}`;
-    list.append(reuseOrBuild(key, cardKeys[card.instanceId], () => renderCard(card, selected, pauseFocus, handlers)));
+    const undone = card.instanceId === undoneInstanceId;
+    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${undone ? 1 : 0}${JSON.stringify(card)}`;
+    list.append(
+      reuseOrBuild(key, cardKeys[card.instanceId], () => {
+        const node = renderCard(card, selected, pauseFocus, handlers);
+        if (undone) {
+          node.classList.add('undone'); // [M-REWIND-UNDO]「前に選んだ手」
+        }
+        return node;
+      }),
+    );
     nextCardKeys[card.instanceId] = key;
   }
   box.append(list);
@@ -1123,6 +1133,16 @@ function renderRewindCore(rewind: RewindIndicator): HTMLElement {
   return core;
 }
 
+// [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。
+export function isBlank(target: Element): boolean {
+  return target.closest('button, .action-card, a, input, select, textarea') === null;
+}
+
+// 「余白の印」カーソルのそばに添える、再生速度 X1 のボタンと同じ記号。
+export function resumeMarkNode(): HTMLElement {
+  return element('div', 'resume-mark', SPEED_GLYPH.X1);
+}
+
 function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers): HTMLElement {
   const bar = element('div', 'timebar');
 
@@ -1176,6 +1196,8 @@ export interface BattleScreenState {
   // [M-PIPE-P5-DISCARD] 決着した場合の勝敗の提示。決着していなければ空文字。
   readonly resultText: string;
   readonly selectedInstanceId: string | null;
+  // [M-REWIND-UNDO]「前に選んだ手」アンドゥで戻った場面で、前に指示した手。
+  readonly undoneInstanceId?: string | null;
   readonly focusedInstanceId: string | null;
   readonly speed: PlaybackSpeed;
   // 自動時間停止により静止しているか（[M-PIPE-PAUSE-TRIGGER]）。再生操作の点灯に用いる。
@@ -1365,7 +1387,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   boardWrap.append(background);
   const board = element('div', 'board');
   for (const column of view.columns) {
-    const nodes = renderColumn(column, screen.selectedInstanceId, pausedInstanceId, pauseFocus, handlers, screen.figureMotion);
+    const nodes = renderColumn(column, screen.selectedInstanceId, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null);
     docks[column.posIdx] = nodes.dock;
     stampBoxes[column.posIdx] = nodes.stamps;
     plateNodes[column.posIdx] = nodes.plate;
@@ -1425,7 +1447,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   if (screen.worldStopped) {
     root.addEventListener('mousedown', (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (event.button !== 0 || target === null || target.closest('button, .action-card, a, input, select, textarea') !== null) {
+      if (event.button !== 0 || target === null || !isBlank(target)) {
         return;
       }
       event.preventDefault();

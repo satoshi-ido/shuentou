@@ -3,13 +3,9 @@
 
 import type { Guide } from '../view/guide.js';
 import { mouseMarkNode } from './icons.js';
+import { stageBox, type Box } from './stage-box.js';
 
-interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
+const BLANK_SPOT = { x: 624, y: 214 }; // 戦域の中央。両軍の立ち絵の間の余白
 
 export class GuideLayer {
   readonly root: HTMLElement;
@@ -64,26 +60,17 @@ export class GuideLayer {
       }
       case 'RESUME':
         this.frame('mark', 'guide-ring', this.box('.lane-half-foe .tl-mark .tl-face'), 2);
-        this.mouse({ x: 624, y: 214 }); // 戦域の中央。両軍の立ち絵の間の余白
+        this.mouse(BLANK_SPOT);
+        return;
+      case 'PASS':
+        guide.cards.forEach((id, index) => this.frame(`card-${index}`, 'guide-choice', this.card(id), 0));
+        this.frame('flow', 'guide-flow', this.box('.timeline'), 0);
+        this.mouse(BLANK_SPOT);
     }
   }
 
-  // 論理解像度での位置。舞台の拡大縮小（[M-UI-VIEWPORT]）を除く。
   private box(selector: string, within?: string): Box | null {
-    const node = this.screen.querySelector(selector);
-    if (node === null) {
-      return null;
-    }
-    const stage = this.stage.getBoundingClientRect();
-    const scale = stage.width / this.stage.offsetWidth || 1;
-    const rect = node.getBoundingClientRect();
-    if (within !== undefined) {
-      const frame = node.closest(within)?.getBoundingClientRect();
-      if (frame !== undefined && (rect.top < frame.top - 1 || rect.bottom > frame.bottom + 1)) {
-        return null; // 一覧のスクロールで隠れているカードは指さない
-      }
-    }
-    return { x: (rect.left - stage.left) / scale, y: (rect.top - stage.top) / scale, w: rect.width / scale, h: rect.height / scale };
+    return stageBox(this.stage, this.screen, selector, within);
   }
 
   private card(instanceId: string): Box | null {
