@@ -216,7 +216,7 @@ const STAGGER_MOTIONS = {
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
 // asset_id・variant・path は倒れの画に _FALL_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_DOWN_FALL.gif から作る）。
-const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 23 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
+const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
 const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];

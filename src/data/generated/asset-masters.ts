@@ -14711,30 +14711,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "FALL",
     "frame": 17
   },
-  "ASSET_LEF_STANDING_DOWN_FALL_18": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_18",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-18.png",
-    "variant": "DOWN_FALL_18",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 18
-  },
-  "ASSET_LEF_STANDING_DOWN_FALL_19": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_19",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-19.png",
-    "variant": "DOWN_FALL_19",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 19
-  },
   "ASSET_LEF_STANDING_DOWN_FALL_2": {
     "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_2",
     "owner_kind": "ENEMY",
@@ -14746,54 +14722,6 @@ export const ASSET_MASTERS = {
     "pose": "DOWN",
     "pose_phase": "FALL",
     "frame": 2
-  },
-  "ASSET_LEF_STANDING_DOWN_FALL_20": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_20",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-20.png",
-    "variant": "DOWN_FALL_20",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 20
-  },
-  "ASSET_LEF_STANDING_DOWN_FALL_21": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_21",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-21.png",
-    "variant": "DOWN_FALL_21",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 21
-  },
-  "ASSET_LEF_STANDING_DOWN_FALL_22": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_22",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-22.png",
-    "variant": "DOWN_FALL_22",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 22
-  },
-  "ASSET_LEF_STANDING_DOWN_FALL_23": {
-    "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_23",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_LEF",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/lef-down-fall-23.png",
-    "variant": "DOWN_FALL_23",
-    "pose": "DOWN",
-    "pose_phase": "FALL",
-    "frame": 23
   },
   "ASSET_LEF_STANDING_DOWN_FALL_3": {
     "asset_id": "ASSET_LEF_STANDING_DOWN_FALL_3",

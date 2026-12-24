@@ -343,7 +343,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
 function placeFrames(gif, outputs, windows, keyRatio) {
   return outputs.map(([id, index], order) => {
     const w = windows[order];
-    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : /_DOWN_FALL_\d+$/.test(id) ? DOWN_MAX : POSE_MAX;
+    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : /_DOWN(_FALL_\d+)?$/.test(id) ? DOWN_MAX : POSE_MAX;
     const ratio = Math.min(keyRatio, max.width / w.width, max.height / w.height);
     if (ratio < keyRatio) {
       console.log(`枠を越えるため、元の画の ${Math.round((100 * ratio) / keyRatio)}% に縮める：${id}（コマ ${index}）`);
