@@ -5256,7 +5256,7 @@ export const STANDING_BODIES: Readonly<Record<string, number>> = {
   "art/standing/lef.png": 84,
   "art/standing/listener.png": 50,
   "art/standing/mireille.png": 86,
-  "art/standing/orban.png": 86,
+  "art/standing/orban.png": 90,
   "art/standing/rina-childhood.png": 36,
   "art/standing/rina-laid.png": 17,
   "art/standing/rina.png": 82,

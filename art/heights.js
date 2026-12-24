@@ -20,7 +20,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_RINA_STANDING_LAID: { height: 17 }, // 横たわった厚み。頭から靴底までが 82 ドットになる（[S-LOOK-RINA]）
   ASSET_GARUD_STANDING_GATE: { height: 96 },
   ASSET_LEF_STANDING_HUMAN: { height: 95 }, // 首から下だけを 1.1 倍にした art-src/keys/ASSET_LEF_STANDING_HUMAN.fixed.png を取り込む（[S-LOOK-ENEMY-1-01]「差分 HUMAN」）
-  ASSET_ORBAN_STANDING: { height: 86 }, // 脚本だけに立つ（[S-LOOK-ORBAN]）
+  ASSET_ORBAN_STANDING: { height: 90 }, // 脚本だけに立つ（[S-LOOK-ORBAN]）。首から下を縦に 1.055 倍にした art-src/keys/ASSET_ORBAN_STANDING.fixed.png を取り込む
   ASSET_LEF_STANDING: { height: 84 },
   ASSET_DORN_STANDING: { height: 104, body: 89 }, // 軍旗の穂先。背丈 92 では上限の 104 を越えるため、上限に収める
   ASSET_VOLG_STANDING: { height: 96 },
