@@ -1043,8 +1043,7 @@ function renderInspector(view: BattleView): Inspector {
   const strip = element('div', 'inspstrip');
   const box = element('div', 'ibox');
   const title = element('div', 'ttl');
-  title.append(document.createTextNode('判定'));
-  const name = element('b', '');
+  const name = element('b', ''); // ［判定プレビュー］「見出しを置かない」表示名を行の先頭に置き、見出しとする
   title.append(name);
   const prev = element('div', 'prev');
   title.append(prev); // 見出しと内容を1行に収める
