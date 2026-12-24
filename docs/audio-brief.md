@@ -1,6 +1,6 @@
-# 音声の生成の指示書（審査範囲）
+# 音声の生成の指示書（審査範囲とアクト3）
 
-[I-PLAN-ASSETS]【実体の投入】に従い、審査範囲（アクト1・2、1-01〜2-04）で鳴る音声の実体を生成AIで制作するための指示書である。合本には含めない。発火の契機は [M-DATA-AUDIO-CUE]、資産の割り当ては表示アセットマスタ（`tools/genmaster/authoring/assets.js`）に従う。画像の指示書（`docs/asset-brief.md`）と同じ手順で取り込む。
+[I-PLAN-ASSETS]【実体の投入】に従い、審査範囲（アクト1・2、1-01〜2-04）で鳴る音声の実体を生成AIで制作するための指示書である。アクト3で新しく要る音は、3-06 の旋律のオルガン2件だけで、ほかは審査範囲の音を用いる（2026-12-25）。合本には含めない。発火の契機は [M-DATA-AUDIO-CUE]、資産の割り当ては表示アセットマスタ（`tools/genmaster/authoring/assets.js`）に従う。画像の指示書（`docs/asset-brief.md`）と同じ手順で取り込む。
 
 ## 1. ツールの選び方
 
@@ -33,7 +33,7 @@
 - **保存**：リポジトリの中の `art-src\` に、`asset_id` に `.mp3` を付けた名前で置く（例：`ASSET_BGM_PULSE.mp3`）。
 - **記録**：生成した日付・ツール・依頼文を `art-src\log.txt` に1行ずつ残す。
 
-## 3. BGM（重低音1件・層2件・戦闘の合奏17件）
+## 3. BGM（重低音1件・層2件・戦闘の合奏17件。アクト3で2件を加える）
 
 BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする（[M-DATA-AUDIO-CUE]【BGM の構成】）。重低音は曲ではなく一打の音とし、プログラムが 1.6 秒ごとに鳴らす。バトル中は、フレームドラム・大太鼓・鳴子・拍子木・低い撥弦・ハンマーダルシマー・ショーム・ナチュラルトランペット・リコーダー・低い弦・聖堂の大鐘の一打を、プログラムが重低音の拍に合わせて譜どおりに鳴らす（【戦闘の合奏】）。バトル以外の画面では、打楽器を持たない持続音の層を重ねる。
 
@@ -65,6 +65,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_RECORDER_HIGH` | 同上（2-04 の旋律） | 同じくリコーダーの高い一音。**D（D5）** の高さ。息の混じる澄んだ音で、耳に刺さらない。ほかは低い一音と同じ。設定する長さは3秒 |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 同上 | 低い弦楽合奏（チェロ・コントラバス）の持続音の一音。**D（D3）** の高さ。弓で弾き始めてすぐに音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る（すぐに弱まる音は採らない）。設定する長さは3秒。プログラムが3つの高さで同時に鳴らし、和音にする |
 | `ASSET_BGM_ENSEMBLE_BELL` | 同上 | 聖堂の大鐘の一打。**D（D2）** 付近の低い響きと、長い余韻 |
+| `ASSET_BGM_ENSEMBLE_ORGAN` | バトル中、戦闘の合奏の譜どおり（3-06 の旋律。2026-12-25 に追加、未着） | 小型のパイプオルガンの一音。**D（D4）** の高さ。硬く冷たい澄んだ音。頭から音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る。設定する長さは3秒。石の広間の短い響き |
+| `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | 同上 | 同じくパイプオルガンの高い一音。**D（D5）** の高さ。澄んで耳に刺さらない音。ほかは低い一音と同じ。設定する長さは3秒 |
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
@@ -146,6 +148,8 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_RECORDER_HIGH` | Single sustained note on a wooden alto recorder, medieval fipple flute, pitch D5, soft clear breathy tone that is not shrill, like a lonely child quietly praying, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell and no vibrato, then a short natural release, short stone hall reverb, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | Single sustained note D3 (146.8 Hz) in the key of D, exactly in tune, low string section (cellos), one long steady bow stroke, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell and no vibrato, then a short natural release, warm and dark, one note only, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_BELL` | Single strike of a huge cathedral bell, low pitch around D2, deep resonant hum, long decay about three seconds, one hit only, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_ORGAN` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D4, clear cold solemn tone, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
+| `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D5, clear cold solemn tone that is not shrill, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
 
 ### SE
 
