@@ -192,3 +192,4 @@
 | `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：Suno の利用規約の確認） |
 | `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | （要記入：Anthropic の利用規約の確認） |
 | 燈の印（`src/ui/public/art/icons.svg` の `lantern`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | （要記入：Anthropic の利用規約の確認） |
+| マウスの絵（`src/ui/public/art/icons.svg` の `mouse`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | （要記入：Anthropic の利用規約の確認） |
