@@ -50,8 +50,9 @@ describe('[M-DATA-CREATUREMASTER] クリーチャーマスタ', () => {
   });
 
   it('[M-TMPL-CREATURE-PRINCIPLE]［標準基準式］最大HP ≒ 1.86 * (ar_summon ^ 1.5)', () => {
-    // ar_summon = 9.0（3-01 の召喚（基本）AR ≒ L * 1.0、L = 9）→ round(1.86 * 27) = 50
-    expect(CREATURE_MASTERS.CREATURE_HOLLOW_ARMOR.max_hp).toBe(50);
+    // ar_summon = 20.0（4-01 の召喚（基本）AR ≒ L * 1.0、L = 20）→ round(1.86 * 89.44) = 166。
+    // アクト1〜3 の仮身は最大HPを個別に上書きするため（[M-DATA-CREATUREID]［個別の上書き］）、上書きのない仮身で確かめる。
+    expect(CREATURE_MASTERS.CREATURE_ASH_KNIGHT.max_hp).toBe(166);
   });
 });
 

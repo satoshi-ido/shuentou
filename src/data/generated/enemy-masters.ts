@@ -363,8 +363,8 @@ export const ENEMY_MASTERS = {
   "ENEMY_MAREN": {
     "enemy_id": "ENEMY_MAREN",
     "display_name": "マレン",
-    "role_name": "典礼長",
-    "max_hp": 153,
+    "role_name": "主計長",
+    "max_hp": 54,
     "acts": [
       "ACT_MIND_AR15",
       "ACT_MUSOU_AR15",
@@ -376,6 +376,7 @@ export const ENEMY_MASTERS = {
       "ACT_GUARD_AR30",
       "ACT_SUMMON_AR15_MAREN",
       "ACT_SPEC_BUFF_COST_HP_MAREN",
+      "ACT_SPEC_WALL_MAREN",
       "ACT_ROOT_MARTIAL"
     ],
     "ai_profile_id": "PROFILE_TALLY",
@@ -410,7 +411,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ODERIK",
     "display_name": "オルデリク",
     "role_name": "エルデン王",
-    "max_hp": 218,
+    "max_hp": 76,
     "acts": [
       "ACT_MIND_AR19",
       "ACT_MUSOU_AR19",
@@ -422,6 +423,7 @@ export const ENEMY_MASTERS = {
       "ACT_GUARD_AR38",
       "ACT_SUMMON_AR19_ODERIK",
       "ACT_SPEC_BUFF_STEP_RECOVERY_ODERIK",
+      "ACT_SPEC_REACH_ODERIK",
       "ACT_ROOT_MARTIAL"
     ],
     "ai_profile_id": "PROFILE_RELENTLESS",
@@ -479,7 +481,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ROUD",
     "display_name": "ロウド",
     "role_name": "剣聖",
-    "max_hp": 184,
+    "max_hp": 64,
     "acts": [
       "ACT_MIND_AR17",
       "ACT_MUSOU_AR17",
@@ -525,7 +527,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_TARGA",
     "display_name": "タルガ",
     "role_name": "砕き",
-    "max_hp": 71,
+    "max_hp": 25,
     "acts": [
       "ACT_MIND_AR9",
       "ACT_MUSOU_AR9",
@@ -548,7 +550,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_TEODOR",
     "display_name": "テオドル",
     "role_name": "聖務官",
-    "max_hp": 109,
+    "max_hp": 38,
     "acts": [
       "ACT_MIND_AR12",
       "ACT_MUSOU_AR12",
@@ -668,7 +670,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ZEFAL",
     "display_name": "ゼファル",
     "role_name": "枢機卿",
-    "max_hp": 539,
+    "max_hp": 120,
     "acts": [
       "ACT_MIND_AR20",
       "ACT_MUSOU_AR20",
@@ -686,6 +688,7 @@ export const ENEMY_MASTERS = {
       "ACT_SUMMON_AR60_ZEFAL",
       "ACT_SPEC_BREAK_ZEFAL",
       "ACT_SPEC_SELFBUFF_ZEFAL",
+      "ACT_SPEC_WALL_ZEFAL",
       "ACT_ROOT_MARTIAL"
     ],
     "ai_profile_id": "PROFILE_COMMANDER_BUFF",

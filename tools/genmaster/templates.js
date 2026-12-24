@@ -353,7 +353,8 @@ function resolveUpperPicks(entry, templateSlots) {
   if (picks.length !== expected || picks.some((pick, index) => picks.indexOf(pick) !== index)) {
     throw new Error(`上位の値を選ぶ系統の数が合わない: ${entry.enemy_id}（${picks.join(', ')}）`);
   }
-  const specialSystems = (entry.specials ?? []).map((row) => row.component).filter((component) => component !== 'MIND');
+  // free_system：上位の値の選択に関わらない特殊アクション（[M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］で召喚元に加えた壁）。
+  const specialSystems = (entry.specials ?? []).filter((row) => row.free_system !== true).map((row) => row.component).filter((component) => component !== 'MIND');
   for (const system of specialSystems) {
     if (!picks.includes(system)) {
       throw new Error(`特殊枠の系統が上位の値を選んでいない: ${entry.enemy_id}（${system}）`);

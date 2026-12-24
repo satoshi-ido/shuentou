@@ -240,7 +240,7 @@ export const ENEMIES = [
     display_name: 'タルガ',
     role_name: '砕き',
     scene_id: 'SCENE_3_01',
-    max_hp: 71,
+    max_hp: 25,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_WALLBREAK',
@@ -263,7 +263,7 @@ export const ENEMIES = [
     display_name: 'テオドル',
     role_name: '聖務官',
     scene_id: 'SCENE_3_02',
-    max_hp: 109,
+    max_hp: 38,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_USHER',
@@ -284,9 +284,9 @@ export const ENEMIES = [
     enemy_id: 'ENEMY_MAREN',
     owned_display_names: { 'SUMMON/BASIC': '血の記帳' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］呼ぶ仮身に合わせる
     display_name: 'マレン',
-    role_name: '典礼長',
+    role_name: '主計長',
     scene_id: 'SCENE_3_03',
-    max_hp: 153,
+    max_hp: 54,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_TALLY',
@@ -300,6 +300,18 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_BUFF_COST_HP_MAREN',
         display_name: '帳尻の秤',
         override: { give_buff: { cost_hp: DEC } },
+        cost_hp_mind: 100, // 最大HPを下げた後、AR×1.5 の式の HP では自らの HP をほぼ使い切るため、息吹と同じとする
+      },
+      {
+        // [M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］仮身が攻撃を担うため、召喚元が防御を受け持つ。
+        component: 'STANCE',
+        base: 'STANCE/BASIC',
+        ar_mult: 200,
+        free_system: true,
+        class_id: 'ACT_SPEC_WALL_MAREN',
+        display_name: '血の担保',
+        override: { target_scope: 'PARTY', step_startup: 0, step_recovery: 1, decay_ap: 100 },
+        cost_hp_mind: 50,
       },
     ],
   },
@@ -309,7 +321,7 @@ export const ENEMIES = [
     display_name: 'ロウド',
     role_name: '剣聖',
     scene_id: 'SCENE_3_04',
-    max_hp: 184,
+    max_hp: 64,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_EXECUTION',
@@ -336,7 +348,7 @@ export const ENEMIES = [
     display_name: 'オルデリク',
     role_name: 'エルデン王',
     scene_id: 'SCENE_3_05',
-    max_hp: 218,
+    max_hp: 76,
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_RELENTLESS',
@@ -351,6 +363,17 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_BUFF_STEP_RECOVERY_ODERIK',
         display_name: '王の号令',
         override: { give_buff: { step_recovery: DEC } },
+        cost_hp_mind: 100, // 帳尻の秤と同じ理由
+      },
+      {
+        // [M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］近衛が防御を担うため、王が攻撃を受け持つ。後ろの列まで届く。
+        component: 'MARTIAL',
+        base: 'MARTIAL/BASIC',
+        ar_mult: 200,
+        class_id: 'ACT_SPEC_REACH_ODERIK',
+        display_name: '王の裁断',
+        override: { range: 3, stun: false },
+        cost_hp_mind: 50, // PP 13 はオデリクがためきれず、一度も撃たれなかったため HP で払う
       },
     ],
   },
@@ -361,9 +384,11 @@ export const ENEMIES = [
     display_name: 'ゼファル',
     role_name: '枢機卿',
     scene_id: 'SCENE_3_06',
-    max_hp: 539,
+    max_hp: 120,
     template: 'BOSS',
     upper_picks: ['MARTIAL', 'SUMMON'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
+    // 式の VP 9 では光槍の聖像が一度も呼ばれないため、VP 6 と PP 7 を払う（[M-TMPL-CREATURE-PRINCIPLE]［アクト3 の仮身の特殊アクション］）。
+    summon_override: { ar_mult: 300, cost_vp: 6, cost_pp: 7 },
     ai_profile_id: 'PROFILE_COMMANDER_BUFF',
     book_id: 'B-04',
     specials: [
@@ -387,6 +412,18 @@ export const ENEMIES = [
         class_id: 'ACT_SPEC_SELFBUFF_ZEFAL',
         display_name: '聖別の祈り',
         override: { give_buff: { cost_pp: DEC, step_recovery: DEC } },
+        cost_hp_mind: 100, // 帳尻の秤と同じ理由
+      },
+      {
+        // [M-TMPL-CREATURE-PRINCIPLE]［仮身の役割］仮身が攻撃を担うため、召喚元が防御を受け持つ。
+        component: 'STANCE',
+        base: 'STANCE/BASIC',
+        ar_mult: 200,
+        free_system: true,
+        class_id: 'ACT_SPEC_WALL_ZEFAL',
+        display_name: '聖堂の帳',
+        override: { target_scope: 'PARTY', step_startup: 180 },
+        cost_hp_mind: 50, // PP は枢機卿の断罪と光槍の召喚に費やし、PP 13 では撃たれないため HP で払う
       },
     ],
   },

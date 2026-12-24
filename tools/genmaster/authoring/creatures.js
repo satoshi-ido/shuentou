@@ -154,13 +154,33 @@ const SPECIALS = {
     override: { stun: false },
     cost_pp_basic: true,
   },
-  CREATURE_HOLLOW_ARMOR: stanceB('ACT_SPEC_WALL_HOLLOW_ARMOR', '門の居座り'),
-  CREATURE_ACOLYTE: martial('ACT_SPEC_INTERFERE_ACOLYTE', '列の押し退け', { override: { interfere_pos: 'PUSH' } }),
-  CREATURE_BLOOD_SCRIBE: martial('ACT_SPEC_DEBUFF_COST_HP_BLOOD_SCRIBE', '血の取り立て', { override: { give_debuff: { cost_hp: DEC } } }),
-  CREATURE_STROKE_SHADOW: martial('ACT_SPEC_RUSH_STROKE_SHADOW', '影の閃き', { base: 'MARTIAL/RUSH' }),
-  CREATURE_ROYAL_GUARD: stanceA('ACT_SPEC_WALL_ROYAL_GUARD', '身代わりの構え', { target_scope: 'PARTY' }),
-  CREATURE_SAINT_IMAGE_1: martial('ACT_SPEC_CRUSH_SAINT_IMAGE_1', '聖光の裁き', { base: 'MARTIAL/HEAVY' }),
-  CREATURE_SAINT_IMAGE_2: martial('ACT_SPEC_THROW_SAINT_IMAGE_2', '光槍の顕し射ち', { override: { range: 3 } }),
+  // アクト3（2026-12-24）：3-01・3-02・3-04・3-05 は防御、3-03・3-06 は攻撃とする（[M-TMPL-CREATURE-PRINCIPLE]［アクト3 の仮身の特殊アクション］）。
+  // PP をためる前に討たれるため、壁と取り立ては息吹の半分の HP で払う。
+  CREATURE_HOLLOW_ARMOR: { ...stanceC('ACT_SPEC_WALL_HOLLOW_ARMOR', '門の居座り', { target_scope: 'PARTY' }), ar_mult: 100, cost_hp_mind: 50 },
+  CREATURE_ACOLYTE: { ...stanceB('ACT_SPEC_WALL_ACOLYTE', '列の踏み止まり', { target_scope: 'PARTY' }), ar_mult: 100, cost_hp_mind: 50 },
+  // 血の取り立て：武技と心気の複合。相手を傷つけ、取り立てた血を味方全体の VP に記す。基とする系統は武技（攻撃）。
+  CREATURE_BLOOD_SCRIBE: {
+    class_id: 'ACT_SPEC_COLLECT_BLOOD_SCRIBE',
+    display_name: '血の取り立て',
+    base: 'MARTIAL/BASIC',
+    ar_mult: 100,
+    compose: { from: 'MIND/BASIC', keys: ['gain_vp'] },
+    override: { stun: false, target_scope: 'PARTY' },
+    cost_hp_mind: 50,
+  },
+  // 影の受け流し：体勢と武技の複合。壁を張りながら、隣り合う相手を傷つける。基とする系統は体勢（防御）。
+  CREATURE_STROKE_SHADOW: {
+    class_id: 'ACT_SPEC_PARRY_STROKE_SHADOW',
+    display_name: '影の受け流し',
+    base: 'STANCE/BASIC',
+    ar_mult: 200,
+    compose: { from: 'MARTIAL/BASIC', keys: ['range', 'atk', 'dmg_hp'] },
+    override: {},
+    cost_hp_mind: 50,
+  },
+  CREATURE_ROYAL_GUARD: { ...stanceA('ACT_SPEC_WALL_ROYAL_GUARD', '身代わりの構え', { target_scope: 'PARTY' }), ar_mult: 100, cost_hp_mind: 50 },
+  CREATURE_SAINT_IMAGE_1: { ...martial('ACT_SPEC_CRUSH_SAINT_IMAGE_1', '聖光の裁き', { base: 'MARTIAL/HEAVY' }), cost_hp_mind: 50 },
+  CREATURE_SAINT_IMAGE_2: { ...martial('ACT_SPEC_THROW_SAINT_IMAGE_2', '光槍の顕し射ち', { override: { range: 3 } }), cost_hp_mind: 50 },
   CREATURE_ASH_KNIGHT: martial('ACT_SPEC_SLIP_ASH_KNIGHT', '灰被せ', { extras: ['give_slip'] }),
   CREATURE_STONE_COURIER: mind('ACT_SPEC_SELFBUFF_STONE_COURIER', '石の早報せ', { give_buff: { step_startup: DEC } }),
   CREATURE_HUNG_FOLLOWER: martial('ACT_SPEC_INTERFERE_HUNG_FOLLOWER', '縄の呼び寄せ', { override: { range: 2, interfere_pos: 'PULL' } }),
@@ -185,6 +205,15 @@ const SPECIALS = {
 };
 
 const BASE_OVERRIDES = {
+  // アクト3（2026-12-24）：敵マスターの後ろに残る仮身の壁を主人公が破れるよう、基準式の約4分の1とする（［個別の上書き］「アクト3 の仮身の最大HPの理由」）。
+  CREATURE_HOLLOW_ARMOR: { max_hp: 13 },
+  CREATURE_ACOLYTE: { max_hp: 19 },
+  CREATURE_BLOOD_SCRIBE: { max_hp: 27 },
+  CREATURE_STROKE_SHADOW: { max_hp: 33 },
+  CREATURE_ROYAL_GUARD: { max_hp: 39 },
+  CREATURE_SAINT_IMAGE_1: { max_hp: 30 },
+  // 光槍の聖像は召喚の AR 60 の手では息吹（HP 209）を払えず、何も撃てないため、所持アクションを AR 20 から求める。
+  CREATURE_SAINT_IMAGE_2: { max_hp: 30, act_ar_summon: 20 },
   // 2026-12-22：攻撃の役割（［仮身の役割］）に替えた後、標準の HP 15 では 2-01 の消耗が 19% から 36% に増え、後のシーンの供犠が増えた。
   // 12 では 2-01 が早く決着し、ヴォルグの死骸の盾が一度も撃たれないため、13 とし、骸の念撒きの HPダメージ係数を下げる（SPECIALS）。
   CREATURE_STITCHED: { max_hp: 13 },

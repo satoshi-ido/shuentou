@@ -7,7 +7,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_ACOLYTE",
     "display_name": "列の侍祭",
     "material": "KI",
-    "max_hp": 77,
+    "max_hp": 19,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR12",
@@ -18,7 +18,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR12",
       "ACT_GUARD_AR12",
       "ACT_GUARD_AR24",
-      "ACT_SPEC_INTERFERE_ACOLYTE"
+      "ACT_SPEC_WALL_ACOLYTE"
     ]
   },
   "CREATURE_ASH_KNIGHT": {
@@ -61,7 +61,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_BLOOD_SCRIBE",
     "display_name": "血の書記",
     "material": "KI",
-    "max_hp": 108,
+    "max_hp": 27,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR15",
@@ -72,7 +72,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR15",
       "ACT_GUARD_AR15",
       "ACT_GUARD_AR30",
-      "ACT_SPEC_DEBUFF_COST_HP_BLOOD_SCRIBE"
+      "ACT_SPEC_COLLECT_BLOOD_SCRIBE"
     ]
   },
   "CREATURE_CORE_SHARD_1": {
@@ -313,7 +313,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_HOLLOW_ARMOR",
     "display_name": "空鎧の門衛",
     "material": "MIASMA",
-    "max_hp": 50,
+    "max_hp": 13,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR9",
@@ -458,7 +458,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_ROYAL_GUARD",
     "display_name": "王の近衛",
     "material": "KI",
-    "max_hp": 154,
+    "max_hp": 39,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR19",
@@ -476,7 +476,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SAINT_IMAGE_1",
     "display_name": "槍持つ聖像",
     "material": "KI",
-    "max_hp": 166,
+    "max_hp": 30,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR20",
@@ -494,17 +494,17 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SAINT_IMAGE_2",
     "display_name": "光槍の聖像",
     "material": "KI",
-    "max_hp": 864,
+    "max_hp": 30,
     "acts": [
       "ACT_SWAP_SINGLE",
-      "ACT_MIND_AR60",
-      "ACT_MUSOU_AR60",
-      "ACT_SLASH_AR60",
-      "ACT_SLASH_AR120",
-      "ACT_RUSH_AR60",
-      "ACT_HEAVY_AR60",
-      "ACT_GUARD_AR60",
-      "ACT_GUARD_AR120",
+      "ACT_MIND_AR20",
+      "ACT_MUSOU_AR20",
+      "ACT_SLASH_AR20",
+      "ACT_SLASH_AR40",
+      "ACT_RUSH_AR20",
+      "ACT_HEAVY_AR20",
+      "ACT_GUARD_AR20",
+      "ACT_GUARD_AR40",
       "ACT_SPEC_THROW_SAINT_IMAGE_2"
     ]
   },
@@ -600,7 +600,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_STROKE_SHADOW",
     "display_name": "太刀筋の影",
     "material": "KI",
-    "max_hp": 130,
+    "max_hp": 33,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR17",
@@ -611,7 +611,7 @@ export const CREATURE_MASTERS = {
       "ACT_HEAVY_AR17",
       "ACT_GUARD_AR17",
       "ACT_GUARD_AR34",
-      "ACT_SPEC_RUSH_STROKE_SHADOW"
+      "ACT_SPEC_PARRY_STROKE_SHADOW"
     ]
   },
 } as const satisfies Record<string, CreatureMasterRecord>;
