@@ -135,7 +135,7 @@
 | `ASSET_ISH_STANDING_DOWN`・`_FALL_1`〜`_FALL_22` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_ISH_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_KAI_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LEF_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
-| `ASSET_ORBAN_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ORBAN_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた。取り込みの前に、Claude Code がスクリプトで首から下を縦に1.055倍に伸ばした） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_VEIN_STANDING_HOODED_LANTERN` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_VEIN_STANDING_HOODED_SEATED` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_HERO_STANDING_EMBRACE` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
