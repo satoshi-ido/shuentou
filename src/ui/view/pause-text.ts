@@ -58,6 +58,9 @@ export function unitBundleOf(unit: Unit, sources: UnitTextSources): BundleValues
 export function pauseReasonText(state: BattleState, reason: PauseReason, sources: PauseTextSources): string {
   const bundles: NonNullable<TextContext['bundles']> = {};
   const unit = unitOf(state, reason.unit_id);
+  if (reason.unit_id !== null && unit === undefined) {
+    return ''; // ［停止事由レコード］「設定」停止中に事由のユニットが盤面からいなくなった（仮身の召喚し直しなど）
+  }
   if (unit !== undefined) {
     bundles.UNIT = unitBundleOf(unit, sources);
   }

@@ -105,6 +105,16 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     expect(text).not.toContain(strings.resolve(WATCH_LABEL_STRING_ID.STUN));
   });
 
+  it('停止中に事由のユニットが盤面からいなくなれば、文言を出さない', () => {
+    const { state } = duel();
+    for (const code of ['WATCH_MET', 'ENEMY_START', 'ENEMY_IMMEDIATE'] as const) {
+      for (const watch_kind of ['STUN', 'HIT_FRONT'] as const) {
+        const text = pauseReasonText(state, { code, unit_id: 'U_GONE', instance_id: 'A_GONE', watch_kind, remaining_steps: 0, watch_also: [] }, sources);
+        expect(text).toBe('');
+      }
+    }
+  });
+
   it('STEP0_READY・MANUAL_PAUSE は束を供給しない', () => {
     const { state } = duel();
     for (const code of ['STEP0_READY', 'MANUAL_PAUSE'] as const) {
