@@ -42,6 +42,25 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_SEATED', path: 'art/standing/vein-hooded-seated.png' },
   // [S-LOOK-ORBAN] 脚本だけに立つ。盤面に立たないため、構えの画を持たない
   { asset_id: 'ASSET_ORBAN_STANDING', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'ORBAN', path: 'art/standing/orban.png' },
+  // アクト3の立ち絵（docs/asset-brief.md 9）。審査範囲の外のため、構えの画は揃うまで基準の画で示す（[I-PLAN-POSES]【盤面の構え】）。
+  { asset_id: 'ASSET_HERO_STANDING_COAT_ACT3', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'COAT_ACT3', condition: 'ActNumber == 3', path: 'art/standing/hero-coat-act3.png' },
+  { asset_id: 'ASSET_BALDES_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_07', slot: 'STANDING', cue: null, path: 'art/standing/baldes.png' },
+  { asset_id: 'ASSET_YUNA_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_08', slot: 'STANDING', cue: null, path: 'art/standing/yuna.png' },
+  { asset_id: 'ASSET_ORFE_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_09', slot: 'STANDING', cue: null, path: 'art/standing/orfe.png' },
+  { asset_id: 'ASSET_SIGURD_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_10', slot: 'STANDING', cue: null, path: 'art/standing/sigurd.png' },
+  { asset_id: 'ASSET_TARGA_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_TARGA', slot: 'STANDING', cue: null, path: 'art/standing/targa.png' },
+  { asset_id: 'ASSET_TEODOR_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_TEODOR', slot: 'STANDING', cue: null, path: 'art/standing/teodor.png' },
+  { asset_id: 'ASSET_MAREN_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_MAREN', slot: 'STANDING', cue: null, path: 'art/standing/maren.png' },
+  { asset_id: 'ASSET_ROUD_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ROUD', slot: 'STANDING', cue: null, path: 'art/standing/roud.png' },
+  { asset_id: 'ASSET_ODERIK_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ODERIK', slot: 'STANDING', cue: null, path: 'art/standing/oderik.png' },
+  { asset_id: 'ASSET_ZEFAL_STANDING', owner_kind: 'ENEMY', owner_id: 'ENEMY_ZEFAL', slot: 'STANDING', cue: null, path: 'art/standing/zefal.png' },
+  // [S-LOOK-VEIN]・[S-BG-SCENE-3-01]「人物の画」3-01 の脚本の staged だけが指す
+  { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_SEATED_BARE', path: 'art/standing/vein-hooded-seated-bare.png' },
+  { asset_id: 'ASSET_VEIN_STANDING_HOODED_JAR', owner_kind: 'ENEMY', owner_id: 'ENEMY_VEIN', slot: 'STANDING', cue: null, variant: 'HOODED_JAR', path: 'art/standing/vein-hooded-jar.png' },
+  { asset_id: 'ASSET_JAR_STANDING_ROW', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'JAR_ROW', path: 'art/standing/jar-row.png' },
+  { asset_id: 'ASSET_JAR_STANDING', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'JAR', path: 'art/standing/jar.png' },
+  { asset_id: 'ASSET_REFUGEE_STANDING_SEATED', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'REFUGEE_SEATED', path: 'art/standing/refugee-seated.png' },
+  { asset_id: 'ASSET_REFUGEE_STANDING_QUEUE', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'REFUGEE_QUEUE', path: 'art/standing/refugee-queue.png' },
   // 仮身（[S-LOOK-SUMMON-ENEMY]）。所有者はクリーチャーマスタ。2-04 の三体は同じ画を用いる。
   { asset_id: 'ASSET_STITCHED_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STITCHED', slot: 'STANDING', cue: null, path: 'art/standing/stitched.png' },
   { asset_id: 'ASSET_LISTENER_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_LISTENER', slot: 'STANDING', cue: null, path: 'art/standing/listener.png' },
@@ -70,6 +89,13 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_2_04_SKETCH', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'SKETCH', path: 'art/bg/2-04-sketch.png' },
   { asset_id: 'ASSET_BG_2_04_AFTER', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER', path: 'art/bg/2-04-after.png' },
   { asset_id: 'ASSET_BG_2_04_AFTER_UNKNOWN', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER_UNKNOWN', elsewhere: true, path: 'art/bg/2-04-after-unknown.png' },
+  { asset_id: 'ASSET_BG_3_01_HUT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'HUT', elsewhere: true, path: 'art/bg/3-01-hut.png' },
+  { asset_id: 'ASSET_BG_3_01', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-01.png' },
+  { asset_id: 'ASSET_BG_3_02', owner_kind: 'SCENE', owner_id: 'SCENE_3_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-02.png' },
+  { asset_id: 'ASSET_BG_3_03', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-03.png' },
+  { asset_id: 'ASSET_BG_3_04', owner_kind: 'SCENE', owner_id: 'SCENE_3_04', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-04.png' },
+  { asset_id: 'ASSET_BG_3_05', owner_kind: 'SCENE', owner_id: 'SCENE_3_05', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-05.png' },
+  { asset_id: 'ASSET_BG_3_06', owner_kind: 'SCENE', owner_id: 'SCENE_3_06', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-06.png' },
   // 系統アイコン5種（心気・武技・体勢・召喚・隊列交代）。SVG のシンボル集合1ファイル（src/ui/public/art/icons.svg）を指す。
   { asset_id: 'ASSET_ICON_MIND', owner_kind: 'GLOBAL', owner_id: null, slot: 'ICON', cue: null, variant: 'MIND', path: 'art/icons.svg#mind' },
   { asset_id: 'ASSET_ICON_MARTIAL', owner_kind: 'GLOBAL', owner_id: null, slot: 'ICON', cue: null, variant: 'MARTIAL', path: 'art/icons.svg#martial' },
@@ -221,7 +247,7 @@ const STAGGER_MOTIONS = {
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
-const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
+const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
 
 function poseRecord(base, pose, phase, name) {
   return {
@@ -267,7 +293,19 @@ function downRecords(base) {
   ];
 }
 
+// [S-LOOK-SEIN]「COAT_ACT3 の構えの画」構えの画が揃うまで、別の外套の構えの画を指す。
+const POSES_FROM = { ASSET_HERO_STANDING_COAT_ACT3: 'ASSET_HERO_STANDING_COAT_ACT2' };
+
 function poseRecords(base) {
+  const from = BASE_ASSETS.find((record) => record.asset_id === POSES_FROM[base.asset_id]);
+  if (from !== undefined) {
+    return poseRecords(from).map((record) => ({
+      ...record,
+      asset_id: record.asset_id.replace(from.asset_id, base.asset_id),
+      variant: record.variant.replace(from.variant, base.variant),
+      condition: base.condition,
+    }));
+  }
   return [
     ...POSES.flatMap((pose) => [
       ...POSE_PHASES.map(({ phase, suffix }) => poseRecord(base, pose, phase, `${pose}${suffix}`)),

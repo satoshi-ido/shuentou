@@ -1,6 +1,7 @@
 // [S-LOOK-PRINCIPLE]【盤面の大きさ】立ち絵の表示の大きさ（ドット）。正本の表は人物の背丈で定める。
 //   height：取り込みで、元の立ち絵の不透明な範囲の高さをこの値に縮める（構えの画は元の立ち絵と同じ倍率）。
 //           掲げた持ち物・立ち昇る煙が頭より上へ出る画は、生成した画で測った「範囲の高さ ÷ 背丈」を背丈に掛けた値とする。
+//   wide：一枚に数人を描く画。幅の上限（art/import.js の POSE_MAX）を当てはめない。
 //   body：背丈（省略時は height）。思考中の呼吸で立ち絵を分ける腰の高さ（背丈の下から55%）に用いる。
 // 画を作り直したら測り直す。表に無い立ち絵は 64×96 の枠に収める。
 
@@ -33,4 +34,22 @@ export const FIGURE_HEIGHTS = {
   ASSET_SHARD_ARM_STANDING: { height: 60 },
   ASSET_SHARD_ARM_2_STANDING: { height: 70 }, // 結晶の鉤腕（15b）
   ASSET_SHARD_ARM_3_STANDING: { height: 84 },
+  // アクト3（docs/asset-brief.md 9）
+  ASSET_HERO_STANDING_COAT_ACT3: { height: 92 },
+  ASSET_VEIN_STANDING_HOODED_SEATED_BARE: { height: 46 }, // 座った高さ。頭巾の大きさを立ち姿とそろえる
+  ASSET_VEIN_STANDING_HOODED_JAR: { height: 96 }, // 頭巾の先まで
+  ASSET_JAR_STANDING_ROW: { height: 14 }, // 背に負った壺とそろえる
+  ASSET_JAR_STANDING: { height: 14 },
+  ASSET_REFUGEE_STANDING_SEATED: { height: 50, wide: true },
+  ASSET_REFUGEE_STANDING_QUEUE: { height: 88, wide: true },
+  ASSET_BALDES_STANDING: { height: 96 },
+  ASSET_YUNA_STANDING: { height: 83 },
+  ASSET_ORFE_STANDING: { height: 92 },
+  ASSET_SIGURD_STANDING: { height: 99, body: 96 }, // 弓の先
+  ASSET_TARGA_STANDING: { height: 96 },
+  ASSET_TEODOR_STANDING: { height: 100, body: 96 }, // 杖の輪
+  ASSET_MAREN_STANDING: { height: 92 },
+  ASSET_ROUD_STANDING: { height: 92 },
+  ASSET_ODERIK_STANDING: { height: 96 }, // 冠を含む
+  ASSET_ZEFAL_STANDING: { height: 100, body: 86 }, // 司教冠
 };

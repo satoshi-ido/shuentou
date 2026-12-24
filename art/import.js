@@ -50,6 +50,8 @@ const BACKGROUND_FIGURES = {
 const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN|AWAKE)$/; // AWAKE は従者の目覚めの画（[M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」）
 // 幅の上限は、1ドット 2.5px で描くマスターの立ち絵が盤面のマスの幅（320px = 128 ドット）に収まる値（[I-PLAN-POSES]【盤面の大きさ】）。
 const POSE_MAX = { width: 128, height: 104 };
+// 一枚に数人を描く画（heights.js の wide）。脚本の staged だけが指し盤面のマスに置かないため、幅を限らない（[S-BG-SCENE-3-01]「人物の画」）。
+const WIDE_MAX = { width: Infinity, height: POSE_MAX.height };
 // 倒れの画（DOWN）と崩れ落ちのコマ（DOWN_FALL）の上限。同じ上限とし、倒れの画だけが縮められて跳ばないようにする。
 // 幅の上限を越えてよく、越えた分は隣のマスへはみ出して描く（[M-UI-HUD]【立ち絵の動き】「マスの縁で切らない」）。
 const DOWN_MAX = { width: 142, height: 104 };
@@ -453,7 +455,7 @@ function awakeFootOffset(sourceDir, id) {
 function standingBase(sourceDir, id, scale) {
   const baseId = poseBaseOf(id);
   if (baseId === null) {
-    return { bounds: null, box: standingBoxOf(id), max: POSE_MAX };
+    return { bounds: null, box: standingBoxOf(id), max: FIGURE_HEIGHTS[id]?.wide === true ? WIDE_MAX : POSE_MAX };
   }
   const base = nativeImage.createFromPath(path.join(sourceDir, `${baseId}.png`));
   if (base.isEmpty()) {
