@@ -41,6 +41,12 @@ export const PARAM_LABEL: Readonly<Record<string, string>> = {
   dmg_ap: 'APダメージ',
   gain_vp: '加算VP',
   charge_pp: 'PP充填効率',
+  purify_rate: '浄化率',
+  strip_rate: '剥奪率',
+  give_buff: '付与する強化',
+  give_debuff: '付与する弱化',
+  give_slip: '灼け',
+  give_seal: '封印',
 };
 
 // [M-DATA-COEFFKEYS] 従者特性係数キーの表示名。乗算先のパラメータ名に合わせる。
@@ -57,9 +63,11 @@ export const COEFF_LABEL: Readonly<Record<string, string>> = {
   gainVpRate: '加算VP',
   chargePpRate: 'PP充填効率',
   purifyRate: '浄化率',
-  stripRate: '剥離率',
+  stripRate: '剥奪率',
   giveBuffRate: '付与する強化',
   giveDebuffRate: '付与する弱化',
+  giveSlipRate: '灼け',
+  giveSealRate: '封印',
   usesRate: '使用回数',
   hpAddRate: '最大HP加算',
 };

@@ -184,6 +184,8 @@ const INCREASING_KEYS: Readonly<Record<string, readonly (keyof ActionParams)[]>>
   chargePpRate: ['charge_pp'],
   purifyRate: ['purify_rate'],
   stripRate: ['strip_rate'],
+  giveSlipRate: ['give_slip'],
+  giveSealRate: ['give_seal'],
 };
 
 function nonZero(value: unknown): boolean {

@@ -27,7 +27,7 @@ type IntParam =
   | 'gain_vp'
   | 'range'
   | 'atk';
-type CentiParam = 'charge_pp' | 'dmg_hp' | 'dmg_vp' | 'dmg_pp' | 'dmg_ap';
+type CentiParam = 'charge_pp' | 'dmg_hp' | 'dmg_vp' | 'dmg_pp' | 'dmg_ap' | 'give_slip' | 'give_seal';
 type RateParam = 'decay_ap' | 'purify_rate' | 'strip_rate';
 type DictParam = 'give_buff' | 'give_debuff';
 
@@ -45,6 +45,8 @@ const INT_TARGETS: Partial<Record<CoeffKey, readonly IntParam[]>> = {
 const CENTI_TARGETS: Partial<Record<CoeffKey, readonly CentiParam[]>> = {
   chargePpRate: ['charge_pp'],
   dmgRate: ['dmg_hp', 'dmg_vp', 'dmg_pp', 'dmg_ap'],
+  giveSlipRate: ['give_slip'],
+  giveSealRate: ['give_seal'],
 };
 const RATE_TARGETS: Partial<Record<CoeffKey, readonly RateParam[]>> = {
   decayApRate: ['decay_ap'],
@@ -79,7 +81,11 @@ const INCREASING_MERGE: readonly (keyof ActionParams)[] = [
   'charge_pp',
   'purify_rate',
   'strip_rate',
+  'give_slip',
+  'give_seal',
 ];
+// 値ごとに統合する辞書型（[M-INHERIT-MERGE] 増加型）。
+const DICT_MERGE: readonly DictParam[] = ['give_buff', 'give_debuff'];
 
 function coeffOf(attendant: AttendantMasterRecord, key: CoeffKey): number {
   return attendant.coeffs[key] ?? CENTI;
@@ -259,14 +265,13 @@ function boostedKeys(base: ActionParams, scaled: ActionParams, baseUses: number,
     }
   }
   for (const key of INCREASING_MERGE) {
-    if (key === 'give_buff' || key === 'give_debuff') {
-      if (sortedDict(scaled[key]) !== sortedDict(base[key])) {
-        keys.push(String(key));
-      }
-      continue;
-    }
     if ((scaled[key] as number) > (base[key] as number)) {
       keys.push(String(key));
+    }
+  }
+  for (const key of DICT_MERGE) {
+    if (sortedDict(scaled[key]) !== sortedDict(base[key])) {
+      keys.push(key);
     }
   }
   if (usesInitial > baseUses) {

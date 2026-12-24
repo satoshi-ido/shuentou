@@ -71,6 +71,51 @@ describe('[M-DATA-INSTANTIATE] 従者特性係数による改善', () => {
     }
   });
 });
+describe('[M-DATA-ATTENDANTS] マルディスの付与の係数', () => {
+  const GIVING = ['give_buff', 'give_debuff', 'give_slip', 'give_seal'] as const;
+  const givingAct = (key: (typeof GIVING)[number]): string =>
+    Object.values(MASTERS.enemies)
+      .flatMap((enemy) => enemy.acts)
+      .find((id) => {
+        const record = MASTERS.actions[id]!;
+        const value = record.params[key];
+        return record.inheritable && (typeof value === 'number' ? value > 0 : Object.keys(value).length > 0);
+      })!;
+
+  it('強化・弱化・灼け・封印を1.5倍とし、改善した項目に数える', () => {
+    for (const key of GIVING) {
+      const classId = givingAct(key);
+      const base = MASTERS.actions[classId]!.params[key];
+      const result = previewInherit(intermissionRun(), MASTERS, 'ATTENDANT_15', { kind: 'ACTION', class_id: classId });
+      if (result.kind !== 'NEW_SLOT') {
+        throw new Error(result.kind);
+      }
+      expect(result.boosted).toContain(key);
+      expect(result.params[key]).toEqual(
+        typeof base === 'number' ? Math.round(base * 1.5) : Object.fromEntries(Object.entries(base).map(([id, value]) => [id, Math.round(value * 1.5)])),
+      );
+    }
+  });
+
+  it('灼けと封印は、継承の順によらず大きい値に統合する', () => {
+    for (const key of ['give_slip', 'give_seal'] as const) {
+      const target = { kind: 'ACTION', class_id: givingAct(key) } as const;
+      const base = MASTERS.actions[target.class_id]!.params[key];
+      for (const order of [
+        ['ATTENDANT_15', 'ATTENDANT_14'],
+        ['ATTENDANT_14', 'ATTENDANT_15'],
+      ]) {
+        const run = intermissionRun();
+        run.party = order.map((attendant_id) => ({ ...run.party[0]!, attendant_id, inherit_state: 'UNUSED' }));
+        for (const id of order) {
+          applyInherit(run, MASTERS, id, target);
+        }
+        expect(run.hero_acts.find((action) => action.master_ref === target.class_id)?.base_params[key]).toBe(Math.round(base * 1.5));
+      }
+    }
+  });
+});
+
 // [M-BASE-USES]「0.15回（残滓）」は、継承経路で従者01リナの usesRate ×4.50 を乗じたときにのみ
 // 1 回となる閾値として定める（0.675→1）。他の従者（×3.00）では 0.45→0 となり消滅する。
 // 本検査は [M-END-SACRAMENT-PARAMS]#1・#2 の分岐がこの閾値に依存するため置く。

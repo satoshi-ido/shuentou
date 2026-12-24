@@ -88,6 +88,8 @@ export type CoeffKey =
   | 'stripRate'
   | 'giveBuffRate'
   | 'giveDebuffRate'
+  | 'giveSlipRate'
+  | 'giveSealRate'
   | 'usesRate'
   | 'hpAddRate';
 
