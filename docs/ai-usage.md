@@ -189,6 +189,33 @@
 | `ASSET_HERO_STANDING_COAT_ACT2_STAGGER`・`_RISE_1`〜`_RISE_22` | 生成AI（`docs/asset-brief.md` 5.8 のやられの GIF（起き上がりを含む）。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_HERO_STANDING_COAT_ACT2_DOWN`・`_FALL_1`〜`_FALL_24` | 生成AI（`docs/asset-brief.md` 5.8 の崩れ落ちの GIF。`ASSET_HERO_STANDING_COAT_ACT2` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
 | `ASSET_BG_1_01`・`ASSET_BG_1_01_ECHO`・`ASSET_BG_1_01_IGNITE`・`ASSET_BG_1_01_OPENING`・`ASSET_BG_1_02`・`ASSET_BG_1_02_AFTER`・`ASSET_BG_1_02_GATE`・`ASSET_BG_1_02_HEARTH`・`ASSET_BG_2_01`・`ASSET_BG_2_01_INN`・`ASSET_BG_2_02`・`ASSET_BG_2_03`・`ASSET_BG_2_04`・`ASSET_BG_2_04_AFTER`・`ASSET_BG_2_04_AFTER_UNKNOWN`・`ASSET_BG_2_04_ARCHIVE`・`ASSET_BG_2_04_SKETCH`・`ASSET_BG_TITLE` | 生成AI（`docs/asset-brief.md` の背景の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_HERO_STANDING_COAT_ACT3` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BALDES_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_YUNA_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ORFE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SIGURD_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_TARGA_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_TEODOR_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_MAREN_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ROUD_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ODERIK_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_ZEFAL_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VEIN_STANDING_HOODED_SEATED_BARE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_VEIN_STANDING_HOODED_JAR` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_JAR_STANDING_ROW` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_JAR_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_REFUGEE_STANDING_SEATED` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_REFUGEE_STANDING_QUEUE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_01_HUT` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_01` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_02` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた。取り込みの前に、Claude Code がスクリプトで画を上へずらし、下端を床の折り返しで継いだ） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_03` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた。取り込みの前に、Claude Code がスクリプトで画を上へずらし、下端を床の折り返しで継いだ） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_04` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた。取り込みの前に、Claude Code がスクリプトで画を上へずらし、下端を床の折り返しで継いだ） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_05` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BG_3_06` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた。取り込みの前に、Claude Code がスクリプトで画を上へずらし、下端を床の折り返しで継いだ） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_KAI_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_SERVIS_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_TOTO_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：Suno の利用規約の確認） |
 | `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | （要記入：Anthropic の利用規約の確認） |
 | 燈の印（`src/ui/public/art/icons.svg` の `lantern`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | （要記入：Anthropic の利用規約の確認） |
