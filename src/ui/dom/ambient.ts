@@ -167,6 +167,15 @@ export function idle(figure: HTMLElement, key: string): HTMLElement {
   return figure;
 }
 
+// 呼吸で上下に分けた立ち絵を1枚へ戻し、以後は呼吸させない（供犠の演出。[M-UI-INTERMISSION]「供犠の演出」）。
+export function stopIdle(figure: HTMLElement): void {
+  figure.removeAttribute('data-idle-key');
+  for (const upper of figure.parentElement?.querySelectorAll(':scope > .breath-upper') ?? []) {
+    upper.remove();
+  }
+  figure.classList.remove('breath-lower');
+}
+
 // 「立ち姿の呼吸」印を持つ立ち絵を腰の高さで上下に分け、上の側の写しを持ち上げる（盤面の思考中と同じ）。
 // 位相は時計 now に揃え、画面を組み直しても呼吸を途切れさせない。演出の簡略化では行わない。
 export function applyIdle(root: ParentNode, simplify: boolean, now: number): void {

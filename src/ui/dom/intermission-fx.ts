@@ -1,5 +1,6 @@
 // [M-UI-INTERMISSION]「継承の演出」「供犠の演出」「セインの燈の位置」
 // インターミッションの場（.imfield）の上に重ねる層へ、光の糸と粒を描く。従者もセインも動かさない。乱数を用いない。
+import { stopIdle } from './ambient.js';
 import { setFigureSource } from './art.js';
 import { easeInOut, easedSteps } from './easing.js';
 
@@ -125,9 +126,11 @@ function track(stage: Stage, animation: Animation): Animation {
 
 // 従者の立ち絵を燈火の色で一度だけ明るく灯す。
 function glow(stage: Stage, image: HTMLElement, delay: number): void {
-  track(
+  // 呼吸で上下に分けた立ち絵（ambient.ts）は、両方を灯す。
+  const parts = image.closest('.idle-shot')?.querySelectorAll<HTMLElement>(':scope > img') ?? [image];
+  parts.forEach((part) => track(
     stage,
-    image.animate(
+    part.animate(
       [
         { filter: 'brightness(1) drop-shadow(0 0 0 rgba(255, 138, 43, 0))' },
         { filter: `brightness(1.9) drop-shadow(0 0 14px ${EMBER})`, opacity: 0.95, offset: 0.4 },
@@ -135,7 +138,7 @@ function glow(stage: Stage, image: HTMLElement, delay: number): void {
       ],
       { duration: INHERIT_GLOW_MS, delay, easing: 'ease-out' },
     ),
-  );
+  ));
 }
 
 /**
@@ -221,6 +224,7 @@ export function playSacrifice(attendantId: string, awakeUrl: string | null, simp
     done();
     return;
   }
+  stopIdle(image); // 呼吸で分けた上半身の写しを残すと、燃やしても消えない
   if (awakeUrl !== null) {
     setFigureSource(image, awakeUrl);
   }
