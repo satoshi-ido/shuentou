@@ -111,7 +111,8 @@ export const ENEMIES = [
     display_name: 'ヴォルグ',
     role_name: '腑分け師',
     scene_id: 'SCENE_2_01',
-    max_hp: 16,
+    max_hp: 26, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
+    ar_level: 4, // 同上。所持アクションの AR はシーンのレベル 6 でなく 4 から求める
     template: 'NORMAL',
     upper_picks: ['STANCE'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_COMMANDER',
@@ -138,7 +139,8 @@ export const ENEMIES = [
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
-    max_hp: 14,
+    max_hp: 21, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
+    ar_level: 6, // 同上。所持アクションの AR はシーンのレベル 9 でなく 6 から求める
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_VP',
@@ -163,7 +165,7 @@ export const ENEMIES = [
         display_name: '終わらない歌',
         compose: { from: 'MIND/BASIC', keys: ['gain_vp'] },
         override: { range: 2, stun: false, charge_pp: 0 },
-        cost_hp_mind: 50, // PP 4 はイシュが心気を撃たずに届かないため HP で払う。息吹（HP 7）と同じでは最大HP 14 の半分を失い、2-02 が 1033→317 歩に縮んだため、その半分とする
+        cost_hp_mind: 50, // PP 4 はイシュが心気を撃たずに届かないため HP で払う。息吹（HP 7）と同じでは最大HP 14（当時）の半分を失い、2-02 が 1033→317 歩に縮んだため、その半分とする
         base_uses: 100,
       },
     ],
@@ -174,7 +176,8 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 22, // 20 では、腐蝕の結界（HP 10）を一度も撃たない。22 と 24 は 2-03 の結果が同じため、低い方とする（[M-TMPL-ENEMY-SPECIAL]［2-02・2-03 の削る打撃］「腐蝕の結界と腐る術式の役割」）
+    max_hp: 25, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
+    ar_level: 8, // 同上。所持アクションの AR はシーンのレベル 12 でなく 8 から求める
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_PP',

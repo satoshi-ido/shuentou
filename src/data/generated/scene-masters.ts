@@ -57,7 +57,7 @@ export const SCENE_MASTERS = {
     "unlock": [
       "SUMMON"
     ],
-    "level": 4,
+    "level": 6,
     "enemy_id": "ENEMY_VOLG",
     "hp_bonus_base": 97,
     "max_depth": 3,
@@ -83,7 +83,7 @@ export const SCENE_MASTERS = {
     "unlock": [
       "STRIP_VP"
     ],
-    "level": 6,
+    "level": 9,
     "enemy_id": "ENEMY_ISH",
     "hp_bonus_base": 122,
     "max_depth": 3,
@@ -109,7 +109,7 @@ export const SCENE_MASTERS = {
     "unlock": [
       "STRIP_PP"
     ],
-    "level": 8,
+    "level": 12,
     "enemy_id": "ENEMY_CALVA",
     "hp_bonus_base": 143,
     "max_depth": 3,

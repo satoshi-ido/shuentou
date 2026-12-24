@@ -349,7 +349,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_LISTENER",
     "display_name": "聴き手の影",
     "material": "MIASMA",
-    "max_hp": 20,
+    "max_hp": 30,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR6",
@@ -564,7 +564,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_STITCHED",
     "display_name": "縫い合わせの使役体",
     "material": "CORPSE",
-    "max_hp": 13,
+    "max_hp": 22,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR4",

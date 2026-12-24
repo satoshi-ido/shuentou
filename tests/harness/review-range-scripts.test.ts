@@ -26,7 +26,7 @@ const scripts: Readonly<Record<string, ScriptMasterRecord>> = SCRIPT_MASTERS;
 // 2-04 は、供犠しても最初の挑戦に敗れる強さである（[V-TEST-REFAI]【目標勝率】「2-04 の目標」）。この検査は脚本の選択だけを
 // 確かめるため、アシャルの最大HPを、強める前の値に下げて戦う。
 const BOSS_SCENE = 'SCENE_2_04';
-const BOSS_HP = 50;
+const BOSS_HP = 30;
 const RINA = 'ATTENDANT_01';
 const GARUD = 'ATTENDANT_02';
 

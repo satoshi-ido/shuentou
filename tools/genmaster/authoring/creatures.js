@@ -216,9 +216,10 @@ const BASE_OVERRIDES = {
   CREATURE_SAINT_IMAGE_2: { max_hp: 30, act_ar_summon: 20 },
   // 2026-12-22：攻撃の役割（［仮身の役割］）に替えた後、標準の HP 15 では 2-01 の消耗が 19% から 36% に増え、後のシーンの供犠が増えた。
   // 12 では 2-01 が早く決着し、ヴォルグの死骸の盾が一度も撃たれないため、13 とし、骸の念撒きの HPダメージ係数を下げる（SPECIALS）。
-  CREATURE_STITCHED: { max_hp: 13 },
+  // 2026-12-25：2-01・2-02 のダメージを 1.5 倍としたため、使役体を 22、聴き手の影を 30 とする（[M-DATA-CREATUREID]「2-01・2-02 の仮身の最大HPの理由」）。
+  CREATURE_STITCHED: { max_hp: 22 },
   // 2026-12-22：防御の役割に合わせ、VP を削る変則枠（聞き咎め）を外す（［仮身の役割］）。
-  CREATURE_LISTENER: { max_hp: 20 },
+  CREATURE_LISTENER: { max_hp: 30 },
   CREATURE_ROTTED_FAMILIAR: {
     act_ar_summon: 6,
     variant: martialVariant('ACT_VARIANT_STRIP_VP_ROTTED_FAMILIAR', '腐れの吐息', 'dmg_vp'),
