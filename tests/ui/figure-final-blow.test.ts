@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleCue } from '../../src/engine/cue.js';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { FOLLOW_MIN_MS, LAPSE_MS, RETURN_TAIL_MS, STANCE_FLASH_MS, SWING_FRAME_MS } from '../../src/ui/view/figure-motion.js';
+import { FOLLOW_MIN_MS, LAPSE_MS, RETURN_TAIL_MS, STANCE_FLASH_MS, SWING_FRAME_MS, UNRAVEL_MS } from '../../src/ui/view/figure-motion.js';
 
 const trigger = (unitId: string): BattleCue => ({
   kind: 'ACTION_TRIGGER',
@@ -62,6 +62,21 @@ describe('決着の一打', () => {
     bare.cue(trigger('U_HERO'));
     bareClock.t = 1100;
     expect(plain.playFrozen()).toBe(bare.playFrozen());
+  });
+
+  it('「決着のとき」とどめを刺した仮身は、振り抜きの最短の表示を終えてからほどく', () => {
+    const clock = { t: 1000 };
+    const figures = motion(clock);
+    (figures as unknown as { bodies: Record<string, unknown> }).bodies = {
+      U_C1: { material: 'MIASMA', side: 'FOE' },
+      U_C2: { material: 'MIASMA', side: 'FOE' },
+    };
+    const faded: string[] = [];
+    (figures as unknown as { fadeOut: (unitId: string) => void }).fadeOut = (unitId) => faded.push(unitId);
+    figures.cue(trigger('U_C1'));
+    clock.t = 1100;
+    expect(figures.disband()).toBe(STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS - 100 + UNRAVEL_MS);
+    expect(faded).toEqual(['U_C2']); // 動きの途中でない仮身は直ちにほどく
   });
 
   it('動きを終えた後、発動の無いとき、および発動の後にスタン中断されたときは待たない', () => {

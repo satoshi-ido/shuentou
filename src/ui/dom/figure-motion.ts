@@ -264,6 +264,7 @@ export class FigureMotion {
   private downed: Record<number, DownedFigure> = {}; // 配置位置ごとの倒れの画（撤去の後も示す）
   private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた動きの時刻（崩れ落ちを流すものに限る）
   private reels: Record<string, ReelFrame[]> = {}; // ユニットごとの最短の表示の各段の画（「決着の一打」）
+  private standIns: Record<string, HTMLElement> = {}; // 「決着のとき」振り切るまで動きを続ける仮身の写し
   private frozenTimers: number[] = []; // 止めた盤面で画を替える予約
   private clock = 0; // 世界が動いていた時間の累計（ms）。思考中の呼吸の位相に用いる
   private resumedAt: number | null = null; // 動き始めた実時刻。静止中は Null
@@ -779,46 +780,50 @@ export class FigureMotion {
         continue;
       }
       remaining = Math.max(remaining, reelEnd - now);
-      if (typeof document === 'undefined') {
-        continue; // 描画環境を持たない場合（検査環境など）は残りの時間だけを返す
-      }
-      const pose = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
-      const shot = pose?.querySelector<HTMLElement>('.shot') ?? null;
-      if (pose === null || shot === null) {
-        continue;
-      }
-      // 呼吸の写しを除き、溜めの光と明るさを解いて、一枚の立ち絵を替えていく
-      for (const node of [pose, shot, ...shot.querySelectorAll<HTMLElement>('*')]) {
-        if (typeof node.getAnimations === 'function') {
-          node.getAnimations().forEach((animation) => animation.cancel());
-        }
-      }
-      shot.querySelectorAll('.breath-upper').forEach((node) => node.remove());
-      shot.querySelectorAll('.breath-lower').forEach((node) => node.classList.remove('breath-lower'));
-      shot.classList.remove('breathing');
-      applyStill(pose);
-      shot.style.removeProperty('--seam');
-      delete shot.dataset.seam;
-      // 体勢・心気の動きで上下に分けた写しも同じ画へ替えるため、替える時点の画をすべて替える
-      const swap = (url: string): void =>
-        shot.querySelectorAll<HTMLImageElement>('img.figure-img').forEach((image) => setFigureSource(image, url));
-      const past = reel.filter((frame) => frame.at <= now).at(-1);
-      if (past !== undefined) {
-        swap(past.url);
-      }
-      for (const frame of reel.filter((candidate) => candidate.at > now)) {
-        this.frozenTimers.push(window.setTimeout(() => swap(frame.url), frame.at - now));
-      }
-      if (canAnimate(shot)) {
-        for (const entry of this.shots[unitId] ?? []) {
-          const elapsed = now - entry.start;
-          if (entry.kind === 'LUNGE' && elapsed < shotMs(entry)) {
-            playShot(shot, pose.dataset.side === 'MINE' ? 'MINE' : 'FOE', entry, elapsed, false, false);
-          }
-        }
+      if (typeof document !== 'undefined' && this.standIns[unitId] === undefined) {
+        this.replay(unitId, reel, now); // 描画環境を持たない場合（検査環境など）は残りの時間だけを返す
       }
     }
     return remaining;
+  }
+
+  // 「決着の一打」描かれている立ち絵に、発動の時点に定めた画と系統の向きの動きを、いまの時点から終わりまで掛ける。
+  private replay(unitId: string, reel: readonly ReelFrame[], now: number): void {
+    const pose = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
+    const shot = pose?.querySelector<HTMLElement>('.shot') ?? null;
+    if (pose === null || shot === null) {
+      return;
+    }
+    // 呼吸の写しを除き、溜めの光と明るさを解いて、一枚の立ち絵を替えていく
+    for (const node of [pose, shot, ...shot.querySelectorAll<HTMLElement>('*')]) {
+      if (typeof node.getAnimations === 'function') {
+        node.getAnimations().forEach((animation) => animation.cancel());
+      }
+    }
+    shot.querySelectorAll('.breath-upper').forEach((node) => node.remove());
+    shot.querySelectorAll('.breath-lower').forEach((node) => node.classList.remove('breath-lower'));
+    shot.classList.remove('breathing');
+    applyStill(pose);
+    shot.style.removeProperty('--seam');
+    delete shot.dataset.seam;
+    // 体勢・心気の動きで上下に分けた写しも同じ画へ替えるため、替える時点の画をすべて替える
+    const swap = (url: string): void =>
+      shot.querySelectorAll<HTMLImageElement>('img.figure-img').forEach((image) => setFigureSource(image, url));
+    const past = reel.filter((frame) => frame.at <= now).at(-1);
+    if (past !== undefined) {
+      swap(past.url);
+    }
+    for (const frame of reel.filter((candidate) => candidate.at > now)) {
+      this.frozenTimers.push(window.setTimeout(() => swap(frame.url), frame.at - now));
+    }
+    if (canAnimate(shot)) {
+      for (const entry of this.shots[unitId] ?? []) {
+        const elapsed = now - entry.start;
+        if (entry.kind === 'LUNGE' && elapsed < shotMs(entry)) {
+          playShot(shot, pose.dataset.side === 'MINE' ? 'MINE' : 'FOE', entry, elapsed, false, false);
+        }
+      }
+    }
   }
 
   // 「思考を失ったときのやられ」起き上がりのコマは動きであるため、演出の簡略化では示さない。
@@ -944,6 +949,8 @@ export class FigureMotion {
     this.blocks = {};
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
+    Object.values(this.standIns).forEach((standIn) => standIn.remove());
+    this.standIns = {};
     this.deadlines.forEach((deadline) => {
       if (deadline.timer !== null) {
         clearTimeout(deadline.timer);
@@ -1372,9 +1379,63 @@ export class FigureMotion {
   // 撤去は消滅猶予を経ず契機（UNIT_DESTROY）を伴わないため、決着の側から呼ぶ。描き直す前の盤面から写す。
   // 消し終わるまでの長さを返す（仮身が無ければ 0）。
   disband(): number {
-    const unitIds = Object.keys(this.bodies);
-    unitIds.forEach((unitId) => this.fadeOut(unitId));
-    return unitIds.length === 0 ? 0 : Math.max(UNRAVEL_MS, FADE_MS);
+    let length = 0;
+    for (const unitId of Object.keys(this.bodies)) {
+      const strikeMs = this.strikeRemaining(unitId);
+      if (strikeMs > 0) {
+        this.strikeOut(unitId, strikeMs);
+      } else {
+        this.fadeOut(unitId);
+      }
+      length = Math.max(length, strikeMs + Math.max(UNRAVEL_MS, FADE_MS));
+    }
+    return length;
+  }
+
+  // 「決着のとき」発動の動き（振り抜きの画の最短の表示まで）が終わるまでの残りの実時間（ms）。動きの途中でなければ 0。
+  private strikeRemaining(unitId: string): number {
+    const hold = this.holds[unitId];
+    return hold === undefined || this.reels[unitId] === undefined ? 0 : Math.max(0, holdEndOf(hold) - this.motionNow());
+  }
+
+  // 「決着のとき」動きの途中の仮身を、振り切ってからほどく。敗北では盤面が仮身の居ない姿に描き直されるため、
+  // マスごと写した代わりを残像の層に置き、そこで動きを続ける。
+  private strikeOut(unitId: string, strikeMs: number): void {
+    const hold = this.holds[unitId];
+    const reel = this.reels[unitId];
+    const pose = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
+    const cell = pose?.closest<HTMLElement>('.cell') ?? null;
+    const column = cell?.closest<HTMLElement>('.bcol') ?? null;
+    if (hold === undefined || reel === undefined || pose === null || cell === null || column === null) {
+      return;
+    }
+    const layer = this.ghostLayer.getBoundingClientRect();
+    const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
+    const rect = cell.getBoundingClientRect();
+    const standIn = column.cloneNode(false) as HTMLElement;
+    standIn.classList.add('figure-stand-in');
+    standIn.style.left = `${(rect.left - layer.left) / scale}px`;
+    standIn.style.top = `${(rect.top - layer.top) / scale}px`;
+    standIn.style.width = `${rect.width / scale}px`;
+    const field = cell.cloneNode(false) as HTMLElement;
+    field.style.height = `${rect.height / scale}px`;
+    const ground = document.createElement('div');
+    ground.className = 'ground';
+    field.append(pose.cloneNode(true), ground);
+    standIn.append(field);
+    clearAround(pose);
+    pose.style.visibility = 'hidden';
+    delete pose.dataset.unitId; // 以後、この仮身の立ち絵は代わりの側を指す
+    this.ghostLayer.append(standIn);
+    this.standIns[unitId] = standIn;
+    this.replay(unitId, reel.filter((frame) => frame.at < holdEndOf(hold)), this.motionNow()); // 戻りのコマは示さない
+    this.frozenTimers.push(
+      window.setTimeout(() => {
+        this.fadeOut(unitId);
+        standIn.remove();
+        delete this.standIns[unitId];
+      }, strikeMs),
+    );
   }
 
   private fadeOut(unitId: string): void {
