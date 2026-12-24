@@ -14,7 +14,6 @@ import {
   heavyTensionOf,
   trembleIntervalOf,
   heldPoseOf,
-  HIT_MS,
   LEAN_MAX,
   LIFT_MAX,
   isMuso,
@@ -25,7 +24,6 @@ import {
   progressOf,
   RECOVERY_BRIGHTNESS,
   RISE_FROM,
-  SHORT_HIT_MS,
   STANCE_FLASH_MS,
   SWING_FRAME_MS,
   thrustOf,
@@ -126,7 +124,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('画の最短の表示：発動の後は、思考中へ戻っても振り抜きの画を実時間で最短の長さだけ示す', () => {
-    const hold = { kind: 'FOLLOW', pose: 'MARTIAL', start: 1000, flash: false, swing: 0 } as const;
+    const hold = { pose: 'MARTIAL', start: 1000, flash: false, swing: 0 } as const;
     expect(heldPoseOf(null, hold, 1000)).toEqual({ pose: 'MARTIAL', phase: 'FOLLOW' });
     expect(heldPoseOf(null, hold, 1000 + FOLLOW_MIN_MS - 1)).toEqual({ pose: 'MARTIAL', phase: 'FOLLOW' });
     expect(heldPoseOf(null, hold, 1000 + FOLLOW_MIN_MS)).toBeNull();
@@ -134,7 +132,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('画の最短の表示：構えの画が描かれなかった発動は、振り抜きの前に構えの画を短く示す', () => {
-    const hold = { kind: 'FOLLOW', pose: 'MIND', start: 0, flash: true, swing: 0 } as const;
+    const hold = { pose: 'MIND', start: 0, flash: true, swing: 0 } as const;
     expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'MIND', phase: 'STARTUP' });
     expect(heldPoseOf({ pose: 'MIND', phase: 'FOLLOW' }, hold, STANCE_FLASH_MS - 1)).toEqual({ pose: 'MIND', phase: 'STARTUP' });
     expect(heldPoseOf(null, hold, STANCE_FLASH_MS)).toEqual({ pose: 'MIND', phase: 'FOLLOW' });
@@ -142,7 +140,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('画の最短の表示：中割りを持つ構えは、構えの画の後に中割りを順に示し、その後に振り抜きの画を最短の長さだけ示す', () => {
-    const hold = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: true, swing: 3 } as const;
+    const hold = { pose: 'MARTIAL', start: 0, flash: true, swing: 3 } as const;
     expect(heldPoseOf(null, hold, STANCE_FLASH_MS - 1)).toEqual({ pose: 'MARTIAL', phase: 'STARTUP' });
     expect(heldPoseOf(null, hold, STANCE_FLASH_MS)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 1 });
     expect(heldPoseOf(null, hold, STANCE_FLASH_MS + SWING_FRAME_MS)).toEqual({ pose: 'MARTIAL', phase: 'SWING', frame: 2 });
@@ -156,7 +154,7 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
   });
 
   it('画の最短の表示：やられへ移ったときは直ちに替え、発生中へ移ったときは表示を示し切ってから替える', () => {
-    const hold = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: true, swing: 3 } as const;
+    const hold = { pose: 'MARTIAL', start: 0, flash: true, swing: 3 } as const;
     expect(heldPoseOf({ pose: 'STAGGER', phase: null }, hold, 200)).toEqual({ pose: 'STAGGER', phase: null });
     // 必要硬直0の発動の直後に思考0の手の発生へ移っても、構え・中割り・振り抜きを順に示す
     const next = { pose: 'STANCE', phase: 'STARTUP' } as const;
@@ -166,58 +164,15 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heldPoseOf(next, hold, STANCE_FLASH_MS + 3 * SWING_FRAME_MS + FOLLOW_MIN_MS)).toEqual(next);
   });
 
-  it('被弾のやられ：思考中・発生中の被弾は、被弾の動きの間だけやられを示して戻る', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, rise: 0 } as const;
-    const inStartup = { ...hold, duringStartup: true } as const;
-    const stance = { pose: 'STANCE', phase: 'STARTUP' } as const;
-    expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(stance, inStartup, HIT_MS - 1)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(stance, inStartup, HIT_MS)).toEqual(stance);
-    expect(heldPoseOf(null, hold, HIT_MS)).toBeNull();
-    // 思考中の被弾の表示の間に発生中へ移った場合は、移った先の画へ直ちに替える
-    expect(heldPoseOf(stance, hold, 10)).toEqual(stance);
-  });
-
-  it('被弾のやられ：硬直中の被弾は、硬直の終わりまでやられを示す', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 0 } as const;
-    expect(heldPoseOf({ pose: 'MARTIAL', phase: 'FOLLOW' }, hold, 10_000)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(null, hold, 10_000)).toBeNull(); // 硬直が明けて思考中
-  });
-
   // [M-DATA-ASSETMASTER]［構えの選択］「やられの動き」
-  it('被弾のやられ：短いやられは、被弾した時点からやられの画を示し、起き上がりのコマへ一続きに流して戻る', () => {
-    // やられ・起き上がり2コマの3つを SHORT_HIT_MS で等分する
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: false, rise: 2 } as const;
-    const slot = SHORT_HIT_MS / 3;
-    expect(heldPoseOf(null, hold, 0)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(null, hold, slot - 1)).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(null, hold, slot)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
-    expect(heldPoseOf(null, hold, SHORT_HIT_MS - 1)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
-    expect(heldPoseOf(null, hold, SHORT_HIT_MS)).toBeNull();
-  });
-
-  it('被弾のやられ：硬直の終わりまで示すやられは、被弾した時点からやられの画を示し、硬直の後半に起き上がりのコマを示す', () => {
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 4 } as const;
-    const follow = { pose: 'MARTIAL', phase: 'FOLLOW' } as const;
-    const rise = (progress: number) => ({ progress, frames: 4 });
-    expect(heldPoseOf(follow, hold, 0, rise(0))).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(follow, hold, HIT_MS, rise(0.1))).toEqual({ pose: 'STAGGER', phase: null });
-    expect(heldPoseOf(follow, hold, 5000, rise(RISE_FROM - 0.01))).toEqual({ pose: 'STAGGER', phase: null });
-    // 進捗 0.5 から 0.125 ごとに1枚ずつ進む
-    expect(heldPoseOf(follow, hold, 5000, rise(0.5))).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
-    expect(heldPoseOf(follow, hold, 5000, rise(0.625))).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
-    expect(heldPoseOf(follow, hold, 5000, rise(0.99))).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 4 });
-    expect(heldPoseOf(null, hold, 5000, { progress: null, frames: 4 })).toBeNull(); // 硬直が明けて思考中
-  });
-
-  it('被弾のやられ：スタン中断による硬直のやられも、硬直の後半に起き上がる', () => {
+  it('被弾のやられ：スタン中断による硬直は、やられの画を示し、硬直の後半に起き上がる', () => {
     const stagger = { pose: 'STAGGER', phase: null } as const;
     expect(heldPoseOf(stagger, null, 0, { progress: 0.3, frames: 2 })).toEqual(stagger);
     expect(heldPoseOf(stagger, null, 0, { progress: 0.75, frames: 2 })).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
-    // スタン中断の被弾は、短いやられではなく硬直の終わりまで示すやられとして扱う
-    const hold = { kind: 'HIT', start: 0, untilRecoveryEnds: false, duringStartup: true, rise: 2 } as const;
-    expect(heldPoseOf(stagger, hold, 0, { progress: 0, frames: 2 })).toEqual(stagger);
-    expect(heldPoseOf(stagger, hold, SHORT_HIT_MS, { progress: 0.1, frames: 2 })).toEqual(stagger);
+    // 進捗 0.5 から 0.125 ごとに1枚ずつ進む
+    expect(heldPoseOf(stagger, null, 0, { progress: RISE_FROM - 0.01, frames: 4 })).toEqual(stagger);
+    expect(heldPoseOf(stagger, null, 0, { progress: 0.5, frames: 4 })).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
+    expect(heldPoseOf(stagger, null, 0, { progress: 0.625, frames: 4 })).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
   });
 
   // [M-DATA-ASSETMASTER]［構えの選択］「戻り」
@@ -234,14 +189,12 @@ describe('[M-UI-HUD]［立ち絵の動き］', () => {
     expect(heldPoseOf(follow, null, 0, { progress: 0.9, frames: 0 })).toEqual(follow);
   });
 
-  it('戻りのコマ：画の最短の表示の間は振り抜きの画を示し、硬直中の被弾はやられを示す', () => {
+  it('戻りのコマ：画の最短の表示の間は振り抜きの画を示し、その後に進捗に応じたコマへ替える', () => {
     const follow = { pose: 'MARTIAL', phase: 'FOLLOW' } as const;
     const late = { progress: 0.9, frames: 2, returns: 3 };
-    const shot = { kind: 'FOLLOW', pose: 'MARTIAL', start: 0, flash: false, swing: 0 } as const;
+    const shot = { pose: 'MARTIAL', start: 0, flash: false, swing: 0 } as const;
     expect(heldPoseOf(follow, shot, FOLLOW_MIN_MS - 1, late)).toEqual(follow);
     expect(heldPoseOf(follow, shot, FOLLOW_MIN_MS, late)).toEqual({ pose: 'MARTIAL', phase: 'RETURN', frame: 3 });
-    const hit = { kind: 'HIT', start: 0, untilRecoveryEnds: true, duringStartup: false, rise: 2 } as const;
-    expect(heldPoseOf(follow, hit, 1000, late)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 2 });
   });
 
   it('演出の簡略化では位置を変えず、光と明るさだけで進捗を示す', () => {

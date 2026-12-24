@@ -64,7 +64,7 @@ describe('決着の一打', () => {
     expect(plain.playFrozen()).toBe(bare.playFrozen());
   });
 
-  it('動きを終えた後、発動の無いとき、および発動の後に被弾したときは待たない', () => {
+  it('動きを終えた後、発動の無いとき、および発動の後にスタン中断されたときは待たない', () => {
     const clock = { t: 0 };
     const figures = motion(clock);
     expect(figures.playFrozen()).toBe(0);
@@ -72,8 +72,28 @@ describe('決着の一打', () => {
     clock.t = 10_000;
     expect(figures.playFrozen()).toBe(0);
     figures.cue(trigger('U_HERO'));
-    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [] });
+    const before = figures.playFrozen();
+    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: false });
+    expect(before).toBeGreaterThan(0);
+    expect(figures.playFrozen()).toBe(before); // スタン中断の成立しない被弾は、発動の動きを打ち切らない
+    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true });
     expect(figures.playFrozen()).toBe(0);
+  });
+
+  // [M-UI-HUD]【立ち絵の動き】「被弾のやられ」
+  it('スタン中断の成立しない被弾では、思考中・発生中・硬直中のどれでも画を替えない', () => {
+    const clock = { t: 0 };
+    const figures = motion(clock);
+    const states = [null, { pose: 'STANCE', phase: 'STARTUP' }, { pose: 'MARTIAL', phase: 'FOLLOW' }] as const;
+    for (const state of states) {
+      const shown = figures.figurePose('U_HERO', state, 0.1);
+      figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: false });
+      expect(shown).toEqual(state);
+      expect(figures.figurePose('U_HERO', state, 0.1)).toEqual(state);
+    }
+    const stagger = { pose: 'STAGGER', phase: null } as const;
+    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true });
+    expect(figures.figurePose('U_HERO', stagger, 0.1)).toEqual(stagger);
   });
 
   it('戻りのコマ：硬直の明けた時点で残った戻りのコマを、合わせて RETURN_TAIL_MS で等分して示してから基準の画へ戻す', () => {

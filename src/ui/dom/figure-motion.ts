@@ -56,9 +56,7 @@ import {
   heldPoseOf,
   BLOCK_FLASH_MS,
   HIT_MS,
-  SHORT_HIT_MS,
   holdEndOf,
-  isRecoveryPose,
   isStartupPose,
   LUNGE,
   LUNGE_MS,
@@ -260,7 +258,6 @@ export class FigureMotion {
   private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
   private holds: Record<string, PoseHold> = {};
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
-  private states: Record<string, StancePose | null> = {}; // 直前の描画でステートから定めた構え（硬直中の被弾の判定に用いる）
   private downed: Record<number, DownedFigure> = {}; // 配置位置ごとの倒れの画（撤去の後も示す）
   private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた動きの時刻（崩れ落ちを流すものに限る）
   private reels: Record<string, ReelFrame[]> = {}; // ユニットごとの最短の表示の各段の画（「決着の一打」）
@@ -352,9 +349,6 @@ export class FigureMotion {
       // 「画の最短の表示」でステートより遅れて示している画（先の表示・中割り・最短の振り抜き）は、止めの間もそのまま順に示し、
       // ステートから定まる姿に達した時点で止める（figurePose）。コマが替わる時刻ごとに実時間で描き直させる。
       for (const hold of Object.values(this.holds)) {
-        if (hold.kind !== 'FOLLOW') {
-          continue;
-        }
         const swingStart = swingStartOf(hold);
         const changes = [...Array.from({ length: hold.swing + 1 }, (_, frame) => swingStart + frame * SWING_FRAME_MS), holdEndOf(hold)];
         for (const at of changes.filter((candidate) => candidate > this.motionClock)) {
@@ -380,9 +374,7 @@ export class FigureMotion {
       // 止めの間に追いつく途中だった最短の表示は、止めの間に進めた分だけ始まりを早め、続きから流す
       const caughtUp = this.stoppedAt === null ? 0 : this.now() - this.stoppedAt;
       for (const [unitId, hold] of Object.entries(this.holds)) {
-        if (hold.kind === 'FOLLOW') {
-          this.holds[unitId] = { ...hold, start: hold.start - caughtUp };
-        }
+        this.holds[unitId] = { ...hold, start: hold.start - caughtUp };
       }
       for (const tail of Object.values(this.tails)) {
         tail.start -= caughtUp;
@@ -470,7 +462,7 @@ export class FigureMotion {
     if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SUMMON')) {
       this.summonsPending += 1; // 「仮身の結びとほどけ」「出現の契機」次に盤面へ加わる仮身を結ぶ
     }
-    // 構え・やられの画への替えは系統と被弾の提示であり、簡略化でも行う
+    // 構え・やられの画への替えは系統とスタン中断の提示であり、簡略化でも行う
     const pose = this.actionPoseOf(cue.classId, cue.sysFlags);
     let heavy: HeavyStrike | undefined;
     if (cue.kind === 'ACTION_TRIGGER') {
@@ -481,7 +473,11 @@ export class FigureMotion {
         this.schedule(hold.start + heavy.impact, () => this.dust(cue.unitId));
       }
     } else {
-      this.holdHit(cue.unitId);
+      if (cue.stunned === true) {
+        // 「被弾のやられ」画を替えるのはスタン中断に限る。やられはステートから定まるため、先の発動の表示だけを除く
+        delete this.holds[cue.unitId];
+        delete this.reels[cue.unitId];
+      }
       // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
       if (impact !== undefined) {
@@ -713,7 +709,7 @@ export class FigureMotion {
 
   // 「画の最短の表示」発動の時点を記録し、段が替わる時刻に描き直しを求める。系統の無い発動は先の表示を除く。
   // 中割りは動きであるため、演出の簡略化では示さない。
-  private holdFollow(unitId: string, pose: AssetPose | null): (PoseHold & { kind: 'FOLLOW' }) | null {
+  private holdFollow(unitId: string, pose: AssetPose | null): PoseHold | null {
     if (pose === null) {
       delete this.holds[unitId];
       delete this.reels[unitId];
@@ -722,7 +718,7 @@ export class FigureMotion {
     const start = this.motionNow();
     const flash = !isStartupPose(this.shown[unitId] ?? null);
     const swing = this.simplify() ? 0 : this.swingFramesOf(unitId, pose);
-    const hold = { kind: 'FOLLOW' as const, pose, start, flash, swing };
+    const hold = { pose, start, flash, swing };
     this.holds[unitId] = hold;
     const swingStart = swingStartOf(hold);
     for (let frame = 0; frame <= swing; frame += 1) {
@@ -737,7 +733,7 @@ export class FigureMotion {
   }
 
   // 「決着の一打」最短の表示の各段（構えの画の先の表示・中割り・振り抜き）の画を、発動の時点のステートで定める。
-  private reelOf(unitId: string, hold: PoseHold & { kind: 'FOLLOW' }): ReelFrame[] {
+  private reelOf(unitId: string, hold: PoseHold): ReelFrame[] {
     const swingStart = swingStartOf(hold);
     const stages: [number, StancePose][] = [
       ...(hold.flash ? [[hold.start, { pose: hold.pose, phase: 'STARTUP' }] as [number, StancePose]] : []),
@@ -773,7 +769,7 @@ export class FigureMotion {
       const reel = this.reels[unitId];
       // 戻りのコマを流し終えて基準の画へ戻るまでを、動きの終わりとする（「勝利」）
       const reelEnd = Math.max(holdEndOf(hold), reel?.at(-1)?.at ?? 0);
-      if (hold.kind !== 'FOLLOW' || reel === undefined || now >= reelEnd) {
+      if (reel === undefined || now >= reelEnd) {
         continue;
       }
       remaining = Math.max(remaining, reelEnd - now);
@@ -819,29 +815,6 @@ export class FigureMotion {
     return remaining;
   }
 
-  // 「被弾のやられ」被弾の時点を記録する。硬直中の被弾は、硬直の終わりまでやられを示す。
-  private holdHit(unitId: string): void {
-    const start = this.motionNow();
-    const state = this.states[unitId] ?? null;
-    // やられの動きは動きであるため、演出の簡略化では示さない
-    const rise = this.simplify() ? 0 : this.riseFramesOf(unitId);
-    const hold: PoseHold = {
-      kind: 'HIT',
-      start,
-      untilRecoveryEnds: isRecoveryPose(state),
-      duringStartup: isStartupPose(state),
-      rise,
-    };
-    this.holds[unitId] = hold;
-    delete this.reels[unitId];
-    // コマが替わる時刻ごとに描き直す（短いやられは一続きの間を等分）
-    const steps = Array.from({ length: rise }, (_, index) => ((index + 1) * SHORT_HIT_MS) / (1 + rise));
-    for (const at of steps) {
-      this.schedule(start + at, this.onPoseChange);
-    }
-    this.schedule(holdEndOf(hold), this.onPoseChange);
-  }
-
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
   // recoveryProgress は硬直の進捗（硬直中でなければ Null）。起き上がりのコマを硬直の後半に示すのに用いる。
   figurePose(unitId: string, current: StancePose | null, recoveryProgress: number | null = null): StancePose | null {
@@ -851,13 +824,12 @@ export class FigureMotion {
     const returns = late || current?.phase !== 'FOLLOW' ? 0 : this.returnFramesOf(unitId, current.pose);
     const view = { progress: recoveryProgress, frames: rise, returns };
     const hold = this.holds[unitId] ?? null;
-    const pose = heldPoseOf(current, hold, hold?.kind === 'FOLLOW' ? this.followNow() : this.motionNow(), view);
+    const pose = heldPoseOf(current, hold, this.followNow(), view);
     // 止めの間、最短の表示がステートから定まる姿に達したら、そこで止める（以後はステートの姿を示す）
-    if (this.stoppedAt !== null && hold?.kind === 'FOLLOW' && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
+    if (this.stoppedAt !== null && hold !== null && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
       delete this.holds[unitId];
     }
     const shown = this.returnTailPose(unitId, pose);
-    this.states[unitId] = current;
     this.shown[unitId] = shown;
     return shown;
   }
@@ -967,7 +939,6 @@ export class FigureMotion {
     this.holds = {};
     this.shown = {};
     this.tails = {};
-    this.states = {};
   }
 
   // 組み直した立ち絵の器へ、姿勢と動きを掛ける。器は .pose > .shot > 立ち絵 の入れ子とする。
@@ -1476,7 +1447,7 @@ function moteOf(material: CreatureMaterial, index: number, facing: number, rise:
 }
 
 // 「大振りの重さ」「一歩」発動の時点の最短の表示から、一歩の時刻を定める。
-function heavyStrikeOf(hold: PoseHold & { kind: 'FOLLOW' }): HeavyStrike {
+function heavyStrikeOf(hold: PoseHold): HeavyStrike {
   const swingFrom = swingStartOf(hold) - hold.start;
   const followAt = swingFrom + hold.swing * SWING_FRAME_MS;
   // 中割りが2枚に満たない画では、振り抜きの画に替わる時点に一度に踏み出す

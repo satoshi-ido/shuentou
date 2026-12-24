@@ -24,7 +24,6 @@ export const LUNGE_MS = 200;
 export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
 export const BLOCK_FLASH_MS = 450; // [M-UI-HUD]「防壁の殻」「受け止めの光」を示す長さ
-export const SHORT_HIT_MS = 500; // 「被弾のやられ」短いやられで、やられの画・起き上がりのコマを流す長さ（暫定値）
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 // [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」（いずれも暫定値）
@@ -206,14 +205,14 @@ export const STANCE_FLASH_MS = 100;
 export const SWING_FRAME_MS = 100; // 中割りの1コマを示す長さ（暫定値。振りの GIF の1コマの間に揃える）
 export const RETURN_TAIL_MS = 600; // 「戻りのコマ」硬直の明けた後に残りの戻りのコマを合わせて流す長さ（暫定値）
 
-// 契機の時点で記録する画の表示。後に起きた契機が先の表示を置き換える。
-// FOLLOW は発動の「画の最短の表示」で、flash は発動の前に構えと溜めのいずれの画も描かれなかったこと、swing は示す中割りのコマの数。
-// HIT は「被弾のやられ」で、untilRecoveryEnds は硬直中に被弾したこと（硬直の終わりまでやられを示す）、rise は示す起き上がりの
-// コマの数（[M-DATA-ASSETMASTER]［構えの選択］「やられの動き」。演出の簡略化では0）、duringStartup は発生中に被弾したこと
-// （短いやられの間に発生中へ移ったかの判定に用いる）。
-export type PoseHold =
-  | { readonly kind: 'FOLLOW'; readonly pose: AssetPose; readonly start: number; readonly flash: boolean; readonly swing: number }
-  | { readonly kind: 'HIT'; readonly start: number; readonly untilRecoveryEnds: boolean; readonly duringStartup: boolean; readonly rise: number };
+// 発動の時点で記録する「画の最短の表示」。後の発動が先の表示を置き換える。
+// flash は発動の前に構えと溜めのいずれの画も描かれなかったこと、swing は示す中割りのコマの数。
+export interface PoseHold {
+  readonly pose: AssetPose;
+  readonly start: number;
+  readonly flash: boolean;
+  readonly swing: number;
+}
 
 // 硬直の進捗と、示す起き上がりのコマの数（「硬直の終わりまで示すやられ」）・振り抜きの画の戻りのコマの数（「戻りのコマ」）。
 // 進捗は硬直中でなければ Null。
@@ -226,22 +225,13 @@ export interface RiseView {
 const NO_RISE: RiseView = { progress: null, frames: 0 };
 
 // 中割りの始まり（構えの画を先に示すときはその後）。
-export function swingStartOf(hold: PoseHold & { kind: 'FOLLOW' }): number {
+export function swingStartOf(hold: PoseHold): number {
   return hold.start + (hold.flash ? STANCE_FLASH_MS : 0);
 }
 
 // 実時刻で定まる表示の終わり（硬直の終わりまでの分は含まない）。
 export function holdEndOf(hold: PoseHold): number {
-  if (hold.kind === 'HIT') {
-    // 短いやられが起き上がりのコマを持つときは、やられ・起き上がりを流す長さ
-    return hold.start + (!hold.untilRecoveryEnds && hold.rise > 0 ? SHORT_HIT_MS : HIT_MS);
-  }
   return swingStartOf(hold) + hold.swing * SWING_FRAME_MS + FOLLOW_MIN_MS;
-}
-
-// ステートから定めた構えが硬直中のものか（振り抜き、またはスタン中断のやられ）。
-export function isRecoveryPose(pose: StancePose | null): boolean {
-  return pose?.phase === 'FOLLOW' || pose?.pose === 'STAGGER';
 }
 
 const STAGGER_POSE: StancePose = { pose: 'STAGGER', phase: null };
@@ -267,35 +257,16 @@ function returnPoseOf(follow: StancePose, rise: RiseView): StancePose {
   return frame === null ? follow : { pose: follow.pose, phase: 'RETURN', frame };
 }
 
-// 「短いやられ」やられの画・起き上がりのコマを SHORT_HIT_MS で等分して順に示す。
-function shortHitPoseOf(hold: PoseHold & { kind: 'HIT' }, now: number): StancePose {
-  const total = 1 + hold.rise;
-  const index = Math.min(total - 1, Math.floor(((now - hold.start) * total) / SHORT_HIT_MS));
-  return index === 0 ? STAGGER_POSE : { pose: 'STAGGER', phase: 'RISE', frame: index };
-}
-
 // ステートから定めた画（current）に、契機の表示を重ねる。
 // 「画の最短の表示」スタン中断のやられへ移ったときは直ちに移った先の画とし、発生中へ移ったときは表示を終えてから替える。
 // 表示の間は、思考中や硬直中でも、構え（flash のとき）・中割り・振り抜きの順に示す。
-// 「被弾のやられ」被弾の動きの間はステートによらずやられを示し、硬直中の被弾は硬直の終わりまで示す。
-// やられの画は被弾した時点から示す。硬直の終わりまで示すやられ（スタン中断・硬直中の被弾）は、硬直の後半に起き上がりのコマを示す。
-// 短いやられ（それ以外）は、やられの画・起き上がりのコマを一続きに流す。
+// 「被弾のやられ」やられの画はスタン中断による硬直（current がやられ）に限り、硬直の後半に起き上がりのコマを示す。
+// スタン中断の成立しない被弾では画を替えない。
 export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, now: number, rise: RiseView = NO_RISE): StancePose | null {
   // スタン中断による硬直のやられは硬直の後半に起き上がり、振り抜きの画は硬直の後半に元の姿へ戻る
   const base = current?.pose === 'STAGGER' ? risePoseOf(rise) : current?.phase === 'FOLLOW' ? returnPoseOf(current, rise) : current;
   if (hold === null) {
     return base;
-  }
-  if (hold.kind === 'HIT') {
-    const untilEnd = (hold.untilRecoveryEnds && isRecoveryPose(current)) || current?.pose === 'STAGGER';
-    if (untilEnd) {
-      return risePoseOf(rise);
-    }
-    // 表示の間に発生中へ移った場合は、移った先の画へ直ちに替える
-    if (now >= holdEndOf(hold) || (isStartupPose(current) && !hold.duringStartup)) {
-      return base;
-    }
-    return hold.rise > 0 ? shortHitPoseOf(hold, now) : STAGGER_POSE;
   }
   // 発生中へ移っても表示を示し切る（必要硬直0の発動の直後に思考0の手へ移ると、中割りと振り抜きが1枚も示されないため）
   if (current?.pose === 'STAGGER' || now >= holdEndOf(hold)) {
