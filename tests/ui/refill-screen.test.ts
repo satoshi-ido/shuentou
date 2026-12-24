@@ -1,6 +1,6 @@
 // [M-PROG-REFILL] アクト移行の段の提示：壇・移行の決済・補充候補プールの3要素。
 
-import { COEFF_GAIN_TEXT } from '../../src/ui/format.js';
+import { attendantStrengths, COEFF_GAIN_TEXT } from '../../src/ui/format.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFakeDom, type FakeElement } from './fake-dom.js';
 import { ATTENDANT_MASTERS } from '../../src/data/generated/attendant-masters.js';
@@ -76,7 +76,11 @@ describe('[M-PROG-REFILL] アクト移行の提示', () => {
     // 候補は係数を伴う（[M-DATA-COEFFKEYS]）。
     const gald = view.pool.find((candidate) => candidate.name === 'ガルド');
     expect(gald?.joined).toBe(false);
-    expect(gald?.strengths).toEqual(['最大HP加算が増える', '使用回数が増える']);
+    expect(gald?.strengths).toEqual(['最大HP加算が増える']);
+    // 「使用回数が増える」はリナだけに示し、どの従者にも強みが1つ以上残る。
+    const strengths = Object.values(MASTERS.attendants).map((attendant) => [attendant.display_name, attendantStrengths(attendant.coeffs)] as const);
+    expect(strengths.filter(([, texts]) => texts.includes('使用回数が増える')).map(([name]) => name)).toEqual(['リナ']);
+    expect(strengths.filter(([, texts]) => texts.length === 0)).toEqual([]);
     // 係数の値そのものは示さない（[M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」）。
     expect(Object.values(COEFF_GAIN_TEXT).filter((text) => /[0-9×]/.test(text))).toEqual([]);
     for (const attendant of Object.values(MASTERS.attendants)) {

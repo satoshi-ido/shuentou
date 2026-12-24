@@ -80,6 +80,15 @@ export function isCoeffGain(key: string, centi: number): boolean {
   return DECREASING_COEFFS.includes(key) ? centi < 100 : centi > 100;
 }
 
+// 従者の強みを語で示す（[M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」）。使用回数は、それだけを持つ従者（リナ）に限って示す。
+export function attendantStrengths(coeffs: Readonly<Record<string, number>>): string[] {
+  const gains = Object.entries(coeffs)
+    .filter(([key, centi]) => isCoeffGain(key, centi))
+    .map(([key]) => key);
+  const shown = gains.length > 1 ? gains.filter((key) => key !== 'usesRate') : gains;
+  return shown.map((key) => COEFF_GAIN_TEXT[key] ?? key);
+}
+
 // [M-CALC-EFFECTIVE] 減少型のパラメータ（符号の向きの決定に用いる）。
 const DECREASING_PARAMS: readonly string[] = [
   'step_thought',

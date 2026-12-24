@@ -1,7 +1,7 @@
 // [M-INHERIT-POOL] [M-INHERIT-MERGE]［UI要件］継承の段の提示内容。
 // 継承プールの各項目について、受け継ぐ前後の見込みを組む。純関数とし、描画層から独立させる。
 
-import { COEFF_GAIN_TEXT, formatUses, isCoeffGain } from '../format.js';
+import { attendantStrengths, formatUses } from '../format.js';
 import { canInherit, inheritPool, previewInherit, type InheritPreview } from '../../engine/progress/inherit.js';
 import { attendantOf, sceneByOrder, sceneOf, type GameMasters } from '../../engine/run/masters.js';
 import { canSettleIntermission, refillCapacity, refillPool } from '../../engine/progress/refill.js';
@@ -209,10 +209,7 @@ export function refillView(
   const joined = run.party.filter((slot) => !startParty.includes(slot.attendant_id)).map((slot) => slot.attendant_id);
   const candidate = (attendantId: string, isJoined: boolean): RefillCandidateView => {
     const record = attendantOf(masters, attendantId);
-    const strengths = Object.entries(record.coeffs)
-      .filter(([key, centi]) => isCoeffGain(key, centi))
-      .map(([key]) => COEFF_GAIN_TEXT[key] ?? key);
-    return { ...named(attendantId), strengths, joined: isJoined };
+    return { ...named(attendantId), strengths: attendantStrengths(record.coeffs), joined: isJoined };
   };
   return {
     fromAct: previous.act,
