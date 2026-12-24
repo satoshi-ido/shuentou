@@ -11,6 +11,14 @@ export const HELP_MASTERS = {
     "category": "ACTION",
     "order": 4
   },
+  "HELP_CONTROLS": {
+    "help_id": "HELP_CONTROLS",
+    "title": "操作",
+    "body": "思考がたまると、アクションカードが使えるようになる。カードをクリックすると、その技を出す。止まった時間は、カードやボタンのない余白をクリックすると進む。心気でPPをため、PPを使う武技で敵のマスターのHPを0にすれば勝ちとなる。選び直したいときは「取消」で、直前の指示の前へ戻れる。",
+    "unlock_key": null,
+    "category": "UI",
+    "order": 1
+  },
   "HELP_COPY": {
     "help_id": "HELP_COPY",
     "title": "写し取り",
@@ -105,7 +113,7 @@ export const HELP_MASTERS = {
     "body": "取消は、直前の指示や継承をひとつ取り消す。再走は、戦いの始まりか、過去のインターミッションまで戻る。戻った後に次の操作を確定すると、燈の数字がひとつ増える。",
     "unlock_key": null,
     "category": "UI",
-    "order": 3
+    "order": 4
   },
   "HELP_ROOT_MARTIAL": {
     "help_id": "HELP_ROOT_MARTIAL",
@@ -225,7 +233,7 @@ export const HELP_MASTERS = {
     "body": "盤面の上の帯は、いま構えている技がいつ発動し、いつ硬直が明けるかを示す。思考中の者はそのまま待つと仮定している。アクションに注目すると、それを指示した場合の先行きが重ねて描かれる。",
     "unlock_key": null,
     "category": "UI",
-    "order": 2
+    "order": 3
   },
   "HELP_WATCH": {
     "help_id": "HELP_WATCH",
@@ -233,6 +241,6 @@ export const HELP_MASTERS = {
     "body": "戦いは自動で進み、敵が構えたときや、監視している条件が新たに成り立ったときに時間が止まる。アクションカードの止・中前・中後・避前・避後で監視を切り替える。止は中断を受けずに発動できること、中前・中後は前列・後列への命中、避前・避後は前列・後列の敵からの被弾を免れうることを表す。いずれも、そのアクションをいま実行できることを前提とする。",
     "unlock_key": null,
     "category": "UI",
-    "order": 1
+    "order": 2
   },
 } as const satisfies Record<string, HelpMasterRecord>;

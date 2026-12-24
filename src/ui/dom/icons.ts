@@ -41,3 +41,8 @@ export function systemIconNode(icon: SystemIcon): SVGSVGElement {
 export function lanternMarkNode(): SVGSVGElement {
   return symbolNode('lantern-mark', 'lantern');
 }
+
+// 「マウスの絵」左ボタンを押す絵（[M-UI-GUIDE]）。
+export function mouseMarkNode(): SVGSVGElement {
+  return symbolNode('guide-mouse', 'mouse');
+}

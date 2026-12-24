@@ -111,6 +111,7 @@ const REQUIRED_HELPS: readonly (readonly [string, string | null, HelpMasterRecor
   ['HELP_SYSTEM_FLAGS', null, 'ACTION'],
   ['HELP_INHERIT', null, 'PROGRESS'],
   ['HELP_SACRIFICE', null, 'PROGRESS'],
+  ['HELP_CONTROLS', null, 'UI'],
   ['HELP_WATCH', null, 'UI'],
   ['HELP_TIMELINE', null, 'UI'],
   ['HELP_REWIND', null, 'UI'],

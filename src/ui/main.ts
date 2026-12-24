@@ -65,6 +65,8 @@ import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from '
 import { renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
+import { GuideLayer } from './dom/guide.js';
+import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, type GuideSkill } from './view/guide.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { ValueChanges } from './dom/value-change.js';
 import {
@@ -106,7 +108,7 @@ import { BattleCueTracker } from './script-cues.js';
 import { ScriptPlayer, type ScriptSegment } from './script-player.js';
 import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
 import { createStringTable, resolveHelp, type BundleValues } from './text.js';
-import { buildBattleView, focusPreview, type UnitNaming } from './view/battle-view.js';
+import { buildBattleView, focusPreview, type BattleView, type UnitNaming } from './view/battle-view.js';
 import { pauseReasonText, unitBundleOf } from './view/pause-text.js';
 import {
   attendantEpithet,
@@ -205,7 +207,12 @@ scriptRoot.className = 'script-root';
 // 脚本の上に残す層。入力は受けない。
 const bridgeRoot = document.createElement('div');
 bridgeRoot.className = 'bridge-root';
-stageElement.append(screenRoot, effects.root, scriptRoot, bridgeRoot);
+// [M-UI-GUIDE] 操作の誘導の層と、習得の記録（端末ローカル）。
+const guideLayer = new GuideLayer(stageElement, screenRoot);
+let guideLearned = loadGuide(window.localStorage);
+let guideStruck = false; // セインが敵の武技で被弾し、その後まだ時間を進めていないか
+let guideView: BattleView | null = null; // 描いているバトル画面
+stageElement.append(screenRoot, guideLayer.root, effects.root, scriptRoot, bridgeRoot);
 // [M-UI-SCREENS]［常の動き］灰と火の粉・立ち姿の呼吸。バトルの静止中は粒を止める。
 const ambient = new AmbientLayer({
   roots: [scriptRoot, screenRoot],
@@ -268,6 +275,10 @@ const battleDeps = {
     if (cue.kind === 'VALUE_SET') {
       valueChanges.noteSet(cue); // [M-UI-HUD]「上書きの示し方」
       return;
+    }
+    if (cue.kind === 'HIT') {
+      const struck = session?.data.run.battle_state?.units.find((unit) => unit?.unit_id === cue.unitId);
+      guideStruck ||= struck?.side === 'MINE' && struck.unit_kind === 'MASTER'; // [M-UI-GUIDE]「取消」
     }
     effects.play(cue);
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
@@ -1183,6 +1194,7 @@ function startScene(): void {
   victoryStage = null;
   attachClient(scene.scene_id);
   resultText = '';
+  guideStruck = false;
   cueTracker.reset(); // ステップ0の生成
   // [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の扱い」既定の再生速度で始め、ステップ0で自動時間停止が
   // 成立したときだけ止まる（開幕に限って止めることはしない）。
@@ -1449,6 +1461,9 @@ const screenHandlers: ScreenHandlers = {
   // [M-REWIND-UNDO]［確認を挟まない］1クリックで即時に適用する。
   // 履歴が空の場合は適用せず、その旨を提示する（[M-STATE-HISTORY]）。
   onUndo: () => {
+    if (requireSession().data.run.phase === 'BATTLE') {
+      learnGuide('UNDO');
+    }
     if (!canUndo(requireSession())) {
       notice = resolveString('STR_UNDO_UNAVAILABLE');
       render();
@@ -1647,6 +1662,12 @@ const battleHandlers: BattleScreenHandlers = {
     }
     selectedInstanceId = null;
     focusedInstanceId = null;
+    learnGuide('CARD');
+    guideStruck = false;
+    const instructed = guideView?.columns.flatMap((column) => column.cards).find((card) => card.instanceId === instanceId);
+    if (instructed !== undefined && spendsPp(instructed)) {
+      learnGuide('MARTIAL');
+    }
     playSe('UI_CONFIRM'); // [M-DATA-AUDIO-CUE] UI_CONFIRM：指示確定時
     // 指示後の進行も再生速度に従う（確定だけで時間停止まで進めきらない）。
     runAdvance(() =>
@@ -1666,6 +1687,8 @@ const battleHandlers: BattleScreenHandlers = {
   },
   // 1歩進める：時間停止を解いて1ステップだけ進め、再び静止させる。
   onResume: () => {
+    learnGuide('RESUME');
+    guideStruck = false;
     loop.speed = 'PAUSE';
     stepForward(1);
     render();
@@ -1680,6 +1703,10 @@ const battleHandlers: BattleScreenHandlers = {
   },
   // 再生速度の選択。時間停止中に再生を選んだ場合は、ステップ進行確定として停止を解く。
   onSpeed: (speed) => {
+    if (speed !== 'PAUSE' && isTimeStopped()) {
+      learnGuide('RESUME');
+      guideStruck = false;
+    }
     loop.speed = speed;
     if (speed !== 'PAUSE') {
       lastPlaySpeed = speed;
@@ -1692,6 +1719,7 @@ const battleHandlers: BattleScreenHandlers = {
   // 注目の記録のみ。提示は画面側がその場で描き替えるため再描画しない。
   onFocus: (instanceId) => {
     focusedInstanceId = instanceId;
+    syncGuide();
   },
   // バトル画面からも共通の導線（取消・再走・中断・辞典・設定）を開く（[M-UI-SCREENS]［重畳する要素］）。
   onUndo: () => screenHandlers.onUndo(),
@@ -1719,6 +1747,7 @@ function renderBattle(): HTMLElement | null {
     return null;
   }
   const view = buildBattleView({ state, deps: stepDeps, naming, selectedInstanceId });
+  guideView = view;
   const pauseText =
     state.pause_reason === null
       ? ''
@@ -1871,6 +1900,10 @@ function renderOverlay(): HTMLElement | null {
           victoryStage = null;
           overlay = 'NONE';
           introShown = false;
+          if (sceneId === GUIDE_SCENE) {
+            guideLearned = new Set(); // [M-UI-GUIDE]「習得の記録」確かめ直せるよう消す
+            saveGuide(window.localStorage, guideLearned);
+          }
           devFoeHpOnePending = devFoeHpOne;
           autosave(session, ctx);
           render();
@@ -1941,6 +1974,7 @@ function syncTimeStop(): void {
 
 function render(): void {
   if (fallenHold !== null) {
+    syncGuide();
     return; // 「倒れの画」勝利の決着の盤面を残す間は組み直さない
   }
   syncBgm(); // [M-DATA-AUDIO-CUE] BGM は段に従う
@@ -1969,6 +2003,7 @@ function render(): void {
     if (overlayNode !== null) {
       screenRoot.append(overlayNode);
     }
+    syncGuide();
     return;
   }
   screenRoot.replaceChildren(materialize(screenNode), ...(overlayNode === null ? [] : [overlayNode]));
@@ -1977,6 +2012,32 @@ function render(): void {
   const onRefill = session !== null && screenOf(session.data.run) === 'REFILL';
   glideField(screenRoot, onRefill && (refillGlide || refillShown) && !config.simplifyEffects);
   refillShown = onRefill;
+  syncGuide();
+}
+
+// [M-UI-GUIDE] 描き終えた画面に合わせて、示す誘導を選び直す。
+function syncGuide(): void {
+  const run = session?.data.run;
+  const shown =
+    run?.phase === 'BATTLE' &&
+    run.battle_state !== null &&
+    run.current_scene_id === GUIDE_SCENE &&
+    guideView !== null &&
+    script === null &&
+    overlay === 'NONE' &&
+    resultText === '' &&
+    fallenHold === null;
+  guideLayer.show(
+    shown ? guideOf({ view: guideView as BattleView, learned: guideLearned, worldStopped: isTimeStopped(), struck: guideStruck }) : null,
+    focusedInstanceId,
+  );
+}
+
+function learnGuide(skill: GuideSkill): void {
+  if (!guideLearned.has(skill)) {
+    guideLearned.add(skill);
+    saveGuide(window.localStorage, guideLearned);
+  }
 }
 
 // [M-UI-PLAYBACK]「再生ループの再始動」フレームの処理が例外で終わると予約が途切れるため、アンドゥ・ロールバックの

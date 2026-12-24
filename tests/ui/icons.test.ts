@@ -12,7 +12,7 @@ describe('icons.svg', () => {
     }
   });
 
-  it('系統アイコン5種と燈の印を持つ', () => {
-    expect([...svg.matchAll(/<symbol id="([a-z]+)"/g)].map((match) => match[1])).toEqual(['mind', 'martial', 'stance', 'summon', 'swap', 'lantern']);
+  it('系統アイコン5種と燈の印・マウスの絵を持つ', () => {
+    expect([...svg.matchAll(/<symbol id="([a-z]+)"/g)].map((match) => match[1])).toEqual(['mind', 'martial', 'stance', 'summon', 'swap', 'lantern', 'mouse']);
   });
 });
