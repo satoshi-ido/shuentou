@@ -20,7 +20,7 @@ import {
 import { buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
 import { previewOf } from '../../src/ui/view/preview.js';
 import { activationRank, sortedActions } from '../../src/ui/view/sort.js';
-import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, setRecovery, setStartup } from '../ai/fixtures.js';
+import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, placeUnit, setRecovery, setStartup } from '../ai/fixtures.js';
 
 const naming: UnitNaming = {
   displayName: (unit: Unit) => (unit.side === 'MINE' ? HERO_INIT_UNIT.display_name : ENEMY_MASTERS.ENEMY_LEF.display_name),
@@ -294,6 +294,7 @@ describe('[M-UI-HUD]［判定プレビュー］注目中のアクションへの
       preview: null,
       fireStep: null,
       stamps: [],
+      runningStamps: null,
       deltas: [],
       timeline: null,
       lock: null,
@@ -302,6 +303,7 @@ describe('[M-UI-HUD]［判定プレビュー］注目中のアクションへの
       preview: null,
       fireStep: null,
       stamps: [],
+      runningStamps: null,
       deltas: [],
       timeline: null,
       lock: null,
@@ -417,6 +419,94 @@ describe('[M-UI-HUD]［判定プレビュー］発生中アクションの着弾
     expect(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps).toEqual([]);
     setRecovery(hero, 'HIT', 10, 2);
     expect(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps).toEqual([]);
+  });
+});
+
+describe('[M-UI-HUD]［判定プレビュー］注目中の仮定を映す札', () => {
+  const FOE_HIT = martialAction('FOE_HIT', { atk: 20, dmg_hp: 300, step_startup: 20, step_recovery: 5 });
+  const WALL = makeAction('WALL', { deploy_ap: 30, def_efficiency: 200, step_startup: 5, step_recovery: 30 });
+  const STUN = martialAction('STUN', { atk: 20, dmg_hp: 100, stun: true, step_startup: 5, step_recovery: 5 });
+  const SLOW_STUN = martialAction('SLOW_STUN', { atk: 20, dmg_hp: 100, stun: true, step_startup: 12, step_recovery: 5 });
+  const KILL = martialAction('KILL', { atk: 20, dmg_hp: 9000, step_startup: 5, step_recovery: 5 });
+  const SWAP = makeAction('SWAP', { is_swap: true, step_startup: 0, step_recovery: 5 });
+  // 敵の武技が発生20のうち10経過（残り10で着弾）している局面。
+  const threatened = () => {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [WALL, STUN, SLOW_STUN, KILL, MIND], enemyMaxHp: 40, enemyActs: [FOE_HIT] });
+    syncWatchKeys(state);
+    const hero = findUnit(state, 'MINE');
+    const enemy = findUnit(state, 'FOE');
+    hero.elapsed_thought = 20;
+    setStartup(enemy, 'FOE_HIT', 10);
+    const focus = (classId: string) =>
+      focusPreview(state, hero.acts.find((action) => action.master_ref === classId)!.instance_id, NO_SUMMON_DEPS, naming);
+    return { state, hero, enemy, focus };
+  };
+
+  it('体勢で受け止める手は、被弾の札を回避に替え、素の見込みを添える。state は変えない', () => {
+    const { state, hero, focus } = threatened();
+    const before = structuredClone(state);
+    expect(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps).toMatchObject([{ kind: 'HIT', damage: 9, fireStep: 10 }]);
+    expect(focus('WALL').runningStamps).toMatchObject([
+      { kind: 'MISS', posIdx: hero.pos_idx, defense: 60, damage: 0, fireStep: 10, change: { from: { kind: 'HIT', damage: 9 } } },
+    ]);
+    expect(state).toEqual(before);
+  });
+
+  it('スタンで止める手は、実行者のマスに中断とその成立のステップを示す', () => {
+    const { enemy, focus } = threatened();
+    expect(focus('STUN').runningStamps).toMatchObject([
+      { kind: 'INTERRUPT', posIdx: enemy.pos_idx, fireStep: 5, change: { from: { kind: 'HIT', damage: 9 } } },
+    ]);
+  });
+
+  it('間に合わないスタンや効かない手では、札は素のまま変化を持たない', () => {
+    const { state, focus } = threatened();
+    const base = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps;
+    expect(focus('SLOW_STUN').runningStamps).toEqual(base);
+    expect(focus('MIND').runningStamps).toEqual(base);
+  });
+
+  it('発動の前に倒せる手は、元のマスに不発を残す', () => {
+    const { hero, focus } = threatened();
+    expect(focus('KILL').runningStamps).toMatchObject([
+      { kind: 'CANCEL', posIdx: hero.pos_idx, damage: 0, change: { from: { kind: 'HIT', damage: 9 } } },
+    ]);
+  });
+
+  it('素の見込みで既に中断・不発となる札は、注目した手による変化とは示さない', () => {
+    const { state, hero, enemy } = threatened();
+    const mate = placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 40, acts: [MIND], counter: { instance_id_seq: 100 } });
+    syncWatchKeys(state);
+    mate.elapsed_thought = 20;
+    setStartup(hero, 'STUN', 0);
+    const interrupted = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps.filter((stamp) => stamp.unitId === enemy.unit_id);
+    expect(interrupted).toMatchObject([{ kind: 'INTERRUPT', fireStep: 5 }]);
+    const focused = focusPreview(state, mate.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps;
+    expect(focused?.every((stamp) => stamp.change === undefined)).toBe(true);
+    setStartup(hero, 'KILL', 0);
+    const gone = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps.filter((stamp) => stamp.unitId === enemy.unit_id);
+    expect(gone).toMatchObject([{ kind: 'CANCEL' }]);
+    const after = focusPreview(state, mate.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps;
+    expect(after?.every((stamp) => stamp.change === undefined)).toBe(true);
+  });
+
+  it('即時型の隊列交代は、いま立っているマスに、射程外と新たな被弾を示す', () => {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SWAP], enemyMaxHp: 40, enemyActs: [FOE_HIT] });
+    const hero = findUnit(state, 'MINE');
+    const mate = placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 40, acts: [MIND], counter: { instance_id_seq: 100 } });
+    syncWatchKeys(state);
+    setStartup(findUnit(state, 'FOE'), 'FOE_HIT', 10);
+    const stamps = focusPreview(state, hero.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps;
+    expect(stamps).toHaveLength(2);
+    expect(stamps?.find((stamp) => stamp.posIdx === mate.pos_idx)).toMatchObject({ kind: 'HIT', change: { from: null } });
+    expect(stamps?.find((stamp) => stamp.posIdx === hero.pos_idx)).toMatchObject({ kind: 'OUT', change: { from: { kind: 'HIT' } } });
+  });
+
+  it('発生中の手や実行できない手への注目では、仮定を置かない', () => {
+    const { enemy, state, hero } = threatened();
+    expect(focusPreview(state, enemy.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps).toBeNull();
+    hero.elapsed_thought = 0;
+    expect(focusPreview(state, hero.acts[4].instance_id, NO_SUMMON_DEPS, naming).runningStamps).toBeNull();
   });
 });
 

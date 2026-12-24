@@ -192,6 +192,47 @@ export function firingState(state: BattleState, unit: Unit, action: ActionInstan
   return null;
 }
 
+// 発生中のアクションの行く末（[M-UI-HUD]［判定プレビュー］「戦域への提示」）。陣営によらず、現ステートから新しい指示なしで展開して求める。
+// INTERRUPTED の steps は中断が成立するまでのステップ数。GONE は、発動の前に実行者が倒れる、または決着する。
+export type RunningFate = { readonly kind: 'FIRES' } | { readonly kind: 'INTERRUPTED'; readonly steps: number } | { readonly kind: 'GONE' };
+
+export function runningFate(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): RunningFate {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
+  const clone = structuredClone(state);
+  runStepEnd(clone);
+  const limit = effectiveStepStartup(unit, action) + 1;
+  for (let i = 0; i < limit; i += 1) {
+    const actor = findUnitById(clone, unit.unit_id);
+    if (actor === undefined || actor.state === 'PENDING_DISCARD') {
+      return { kind: 'GONE' };
+    }
+    if (actor.elapsed_startup >= effectiveStepStartup(actor, action)) {
+      return { kind: 'FIRES' };
+    }
+    const at = clone.step;
+    const { outcome } = advanceStep(clone, alwaysPass, deps);
+    const after = findUnitById(clone, unit.unit_id);
+    if (outcome !== 'NONE' || after === undefined || after.state === 'PENDING_DISCARD') {
+      return { kind: 'GONE' };
+    }
+    if (after.state !== 'STARTUP' || after.last_act?.instance_id !== action.instance_id) {
+      return { kind: 'INTERRUPTED', steps: at - state.step };
+    }
+  }
+  return { kind: 'GONE' };
+}
+
+// u が a を指示確定した直後の状態（［判定プレビュー］「注目中の仮定を映す札」）。state は変更しない。即時型で決着する場合は Null。
+export function plannedState(state: BattleState, unitId: string, instanceId: string, rawDeps: StepDeps): BattleState | null {
+  const clone = structuredClone(state);
+  const unit = findUnitById(clone, unitId);
+  const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
+  if (unit === undefined || action === undefined) {
+    return null;
+  }
+  return executeAction(clone, unit, action, silentDeps(rawDeps)) === 'NONE' ? clone : null;
+}
+
 function remainingStartup(unit: Unit, action: ActionInstance): number {
   return Math.max(effectiveStepStartup(unit, action) - unit.elapsed_startup, 0);
 }

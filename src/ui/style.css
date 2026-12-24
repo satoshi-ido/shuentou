@@ -975,6 +975,9 @@ button:focus-visible {
 .stamp-foe .n { color: #d9c4f2; text-shadow: 0 0 16px rgba(144, 112, 200, 0.5); }
 .stamp-foe .sub { color: #9f92b8; }
 
+/* 「注目中の仮定を映す札」素の見込みから変わった札は縁を明るくする */
+.stamp-changed .s { box-shadow: 0 0 0 1px currentColor, 0 0 8px currentColor; }
+
 .stamp-no .s { border-color: var(--miss); color: var(--miss); background: rgba(14, 13, 17, 0.95); }
 .stamp-no .n { color: var(--miss); font-size: 11px; text-shadow: none; }
 .stamp-no .sub { color: var(--miss); }

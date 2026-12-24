@@ -31,7 +31,7 @@ import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
-import { evaluateActionWatch, type WatchStatus } from '../../engine/watch.js';
+import { evaluateActionWatch, plannedState, runningFate, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
@@ -483,7 +483,8 @@ export interface ForecastStamp {
   readonly unitId: string; // 攻撃側
   readonly side: Side; // 攻撃側の陣営
   readonly posIdx: number; // 提示するマス
-  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND';
+  // OUT・CANCEL は、仮定のもとで着弾しなくなる札（「着弾しなくなる札」）。
+  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'OUT' | 'CANCEL';
   readonly running: boolean; // 発生中の実行アクション（仮定ではない）
   readonly actionName: string;
   readonly atk: number;
@@ -493,6 +494,8 @@ export interface ForecastStamp {
   readonly hpAfter: number;
   readonly fireStep: number; // 発動（中断は成立）のステップ
   readonly effects?: readonly StampEffect[]; // 体勢・心気の発動後の値
+  // 「注目中の仮定を映す札」仮定で変わった札に添える、素の見込み。from が Null の札は新たに生じる。省略は変わらない札。
+  readonly change?: { readonly from: Pick<ForecastStamp, 'kind' | 'damage'> | null };
 }
 
 export interface StampEffect {
@@ -566,6 +569,64 @@ function forecastOf(
         hpAfter: target.hpAfter,
       },
     ];
+  });
+}
+
+// 発生中のユニットの札。発生中でなければ空。発動の前に実行者が倒れる、または決着するなら「不発」とする。
+function runningStampsOf(state: BattleState, unit: Unit, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
+  const action = unit.state === 'STARTUP' ? unit.acts.find((candidate) => isRunning(unit, candidate)) : undefined;
+  if (action === undefined) {
+    return [];
+  }
+  const stamps = forecastOf(state, unit, action, previewOf(state, unit, action, deps), naming);
+  return runningFate(state, unit, action, deps).kind === 'GONE'
+    ? stamps.map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }))
+    : stamps;
+}
+
+// ［判定プレビュー］「注目中の仮定を映す札」planUnitId が planInstanceId を指示確定したと仮定したときの、他のユニットの発生中の札。
+function plannedStampsOf(state: BattleState, planUnitId: string, planInstanceId: string, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
+  const planned = plannedState(state, planUnitId, planInstanceId, deps);
+  const posOf = (unitId: string) => state.units.find((candidate) => candidate?.unit_id === unitId)?.pos_idx;
+  return state.units.flatMap((unit) => {
+    if (unit === null || unit.unit_id === planUnitId || unit.state !== 'STARTUP') {
+      return [];
+    }
+    const base = runningStampsOf(state, unit, deps, naming);
+    const action = unit.acts.find((candidate) => isRunning(unit, candidate));
+    const actor = planned?.units.find((candidate) => candidate?.unit_id === unit.unit_id) ?? null;
+    const lost = (kind: 'OUT' | 'CANCEL', stamps: readonly ForecastStamp[]): ForecastStamp[] =>
+      stamps.map((stamp) => (stamp.kind === 'CANCEL' ? stamp : { ...stamp, kind, damage: 0, change: { from: { kind: stamp.kind, damage: stamp.damage } } }));
+    if (action === undefined || planned === null || actor === null || actor.state === 'PENDING_DISCARD') {
+      return lost('CANCEL', base); // 即時型で決着する、または実行者が倒れる
+    }
+    const first = base[0];
+    const from = first === undefined ? null : { kind: first.kind, damage: first.damage };
+    const interrupted = (steps: number): ForecastStamp[] => {
+      const self = forecastOf(state, unit, action, { kind: 'INTERRUPT', steps }, naming);
+      return first?.kind === 'INTERRUPT' ? self : self.map((stamp) => ({ ...stamp, change: { from } }));
+    };
+    if (!isRunning(actor, action)) {
+      return interrupted(0); // 即時型のスタンでその場で中断される
+    }
+    const fate = runningFate(planned, actor, action, deps);
+    if (fate.kind === 'GONE') {
+      return lost('CANCEL', base);
+    }
+    if (fate.kind === 'INTERRUPTED') {
+      return interrupted(fate.steps);
+    }
+    // 札は対象のユニットがいま立っているマスに示す（「提示するマス」）
+    const actorAction = actor.acts.find((candidate) => candidate.instance_id === action.instance_id) ?? action;
+    const next = forecastOf(planned, actor, actorAction, previewOf(planned, actor, actorAction, deps), naming).map((stamp) => {
+      const victimId = planned.units.find((candidate) => candidate?.pos_idx === stamp.posIdx)?.unit_id;
+      const posIdx = (victimId === undefined ? undefined : posOf(victimId)) ?? stamp.posIdx;
+      const before = base.find((candidate) => candidate.posIdx === posIdx) ?? (first?.kind === 'INTERRUPT' ? first : undefined);
+      const same = before !== undefined && before.kind === stamp.kind && before.damage === stamp.damage;
+      return same ? { ...stamp, posIdx } : { ...stamp, posIdx, change: { from: before === undefined ? null : { kind: before.kind, damage: before.damage } } };
+    });
+    const missing = base.filter((stamp) => stamp.kind !== 'INTERRUPT' && !next.some((candidate) => candidate.posIdx === stamp.posIdx));
+    return [...next, ...lost('OUT', missing)];
   });
 }
 
@@ -728,6 +789,8 @@ export interface FocusPreview {
   readonly preview: ActionPreview | null;
   readonly fireStep: number | null; // 発動（中断は成立）のステップ
   readonly stamps: readonly ForecastStamp[];
+  // 「注目中の仮定を映す札」他のユニットの発生中のアクションの、仮定のもとでの札。仮定を置かない注目では Null（素の札のまま）。
+  readonly runningStamps: readonly ForecastStamp[] | null;
   // ユニットプレートへ反映する見込み値（実行側の消費・対象側のHP推移）。
   readonly deltas: readonly PlateDelta[];
   // [M-UI-TIMELINE]「注目中のアクションの仮定展開」。提示できない場合は Null。
@@ -741,12 +804,12 @@ export interface FocusPreview {
 export function focusPreview(state: BattleState, instanceId: string, deps: StepDeps, naming: UnitNaming): FocusPreview {
   const owner = ownerOf(state, instanceId);
   if (owner === null) {
-    return { preview: null, fireStep: null, stamps: [], deltas: [], timeline: null, lock: null };
+    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], timeline: null, lock: null };
   }
   if (!isPreviewTarget(state, owner.unit, owner.action)) {
     // 見込みは提示しない。自軍のアクションに限り、実行できない理由を示す（[M-UI-HUD]［判定語彙］）。
     const lock = owner.unit.side === 'MINE' ? { reasons: lockReasonsOf(state, owner.unit, owner.action) } : null;
-    return { preview: null, fireStep: null, stamps: [], deltas: [], timeline: null, lock };
+    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], timeline: null, lock };
   }
   const preview = previewOf(state, owner.unit, owner.action, deps);
   const stamps = forecastOf(state, owner.unit, owner.action, preview, naming);
@@ -757,6 +820,7 @@ export function focusPreview(state: BattleState, instanceId: string, deps: StepD
     preview,
     fireStep: fireStepOf(state, owner.unit, owner.action, preview),
     stamps,
+    runningStamps: plan === null ? null : plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming),
     deltas: plateDeltasOf(state, owner.unit, owner.action, preview, stamps),
     timeline: plan === null ? null : simulateTimeline(state, timelineSpan(state), deps, plan),
     lock: null,
@@ -804,13 +868,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
         ? chosen
         : runningOf(selectedUnit);
   // 発生中のユニットについては、選択・注目によらず常に着弾の見込みを戦域へ示す。
-  const stamps = units.flatMap((unit) => {
-    if (unit.state !== 'STARTUP') {
-      return [];
-    }
-    const action = unit.acts.find((candidate) => candidate.instance_id === unit.last_act?.instance_id);
-    return action === undefined ? [] : forecastOf(state, unit, action, previewOf(state, unit, action, deps), naming);
-  });
+  const stamps = units.flatMap((unit) => runningStampsOf(state, unit, deps, naming));
   // 選択中または実行中のアクションの見込み。プレートへ反映する値も同じ見込みから導く。
   const preview = selectedUnit === undefined || selected === undefined ? null : previewOf(state, selectedUnit, selected, deps);
   const previewDeltas =

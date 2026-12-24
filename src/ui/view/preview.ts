@@ -14,7 +14,7 @@ import { hasFlag } from '../../engine/flags.js';
 import { partnerSlotOf } from '../../engine/resolve/partner.js';
 import type { StepDeps } from '../../engine/pipeline/step.js';
 import type { ActionInstance, BattleState, Unit } from '../../engine/types.js';
-import { firingState, martialHitAt, stunInterruptSteps } from '../../engine/watch.js';
+import { firingState, martialHitAt, runningFate, stunInterruptSteps } from '../../engine/watch.js';
 import { roundDiv } from '../../num/helpers.js';
 
 export interface MartialTargetPreview {
@@ -87,9 +87,18 @@ function defenseAfterStance(unit: Unit, action: ActionInstance): number {
   return roundDiv(effectiveDeployAp(unit, action) * action.base_params.def_efficiency, 100);
 }
 
+function foeInterruptSteps(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): number | null {
+  if (unit.state !== 'STARTUP' || unit.last_act?.instance_id !== action.instance_id) {
+    return null;
+  }
+  const fate = runningFate(state, unit, action, deps);
+  return fate.kind === 'INTERRUPTED' ? fate.steps : null;
+}
+
 export function previewOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): ActionPreview {
   // 中断の予測は監視条件『スタン』と同じ展開（[M-UI-WATCH]）で求める。
-  const interrupt = stunInterruptSteps(state, unit, action, deps);
+  // 監視条件は自軍の手だけを扱うため、敵軍の発生中の手は、その行く末を展開して求める。
+  const interrupt = unit.side === 'MINE' ? stunInterruptSteps(state, unit, action, deps) : foeInterruptSteps(state, unit, action, deps);
   if (interrupt !== null) {
     return { kind: 'INTERRUPT', steps: interrupt };
   }

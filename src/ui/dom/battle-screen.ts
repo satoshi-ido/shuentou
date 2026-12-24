@@ -534,34 +534,47 @@ const EFFECT_SYMBOL: Readonly<Record<StampEffect['key'], string>> = { DEF: SYMBO
 
 // ［判定プレビュー］戦域の対象マスへ重ねる着弾の見込み。
 // 自軍のアクションは命中・回避を、敵軍のアクションは被弾・回避として示す。
+const STAMP_LABEL = { MISS: '回避', INTERRUPT: '中断', STANCE: '体勢', MIND: '心気', OUT: '射程外', CANCEL: '不発' } as const;
+
 function stampNode(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
   const effective = stamp.kind === 'HIT' || stamp.kind === 'STANCE' || stamp.kind === 'MIND';
-  const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${effective ? '' : ' stamp-no'}`);
+  const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
+  // 「変化の示し方」種類が変わる札は見出しを、ダメージが変わる札は数値を、素の見込みからの変化として示す
+  const from = stamp.change?.from ?? null;
+  const labelOf = (kind: ForecastStamp['kind']): string => (kind === 'HIT' ? (incoming ? '被弾' : '命中') : STAMP_LABEL[kind]);
+  const heading = (label: string): string => (from === null || from.kind === stamp.kind ? label : `${labelOf(from.kind)} → ${label}`);
   if (stamp.kind === 'STANCE' || stamp.kind === 'MIND') {
     // 「戦域への提示」体勢・心気は実行するユニット自身のマスに、発動後の値を示す。
     const effects = stamp.effects ?? [];
     const lead = effects[effects.length - 1]; // 体勢は防御力、心気は充填後のPP
-    box.append(element('div', 's', stamp.kind === 'STANCE' ? '体勢' : '心気'));
+    box.append(element('div', 's', heading(stamp.kind === 'STANCE' ? '体勢' : '心気')));
     box.append(element('div', 'n num', lead === undefined ? '' : `${EFFECT_SYMBOL[lead.key]} ${lead.after}`));
     const changes = effects.map((effect) => `${EFFECT_SYMBOL[effect.key]} ${effect.before} → ${effect.after}`).join(' / ');
     box.append(element('div', 'sub num', `ステップ ${stamp.fireStep} 発動（${changes}）`));
     return box;
   }
   if (stamp.kind === 'INTERRUPT') {
-    box.append(element('div', 's', '中断'));
+    box.append(element('div', 's', heading('中断')));
     box.append(element('div', 'n', '不発'));
     box.append(element('div', 'sub num', `ステップ ${stamp.fireStep} に中断（〈${stamp.actionName}〉）`));
     return box;
   }
+  if (stamp.kind === 'OUT' || stamp.kind === 'CANCEL') {
+    // 「着弾しなくなる札」
+    box.append(element('div', 's', heading(STAMP_LABEL[stamp.kind])));
+    box.append(element('div', 'n', stamp.atk > 0 ? '無傷' : '—'));
+    box.append(element('div', 'sub', `〈${stamp.actionName}〉`));
+    return box;
+  }
   if (stamp.kind === 'MISS') {
-    box.append(element('div', 's', '回避'));
+    box.append(element('div', 's', heading('回避')));
     box.append(element('div', 'n', '無傷'));
     box.append(element('div', 'sub num', `${SYMBOL.atk} ${stamp.atk} ＜ ${SYMBOL.defense} ${stamp.defense}`));
     return box;
   }
-  box.append(element('div', 's', incoming ? '被弾' : stamp.running ? '命中（発生中）' : '命中'));
-  box.append(element('div', 'n num', String(stamp.damage)));
+  box.append(element('div', 's', heading(incoming ? '被弾' : stamp.running ? '命中（発生中）' : '命中')));
+  box.append(element('div', 'n num', from?.kind === 'HIT' && from.damage !== stamp.damage ? `${from.damage} → ${stamp.damage}` : String(stamp.damage)));
   box.append(
     element('div', 'sub num', `ステップ ${stamp.fireStep} 発動（${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}）`),
   );
@@ -1233,9 +1246,10 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
 
   // 戦域の着弾予測：発生中アクションの見込みを常に示し、注目中のアクションがあれば
   // 当該ユニットの分をその仮定で置き換える（1ユニットが同時に持つ実行は1件に限るため）。
-  const paintStamps = (focused: { readonly unitId: string; readonly stamps: readonly ForecastStamp[] } | null): void => {
+  const paintStamps = (focused: { readonly unitId: string; readonly stamps: readonly ForecastStamp[]; readonly runningStamps: readonly ForecastStamp[] | null } | null): void => {
     const stamps = [
-      ...view.stamps.filter((stamp) => focused === null || stamp.unitId !== focused.unitId),
+      // 「注目中の仮定を映す札」他のユニットの発生中の札も、仮定のもとでの見込みに替える
+      ...(focused?.runningStamps ?? view.stamps.filter((stamp) => focused === null || stamp.unitId !== focused.unitId)),
       ...(focused?.stamps ?? []),
     ];
     for (const column of view.columns) {
@@ -1274,7 +1288,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         previewing && plate !== null ? dockPreviewContent(plate, selectedCard, view.preview) : dockContent(plate, pausedInstanceId),
       );
     }
-    paintStamps(selectedCard === undefined || selectedFocus === null ? null : { unitId: selectedCard.unitId, stamps: selectedFocus.stamps });
+    paintStamps(selectedCard === undefined || selectedFocus === null ? null : { unitId: selectedCard.unitId, stamps: selectedFocus.stamps, runningStamps: selectedFocus.runningStamps });
     paintPlates(view.previewDeltas);
     paintTimeline(view.timeline, null);
   };
@@ -1314,7 +1328,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       const target = other.posIdx === column.posIdx && plate !== null && plate.running === null;
       live(dock).replaceChildren(target && plate !== null ? dockPreviewContent(plate, card, focus.preview) : dockContent(plate, pausedInstanceId));
     }
-    paintStamps({ unitId: card.unitId, stamps: focus.stamps });
+    paintStamps({ unitId: card.unitId, stamps: focus.stamps, runningStamps: focus.runningStamps });
     paintPlates(focus.deltas);
     // [M-UI-TIMELINE]「注目中のアクションの仮定展開」素の展開との差分を際立たせて描く。
     if (focus.timeline === null) {
