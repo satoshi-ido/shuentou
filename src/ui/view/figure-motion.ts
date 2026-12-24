@@ -23,6 +23,7 @@ export const LUNGE = 4; // 発動の踏み込みの画素数（暫定値）
 export const LUNGE_MS = 200;
 export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
+export const LAPSE_MS = 500; // 「思考を失ったときのやられ」やられの画・起き上がりのコマを流す長さ（暫定値）
 export const BLOCK_FLASH_MS = 450; // [M-UI-HUD]「防壁の殻」「受け止めの光」を示す長さ
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
@@ -257,11 +258,19 @@ function returnPoseOf(follow: StancePose, rise: RiseView): StancePose {
   return frame === null ? follow : { pose: follow.pose, phase: 'RETURN', frame };
 }
 
+// 「思考を失ったときのやられ」やられの画・起き上がりのコマを LAPSE_MS で等分して順に示す。流し終えたら Null。
+export function lapsePoseOf(elapsed: number, rise: number): StancePose | null {
+  if (elapsed >= LAPSE_MS) {
+    return null;
+  }
+  const frame = Math.floor((elapsed * (1 + rise)) / LAPSE_MS);
+  return frame <= 0 ? STAGGER_POSE : { pose: 'STAGGER', phase: 'RISE', frame };
+}
+
 // ステートから定めた画（current）に、契機の表示を重ねる。
 // 「画の最短の表示」スタン中断のやられへ移ったときは直ちに移った先の画とし、発生中へ移ったときは表示を終えてから替える。
 // 表示の間は、思考中や硬直中でも、構え（flash のとき）・中割り・振り抜きの順に示す。
-// 「被弾のやられ」やられの画はスタン中断による硬直（current がやられ）に限り、硬直の後半に起き上がりのコマを示す。
-// スタン中断の成立しない被弾では画を替えない。
+// 「被弾のやられ」スタン中断による硬直（current がやられ）は、硬直の後半に起き上がりのコマを示す。
 export function heldPoseOf(current: StancePose | null, hold: PoseHold | null, now: number, rise: RiseView = NO_RISE): StancePose | null {
   // スタン中断による硬直のやられは硬直の後半に起き上がり、振り抜きの画は硬直の後半に元の姿へ戻る
   const base = current?.pose === 'STAGGER' ? risePoseOf(rise) : current?.phase === 'FOLLOW' ? returnPoseOf(current, rise) : current;

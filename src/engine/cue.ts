@@ -23,6 +23,9 @@ export function effectsOfParams(
 // 本実装が通知する契機。語彙は [M-DATA-AUDIO-CUE] の表に従う。
 export type CueKind = 'ACTION_TRIGGER' | 'HIT' | 'MISS' | 'UNIT_DESTROY';
 
+// スタンが効く状態：発生中（中断される）、経過思考が1以上の思考中（経過思考が0へ戻る）。
+export type StunnedState = 'STARTUP' | 'THOUGHT';
+
 // アクションを伴う契機。ACTION_TRIGGER は発動したユニット、HIT / MISS は判定を受けた対象。
 export interface ActionCue {
   readonly kind: 'ACTION_TRIGGER' | 'HIT' | 'MISS';
@@ -35,6 +38,8 @@ export interface ActionCue {
   readonly dmgHp?: number;
   readonly maxHp?: number;
   readonly stunned?: boolean;
+  // [M-UI-HUD]「被弾のやられ」スタンが効く対象の、命中した時点の状態。省略は、スタンが効かない（スタンを持たない・硬直中・経過思考0・撃破）。
+  readonly stunnedState?: StunnedState;
 }
 
 // 消滅猶予状態（[M-CORE-GLOSSARY-TIME]）への遷移。発動元のアクションを伴わない。

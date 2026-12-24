@@ -6,6 +6,7 @@ import type { ActionCue, BattleCue } from '../../src/engine/cue.js';
 import { advanceStep } from '../../src/engine/pipeline/step.js';
 import { runInstant } from '../../src/engine/pipeline/instant.js';
 import type { Decision } from '../../src/engine/decision.js';
+import type { Unit } from '../../src/engine/types.js';
 import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, setStartup } from '../ai/fixtures.js';
 
 const HIT = martialAction('HERO_HIT', { atk: 30, dmg_hp: 100, step_startup: 1, step_recovery: 5 });
@@ -158,6 +159,32 @@ describe('[M-DATA-AUDIO-CUE] 発火契機の通知', () => {
     expect(second.cues.find((cue) => cue.kind === 'HIT')).toMatchObject({ stunned: false, maxHp: 60 });
     // MISS には添えない
     expect(cues.every((cue) => cue.kind === 'HIT' || (cue as ActionCue).dmgHp === undefined)).toBe(true);
+  });
+
+  it('［被弾のやられ］スタンが効くときに限り、命中した時点の状態を添える', () => {
+    const STUN = martialAction('HERO_STUN', { atk: 30, dmg_hp: 100, stun: true, step_startup: 0, step_recovery: 0 });
+    const stateOf = (prepare: (enemy: Unit) => void) => {
+      const state = createDuel({ heroMaxHp: 60, heroActs: [STUN], enemyMaxHp: 60, enemyActs: [FOE_MIND] });
+      const hero = findUnit(state, 'MINE');
+      const enemy = findUnit(state, 'FOE');
+      enemy.ap = 0;
+      prepare(enemy);
+      const { sink, cues } = collect();
+      runInstant(state, hero, hero.acts[0], { ...NO_SUMMON_DEPS, onCue: sink });
+      return cues.find((cue) => cue.kind === 'HIT') as ActionCue;
+    };
+    expect(stateOf((enemy) => (enemy.elapsed_thought = 3)).stunnedState).toBe('THOUGHT');
+    expect(stateOf((enemy) => (enemy.elapsed_thought = 0)).stunnedState).toBeUndefined(); // 失う思考が無い
+    expect(stateOf((enemy) => setStartup(enemy, 'FOE_MIND', 1)).stunnedState).toBe('STARTUP');
+    // 硬直中と撃破では効かない。命中そのものは stunned で伝える
+    const recovering = stateOf((enemy) => (enemy.state = 'RECOVERY'));
+    expect(recovering.stunnedState).toBeUndefined();
+    expect(recovering.stunned).toBe(true);
+    const dying = stateOf((enemy) => {
+      enemy.elapsed_thought = 3;
+      enemy.hp = 1;
+    });
+    expect(dying.stunnedState).toBeUndefined();
   });
 
   it('受け口を与えない展開では通知しない（探索・未来予測）', () => {

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleCue } from '../../src/engine/cue.js';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { FOLLOW_MIN_MS, RETURN_TAIL_MS, STANCE_FLASH_MS, SWING_FRAME_MS } from '../../src/ui/view/figure-motion.js';
+import { FOLLOW_MIN_MS, LAPSE_MS, RETURN_TAIL_MS, STANCE_FLASH_MS, SWING_FRAME_MS } from '../../src/ui/view/figure-motion.js';
 
 const trigger = (unitId: string): BattleCue => ({
   kind: 'ACTION_TRIGGER',
@@ -73,26 +73,64 @@ describe('決着の一打', () => {
     expect(figures.playFrozen()).toBe(0);
     figures.cue(trigger('U_HERO'));
     const before = figures.playFrozen();
-    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: false });
-    expect(before).toBeGreaterThan(0);
-    expect(figures.playFrozen()).toBe(before); // スタン中断の成立しない被弾は、発動の動きを打ち切らない
     figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true });
+    expect(before).toBeGreaterThan(0);
+    expect(figures.playFrozen()).toBe(before); // スタンを持つ武技でも、効かなければ（硬直中など）発動の動きを打ち切らない
+    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true, stunnedState: 'STARTUP' });
     expect(figures.playFrozen()).toBe(0);
   });
 
   // [M-UI-HUD]【立ち絵の動き】「被弾のやられ」
-  it('スタン中断の成立しない被弾では、思考中・発生中・硬直中のどれでも画を替えない', () => {
+  it('思考を失ったときは、やられと起き上がりのコマを LAPSE_MS で流して基準の画へ戻し、次の手を始めれば直ちに替える', () => {
+    const clock = { t: 0 };
+    const build = (simplify: boolean) =>
+      new FigureMotion(
+        {} as HTMLElement,
+        () => simplify,
+        () => undefined,
+        () => clock.t,
+        () => 3,
+        () => null,
+        () => 'art/standing/hero.png',
+        () => 4,
+      );
+    const lost = { kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true, stunnedState: 'THOUGHT' } as const;
+    const figures = build(false);
+    figures.cue(trigger('U_HERO')); // 発動の表示の間に思考を失えば、表示を打ち切る
+    figures.cue(lost);
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: null });
+    clock.t = LAPSE_MS / 5;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
+    clock.t = LAPSE_MS - 1;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 4 });
+    clock.t = LAPSE_MS;
+    expect(figures.figurePose('U_HERO', null)).toBeNull();
+    // 表示の間に発生中へ移れば直ちに替え、やられへ戻らない
+    figures.cue(lost);
+    const startup = { pose: 'STANCE', phase: 'STARTUP' } as const;
+    expect(figures.figurePose('U_HERO', startup)).toEqual(startup);
+    expect(figures.figurePose('U_HERO', null)).toBeNull();
+    // 演出の簡略化では、起き上がりのコマを示さず、同じ間やられの画だけを示す
+    const plain = build(true);
+    plain.cue(lost);
+    clock.t += LAPSE_MS - 1;
+    expect(plain.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: null });
+    clock.t += 1;
+    expect(plain.figurePose('U_HERO', null)).toBeNull();
+  });
+
+  it('スタンが効かない被弾では、思考中・発生中・硬直中のどれでも画を替えない', () => {
     const clock = { t: 0 };
     const figures = motion(clock);
     const states = [null, { pose: 'STANCE', phase: 'STARTUP' }, { pose: 'MARTIAL', phase: 'FOLLOW' }] as const;
     for (const state of states) {
       const shown = figures.figurePose('U_HERO', state, 0.1);
-      figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: false });
+      figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true });
       expect(shown).toEqual(state);
       expect(figures.figurePose('U_HERO', state, 0.1)).toEqual(state);
     }
     const stagger = { pose: 'STAGGER', phase: null } as const;
-    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true });
+    figures.cue({ kind: 'HIT', unitId: 'U_HERO', posIdx: 1, classId: 'ACT_TEST', sysFlags: [], stunned: true, stunnedState: 'STARTUP' });
     expect(figures.figurePose('U_HERO', stagger, 0.1)).toEqual(stagger);
   });
 

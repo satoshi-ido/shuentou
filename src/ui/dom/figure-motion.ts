@@ -58,6 +58,8 @@ import {
   HIT_MS,
   holdEndOf,
   isStartupPose,
+  LAPSE_MS,
+  lapsePoseOf,
   LUNGE,
   LUNGE_MS,
   poseOf,
@@ -257,6 +259,7 @@ export class FigureMotion {
   private shots: Record<string, Shot[]> = {};
   private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
   private holds: Record<string, PoseHold> = {};
+  private lapses: Record<string, { readonly start: number; readonly rise: number }> = {}; // 「思考を失ったときのやられ」の始まりと起き上がりのコマの数
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
   private downed: Record<number, DownedFigure> = {}; // 配置位置ごとの倒れの画（撤去の後も示す）
   private fallStarts: Record<number, number> = {}; // 配置位置ごとの、崩れ落ちを流し始めた動きの時刻（崩れ落ちを流すものに限る）
@@ -473,10 +476,13 @@ export class FigureMotion {
         this.schedule(hold.start + heavy.impact, () => this.dust(cue.unitId));
       }
     } else {
-      if (cue.stunned === true) {
-        // 「被弾のやられ」画を替えるのはスタン中断に限る。やられはステートから定まるため、先の発動の表示だけを除く
+      if (cue.stunnedState !== undefined) {
+        // 「被弾のやられ」画を替えるのはスタンが効いたときに限り、先の発動の表示を除く。中断のやられはステートから定まる
         delete this.holds[cue.unitId];
         delete this.reels[cue.unitId];
+      }
+      if (cue.stunnedState === 'THOUGHT') {
+        this.lapse(cue.unitId);
       }
       // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
@@ -815,6 +821,30 @@ export class FigureMotion {
     return remaining;
   }
 
+  // 「思考を失ったときのやられ」起き上がりのコマは動きであるため、演出の簡略化では示さない。
+  private lapse(unitId: string): void {
+    const start = this.motionNow();
+    const rise = this.simplify() ? 0 : this.riseFramesOf(unitId);
+    this.lapses[unitId] = { start, rise };
+    delete this.tails[unitId];
+    for (let index = 1; index <= rise + 1; index += 1) {
+      this.schedule(start + (index * LAPSE_MS) / (rise + 1), this.onPoseChange);
+    }
+  }
+
+  // 表示の間に次の手を始めれば（発生中・硬直中へ移る、または発動の表示がある）、直ちにやめる。
+  private lapsePose(unitId: string, current: StancePose | null): StancePose | null {
+    const lapse = this.lapses[unitId];
+    if (lapse === undefined) {
+      return null;
+    }
+    const pose = current === null && this.holds[unitId] === undefined ? lapsePoseOf(this.motionNow() - lapse.start, lapse.rise) : null;
+    if (pose === null) {
+      delete this.lapses[unitId];
+    }
+    return pose;
+  }
+
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
   // recoveryProgress は硬直の進捗（硬直中でなければ Null）。起き上がりのコマを硬直の後半に示すのに用いる。
   figurePose(unitId: string, current: StancePose | null, recoveryProgress: number | null = null): StancePose | null {
@@ -829,7 +859,7 @@ export class FigureMotion {
     if (this.stoppedAt !== null && hold !== null && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
       delete this.holds[unitId];
     }
-    const shown = this.returnTailPose(unitId, pose);
+    const shown = this.lapsePose(unitId, current) ?? this.returnTailPose(unitId, pose);
     this.shown[unitId] = shown;
     return shown;
   }
@@ -937,6 +967,7 @@ export class FigureMotion {
     this.swapSides = new Set();
     this.slides = {};
     this.holds = {};
+    this.lapses = {};
     this.shown = {};
     this.tails = {};
   }
@@ -1152,6 +1183,7 @@ export class FigureMotion {
   private fall(unitId: string, posIdx: number, down: DownedFigure): void {
     this.downed[posIdx] = down;
     delete this.holds[unitId];
+    delete this.lapses[unitId];
     delete this.shots[unitId];
     delete this.rushes[unitId];
     delete this.reels[unitId];

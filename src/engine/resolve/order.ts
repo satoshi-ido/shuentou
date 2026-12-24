@@ -15,7 +15,7 @@ import { applyStunInterruption } from './stun.js';
 import type { CreatureFactory, IdCounters } from './summon.js';
 import { resolveSummon } from './summon.js';
 import { resolveSwap } from './swap.js';
-import type { ValueSet } from '../cue.js';
+import type { StunnedState, ValueSet } from '../cue.js';
 import type { ActionInstance, Side, Unit } from '../types.js';
 
 export type ResolveMode = 'NORMAL' | 'INSTANT';
@@ -33,6 +33,7 @@ export interface ResolveOutcome {
   readonly missUnitIds: readonly string[];
   readonly stunHitUnitIds: readonly string[];
   readonly stunLandedUnitIds: readonly string[]; // stun 付き技が命中した対象（即時型でも空にしない。[M-UI-HUD]「命中の示し方」）
+  readonly stunnedStates: Readonly<Record<string, StunnedState>>; // スタンが効く対象の、命中した時点の状態（同「被弾のやられ」）
   readonly hpDamageByUnit: Readonly<Record<string, number>>;
   readonly interferenceRequest: InterferenceRequest | null; // NORMAL モードで未適用のまま返る場合のみ非Null
   readonly valueSets: readonly ValueSet[]; // 上書きした値（Step 3 の PP 充填、Step 5 の AP 展開の順。[M-UI-HUD]「上書きの示し方」）
@@ -84,6 +85,7 @@ export function resolveAction(
     missUnitIds: martialOutcome.missUnitIds,
     stunHitUnitIds: remainingStunHitUnitIds,
     stunLandedUnitIds: martialOutcome.stunHitUnitIds,
+    stunnedStates: martialOutcome.stunnedStates,
     hpDamageByUnit: martialOutcome.hpDamageByUnit,
     interferenceRequest: remainingRequest,
     valueSets: [...mindSets, ...stanceSets],

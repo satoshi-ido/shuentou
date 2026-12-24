@@ -72,6 +72,7 @@ export function emitMartialResult(
     ['MISS', outcome.missUnitIds],
   ] as const) {
     for (const unitId of unitIds) {
+      const stunnedState = outcome.stunnedStates[unitId];
       const target = unitOf(unitId);
       if (target === null) {
         continue; // 既に撤去された対象は通知しない
@@ -80,7 +81,13 @@ export function emitMartialResult(
       // [M-UI-HUD]「命中の示し方」命中の重さとスタンの有無を添える
       onCue(
         kind === 'HIT'
-          ? { ...base, dmgHp: outcome.hpDamageByUnit[unitId] ?? 0, maxHp: target.max_hp, stunned: outcome.stunLandedUnitIds.includes(unitId) }
+          ? {
+              ...base,
+              dmgHp: outcome.hpDamageByUnit[unitId] ?? 0,
+              maxHp: target.max_hp,
+              stunned: outcome.stunLandedUnitIds.includes(unitId),
+              ...(stunnedState === undefined ? {} : { stunnedState }),
+            }
           : base,
       );
     }
