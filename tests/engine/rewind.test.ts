@@ -12,7 +12,7 @@ import {
   enterTransition,
   settleIntermission,
 } from '../../src/engine/game/intermission.js';
-import { rollbackBattle, rollbackIntermission, undo } from '../../src/engine/game/rewind.js';
+import { canUndo, rollbackBattle, rollbackIntermission, undo } from '../../src/engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../../src/engine/game/save.js';
 import { conditionReader } from '../../src/engine/script/condition.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
@@ -48,6 +48,32 @@ describe('[M-REWIND-UNDO] アンドゥ', () => {
       expect(playOneOperation(session, ctx)).toBe('PAUSED');
     }
     expect(session.data.run.history_stack).toHaveLength(2);
+  });
+
+  it('手を選べなかった時間停止を飛ばし、直前に手を選べた場面へ戻る', () => {
+    const { session, ctx } = setup();
+    startBattle(session, ctx);
+    const passed: { readonly json: string; readonly choice: boolean }[] = [];
+    let choices = 0;
+    while (choices < 3 || passed.every((stop) => stop.choice)) {
+      const state = session.data.run.battle_state!;
+      const hero = state.units.find((unit): unit is Unit => unit !== null && unit.side === 'MINE')!;
+      const executable = executableActions(state, hero);
+      passed.push({ json: runJson(session), choice: executable.length > 0 });
+      choices += executable.length > 0 ? 1 : 0;
+      // 発生の長い重撃と心気を指示して、手を選べない時間停止を作る。3回に1回は、手を選べても待って時間を進める
+      const action = ['HEAVY', 'MIND'].map((part) => executable.find((candidate) => JSON.stringify(candidate.master_ref).includes(part))).find((found) => found !== undefined);
+      const result = action === undefined || choices % 3 === 0 ? resumeTime(session, ctx) : instruct(session, ctx, hero.unit_id, action.instance_id);
+      expect(result).toBe('PAUSED');
+    }
+    expect(passed.some((stop) => !stop.choice)).toBe(true);
+    for (const stop of passed.filter((candidate) => candidate.choice).reverse()) {
+      expect(canUndo(session)).toBe(true);
+      undo(session, ctx);
+      expect(runJson(session)).toBe(stop.json);
+    }
+    expect(canUndo(session)).toBe(false);
+    expect(() => undo(session, ctx)).toThrow();
   });
 
   it('インターミッションの確定操作を巻き戻し、決済確定後の PRE_BATTLE からも戻れる', () => {
@@ -320,7 +346,9 @@ function playWithRewinds(ctx: GameContext, recorder: { saves: string[] }): GameS
     playOneOperation(session, ctx);
   }
   rollbackBattle(session, ctx);
-  resumeTime(session, ctx);
+  for (let i = 0; i < 4; i += 1) {
+    playOneOperation(session, ctx);
+  }
   undo(session, ctx);
   result = 'PAUSED';
   while (result === 'PAUSED') {

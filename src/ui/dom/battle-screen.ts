@@ -1131,7 +1131,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   // 自動時間停止中は、設定した速度ではなく停止していることを点灯で示す（[M-UI-PLAYBACK]）。
   const lit: PlaybackSpeed = screen.stopped ? 'PAUSE' : screen.speed;
   const undo = buttonElement('btn-undo', '⟲ 取消');
-  undo.title = '直前の指示を取り消す';
+  undo.title = '直前に技を選べた場面へ戻る';
   onPrimary(undo, () => handlers.onUndo());
   transport.append(undo);
   for (const speed of SPEEDS) {

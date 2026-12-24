@@ -2,24 +2,34 @@
 // アンドゥ・ロールバック。いずれも実行時点では total_rewind_count を加算せず保留とする（[M-META-COMMIT]）。
 // 適用の直後に [M-STATE-RUNSTATE]【巻き戻し後の既知】を加える。
 
+import { hasExecutableAction } from '../decision.js';
 import { applyRewindKnowledge } from '../meta/foreknown.js';
 import { cloneRun, fromHistoryEntry, fromImSnapshot } from '../run/snapshot.js';
+import type { HistoryEntry } from '../run/state.js';
 import { enterBattle, type AdvanceOptions, type BattleResult } from './battle.js';
 import { markPending, type GameContext, type GameSession } from './session.js';
 
-export function canUndo(session: GameSession): boolean {
-  const { run } = session.data;
-  return run.phase !== 'ENDING' && run.history_stack.length > 0;
+// 「バトル中に戻る先」手を選べた場面か。インターミッションの確定操作は常に戻る先とする。
+function isUndoTarget(entry: HistoryEntry): boolean {
+  const state = entry.battle_state;
+  return state === null || state.units.some((unit) => unit !== null && unit.side === 'MINE' && hasExecutableAction(state, unit));
 }
 
-// 確定操作1単位で巻き戻す。敵軍AIの行動決定状態は記録時点のまま復元され、再計算しない。
+export function canUndo(session: GameSession): boolean {
+  const { run } = session.data;
+  return run.phase !== 'ENDING' && run.history_stack.some(isUndoTarget);
+}
+
+// 直前に手を選べた場面へ巻き戻す（インターミッションでは確定操作1単位）。敵軍AIの行動決定状態は記録時点のまま復元され、
+// 再計算しない。
 export function undo(session: GameSession, ctx: GameContext): void {
   const { run } = session.data;
-  const remaining = [...run.history_stack];
-  const entry = remaining.pop();
-  if (entry === undefined || !canUndo(session)) {
+  const index = canUndo(session) ? run.history_stack.findLastIndex(isUndoTarget) : -1;
+  const entry = run.history_stack[index];
+  if (entry === undefined) {
     throw new Error('アンドゥできる履歴がない');
   }
+  const remaining = run.history_stack.slice(0, index);
   session.data.run = fromHistoryEntry(entry, run, remaining);
   applyRewindKnowledge(session.data.run, ctx.masters);
   session.pending_step = null; // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する
