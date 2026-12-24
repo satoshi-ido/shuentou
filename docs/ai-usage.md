@@ -140,7 +140,7 @@
 | `ASSET_VEIN_STANDING_HOODED_SEATED` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_HERO_STANDING_EMBRACE` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_RINA_STANDING_CHILDHOOD` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
-| `ASSET_LEF_STANDING_HUMAN` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_LEF_STANDING_HUMAN` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた。取り込みの前に、Claude Code がスクリプトで首から下だけを1.1倍に拡大して頭と継いだ） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_GARUD_STANDING_GATE` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LISTENER_STANDING` | 生成AI（`docs/asset-brief.md` の立ち絵の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_LISTENER_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_11`・`_SWING_1`〜`_SWING_8`・`_RETURN_1`〜`_RETURN_18`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 5.8 の振りと戻りの GIF。`ASSET_LISTENER_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた） | Gemini（Google） | （要記入：Gemini の利用規約の確認） |
