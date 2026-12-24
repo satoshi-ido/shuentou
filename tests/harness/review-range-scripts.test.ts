@@ -23,6 +23,10 @@ import { installProxy, STRIP_SCENES } from './strip-proxy.js';
 const PROFILE = buildProfileOf('BP-03');
 
 const scripts: Readonly<Record<string, ScriptMasterRecord>> = SCRIPT_MASTERS;
+// 2-04 は、供犠しても最初の挑戦に敗れる強さである（[V-TEST-REFAI]【目標勝率】「2-04 の目標」）。この検査は脚本の選択だけを
+// 確かめるため、アシャルの最大HPを、強める前の値に下げて戦う。
+const BOSS_SCENE = 'SCENE_2_04';
+const BOSS_HP = 50;
 const RINA = 'ATTENDANT_01';
 const GARUD = 'ATTENDANT_02';
 
@@ -49,10 +53,16 @@ function playAndRecord(trace: Trace, session: GameSession, ctx: GameContext): vo
   // アクト2の通しプレイの検証と同じく初見の代理で戦う。この検査は脚本の選択を確かめるもので、勝率は測らない。
   const strip = (STRIP_SCENES as readonly string[]).includes(sceneId);
   const players = strip ? installProxy(session, ctx, sceneId, 'NOVICE') : null;
+  const boss = MASTERS.enemies[sceneOf(MASTERS, sceneId).enemy_id] as { max_hp: number };
+  const bossHp = boss.max_hp;
   let attempt;
   try {
+    if (sceneId === BOSS_SCENE) {
+      boss.max_hp = BOSS_HP;
+    }
     attempt = playSceneWithRetry(session, ctx, PROFILE.policy, players?.observe);
   } finally {
+    boss.max_hp = bossHp;
     players?.cleanup();
   }
   expect(attempt.outcome.result, sceneId).toBe('WIN');

@@ -23,7 +23,7 @@ function playAct2(policy: (typeof REF_POLICIES)[number], proxy: StripProxy): Laz
 
 describe('[V-TEST-REFAI]［削る打撃の検証］アクト2の供犠数', () => {
   for (const policy of REF_POLICIES) {
-    it(`${policy}：両代理ともアクト2を供犠1回以内で抜け、既知の供犠の回数が初見以下`, { timeout: 7_200_000 }, () => {
+    it(`${policy}：両代理とも供犠1回以内でアクト2を抜けるか 2-04 の挑み直しに至り、既知の供犠の回数が初見以下`, { timeout: 7_200_000 }, () => {
       const novice = playAct2(policy, 'NOVICE');
       const aware = playAct2(policy, 'AWARE');
       const out = process.env.STRIP_OUT;
@@ -31,7 +31,9 @@ describe('[V-TEST-REFAI]［削る打撃の検証］アクト2の供犠数', () =
         appendFileSync(out, JSON.stringify({ policy, novice, aware }) + '\n');
       }
       const act2 = (outcome: LazyOutcome) => outcome.sacrifices.filter((sacrifice) => sacrifice.act === 2).length;
-      expect([policy, novice.completed, aware.completed]).toEqual([policy, true, true]);
+      // ［供犠数の測定］4.：1回供犠して臨んだ 2-04 の敗北は「抜けられない」と数えず、挑み直しで判断する（【目標勝率】「2-04 の目標」）。
+      const passes = (outcome: LazyOutcome) => outcome.completed || (outcome.failedScene === 'SCENE_2_04' && act2(outcome) === 1);
+      expect([policy, passes(novice), passes(aware)]).toEqual([policy, true, true]);
       expect(act2(novice)).toBeLessThanOrEqual(1);
       expect(act2(aware)).toBeLessThanOrEqual(1);
       expect(act2(aware)).toBeLessThanOrEqual(act2(novice));

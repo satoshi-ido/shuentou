@@ -39,6 +39,9 @@ export interface LazyOutcome {
 // 固定編成の従者01（リナ）。［削る打撃の検証］「アクト1の供犠」でのみ供犠の対象とする。
 const FIXED_VICTIM = 'ATTENDANT_01';
 
+// 挑み直しで判断するシーン（［供犠数の測定］4.）。
+const RETRY_SCENE = 'SCENE_2_04';
+
 function actOf(sceneId: string): number {
   return SCENE_MASTERS[sceneId as keyof typeof SCENE_MASTERS].act;
 }
@@ -96,8 +99,12 @@ export function playLazySacrifice(
     }
     records[turn] = { scene: sceneId, result: outcome.result, steps: outcome.steps, arriveHp, maxHp: run.hero_max_hp, minHp };
     if (outcome.result !== 'WIN' || !outcome.measured) {
-      // 同じアクト内で、まだ供犠していない最も近いインターミッションへ戻る。
       const act = actOf(sceneId);
+      // ［供犠数の測定］4.：1回供犠して臨んだ 2-04 の敗北は、供犠を増やさず挑み直しで判断する（【目標勝率】「2-04 の目標」）。
+      if (sceneId === RETRY_SCENE && [...plan.keys()].filter((key) => actOf(sceneOfTurn[key]!) === act).length === 1) {
+        return { completed: false, failedScene: sceneId, sacrifices: listOf(plan, sceneOfTurn), scenes: records.slice(0, turn + 1), replays };
+      }
+      // 同じアクト内で、まだ供犠していない最も近いインターミッションへ戻る。
       let back = turn - 1;
       while (back >= 0 && actOf(sceneOfTurn[back]!) === act && plan.has(back)) {
         back -= 1;

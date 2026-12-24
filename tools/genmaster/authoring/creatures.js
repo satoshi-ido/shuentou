@@ -207,11 +207,11 @@ const BASE_OVERRIDES = {
   // 2026-12-19：小腕の武技（基本）・急襲の削る効果と、心気・武技の2系統への限定を外す（[M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］）。
   // 2026-12-20：虚穴の招来の欠点として、小腕は武技・体勢の基本の手を持たず、心気（基本・無想）・特殊アクション3個・隊列交代だけを持つ
   // （[M-BASE-AR-SPECIAL]「召喚（特殊）」）。心気は、特殊アクションのPPコストを賄うために残す。3つの手を撃ち切った後は、心気を積むだけの壁となる。
-  CREATURE_SHARD_ARM_1: { max_hp: 15, systems: ['MIND'] },
-  CREATURE_SHARD_ARM_2: { max_hp: 71, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の念掠め', 'dmg_vp') },
-  // 2026-12-22：小腕を防御の役割（［仮身の役割］）とした後、大腕を最大HP 261 のまま呼ばせると均衡型・防御型が敗れるため、最大HPを下げる。
+  CREATURE_SHARD_ARM_1: { max_hp: 35, systems: ['MIND'] },
+  CREATURE_SHARD_ARM_2: { max_hp: 165, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の念掠め', 'dmg_vp') },
+  // 2026-12-24：腕3体の最大HPは、[M-DATA-CREATUREID]「2-04 の仮身の最大HPの理由」による。
   CREATURE_SHARD_ARM_3: {
-    max_hp: 80,
+    max_hp: 220,
     variant: martialVariant('ACT_VARIANT_STRIP_PP_SHARD_ARM_3', '結晶の吸い上げ', 'dmg_pp'),
     // 結晶の重圧：武技（重撃）の個別定義として重撃の行に代える（[M-TMPL-CREATURE-PRINCIPLE]）。
     heavy: { class_id: 'ACT_HEAVY_CRUSH_SHARD_ARM_3', display_name: '結晶の重圧', base: 'MARTIAL/HEAVY', ar_mult: 400, override: { stun: false }, cost_pp_basic: true },

@@ -207,7 +207,8 @@ export const ENEMIES = [
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
-    max_hp: 50,
+    max_hp: 136, // [M-DATA-SCENES]「2-04 のレベルと敵マスター HP の理由」
+    ar_level: 9, // 同「アクションの基準レベルを 9 とする理由」所持アクションの AR はシーンのレベル 12 でなく 9 から求める
     template: 'BOSS',
     upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     // [M-TMPL-ENEMY-SPECIAL]「鉤腕の芽吹きのコスト」式の VP 5 では大腕（VP 6）と同時に届き、一度も呼ばれない。VP を下げ、

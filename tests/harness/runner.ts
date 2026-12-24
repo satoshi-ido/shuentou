@@ -5,6 +5,7 @@
 // 戦闘そのものは敵AIと同一の探索器を陣営を反転して用いる（[V-TEST-REFAI]「別実装を作らない」）。
 // 方針が定めるのは継承の選択規則と従者構成であり、探索の設定は depth 3 / node 10,000 で共通である。
 
+import { createHash } from 'node:crypto';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { ECHO_MASTERS } from '../../src/data/generated/echo-masters.js';
 import { AI_PROFILE_MASTERS } from '../../src/data/generated/ai-profile-masters.js';
@@ -93,6 +94,43 @@ export const playerDecisionInterrupt: {
   rule: ((state: BattleState, unit: Unit, reference: DecisionProvider) => Decision) | null;
 } = { rule: null };
 
+// [V-TEST-REFAI]［再挑戦の測定］同じ局面の決定を使い回す記憶。設けたときに限り、両軍の探索の結果を局面ごとに覚える。
+// 同じ局面には同じ決定が返る（[A-CORE-DETERMINISM]#1）ため、展開は変わらず、挑み直しの差し替え前の区間の探索だけを省く。
+export const decisionMemo: { cache: Map<string, { decision: Decision; changed: Record<string, string> }> | null } = { cache: null };
+
+function memoized(label: string, provider: DecisionProvider): DecisionProvider {
+  const cache = decisionMemo.cache;
+  if (cache === null) {
+    return provider;
+  }
+  return (state, unit) => {
+    const fields = state as unknown as Record<string, unknown>;
+    const before = Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, JSON.stringify(value) ?? '']));
+    const key = createHash('sha256').update(JSON.stringify([label, unit.unit_id, before])).digest('base64');
+    const known = cache.get(key);
+    if (known !== undefined) {
+      for (const [name, value] of Object.entries(known.changed)) {
+        fields[name] = JSON.parse(value);
+      }
+      return known.decision;
+    }
+    const decision = provider(state, unit);
+    // 決定が局面に書き残すもの（定跡の進行・再探索抑制の記録など）も覚える。
+    const changed: Record<string, string> = {};
+    for (const [name, value] of Object.entries(fields)) {
+      const after = JSON.stringify(value) ?? '';
+      if (after !== before[name]) {
+        if (name === 'units') {
+          throw new Error('決定がユニットを書き換えた');
+        }
+        changed[name] = after;
+      }
+    }
+    cache.set(key, { decision, changed });
+    return decision;
+  };
+}
+
 // [A-PROFILE-RESOLVE] 敵軍の実効プロファイルは進行中のシーンから構築する。
 function createFoeDecision(currentSession: () => GameSession): DecisionProvider {
   const cache: Record<string, DecisionProvider> = {};
@@ -127,7 +165,7 @@ function createFoeDecision(currentSession: () => GameSession): DecisionProvider 
     }
     const observer = foeDecisionTiming.observer;
     if (observer === null) {
-      return provider(state, unit);
+      return memoized(sceneId, provider)(state, unit);
     }
     const started = performance.now();
     const decision = provider(state, unit);
@@ -212,7 +250,9 @@ function playOneOperation(
   // [V-TEST-REFAI]［決定点］参照プレイヤーAIは敵軍AIと同じく、行動を確定できるステップごとに決定する。
   // 次のステップに手動停止（[M-PIPE-PAUSE-TRIGGER]#4）を要求し、停止条件の成立を待たずに決定点を得る。
   const next: AdvanceOptions = { ...options, stopAtStep: state.step + 1 };
-  const reference = playerDecisionOverride.provider ?? createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS);
+  const reference =
+    playerDecisionOverride.provider ??
+    memoized(`${policy}${idle.run >= REFAI_IDLE_LIMIT ? ':IDLE' : ''}`, createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS));
   const interrupt = playerDecisionInterrupt.rule;
   const provider: DecisionProvider =
     interrupt === null ? reference : (s, u) => interrupt(s, u, reference);

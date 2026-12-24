@@ -117,7 +117,9 @@ function main() {
 
   for (const entry of ENEMIES) {
     const scene = sceneById(entry.scene_id);
-    const forms = creatureFormsOf(entry, scene.level);
+    // [M-DATA-ENEMYMASTER]［テンプレートとレコードの関係］アクションの基準レベル。別に定めない限りシーンのレベル。
+    const arLevel = entry.ar_level ?? scene.level;
+    const forms = creatureFormsOf(entry, arLevel);
     creatures.push(...forms);
     const summonIdOf = (arTenths) => {
       const form = forms.find((candidate) => candidate.arTenths === arTenths);
@@ -126,7 +128,7 @@ function main() {
       }
       return form.creatureId;
     };
-    const { rows, records, acts } = expandEnemyTemplate(entry, scene.level, summonIdOf);
+    const { rows, records, acts } = expandEnemyTemplate(entry, arLevel, summonIdOf);
     actionGroups.push(records);
     templatesByEnemy[entry.enemy_id] = rows;
     enemyMasters[entry.enemy_id] = {

@@ -133,7 +133,7 @@ export const SCENE_MASTERS = {
     "order": 6,
     "attendant_capacity": 2,
     "unlock": [],
-    "level": 9,
+    "level": 12,
     "enemy_id": "ENEMY_ASHAL",
     "hp_bonus_base": 152,
     "max_depth": 3,

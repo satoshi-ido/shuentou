@@ -512,7 +512,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SHARD_ARM_1",
     "display_name": "結晶の小腕",
     "material": "CRYSTAL",
-    "max_hp": 15,
+    "max_hp": 35,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR9",
@@ -526,7 +526,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SHARD_ARM_2",
     "display_name": "結晶の鉤腕",
     "material": "CRYSTAL",
-    "max_hp": 71,
+    "max_hp": 165,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR18",
@@ -545,7 +545,7 @@ export const CREATURE_MASTERS = {
     "creature_id": "CREATURE_SHARD_ARM_3",
     "display_name": "結晶の大腕",
     "material": "CRYSTAL",
-    "max_hp": 80,
+    "max_hp": 220,
     "acts": [
       "ACT_SWAP_SINGLE",
       "ACT_MIND_AR27",
