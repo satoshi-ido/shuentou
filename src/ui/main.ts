@@ -1600,6 +1600,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
     playSe('WATCH_PAUSE');
   }
   if (result === 'WIN' || result === 'LOSS') {
+    const disbandMs = figureMotion.disband(); // [M-UI-HUD]「仮身の結びとほどけ」「決着のとき」
     playSe(result === 'WIN' ? 'VICTORY' : 'DEFEAT'); // [M-DATA-AUDIO-CUE] 決着時
     const text = strings.resolve(result === 'WIN' ? 'STR_RESULT_WIN' : 'STR_RESULT_LOSE', {
       common: commonKeys(),
@@ -1608,7 +1609,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
     // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は盤面に残す。
     if (result === 'WIN') {
       notice = text;
-      holdFallenFoe((skipped) => {
+      holdFallenFoe(disbandMs, (skipped) => {
         // [M-UI-SCREENS]［バトルからインターミッションへのつなぎ］決着の盤面の写しを、撃破後の脚本（無ければ継承の場）の上で溶かす。
         const board = skipped ? null : (screenRoot.cloneNode(true) as HTMLElement);
         victoryStage = captureVictoryStage();
@@ -1628,15 +1629,15 @@ function runAdvance(advance: () => BattleResult): BattleResult {
 }
 
 // [M-UI-HUD]【立ち絵の動き】「倒れの画」勝利の決着では、撃破後の脚本へ移る前に、盤面を止めたまま敵マスターの倒れた姿を示し、
-// 決着のステップの発動の動きを再生する（「決着の一打」）。倒れた姿の間と動きの終わりの遅い方まで待つ。
+// 決着のステップの発動の動きを再生する（「決着の一打」）。倒れた姿の間・動きの終わり・残りの仮身がほどけ終わる時点の最も遅いものまで待つ。
 // 決着の後のセッションは既にインターミッションにあるため、この間は画面を組み直さず、決着の直前の盤面を残す。
-// 盤面の操作は受け付けず、クリックで待たずに移れる。倒れの画も発動の動きも無ければ直ちに移る。
+// 盤面の操作は受け付けず、クリックで待たずに移れる。倒れの画も発動の動きも残りの仮身も無ければ直ちに移る。
 const FALLEN_HOLD_MS = 1200; // 暫定値
 let fallenHold: ((skipped: boolean) => void) | null = null;
 
 // next の skipped は、クリックで待ちを飛ばしたか（［バトルからインターミッションへのつなぎ］「飛ばしたとき」）。
-function holdFallenFoe(next: (skipped: boolean) => void): void {
-  const waitMs = Math.max(figureMotion.playFrozen(), figureMotion.hasDowned('FOE') ? FALLEN_HOLD_MS : 0);
+function holdFallenFoe(disbandMs: number, next: (skipped: boolean) => void): void {
+  const waitMs = Math.max(disbandMs, figureMotion.playFrozen(), figureMotion.hasDowned('FOE') ? FALLEN_HOLD_MS : 0);
   if (waitMs <= 0) {
     next(false);
     return;

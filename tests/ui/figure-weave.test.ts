@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CreatureMaterial } from '../../src/data/types.js';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
+import { UNRAVEL_MS } from '../../src/ui/view/figure-motion.js';
 import type { PlateView } from '../../src/ui/view/battle-view.js';
 
 // 立ち絵の器の代わり。掛けた動きの最初のキーフレームを記録する。
@@ -86,5 +87,22 @@ describe('仮身の結びとほどけ', () => {
     figures.attach(two.pose, plate('U_C2', 'KI'));
     expect(one.clips).toHaveLength(1);
     expect(two.clips).toEqual([]);
+  });
+
+  it('「決着のとき」盤面にいる両陣の仮身をすべて消し、消し終わるまでの長さを返す。既に消えた仮身とマスターは数えない', () => {
+    const figures = motion();
+    expect(figures.disband()).toBe(0);
+    figures.attach(fakePose().pose, plate('U_FOE', null, false)); // マスターは材を持たない
+    expect(figures.disband()).toBe(0);
+    figures.attach(fakePose().pose, plate('U_C1', 'MIASMA'));
+    figures.attach(fakePose().pose, plate('U_C2', 'CORE'));
+    const faded: string[] = [];
+    (figures as unknown as { fadeOut: (unitId: string) => void }).fadeOut = (unitId) => faded.push(unitId);
+    expect(figures.disband()).toBeGreaterThanOrEqual(UNRAVEL_MS);
+    expect(faded).toEqual(['U_C1', 'U_C2']);
+    const beaten = motion();
+    beaten.attach(fakePose().pose, plate('U_C1', 'MIASMA'));
+    beaten.cue({ kind: 'UNIT_DESTROY', unitId: 'U_C1', posIdx: 3 });
+    expect(beaten.disband()).toBe(0);
   });
 });

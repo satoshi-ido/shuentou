@@ -1286,6 +1286,7 @@ export class FigureMotion {
     this.ghostLayer.append(ghost);
     // 決着で盤面を組み直さずに止めた場合も元の姿が残らないよう、写した元を隠す（組み直しでは撤去される）
     source.style.visibility = 'hidden';
+    clearAround(source);
     const dots = figureDotsOf(source.closest<HTMLElement>('.pose') ?? source);
     const unravels = bodiesOf(ghost).map((body) =>
       body.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], {
@@ -1367,12 +1368,21 @@ export class FigureMotion {
     });
   }
 
+  // 「仮身の結びとほどけ」「決着のとき」決着で撤去される両陣の残りの仮身を、消滅猶予と同じくほどいて消す。
+  // 撤去は消滅猶予を経ず契機（UNIT_DESTROY）を伴わないため、決着の側から呼ぶ。描き直す前の盤面から写す。
+  // 消し終わるまでの長さを返す（仮身が無ければ 0）。
+  disband(): number {
+    const unitIds = Object.keys(this.bodies);
+    unitIds.forEach((unitId) => this.fadeOut(unitId));
+    return unitIds.length === 0 ? 0 : Math.max(UNRAVEL_MS, FADE_MS);
+  }
+
   private fadeOut(unitId: string): void {
+    const body = this.bodies[unitId];
+    delete this.bodies[unitId];
     if (typeof document === 'undefined') {
       return;
     }
-    const body = this.bodies[unitId];
-    delete this.bodies[unitId];
     if (body !== undefined && !this.simplify() && woven(body.material)) {
       this.unravel(unitId, body.material, body.side);
       return;
@@ -1393,6 +1403,7 @@ export class FigureMotion {
     this.ghostLayer.append(ghost);
     // 決着で盤面を組み直さずに止めた場合も元の姿が残らないよう、写した元を隠す（組み直しでは撤去される）
     source.style.visibility = 'hidden';
+    clearAround(source);
     const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
     this.ghosts.add(animation);
     if (this.motionResumedAt === null) {
@@ -1408,6 +1419,13 @@ export class FigureMotion {
 // 「仮身の結びとほどけ」粒の姿を定めた材か（CORE・VESSEL はアクト4・5の画の投入まで定めない）。
 function woven(material: CreatureMaterial): boolean {
   return material === 'KI' || material === 'MIASMA' || material === 'CORPSE' || material === 'CRYSTAL';
+}
+
+// 「決着のとき」止めた盤面で、消えた仮身のマスに防壁の殻と足元の印だけが残らないよう取り除く（組み直しでは撤去される）。
+function clearAround(source: HTMLElement): void {
+  const cell = source.closest<HTMLElement>('.cell');
+  cell?.querySelectorAll('.wall-shell').forEach((shell) => shell.remove());
+  cell?.querySelector('.ground')?.replaceChildren();
 }
 
 // 立ち絵の器（.shot）の中の画（呼吸で分けた写しを含む）。境は画の高さで動かすため、器ではなく画に掛ける。
