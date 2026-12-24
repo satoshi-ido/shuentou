@@ -14,6 +14,7 @@ import {
 } from '../../src/engine/game/intermission.js';
 import { rollbackBattle, rollbackIntermission, undo } from '../../src/engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../../src/engine/game/save.js';
+import { conditionReader } from '../../src/engine/script/condition.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import { createContext, jsonWithoutKnowledge, playBattle, playOneOperation, scriptedFoe } from './game-fixtures.js';
 
@@ -138,6 +139,23 @@ describe('[M-META-PENDING] [M-META-COMMIT] 巻き戻しの保留と確定', () =
     // total_rewind_count を読み出すため参照時フラッシュ（[M-META-FLUSH]）により決済される。
     expect(session.data.meta.total_rewind_count).toBe(1);
     expect(session.data.meta.enshrine_anchor.ATTENDANT_02).toEqual({ playthrough: 1, rewind_count: 1 });
+  });
+});
+
+describe('[M-META-FLUSH] 参照時フラッシュ', () => {
+  it('条件式の読み手を作るだけ、また他の変数を読むだけでは保留を確定せず、回数を読んだときに確定する', () => {
+    const { session, ctx } = setup();
+    startBattle(session, ctx);
+    playOneOperation(session, ctx);
+    undo(session, ctx);
+    const read = conditionReader(session, ctx.masters);
+    expect(read('PartyCount', null)).toBe(session.data.run.party.length);
+    expect(session.data.pending.rewind_pending).toBe(true);
+    expect(session.data.meta.total_rewind_count).toBe(0);
+    expect(read('TotalRewindCount', null)).toBe(1);
+    expect(read('TotalRewindCount', null)).toBe(1);
+    expect(session.data.pending.rewind_pending).toBe(false);
+    expect(session.data.meta.total_rewind_count).toBe(1);
   });
 });
 

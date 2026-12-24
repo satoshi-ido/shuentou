@@ -28,4 +28,9 @@
     <path d="M4.5 8.5h14l-3.5-3.5" />
     <path d="M19.5 15.5h-14l3.5 3.5" />
   </symbol>
+  <!-- 燈の印：セインの提げた燈（[M-UI-HUD]「回帰の数」・[M-UI-SCRIPT]【燈の中の声】）。1単位を1画素とするドット絵。火の色は CSS の変数 lamp-flame が与える -->
+  <symbol id="lantern" viewBox="0 0 11 14" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M4 0h3v1h-3zM3 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM4 3h3v1h-3zM2 4h7v1h-7zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM2 8h1v1h-1zM8 8h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM2 11h1v1h-1zM8 11h1v1h-1zM1 12h9v1h-9zM2 13h7v1h-7z" />
+    <path fill="var(--lamp-flame, #ffd08a)" d="M5 7h1v1h-1zM4 8h3v1h-3zM4 9h3v1h-3zM4 10h3v1h-3zM5 11h1v1h-1z" />
+  </symbol>
 </svg>

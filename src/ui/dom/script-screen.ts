@@ -4,6 +4,7 @@
 import type { ScriptView } from '../script-player.js';
 import { ambientSlot, idle } from './ambient.js';
 import { figureNode } from './art.js';
+import { lanternMarkNode } from './icons.js';
 import type { LanternView } from '../view/lantern-view.js';
 import { renderLantern } from './lantern.js';
 
@@ -11,9 +12,6 @@ export interface ScriptHandlers {
   readonly onAdvance: () => void; // 左クリック（[M-UI-VIEWPORT]【入力装置】）
   readonly onSkip: () => void;
 }
-
-// [M-UI-SCRIPT]【燈の中の声】台詞の話者名の代わりに置く燈の印。
-const LANTERN_MARK = '🜂';
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -111,7 +109,11 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
       if (line.speaker === null) {
         row.textContent = line.text;
       } else {
-        row.append(element('span', 'script-speaker', view.lantern ? LANTERN_MARK : line.speaker));
+        const speaker = element('span', 'script-speaker', view.lantern ? undefined : line.speaker);
+        if (view.lantern) {
+          speaker.append(lanternMarkNode()); // 【燈の中の声】話者名の代わりに燈の印を置く
+        }
+        row.append(speaker);
         // 閉じかぎ括弧は行の本文が現れ終えてから付け、その直前の句点は落とす（「拾え」）。
         const body = line.complete ? `${line.text.replace(/。$/, '')}」` : line.text;
         row.append(document.createTextNode(`「${body}`));

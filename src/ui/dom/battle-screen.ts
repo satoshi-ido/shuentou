@@ -12,7 +12,7 @@ import { live, reuseOrBuild } from './morph.js';
 // 前のフレームで描いたカードの姿（dom/morph.ts の reuseOrBuild の key）。
 let cardKeys: Record<string, string> = {};
 let nextCardKeys: Record<string, string> = {};
-import { systemIconNode } from './icons.js';
+import { lanternMarkNode, systemIconNode } from './icons.js';
 import type { PlaybackSpeed } from '../config.js';
 import { formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
 import type {
@@ -1114,8 +1114,8 @@ function renderRewindCore(rewind: RewindIndicator): HTMLElement {
   const elapsed = now - rewindBumpAt;
   const bumping = elapsed < REWIND_BUMP_MS;
   const core = element('div', `rewind-core${rewind.pending ? ' pending' : ''}${bumping ? ' bump' : ''}`);
-  core.title = rewind.pendingText === '' ? '因果再走の累積回数' : rewind.pendingText;
-  core.append(element('span', 'lamp', '🜂'));
+  core.title = rewind.pendingText === '' ? '回帰の累積回数' : rewind.pendingText;
+  core.append(lanternMarkNode()); // 「燈の印」数の意味を示す語は添えない
   core.append(element('b', 'rewind-count num', String(rewind.count)));
   if (bumping) {
     core.style.setProperty('--bump-elapsed', `${Math.round(elapsed)}ms`);

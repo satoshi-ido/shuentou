@@ -16,8 +16,10 @@ const TERM = /^([A-Za-z0-9]+)(?:\[([A-Z0-9_]+)\])? (==|!=|>=|<=|>|<) (-?\d+|True
 // 発火した時点のステートで変数を読む関数を作る。同じ発火の後続レコードの選択にも同じ値を用いる
 // （［評価の時点］）ため、呼び出し側は1回の発火につき1つ作って使い回す。
 export function conditionReader(session: GameSession, masters: GameMasters): (name: string, key: string | null) => Value {
-  const { meta, run } = session.data;
-  const totalRewindCount = readTotalRewindCount(session);
+  const { meta, pending, run } = session.data;
+  // 値は発火の時点で定める（保留があれば、確定した後の数）。[M-META-FLUSH] 保留の確定は、式がこの変数を実際に読むときに限る。
+  // 立ち絵の差分の選択など、描画のたびに作る読み手で確定させると、巻き戻しの保留が直ちに解けてしまう。
+  const totalRewindCount = meta.total_rewind_count + (pending.rewind_pending ? 1 : 0);
   const scene = sceneOf(masters, run.current_scene_id);
   const hero = run.battle_state?.units.find((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER');
   const heroActs = run.phase === 'BATTLE' && hero !== undefined && hero !== null ? hero.acts : run.hero_acts;
@@ -31,6 +33,7 @@ export function conditionReader(session: GameSession, masters: GameMasters): (na
     };
     switch (name) {
       case 'TotalRewindCount':
+        readTotalRewindCount(session);
         return totalRewindCount;
       case 'PlaythroughCount':
         return meta.playthrough_count;

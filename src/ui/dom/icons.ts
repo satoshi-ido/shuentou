@@ -23,12 +23,21 @@ function spriteUrl(): string {
   }
 }
 
-export function systemIconNode(icon: SystemIcon): SVGSVGElement {
+function symbolNode(className: string, symbolId: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'sys-icon');
+  svg.setAttribute('class', className);
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `${spriteUrl()}#${SYMBOL_ID[icon]}`);
+  use.setAttribute('href', `${spriteUrl()}#${symbolId}`);
   svg.append(use);
   return svg;
+}
+
+export function systemIconNode(icon: SystemIcon): SVGSVGElement {
+  return symbolNode('sys-icon', SYMBOL_ID[icon]);
+}
+
+// 「燈の印」セインの提げた燈。回帰の数（[M-UI-HUD]）と、燈の中の声の話者名の代わり（[M-UI-SCRIPT]【燈の中の声】）に置く。
+export function lanternMarkNode(): SVGSVGElement {
+  return symbolNode('lantern-mark', 'lantern');
 }

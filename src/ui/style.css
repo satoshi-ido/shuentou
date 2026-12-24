@@ -1847,7 +1847,7 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-.rewind-core .lamp { font-size: 12px; color: var(--ember); }
+.lantern-mark { width: 11px; height: 14px; flex-shrink: 0; color: var(--ember); } /* 燈の印。画の1画素を 1px で描く */
 .rewind-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ember); font-weight: 700; }
 /* [M-UI-HUD]「回帰の数の増加」数字を大きく光らせて緩めて戻し、「+1」を浮かべて消す（全体 1.6 秒）。
    描き直すたびに組み直すため、増えてからの経過（battle-screen.ts の --bump-elapsed）の分だけ進めて続ける。 */
@@ -1889,7 +1889,7 @@ button:focus-visible {
   100% { opacity: 0; transform: translateY(-20px); }
 }
 .rewind-core.pending { border-style: dashed; border-color: var(--iron); background: transparent; }
-.rewind-core.pending .lamp,
+.rewind-core.pending .lantern-mark { color: #7a6a63; --lamp-flame: #7a6a63; }
 .rewind-core.pending .rewind-count { color: #7a6a63; }
 
 .transport { display: flex; gap: 1px; }
@@ -2603,6 +2603,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .script-screen.lantern .script-line { color: var(--ember); }
 .script-screen.lantern .script-speaker { color: var(--ember); }
+.script-speaker .lantern-mark { display: inline-block; vertical-align: -1px; margin-right: 0.15em; }
 .script-title-card {
   position: absolute;
   inset: 0;
