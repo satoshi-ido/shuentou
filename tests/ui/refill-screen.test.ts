@@ -1,5 +1,6 @@
 // [M-PROG-REFILL] アクト移行の段の提示：壇・移行の決済・補充候補プールの3要素。
 
+import { COEFF_GAIN_TEXT } from '../../src/ui/format.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFakeDom, type FakeElement } from './fake-dom.js';
 import { ATTENDANT_MASTERS } from '../../src/data/generated/attendant-masters.js';
@@ -75,8 +76,12 @@ describe('[M-PROG-REFILL] アクト移行の提示', () => {
     // 候補は係数を伴う（[M-DATA-COEFFKEYS]）。
     const gald = view.pool.find((candidate) => candidate.name === 'ガルド');
     expect(gald?.joined).toBe(false);
-    expect(gald?.coeffs.map((coeff) => `${coeff.label} ${coeff.text}`)).toContain('使用回数 ×3.00');
-    expect(gald?.coeffs.every((coeff) => coeff.gain)).toBe(true);
+    expect(gald?.strengths).toEqual(['最大HP加算が増える', '使用回数が増える']);
+    // 係数の値そのものは示さない（[M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」）。
+    expect(Object.values(COEFF_GAIN_TEXT).filter((text) => /[0-9×]/.test(text))).toEqual([]);
+    for (const attendant of Object.values(MASTERS.attendants)) {
+      expect(Object.keys(attendant.coeffs).filter((key) => COEFF_GAIN_TEXT[key] === undefined)).toEqual([]);
+    }
   });
 
   it('[M-UI-INTERMISSION]「従者の補充の場」左に継続・空き枠、右に候補を並べ、迎え入れた従者は左の側へ移る', async () => {

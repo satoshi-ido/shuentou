@@ -601,11 +601,11 @@ function refillCandidate(candidate: RefillCandidateView, enabled: boolean, onPic
   card.append(element('span', 'mk', candidate.joined ? '迎え入れた' : ''));
   card.append(element('div', 'nm', candidate.name));
   card.append(element('div', 'ttl', `〈${candidate.epithet}〉`));
-  const coeffs = element('div', 'cf');
-  for (const coeff of candidate.coeffs) {
-    coeffs.append(element('span', coeff.gain ? 'cgain' : '', `${coeff.label} ${coeff.text}`));
+  const strengths = element('div', 'cf');
+  for (const strength of candidate.strengths) {
+    strengths.append(element('span', 'cgain', strength));
   }
-  card.append(coeffs);
+  card.append(strengths);
   return card;
 }
 

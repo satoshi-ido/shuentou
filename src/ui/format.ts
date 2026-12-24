@@ -49,27 +49,27 @@ export const PARAM_LABEL: Readonly<Record<string, string>> = {
   give_seal: '封印',
 };
 
-// [M-DATA-COEFFKEYS] 従者特性係数キーの表示名。乗算先のパラメータ名に合わせる。
-export const COEFF_LABEL: Readonly<Record<string, string>> = {
-  thRate: '必要思考',
-  stRate: '発生',
-  rcRate: '硬直',
-  costRate: 'コスト',
-  decayApRate: 'AP減衰率',
-  deployRate: '展開AP',
-  rangeRate: '射程',
-  atkRate: '攻撃力',
-  dmgRate: 'ダメージ',
-  gainVpRate: '加算VP',
-  chargePpRate: 'PP充填効率',
-  purifyRate: '浄化率',
-  stripRate: '剥奪率',
-  giveBuffRate: '付与する強化',
-  giveDebuffRate: '付与する弱化',
-  giveSlipRate: '灼け',
-  giveSealRate: '封印',
-  usesRate: '使用回数',
-  hpAddRate: '最大HP加算',
+// [M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」係数が改善する項目を、数値でなく語で示す。
+export const COEFF_GAIN_TEXT: Readonly<Record<string, string>> = {
+  thRate: '必要思考が短くなる',
+  stRate: '発生が短くなる',
+  rcRate: '硬直が短くなる',
+  costRate: 'コストが軽くなる',
+  decayApRate: 'APが減りにくくなる',
+  deployRate: '展開APが増える',
+  rangeRate: '射程が伸びる',
+  atkRate: '攻撃力が上がる',
+  dmgRate: 'ダメージが増える',
+  gainVpRate: '加算VPが増える',
+  chargePpRate: 'PP充填効率が上がる',
+  purifyRate: '浄化率が上がる',
+  stripRate: '剥奪率が上がる',
+  giveBuffRate: '与える強化が強まる',
+  giveDebuffRate: '与える弱化が強まる',
+  giveSlipRate: '灼けが強まる',
+  giveSealRate: '封印が強まる',
+  usesRate: '使用回数が増える',
+  hpAddRate: '最大HP加算が増える',
 };
 
 // [M-DATA-COEFFKEYS]「向き」列。減少は 1.00 未満が、増加は 1.00 を超える値が改善である。

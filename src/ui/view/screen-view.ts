@@ -158,12 +158,12 @@ export interface IntermissionView {
   readonly noticeText: string;
 }
 
-// 補充候補1名分。係数は従者の強みとして示す（[M-DATA-COEFFKEYS]）。
+// 補充候補1名分。係数は、数値でなく従者の強みを表す語で示す（[M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」）。
 export interface RefillCandidateView {
   readonly attendantId: string;
   readonly name: string;
   readonly epithet: string;
-  readonly coeffs: readonly { readonly label: string; readonly text: string; readonly gain: boolean }[];
+  readonly strengths: readonly string[];
   // 当該の移行で既に迎え入れたか（[M-PROG-REFILL] 補充は確定操作であり取り消しはアンドゥによる）。
   readonly joined: boolean;
 }
