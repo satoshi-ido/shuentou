@@ -191,3 +191,4 @@
 | `ASSET_BG_1_01`・`ASSET_BG_1_01_ECHO`・`ASSET_BG_1_01_IGNITE`・`ASSET_BG_1_01_OPENING`・`ASSET_BG_1_02`・`ASSET_BG_1_02_AFTER`・`ASSET_BG_1_02_GATE`・`ASSET_BG_1_02_HEARTH`・`ASSET_BG_2_01`・`ASSET_BG_2_01_INN`・`ASSET_BG_2_02`・`ASSET_BG_2_03`・`ASSET_BG_2_04`・`ASSET_BG_2_04_AFTER`・`ASSET_BG_2_04_AFTER_UNKNOWN`・`ASSET_BG_2_04_ARCHIVE`・`ASSET_BG_2_04_SKETCH`・`ASSET_BG_TITLE` | 生成AI（`docs/asset-brief.md` の背景の依頼文。`art/import.js` が 16:9 に切り出して 640×360 に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：Suno の利用規約の確認） |
 | `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | （要記入：Anthropic の利用規約の確認） |
+| 燈の印（`src/ui/public/art/icons.svg` の `lantern`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | （要記入：Anthropic の利用規約の確認） |
