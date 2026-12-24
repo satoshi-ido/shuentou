@@ -1292,6 +1292,13 @@ function startAfterIntro(): boolean {
   return true;
 }
 
+// [M-UI-GUIDE]「習得の記録」初めから遊ぶ人に誘導を示すため、覚えた操作の記録を消す。
+function forgetGuide(): void {
+  guidePassShows = 0;
+  guideLearned = new Set();
+  saveGuide(window.localStorage, guideLearned);
+}
+
 const screenHandlers: ScreenHandlers = {
   onOpenSceneSelect: () => {
     overlay = 'SCENE_SELECT';
@@ -1304,6 +1311,7 @@ const screenHandlers: ScreenHandlers = {
   onNewGame: () => {
     const existing = window.localStorage.getItem(SAVE_KEY);
     const begin = (): void => {
+      forgetGuide();
       session = newGameSession(ctx);
       victoryStage = null;
       render();
@@ -1937,9 +1945,7 @@ function renderOverlay(): HTMLElement | null {
           overlay = 'NONE';
           introShown = false;
           if (sceneId === GUIDE_SCENE) {
-            guidePassShows = 0;
-            guideLearned = new Set(); // [M-UI-GUIDE]「習得の記録」確かめ直せるよう消す
-            saveGuide(window.localStorage, guideLearned);
+            forgetGuide();
           }
           devFoeHpOnePending = devFoeHpOne;
           autosave(session, ctx);
