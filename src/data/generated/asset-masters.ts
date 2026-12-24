@@ -18690,6 +18690,15 @@ export const ASSET_MASTERS = {
     "variant": "CHILDHOOD",
     "path": "art/standing/rina-childhood.png"
   },
+  "ASSET_RINA_STANDING_LAID": {
+    "asset_id": "ASSET_RINA_STANDING_LAID",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_01",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "LAID",
+    "path": "art/standing/rina-laid.png"
+  },
   "ASSET_ROTTED_FAMILIAR_STANDING": {
     "asset_id": "ASSET_ROTTED_FAMILIAR_STANDING",
     "owner_kind": "CREATURE",

@@ -40,6 +40,11 @@ const OUT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 // 1ドット = 論理解像度の2画素。立ち絵は戦闘の表示の高さ 192px（96ドット）、背景は 1280×720（640×360 ドット）。
 const STANDING_BOX = { width: 64, height: 96 };
 const BACKGROUND_SIZE = { width: 640, height: 360 };
+// 人物の画を重ねて作る背景（[S-BG-SCENE-1-01]「亡骸の描き方」）。base は人のいない背景の取り込み元からの相対パス、x・y は画の下端の中央を
+// 置く位置（脚本の staged と同じ 1280×720 の座標）、shade は立ち絵より目立たせないための明るさの倍率。
+const BACKGROUND_FIGURES = {
+  ASSET_BG_1_01: { base: 'cleared/ASSET_BG_1_01_OPENING.png', figure: 'ASSET_RINA_STANDING_LAID', x: 222, y: 386, shade: 0.85 },
+};
 // 構えの画（[S-LOOK-PRINCIPLE]【盤面の構え】）。得物を伸ばした構え・振りかぶった構えのために、枠をここまで広げてよい。
 // 高さの上限は、盤面のマスの立ち絵の上の余白（style.css の --cell-height）に収まる大きさとする。
 const POSE_SUFFIX = /_((MARTIAL|STANCE|MIND|HEAVY)(_FOLLOW)?|STAGGER|DOWN|AWAKE)$/; // AWAKE は従者の目覚めの画（[M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」）
@@ -395,6 +400,35 @@ function writeStanding(id, data) {
   console.log(`${id} → art/${target.file}（${Math.round(data.length / 1024)}KB）`);
 }
 
+// 人のいない背景に、取り込みの大きさに縮めた人物の画を暗くして重ねる。
+function composeBackground(sourceDir, spec, offsetY) {
+  const read = (name) => {
+    const image = nativeImage.createFromPath(path.join(sourceDir, name));
+    if (image.isEmpty()) {
+      throw new Error(`背景に重ねる画が取り込み元に無い：${name}`);
+    }
+    return image;
+  };
+  const ground = nativeImage.createFromBuffer(importBackground(read(spec.base), offsetY)).toBitmap();
+  const figure = nativeImage.createFromBuffer(importStanding(read(`${spec.figure}.png`), standingBase(sourceDir, spec.figure, 1)));
+  const { width, height } = figure.getSize();
+  const pixels = figure.toBitmap();
+  const left = Math.round(spec.x / 2 - width / 2);
+  const top = Math.round(spec.y / 2) - height;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const from = (y * width + x) * 4;
+      const to = ((top + y) * BACKGROUND_SIZE.width + left + x) * 4;
+      if (pixels[from + 3] === 255) {
+        for (let c = 0; c < 3; c += 1) {
+          ground[to + c] = Math.round(pixels[from + c] * spec.shade);
+        }
+      }
+    }
+  }
+  return nativeImage.createFromBitmap(ground, BACKGROUND_SIZE).toPNG();
+}
+
 function importBackground(source, offsetY) {
   const { width, height } = source.getSize();
   return source
@@ -491,7 +525,9 @@ function main() {
     const data =
       target.kind === 'STANDING'
         ? importStanding(source, standingBase(sourceDir, id, scales[id] ?? 1), awakeFootOffset(sourceDir, id))
-        : importBackground(source, crops[id] ?? 0);
+        : BACKGROUND_FIGURES[id] !== undefined
+          ? composeBackground(sourceDir, BACKGROUND_FIGURES[id], crops[id] ?? 0)
+          : importBackground(source, crops[id] ?? 0);
     writeFileSync(out, data);
     console.log(`${id} → art/${target.file}（${Math.round(data.length / 1024)}KB）`);
   }

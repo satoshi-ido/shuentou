@@ -21,6 +21,8 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_RINA_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, path: 'art/standing/rina.png' },
   // [S-LOOK-RINA]「CHILDHOOD」・[S-LOOK-RETAINER-02]「差分 GATE」・[S-LOOK-ENEMY-1-01]「差分 HUMAN」残響の記憶の中の人物。脚本の staged だけが指す
   { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, variant: 'CHILDHOOD', path: 'art/standing/rina-childhood.png' },
+  // [S-LOOK-RINA]「LAID」1-01 で横たえられた姿。脚本の staged が指し、戦闘背景には art/import.js が重ねる
+  { asset_id: 'ASSET_RINA_STANDING_LAID', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, variant: 'LAID', path: 'art/standing/rina-laid.png' },
   { asset_id: 'ASSET_GARUD_STANDING_GATE', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_02', slot: 'STANDING', cue: null, variant: 'GATE', path: 'art/standing/garud-gate.png' },
   { asset_id: 'ASSET_LEF_STANDING_HUMAN', owner_kind: 'ENEMY', owner_id: 'ENEMY_LEF', slot: 'STANDING', cue: null, variant: 'HUMAN', path: 'art/standing/lef-human.png' },
   { asset_id: 'ASSET_GARUD_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_02', slot: 'STANDING', cue: null, path: 'art/standing/garud.png' },
@@ -219,7 +221,7 @@ const STAGGER_MOTIONS = {
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
-const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
+const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
 
 function poseRecord(base, pose, phase, name) {
   return {

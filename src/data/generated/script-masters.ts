@@ -1030,6 +1030,13 @@ export const SCRIPT_MASTERS = {
         "text": "レフの爪が、地に落ちる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_RINA_STANDING_LAID",
+            "x": 222,
+            "y": 386
+          }
         ]
       },
       {
@@ -1072,6 +1079,13 @@ export const SCRIPT_MASTERS = {
         ],
         "figures": [
           "ASSET_HERO_STANDING"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_RINA_STANDING_LAID",
+            "x": 222,
+            "y": 386
+          }
         ]
       },
       {
@@ -1146,7 +1160,7 @@ export const SCRIPT_MASTERS = {
         "staged": [
           {
             "asset_id": "ASSET_HERO_STANDING_EMBRACE",
-            "x": 320,
+            "x": 222,
             "y": 398
           }
         ]
@@ -1266,7 +1280,13 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "background": "ASSET_BG_1_01",
-        "staged": []
+        "staged": [
+          {
+            "asset_id": "ASSET_RINA_STANDING_LAID",
+            "x": 222,
+            "y": 386
+          }
+        ]
       },
       {
         "speaker": null,
@@ -1275,7 +1295,8 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "background": "ASSET_BG_1_01_IGNITE",
-        "figures": []
+        "figures": [],
+        "staged": []
       },
       {
         "speaker": null,

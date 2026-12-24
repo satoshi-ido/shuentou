@@ -17,6 +17,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_HERO_STANDING_EMBRACE: { height: 55 }, // 膝をついた高さ（[S-LOOK-SEIN]）
   ASSET_VEIN_STANDING_HOODED_SEATED: { height: 55 }, // 座った高さ（[S-LOOK-VEIN]）
   ASSET_RINA_STANDING_CHILDHOOD: { height: 44 }, // しゃがんだリナの高さ（[S-LOOK-RINA]）
+  ASSET_RINA_STANDING_LAID: { height: 17 }, // 横たわった厚み。頭から靴底までが 82 ドットになる（[S-LOOK-RINA]）
   ASSET_GARUD_STANDING_GATE: { height: 96 },
   ASSET_LEF_STANDING_HUMAN: { height: 88 },
   ASSET_ORBAN_STANDING: { height: 86 }, // 脚本だけに立つ（[S-LOOK-ORBAN]）

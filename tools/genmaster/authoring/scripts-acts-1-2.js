@@ -18,6 +18,7 @@ const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x
 const CHILDREN = { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', x: 478, y: 352 };
 const SEIN = 'ASSET_HERO_STANDING';
 const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
+const RINA_LAID = { asset_id: 'ASSET_RINA_STANDING_LAID', x: 222, y: 386 }; // 戦闘背景に重ねた位置（art/import.js）と揃える
 
 function record(scriptId, trigger, anchor, order, lines, { branchGroup = null, condition = null } = {}) {
   return {
@@ -42,7 +43,7 @@ const SCENE_1_01 = [
     [
       at(
         'ASSET_BG_1_01_OPENING',
-        stage([{ asset_id: 'ASSET_HERO_STANDING_EMBRACE', x: 320, y: 398 }], narrate('灰が降る。グレンフィルの村に、赤黒い炎がくすぶっている。')),
+        stage([{ asset_id: 'ASSET_HERO_STANDING_EMBRACE', x: 222, y: 398 }], narrate('灰が降る。グレンフィルの村に、赤黒い炎がくすぶっている。')),
       ),
       narrate('祠の前で、セインは膝をついている。'),
       narrate('腕の中に、リナがいる。胸に、爪の痕。息は、いま止まった。'),
@@ -58,8 +59,8 @@ const SCENE_1_01 = [
       say('黒衣の男', 'それは、私が五百年前に捨てた燃え殻だ。'),
       show(['ASSET_LEF_STANDING'], narrate('男は立ち去る。')),
       narrate('腕の中が冷えていく。セインは祠の炉を見る。火は消えている。'),
-      stage([], at('ASSET_BG_1_01', narrate('リナを横たえ、胸の上で手を組ませる。'))),
-      show([], at('ASSET_BG_1_01_IGNITE', narrate('ランタンを拾う。手が震えている。'))),
+      stage([RINA_LAID], at('ASSET_BG_1_01', narrate('リナを横たえ、胸の上で手を組ませる。'))),
+      stage([], show([], at('ASSET_BG_1_01_IGNITE', narrate('ランタンを拾う。手が震えている。')))),
       narrate('こらえていた息が、火皿へかかる。'),
       narrate('赤が膨らむ。燈火が立つ。'),
     ],
@@ -81,11 +82,11 @@ const SCENE_1_01 = [
     { branchGroup: 'SCENE_1_01_OPEN', condition: 'TotalRewindCount >= 1 && PlaythroughCount == 1' },
   ),
   record('SCRIPT_SCENE_1_01_INTRO', 'SCENE_INTRO', 'SCENE_1_01', 3, [
-    show([SEIN], narrate('セインは立ち上がる。')),
+    stage([RINA_LAID], show([SEIN], narrate('セインは立ち上がる。'))),
     show([SEIN, 'ASSET_LEF_STANDING'], narrate('祠の奥で、レフが動く。瘴気に冒された爪が、今度はセインへ向く。')),
   ]),
   record('SCRIPT_SCENE_1_01_CLEAR', 'SCENE_CLEAR', 'SCENE_1_01', 1, [
-    narrate('レフの爪が、地に落ちる。'),
+    stage([RINA_LAID], narrate('レフの爪が、地に落ちる。')),
     narrate('セインはレフの手も、胸の上で組ませる。リナと同じ形に。'),
     narrate('リナの傍らで、息を一度だけ吐く。炉へ火を移すときの、小さな息。'),
     narrate('燈を提げて、境の石をまたぐ。小道は焼けた村へ下りていく。'),
