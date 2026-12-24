@@ -482,7 +482,7 @@ function renderThinkSlot(plate: PlateView): HTMLElement {
 // ［実行中カード］実行中アクションの表示名・現在ステート・経過／残ステップ数・実効攻撃力・実効防御力。
 function dockContent(plate: PlateView | null, pausedInstanceId: string | null = null): HTMLElement {
   if (plate === null) {
-    return element('div', 'think-slot', 'ユニット不在');
+    return element('div', 'think-slot');
   }
   const running = plate.running;
   if (running === null) {
@@ -819,7 +819,7 @@ function renderColumn(
     }
   }
   cell.append(ground);
-  const plateNode = plate === null ? element('div', 'plate plate-empty', '（空きマス）') : renderPlate(plate, null);
+  const plateNode = plate === null ? element('div', 'plate plate-empty') : renderPlate(plate, null);
   cell.append(plateNode);
   box.append(cell);
 

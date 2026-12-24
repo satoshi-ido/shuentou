@@ -1187,13 +1187,10 @@ button:focus-visible {
 .bcol-mine .plate { border-bottom: 2px solid var(--ember); }
 .bcol-foe .plate { border-bottom: 2px solid var(--miasma); }
 
+/* [M-UI-HUD]「ユニットのいないマス」文字を置かず、地だけを残す。 */
 .plate-empty {
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  color: var(--miss);
+  height: 30px;
   opacity: 0.45;
-  padding-bottom: 6px;
 }
 
 .pname {
