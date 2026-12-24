@@ -388,11 +388,13 @@ function fieldKey(node: HTMLElement, key: string, x: number): void {
   node.dataset.fieldKey = key;
   node.dataset.fieldX = String(x);
 }
-const MASTER_CLEARANCE = 100; // [M-UI-INTERMISSION]「並び」「従者」セインと倒れた敵の左右に従者を置かない幅（暫定値）
+const MASTER_CLEARANCE = 100; // [M-UI-INTERMISSION]「並び」「従者」セインの左右に従者を置かない幅（暫定値）
+const INHERIT_PARTY_END = 700; // [M-UI-INTERMISSION]「並び」「従者」倒れた敵（x 800 以上）の手前（暫定値）
+const TIGHT_PLATES_FROM = 4; // [M-UI-INTERMISSION]「名札」名札を細くする人数
 
-// [M-UI-INTERMISSION]「並び」「従者」場の横幅から、セインと倒れた敵の左右を除いた残りの幅に、従者を等間隔に置く x。
-export function attendantXs(count: number, heroX: number, foeX: number): number[] {
-  return spreadXs(count, 0, FIELD_WIDTH, [heroX, foeX]);
+// [M-UI-INTERMISSION]「並び」「従者」場の左端から倒れた敵の手前までの、セインの左右を除いた残りの幅に、従者を等間隔に置く x。
+export function attendantXs(count: number, heroX: number): number[] {
+  return spreadXs(count, 0, INHERIT_PARTY_END, [heroX]);
 }
 
 // 場の [from, to) の幅から、blocked の各中心の左右 MASTER_CLEARANCE を除いた残りの幅に、count 人を等間隔に置く x。
@@ -464,7 +466,7 @@ export function renderIntermission(
 
   // [S-BG-INTERMISSION]「寄りの燈」継承だけのインターミッションでは燈の数が動かないため、寄りの燈を置かない。
   const field = element('div', 'imfield');
-  // [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスに手前に置き、従者を場の横幅を等分してその奥に並べる。
+  // [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスに手前に置き、従者をセインの周りに集めてその奥に並べる。
   // 全員を盤面のマスターと同じ倍率で描く。
   const stage = element('div', 'imstage');
   stage.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］背景の上、人物の後ろ
@@ -473,9 +475,9 @@ export function renderIntermission(
   fieldKey(hero, 'HERO', view.heroX);
   hero.append(idle(figureNode('figure figure-im-hero', view.heroFigure), 'HERO'));
   // 立ち絵と名札は同じ x に置き、名札を立ち絵の真下に揃える。
-  const xs = attendantXs(view.slots.length, view.heroX, view.foeX);
+  const xs = attendantXs(view.slots.length, view.heroX);
   const party = element('div', 'party');
-  const plates = element('div', 'implates-party');
+  const plates = element('div', `implates-party${view.slots.length >= TIGHT_PLATES_FROM ? ' tight' : ''}`);
   view.slots.forEach((slot, index) => {
     const selected = slot.attendantId === view.selectedAttendantId;
     const member = partyMember(slot, selected, handlers);

@@ -2124,6 +2124,11 @@ button:focus-visible {
   cursor: pointer;
 }
 
+/* [M-UI-INTERMISSION]「名札」従者が4人以上のときは、名札を細くし、二つ名を名の下の行に分ける。 */
+.implates-party.tight { height: 57px; }
+.implates-party.tight > .pmp { min-width: 96px; padding: 3px 2px; }
+.implates-party.tight .pmt { display: block; }
+
 .implates .pmp.sel { border-color: var(--ember); background: #1b1309; }
 .implates .pmn { font-family: var(--font-serif); font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
 .implates .pmt { font-family: var(--font-ui); font-size: 10.5px; letter-spacing: 0; color: var(--muted); }
