@@ -65,4 +65,5 @@ export const FIGURE_HEIGHTS = {
   ASSET_STROKE_SHADOW_STANDING: { height: 92 },
   ASSET_ROYAL_GUARD_STANDING: { height: 103, body: 92 }, // 斧槍の先
   ASSET_SAINT_IMAGE_1_STANDING: { height: 95, body: 92 }, // 槍の先
+  ASSET_SAINT_IMAGE_2_STANDING: { height: 92 },
 };

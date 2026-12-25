@@ -24224,6 +24224,113 @@ export const ASSET_MASTERS = {
     "pose": "STANCE",
     "pose_phase": "FOLLOW"
   },
+  "ASSET_SAINT_IMAGE_2_STANDING": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2.png"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_HEAVY": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_MARTIAL": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_MIND": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_STAGGER": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_STANCE": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_2_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_2_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_2",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-2-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_SERVIS_STANDING": {
     "asset_id": "ASSET_SERVIS_STANDING",
     "owner_kind": "ATTENDANT",

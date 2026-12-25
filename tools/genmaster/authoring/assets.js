@@ -83,6 +83,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_STROKE_SHADOW_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STROKE_SHADOW', slot: 'STANDING', cue: null, path: 'art/standing/stroke-shadow.png' },
   { asset_id: 'ASSET_ROYAL_GUARD_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_ROYAL_GUARD', slot: 'STANDING', cue: null, path: 'art/standing/royal-guard.png' },
   { asset_id: 'ASSET_SAINT_IMAGE_1_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SAINT_IMAGE_1', slot: 'STANDING', cue: null, path: 'art/standing/saint-image-1.png' },
+  { asset_id: 'ASSET_SAINT_IMAGE_2_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SAINT_IMAGE_2', slot: 'STANDING', cue: null, path: 'art/standing/saint-image-2.png' },
   // 背景（[S-BG-PRINCIPLE] 以下）。シーンの戦闘背景は variant を Null とし、演出の画は variant で区別する。
   // elsewhere は、戦闘背景と別の場所を描く画（[M-UI-SCRIPT]「勝利の後の二人」）。
   { asset_id: 'ASSET_BG_TITLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BACKGROUND', cue: null, variant: 'TITLE', path: 'art/bg/title.png' },
