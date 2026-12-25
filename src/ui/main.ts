@@ -130,7 +130,7 @@ import { applyViewport } from './viewport.js';
 const SAVE_KEY = 'shuentou.save';
 const CATEGORY_LABEL: Readonly<Record<HelpMasterRecord['category'], string>> = {
   RESOURCE: 'リソース',
-  STEP: 'ステップ',
+  STEP: '歩',
   ACTION: 'アクション',
   PROGRESS: '進行',
   UI: '操作',

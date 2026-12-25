@@ -93,6 +93,7 @@ export interface InheritOptionView {
   readonly costs: readonly { readonly label: string; readonly value: number }[];
   readonly range: number | null;
   readonly atk: number | null;
+  readonly harm?: string | null; // [M-UI-HUD]「削る量」バトルの外では削るリソースの名だけ
   readonly uses: number | null; // 実効初期使用回数
   readonly hpAdd: number | null; // 最大HP加算
   // 従者特性係数により基礎値から改善した項目。当該の値を強調して示す。
@@ -123,6 +124,7 @@ export interface HeroActionView {
   readonly costs: readonly { readonly label: string; readonly value: number }[];
   readonly range: number | null;
   readonly atk: number | null;
+  readonly harm?: string | null; // [M-UI-HUD]「削る量」バトルの外では削るリソースの名だけ
   readonly uses: string; // 残り / 実効初期（無限は ∞）
   readonly icon?: SystemIcon | null; // [M-UI-INTERMISSION]「資質の詳細」
   readonly detail?: string | null;

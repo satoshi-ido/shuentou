@@ -135,6 +135,7 @@ export interface ActionCardView {
   readonly costs: readonly CostView[];
   readonly range: number | null;
   readonly atk: number | null;
+  readonly harm: string | null; // [M-UI-HUD]「削る量」命中した対象から削る量（武技でなければ null）
   readonly seal: string | null; // 封印蓄積値（0.00 は描画しない）
   readonly watch: readonly WatchToggleView[];
 }
@@ -292,22 +293,38 @@ function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): s
   if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
     return [];
   }
-  const params = action.base_params;
+  return [...damagePartsOf(state, unit, action), ...hitExtrasOf(action.base_params)];
+}
+
+// 命中した対象から削る量。HP・VP・PP・AP の順に、0 でないものだけを並べる。
+function damagePartsOf(state: BattleState, unit: Unit, action: ActionInstance): string[] {
   const level = state.scene_level;
-  const parts: string[] = [];
   const damages: readonly [string, number][] = [
     ['HP', levelHpDamage(effectiveDmgHpCenti(unit, action), level)],
     ['VP', levelVpDamage(effectiveDmgVpCenti(unit, action))],
     ['PP', levelPpDamage(effectiveDmgPpCenti(unit, action), level)],
     ['AP', levelApDamage(effectiveDmgApCenti(unit, action))],
   ];
-  for (const [label, value] of damages) {
-    if (value !== 0) {
-      parts.push(`${label} −${value}`);
-    }
-  }
-  parts.push(...hitExtrasOf(params));
-  return parts;
+  return damages.filter(([, value]) => value !== 0).map(([label, value]) => `${label} −${value}`);
+}
+
+// [M-UI-HUD]「削る量」カードの攻撃力の後ろに添える語。何も削らない武技は、命中時の効果の先頭の語を示す。
+function harmText(damages: readonly string[], params: ActionInstance['base_params']): string | null {
+  return damages.length > 0 ? damages.join(' ') : (hitExtrasOf(params)[0] ?? null);
+}
+
+// [M-UI-HUD]「削る量」バトルの外では、量がシーンのレベルで変わるため、削るリソースの名だけを示す。
+export function baseHarmOf(params: ActionInstance['base_params']): string | null {
+  const damages: readonly [string, number][] = [
+    ['HP', params.dmg_hp],
+    ['VP', params.dmg_vp],
+    ['PP', params.dmg_pp],
+    ['AP', params.dmg_ap],
+  ];
+  return harmText(
+    damages.filter(([, value]) => value !== 0).map(([label]) => label),
+    params,
+  );
 }
 
 // 命中時の効果のうち、ダメージを除く部分（中断・封印・灼け・デバフ・剥奪・写し・位置干渉）。
@@ -445,6 +462,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     costs: costsOf(unit, action),
     range: martial ? effectiveRange(unit, action) : null,
     atk: martial ? effectiveAtk(unit, action) : null,
+    harm: martial ? harmText(damagePartsOf(state, unit, action), action.base_params) : null,
     seal: action.seal_accum === 0 ? null : formatCenti(action.seal_accum),
     // [M-UI-WATCH] 監視トグルは自軍アクションに対して設ける。敵軍のカードは提示のみで切り替えを持たない。
     watch: unit.side === 'MINE' ? watchTogglesOf(state, unit, action, deps) : [],

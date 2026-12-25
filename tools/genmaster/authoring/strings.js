@@ -134,20 +134,20 @@ export const STRINGS = [
   {
     string_id: 'STR_PAUSE_ENEMY_START',
     context: ['UNIT', 'ACTION', 'PAUSE'],
-    text: '{UnitName}が{ActionName}の構えに入った。発動まで{RemainingSteps}ステップ。',
+    text: '{UnitName}が{ActionName}の構えに入った。発動まで{RemainingSteps}歩。',
   },
   { string_id: 'STR_PAUSE_ENEMY_IMMEDIATE', context: ['UNIT', 'ACTION'], text: '{UnitName}が{ActionName}を即座に放った。' },
-  { string_id: 'STR_PAUSE_WATCH_MET', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}が『{WatchLabel}』になった。' },
+  { string_id: 'STR_PAUSE_WATCH_MET', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}をいま出せば、敵が次の手を出さない限り、{WatchLabel}。' },
   // [M-DATA-PAUSE-REASON]『スタン』の事由はユニットを主語に、中断されずに放てるようになったことを示す。
   { string_id: 'STR_PAUSE_WATCH_STUN', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を中断されずに放てる。' },
   { string_id: 'STR_PAUSE_MANUAL', context: [], text: '時を止めた。' },
   // ［監視条件ラベル］[M-DATA-PAUSE-REASON]。いずれも context は空配列である。
   // [M-DATA-PAUSE-REASON]「STR_WATCH_STUN の本文は『中断なし』とする」。
   { string_id: 'STR_WATCH_STUN', context: [], text: '中断なし' },
-  { string_id: 'STR_WATCH_HIT_FRONT', context: [], text: '前列命中' },
-  { string_id: 'STR_WATCH_HIT_BACK', context: [], text: '後列命中' },
-  { string_id: 'STR_WATCH_EVADE_FRONT', context: [], text: '前列回避' },
-  { string_id: 'STR_WATCH_EVADE_BACK', context: [], text: '後列回避' },
+  { string_id: 'STR_WATCH_HIT_FRONT', context: [], text: '前列の敵に当たる' },
+  { string_id: 'STR_WATCH_HIT_BACK', context: [], text: '後列の敵に当たる' },
+  { string_id: 'STR_WATCH_EVADE_FRONT', context: [], text: '前列からの攻撃をしのげる' },
+  { string_id: 'STR_WATCH_EVADE_BACK', context: [], text: '後列からの攻撃をしのげる' },
   { string_id: 'STR_WATCH_NA', context: [], text: '対象外' },
   { string_id: 'STR_WATCH_IDLE', context: [], text: '待機' },
 ];

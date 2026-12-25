@@ -17,7 +17,7 @@ import {
   formatUses,
   INFINITY_MARK,
 } from '../../src/ui/format.js';
-import { buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
+import { baseHarmOf, buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
 import { previewOf } from '../../src/ui/view/preview.js';
 import { activationRank, sortedActions } from '../../src/ui/view/sort.js';
 import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, placeUnit, setRecovery, setStartup } from '../ai/fixtures.js';
@@ -208,6 +208,9 @@ describe('[M-UI-HUD] ビューモデル', () => {
     const rich = view.cards.find((card) => card.name === 'RICH')!;
     expect(rich.effects[0]).toMatchObject({ kind: 'HIT', cap: '命中時' });
     expect(rich.effects[0]?.parts.join('・')).toMatch(/^HP −\d+・VP −\d+・中断・封印 \+0\.30・灼け 0\.25・攻撃力 −0\.10・剥奪 40%・斥け$/);
+    // [M-UI-HUD]「削る量」カードには量だけを示し、中断などは効き目の行に譲る
+    expect(rich.harm).toMatch(/^HP −\d+ VP −\d+$/);
+    expect(view.cards.find((card) => card.name === 'MIND')!.harm).toBeNull();
     expect(view.cards.find((card) => card.name === 'MIND')!.effects).toEqual([{ kind: 'MIND', cap: '気', parts: ['VP +2', 'PP = VP×1'] }]);
     const both = martialAction('BOTH', { atk: 5, dmg_hp: 100, deploy_ap: 26, decay_ap: 70, def_efficiency: 0, target_scope: 'PARTY', step_recovery: 5 });
     const mixed = createDuel({ heroMaxHp: 60, heroActs: [MIND], enemyMaxHp: 40, enemyActs: [both] });
@@ -216,6 +219,19 @@ describe('[M-UI-HUD] ビューモデル', () => {
     // 敵軍の手でも、2つの効果（攻撃と壁）を両方示す
     expect(foe.effects.map((effect) => effect.kind)).toEqual(['HIT', 'WALL', 'DEFENSE']);
     expect(foe.effects.slice(1).map((effect) => effect.parts.join('・'))).toEqual(['AP 26・自陣の全員・着地で ×0.3', '防 ×0']);
+  });
+
+  it('削る量：何も削らない武技は中断と示し、バトルの外では削るリソースの名だけを示す', () => {
+    const CUT = martialAction('CUT', { atk: 999, dmg_hp: 0, stun: true });
+    const DRAIN = martialAction('DRAIN', { atk: 55, dmg_hp: 0, dmg_pp: 268 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT, DRAIN], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const cards = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).cards;
+    expect(cards.find((card) => card.name === 'CUT')!.harm).toBe('中断');
+    expect(cards.find((card) => card.name === 'DRAIN')!.harm).toMatch(/^PP −\d+$/);
+    const params = (name: string) => state.units.flatMap((unit) => unit?.acts ?? []).find((act) => act.master_ref.includes(name))!.base_params;
+    expect(baseHarmOf(params('CUT'))).toBe('中断');
+    expect(baseHarmOf(params('DRAIN'))).toBe('PP');
   });
 
   it('タイムラインと停止事由を含み、指示可能かどうかを示す', () => {

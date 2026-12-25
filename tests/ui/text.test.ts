@@ -81,7 +81,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
       sources,
     );
     // UNIT・ACTION・PAUSE の各束の値が本文へ差し込まれる。
-    expect(text).toBe('レフがFOE_STUNの構えに入った。発動まで20ステップ。');
+    expect(text).toBe('レフがFOE_STUNの構えに入った。発動まで20歩。');
   });
 
   it('WATCH_MET は監視条件ラベルを文言マスタから引く', () => {

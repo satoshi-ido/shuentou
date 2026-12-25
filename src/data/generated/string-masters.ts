@@ -260,7 +260,7 @@ export const STRING_MASTERS = {
   },
   "STR_PAUSE_ENEMY_START": {
     "string_id": "STR_PAUSE_ENEMY_START",
-    "text": "{UnitName}が{ActionName}の構えに入った。発動まで{RemainingSteps}ステップ。",
+    "text": "{UnitName}が{ActionName}の構えに入った。発動まで{RemainingSteps}歩。",
     "context": [
       "ACTION",
       "PAUSE",
@@ -279,7 +279,7 @@ export const STRING_MASTERS = {
   },
   "STR_PAUSE_WATCH_MET": {
     "string_id": "STR_PAUSE_WATCH_MET",
-    "text": "{UnitName}の{ActionName}が『{WatchLabel}』になった。",
+    "text": "{UnitName}の{ActionName}をいま出せば、敵が次の手を出さない限り、{WatchLabel}。",
     "context": [
       "ACTION",
       "PAUSE",
@@ -354,22 +354,22 @@ export const STRING_MASTERS = {
   },
   "STR_WATCH_EVADE_BACK": {
     "string_id": "STR_WATCH_EVADE_BACK",
-    "text": "後列回避",
+    "text": "後列からの攻撃をしのげる",
     "context": []
   },
   "STR_WATCH_EVADE_FRONT": {
     "string_id": "STR_WATCH_EVADE_FRONT",
-    "text": "前列回避",
+    "text": "前列からの攻撃をしのげる",
     "context": []
   },
   "STR_WATCH_HIT_BACK": {
     "string_id": "STR_WATCH_HIT_BACK",
-    "text": "後列命中",
+    "text": "後列の敵に当たる",
     "context": []
   },
   "STR_WATCH_HIT_FRONT": {
     "string_id": "STR_WATCH_HIT_FRONT",
-    "text": "前列命中",
+    "text": "前列の敵に当たる",
     "context": []
   },
   "STR_WATCH_IDLE": {

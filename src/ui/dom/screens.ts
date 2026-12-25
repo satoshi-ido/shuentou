@@ -176,6 +176,7 @@ const VISIBLE_IMPROVE_KEYS: readonly string[] = [
   'range',
   'atk',
   'uses',
+  'hp_add',
 ];
 
 const INHERIT_KIND_LABEL: Readonly<Record<InheritOptionView['kind'], string>> = {
@@ -243,7 +244,8 @@ function heroBodyContent(hero: HeroView, changed: readonly string[]): HTMLElemen
       metrics.append(element('span', 'cst', `${cost.label} ${cost.value}`));
     }
     if (act.range !== null) {
-      metrics.append(element('span', 'rng', `${SYMBOL.range} ${act.range} / ${SYMBOL.atk} ${act.atk ?? 0}`));
+      const harm = act.harm ? ` → ${act.harm}` : '';
+      metrics.append(element('span', 'rng', `${SYMBOL.range} ${act.range} / ${SYMBOL.atk} ${act.atk ?? 0}${harm}`));
     }
     card.append(metrics);
     acts.append(card);
@@ -293,6 +295,9 @@ function inheritOption(
     range.append(element('span', improved('range').trim(), `${SYMBOL.range} ${option.range}`));
     range.append(document.createTextNode(' / '));
     range.append(element('span', improved('atk').trim(), `${SYMBOL.atk} ${option.atk ?? 0}`));
+    if (option.harm) {
+      range.append(document.createTextNode(` → ${option.harm}`));
+    }
     metrics.append(range);
   }
   if (option.hpAdd !== null) {

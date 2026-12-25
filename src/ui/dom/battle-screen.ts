@@ -548,13 +548,13 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     box.append(element('div', 's', heading(stamp.kind === 'STANCE' ? '体勢' : '心気')));
     box.append(element('div', 'n num', lead === undefined ? '' : `${EFFECT_SYMBOL[lead.key]} ${lead.after}`));
     const changes = effects.map((effect) => `${EFFECT_SYMBOL[effect.key]} ${effect.before} → ${effect.after}`).join(' / ');
-    box.append(element('div', 'sub num', `ステップ ${stamp.fireStep} 発動（${changes}）`));
+    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${changes}）`));
     return box;
   }
   if (stamp.kind === 'INTERRUPT') {
     box.append(element('div', 's', heading('中断')));
     box.append(element('div', 'n', '不発'));
-    box.append(element('div', 'sub num', `ステップ ${stamp.fireStep} に中断（〈${stamp.actionName}〉）`));
+    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} に中断（〈${stamp.actionName}〉）`));
     return box;
   }
   if (stamp.kind === 'OUT' || stamp.kind === 'CANCEL') {
@@ -573,7 +573,7 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
   box.append(element('div', 's', heading(incoming ? '被弾' : stamp.running ? '命中（発生中）' : '命中')));
   box.append(element('div', 'n num', from?.kind === 'HIT' && from.damage !== stamp.damage ? `${from.damage} → ${stamp.damage}` : String(stamp.damage)));
   box.append(
-    element('div', 'sub num', `ステップ ${stamp.fireStep} 発動（${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}）`),
+    element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}）`),
   );
   return box;
 }
@@ -637,6 +637,9 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
   }
   if (card.atk !== null) {
     metrics.append(element('span', 'atk-val', `${SYMBOL.atk} ${card.atk}`));
+  }
+  if (card.harm !== null) {
+    metrics.append(element('span', 'harm-val', `→ ${card.harm}`));
   }
   if (card.seal !== null) {
     metrics.append(element('span', 'seal-val', `封 ${card.seal}`));
@@ -1009,7 +1012,7 @@ function lockRow(reason: LockReason, lockText: (stringId: string, unitId: string
         tone: 'no',
       };
     case 'INSTANT_USED':
-      return { key: '即時', value: '同一ステップで使用済み', tone: 'no' };
+      return { key: '即時', value: '同じ歩で使用済み', tone: 'no' };
     default:
       return { key: '相方', value: lockText(reason.stringId, reason.unitId), tone: 'no' };
   }
@@ -1041,7 +1044,7 @@ function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers)
 // [M-REWIND-ROLLBACK]「入口」バトル開始時と過去インターミッションへのロールバック。
 function rewindEntries(handlers: BattleScreenHandlers): readonly { readonly className: string; readonly label: string; readonly title: string; readonly onClick: () => void }[] {
   return [
-    { className: 'rbtn', label: '再走：戦闘', title: '再走（戦闘初期状態）：ステップ0へ巻き戻す', onClick: handlers.onRollbackBattle },
+    { className: 'rbtn', label: '再走：戦闘', title: '再走（戦闘初期状態）：戦闘の始まりへ巻き戻す', onClick: handlers.onRollbackBattle },
     { className: 'rbtn', label: '再走：編成', title: '再走（編成・継承）：過去のインターミッションへ戻る', onClick: handlers.onOpenRollback },
   ];
 }
@@ -1132,7 +1135,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
     transport.append(node);
   }
   const stepOnce = buttonElement('step-once', '1歩進める');
-  stepOnce.title = '1ステップだけ進める';
+  stepOnce.title = '1歩だけ進める';
   onPrimary(stepOnce, () => handlers.onResume());
   transport.append(stepOnce);
   top.append(transport);
