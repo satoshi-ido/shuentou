@@ -4060,6 +4060,109 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_3_06_CLEAR": {
+    "script_id": "SCRIPT_SCENE_3_06_CLEAR",
+    "trigger": "SCENE_CLEAR",
+    "anchor": "SCENE_3_06",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "前庭の北端。封鎖結界が、消えている。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_06_AFTER",
+        "staged": [
+          {
+            "asset_id": "ASSET_ORFE_STANDING_FALLEN",
+            "x": 190,
+            "y": 385
+          },
+          {
+            "asset_id": "ASSET_BALDES_STANDING_LAST",
+            "x": 350,
+            "y": 393
+          },
+          {
+            "asset_id": "ASSET_YUNA_STANDING_FALLEN",
+            "x": 640,
+            "y": 400
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "結界のあった所に、オルフェが倒れている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "手前の防壁に、バルデスが立っている。立ったまま、動かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "遠い尖塔から、まだ矢が放たれている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは、脱出路の口へ降りていく。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_06_CUE": {
+    "script_id": "SCRIPT_SCENE_3_06_CUE",
+    "trigger": "BATTLE_CUE",
+    "anchor": "SCENE_3_06:ENEMY_FIRST_ACT",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "光の槍が、ユナを貫く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "ユナは、もう動かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "オルフェが、封鎖結界の前へ走る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスは、結界の手前の防壁に就く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_3_06_INTRO": {
     "script_id": "SCRIPT_SCENE_3_06_INTRO",
     "trigger": "SCENE_INTRO",
@@ -4071,9 +4174,266 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_06_INTRO]",
+        "text": "夜。王都が燃えている。大聖堂の前庭に、橙の光が落ちる。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_06"
+      },
+      {
+        "speaker": null,
+        "text": "ユナが、石畳へ掌を当てる。すぐに、離す。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_YUNA_STANDING_KNEEL"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "石の下の地脈が、北の穴の方角へ引かれている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "オルフェが、咳き込む。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_ORFE_STANDING"
+        ]
+      },
+      {
+        "speaker": "オルフェ",
+        "text": "埃のせいです。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "オルフェは笑う。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "シグルドが、遠い尖塔を見上げる。広場までを、目で測る。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_SIGURD_STANDING"
+        ]
+      },
+      {
+        "speaker": "シグルド",
+        "text": "四百歩。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "そのまま、尖塔へ上がっていく。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": []
+      },
+      {
+        "speaker": null,
+        "text": "前庭の北端に、地下の脱出路へ下りる口がある。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "聖堂の封鎖結界が、その口を塞いでいる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "大聖堂の扉から、白い法衣の男が降りてくる。枢機卿ゼファル。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_ZEFAL_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスが、腰帯から入城記録を抜く。表紙の聖堂の印を、向ける。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_BALDES_STANDING_LEDGER",
+          "ASSET_ZEFAL_STANDING"
+        ]
+      },
+      {
+        "speaker": "バルデス",
+        "text": "内門で記帳された者は、どこへ送られた。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ゼファル",
+        "text": "天疵へ。あれは、塞ぐための疵ではない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスは、記録を下ろさない。ユナとオルフェが、言葉を失う。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ゼファル",
+        "text": "古い名を、虚穴という。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ゼファル",
+        "text": "四百年、名簿の順に、あの穴へ注いできた。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ゼファル",
+        "text": "天の頂へ還るべき御方のために。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインだけが、顔を上げる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_ZEFAL_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデス、ユナ、オルフェ。セインは、三人の顔を順に見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_06_YUNA_CLOSE": {
+    "script_id": "SCRIPT_SCENE_3_06_YUNA_CLOSE",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_06",
+    "order": 4,
+    "branch_group": null,
+    "condition": "TotalRewindCount >= 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "セインは答えない。燈火を、掌で覆う。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_YUNA_STANDING"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_06_YUNA_KNOWN": {
+    "script_id": "SCRIPT_SCENE_3_06_YUNA_KNOWN",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_06",
+    "order": 3,
+    "branch_group": "SCENE_3_06_YUNA",
+    "condition": "ForeknownAt[SCENE_3_06] == True",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": "ユナ",
+        "text": "ねえ、セイン。この広場、何度見たの？",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_YUNA_STANDING"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_06_YUNA_RING": {
+    "script_id": "SCRIPT_SCENE_3_06_YUNA_RING",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_06",
+    "order": 2,
+    "branch_group": null,
+    "condition": "TotalRewindCount >= 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "ユナが、セインの魂を覗き込む。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_YUNA_STANDING"
+        ]
+      },
+      {
+        "speaker": "ユナ",
+        "text": "……輪の傷がある。その燈で、戻ってきたのね。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_06_YUNA_UNKNOWN": {
+    "script_id": "SCRIPT_SCENE_3_06_YUNA_UNKNOWN",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_06",
+    "order": 3,
+    "branch_group": "SCENE_3_06_YUNA",
+    "condition": "TotalRewindCount >= 1 && ForeknownAt[SCENE_3_06] == False",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": "ユナ",
+        "text": "でも、この広場は初めて見る顔をしてる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_YUNA_STANDING"
         ]
       }
     ]

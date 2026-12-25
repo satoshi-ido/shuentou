@@ -199,6 +199,70 @@ const SCENE_3_05 = [
   ]),
 ];
 
+// [S-SCENE-3-06]。台詞は同項の本文による（咳の一言を除く）。シグルドの生死は書かない（[S-RETAINER-10]）。
+const COURT_ORFE = { asset_id: 'ASSET_ORFE_STANDING_FALLEN', x: 190, y: 385 }; // 脱出路の口の前
+const COURT_BALDES = { asset_id: 'ASSET_BALDES_STANDING_LAST', x: 350, y: 393 }; // 手前の防壁
+const COURT_YUNA = { asset_id: 'ASSET_YUNA_STANDING_FALLEN', x: 640, y: 400 };
+const yuna306 = (scriptId, order, line, options) => record(scriptId, 'SCENE_INTRO', 'SCENE_3_06', order, [show([SEIN_ACT3, 'ASSET_YUNA_STANDING'], line)], options);
+const SCENE_3_06 = [
+  record('SCRIPT_SCENE_3_06_INTRO', 'SCENE_INTRO', 'SCENE_3_06', 1, [
+    at('ASSET_BG_3_06', narrate('夜。王都が燃えている。大聖堂の前庭に、橙の光が落ちる。')),
+    show(['ASSET_YUNA_STANDING_KNEEL'], narrate('ユナが、石畳へ掌を当てる。すぐに、離す。')),
+    narrate('石の下の地脈が、北の穴の方角へ引かれている。'),
+    show(['ASSET_ORFE_STANDING'], narrate('オルフェが、咳き込む。')),
+    say('オルフェ', '埃のせいです。'),
+    narrate('オルフェは笑う。'),
+    show(['ASSET_SIGURD_STANDING'], narrate('シグルドが、遠い尖塔を見上げる。広場までを、目で測る。')),
+    say('シグルド', '四百歩。'),
+    show([], narrate('そのまま、尖塔へ上がっていく。')),
+    narrate('前庭の北端に、地下の脱出路へ下りる口がある。'),
+    narrate('聖堂の封鎖結界が、その口を塞いでいる。'),
+    show(['ASSET_ZEFAL_STANDING'], narrate('大聖堂の扉から、白い法衣の男が降りてくる。枢機卿ゼファル。')),
+    show(['ASSET_BALDES_STANDING_LEDGER', 'ASSET_ZEFAL_STANDING'], narrate('バルデスが、腰帯から入城記録を抜く。表紙の聖堂の印を、向ける。')),
+    say('バルデス', '内門で記帳された者は、どこへ送られた。'),
+    say('ゼファル', '天疵へ。あれは、塞ぐための疵ではない。'),
+    narrate('バルデスは、記録を下ろさない。ユナとオルフェが、言葉を失う。'),
+    say('ゼファル', '古い名を、虚穴という。'),
+    say('ゼファル', '四百年、名簿の順に、あの穴へ注いできた。'),
+    say('ゼファル', '天の頂へ還るべき御方のために。'),
+    show([SEIN_ACT3, 'ASSET_ZEFAL_STANDING'], narrate('セインだけが、顔を上げる。')),
+    narrate('バルデス、ユナ、オルフェ。セインは、三人の顔を順に見る。'),
+  ]),
+  record(
+    'SCRIPT_SCENE_3_06_YUNA_RING',
+    'SCENE_INTRO',
+    'SCENE_3_06',
+    2,
+    [
+      show([SEIN_ACT3, 'ASSET_YUNA_STANDING'], narrate('ユナが、セインの魂を覗き込む。')),
+      say('ユナ', '……輪の傷がある。その燈で、戻ってきたのね。'),
+    ],
+    { condition: 'TotalRewindCount >= 1' },
+  ),
+  yuna306('SCRIPT_SCENE_3_06_YUNA_UNKNOWN', 3, say('ユナ', 'でも、この広場は初めて見る顔をしてる。'), {
+    branchGroup: 'SCENE_3_06_YUNA',
+    condition: 'TotalRewindCount >= 1 && ForeknownAt[SCENE_3_06] == False',
+  }),
+  yuna306('SCRIPT_SCENE_3_06_YUNA_KNOWN', 3, say('ユナ', 'ねえ、セイン。この広場、何度見たの？'), {
+    branchGroup: 'SCENE_3_06_YUNA',
+    condition: 'ForeknownAt[SCENE_3_06] == True',
+  }),
+  yuna306('SCRIPT_SCENE_3_06_YUNA_CLOSE', 4, narrate('セインは答えない。燈火を、掌で覆う。'), { condition: 'TotalRewindCount >= 1' }),
+  record('SCRIPT_SCENE_3_06_CUE', 'BATTLE_CUE', 'SCENE_3_06:ENEMY_FIRST_ACT', 1, [
+    narrate('光の槍が、ユナを貫く。'),
+    narrate('ユナは、もう動かない。'),
+    narrate('オルフェが、封鎖結界の前へ走る。'),
+    narrate('バルデスは、結界の手前の防壁に就く。'),
+  ]),
+  record('SCRIPT_SCENE_3_06_CLEAR', 'SCENE_CLEAR', 'SCENE_3_06', 1, [
+    stage([COURT_ORFE, COURT_BALDES, COURT_YUNA], at('ASSET_BG_3_06_AFTER', narrate('前庭の北端。封鎖結界が、消えている。'))),
+    narrate('結界のあった所に、オルフェが倒れている。'),
+    narrate('手前の防壁に、バルデスが立っている。立ったまま、動かない。'),
+    narrate('遠い尖塔から、まだ矢が放たれている。'),
+    narrate('セインは、脱出路の口へ降りていく。'),
+  ]),
+];
+
 // [S-RETAINER-03] 種別A の残響（3-03 のクリア後）。共通の本文に、版ごとの結びを挟む。
 const echo03 = (scriptId, foreknown, closing) =>
   record(
@@ -226,4 +290,4 @@ const ECHO_03 = [
   echo03('SCRIPT_ECHO_03_UNKNOWN', 'False', '目の前の青年が、鐘のほうを見る。'),
 ];
 
-export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...SCENE_3_04, ...SCENE_3_05, ...ECHO_03];
+export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...SCENE_3_04, ...SCENE_3_05, ...SCENE_3_06, ...ECHO_03];
