@@ -130,6 +130,50 @@ const SCENE_3_03 = [
   ]),
 ];
 
+// [S-SCENE-3-04]。戦闘中の台詞は同項の本文による。未回帰の道行きでは、いずれの版も再生しない。
+const SCENE_3_04 = [
+  record('SCRIPT_SCENE_3_04_INTRO', 'SCENE_INTRO', 'SCENE_3_04', 1, [
+    at('ASSET_BG_3_04', narrate('王宮の中庭。白い砂を敷いた、円形の闘技場。')),
+    narrate('観覧席に、人はいない。'),
+    show(['ASSET_ROUD_STANDING'], narrate('闘技場の中央に、黒い胴着の男が立つ。剣聖ロウド。')),
+    narrate('踏み込んだ者が、また一人、砂に倒れる。'),
+    narrate('同じ太刀筋を、一振りの無駄もなく繰り返す。息は、乱れない。'),
+    narrate('斬り伏せた数が増えても、剣の速さは落ちない。'),
+    narrate('誰も、踏み込めなくなる。'),
+    show(['ASSET_BALDES_STANDING', 'ASSET_SIGURD_STANDING', 'ASSET_ROUD_STANDING'], narrate('バルデスが、前へ出ようとする。')),
+    narrate('シグルドが、その肩を掴む。'),
+    say('シグルド', '……隊長。'),
+    narrate('バルデスは、足を止める。'),
+    narrate('ロウドの目が、一行の人数と得物を数える。'),
+    say('ロウド', '負ける側だ。'),
+    show([SEIN_ACT3, 'ASSET_ROUD_STANDING'], narrate('セインが、砂の上へ出る。')),
+  ]),
+  record(
+    'SCRIPT_SCENE_3_04_CUE_KNOWN',
+    'BATTLE_CUE',
+    'SCENE_3_04:ENEMY_HP_HALF',
+    1,
+    [
+      narrate('ロウドが剣を引き、セインを見る。'),
+      say('ロウド', 'お前の目は、俺が剣を動かす前に、俺の次の手を見ている。'),
+      say('ロウド', '同じ道を二度歩く奴の目だ。'),
+    ],
+    { branchGroup: 'SCENE_3_04_CUE', condition: 'ForeknownAt[SCENE_3_04] == True' },
+  ),
+  record(
+    'SCRIPT_SCENE_3_04_CUE_REWOUND',
+    'BATTLE_CUE',
+    'SCENE_3_04:ENEMY_HP_HALF',
+    1,
+    [
+      narrate('ロウドが剣を引き、セインを見る。'),
+      say('ロウド', 'お前の剣は、同じ相手を何度も斬り直してきた剣だ。'),
+      say('ロウド', '俺とは、初めてらしいがな。'),
+    ],
+    { branchGroup: 'SCENE_3_04_CUE', condition: 'TotalRewindCount >= 1 && ForeknownAt[SCENE_3_04] == False' },
+  ),
+];
+
 // [S-RETAINER-03] 種別A の残響（3-03 のクリア後）。共通の本文に、版ごとの結びを挟む。
 const echo03 = (scriptId, foreknown, closing) =>
   record(
@@ -157,4 +201,4 @@ const ECHO_03 = [
   echo03('SCRIPT_ECHO_03_UNKNOWN', 'False', '目の前の青年が、鐘のほうを見る。'),
 ];
 
-export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...ECHO_03];
+export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...SCENE_3_04, ...ECHO_03];

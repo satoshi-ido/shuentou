@@ -3705,6 +3705,70 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_3_04_CUE_KNOWN": {
+    "script_id": "SCRIPT_SCENE_3_04_CUE_KNOWN",
+    "trigger": "BATTLE_CUE",
+    "anchor": "SCENE_3_04:ENEMY_HP_HALF",
+    "order": 1,
+    "branch_group": "SCENE_3_04_CUE",
+    "condition": "ForeknownAt[SCENE_3_04] == True",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "ロウドが剣を引き、セインを見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ロウド",
+        "text": "お前の目は、俺が剣を動かす前に、俺の次の手を見ている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ロウド",
+        "text": "同じ道を二度歩く奴の目だ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_04_CUE_REWOUND": {
+    "script_id": "SCRIPT_SCENE_3_04_CUE_REWOUND",
+    "trigger": "BATTLE_CUE",
+    "anchor": "SCENE_3_04:ENEMY_HP_HALF",
+    "order": 1,
+    "branch_group": "SCENE_3_04_CUE",
+    "condition": "TotalRewindCount >= 1 && ForeknownAt[SCENE_3_04] == False",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "ロウドが剣を引き、セインを見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ロウド",
+        "text": "お前の剣は、同じ相手を何度も斬り直してきた剣だ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ロウド",
+        "text": "俺とは、初めてらしいがな。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_3_04_INTRO": {
     "script_id": "SCRIPT_SCENE_3_04_INTRO",
     "trigger": "SCENE_INTRO",
@@ -3716,9 +3780,113 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_04_INTRO]",
+        "text": "王宮の中庭。白い砂を敷いた、円形の闘技場。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_04"
+      },
+      {
+        "speaker": null,
+        "text": "観覧席に、人はいない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "闘技場の中央に、黒い胴着の男が立つ。剣聖ロウド。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_ROUD_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "踏み込んだ者が、また一人、砂に倒れる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "同じ太刀筋を、一振りの無駄もなく繰り返す。息は、乱れない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "斬り伏せた数が増えても、剣の速さは落ちない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "誰も、踏み込めなくなる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスが、前へ出ようとする。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_BALDES_STANDING",
+          "ASSET_SIGURD_STANDING",
+          "ASSET_ROUD_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "シグルドが、その肩を掴む。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "シグルド",
+        "text": "……隊長。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスは、足を止める。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "ロウドの目が、一行の人数と得物を数える。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ロウド",
+        "text": "負ける側だ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインが、砂の上へ出る。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_ROUD_STANDING"
         ]
       }
     ]

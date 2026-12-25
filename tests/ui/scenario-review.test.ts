@@ -33,6 +33,11 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
     expect(idsOf(known.steps)).toContain('SCRIPT_SCENE_1_01_LANDING');
   });
 
+  it('回帰後の初見の版は、初見とも既知とも違う脚本を選ぶときに限って置く', () => {
+    expect(entriesAt('3-04').map((entry) => entry.label)).toEqual(['開幕', '戦闘中（回帰後の初見）', '戦闘中（既知）']);
+    expect(idsOf(entriesAt('3-04')[1].steps)).toEqual(['SCRIPT_SCENE_3_04_CUE_REWOUND']);
+  });
+
   it('アクトを続けて読む項目は、開幕・戦闘中・撃破後の順に並ぶ', () => {
     const ids = idsOf(entriesAt('アクト2')[0].steps);
     expect(ids[0]).toBe('SCRIPT_ACT_TITLE_2');

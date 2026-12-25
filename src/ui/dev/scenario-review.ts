@@ -10,7 +10,7 @@ import type { ScriptSegment } from '../script-player.js';
 import { sceneEntries, sceneJumpData } from './scene-select.js';
 
 type Scripts = Readonly<Record<string, ScriptMasterRecord>>;
-type Version = 'FIRST' | 'KNOWN';
+type Version = 'FIRST' | 'REWOUND' | 'KNOWN'; // REWOUND：巻き戻したことはあるが、その場面は初めて
 export type ReviewKind = 'INTRO' | 'CUE' | 'CLEAR' | 'ECHO' | 'WAKE';
 
 // 1回の提示。data は条件式と画の差分を評価する仮のステートで、保存しない。
@@ -32,9 +32,17 @@ export interface ReviewRow {
   readonly entries: readonly ReviewEntry[];
 }
 
-const VERSIONS: readonly Version[] = ['FIRST', 'KNOWN'];
-const VERSION_LABEL: Readonly<Record<Version, string>> = { FIRST: '初見', KNOWN: '既知' };
-const HEARD_LABEL: Readonly<Record<Version, string>> = { FIRST: '残響を聞いていない', KNOWN: '残響を聞いた' };
+type VersionLabel = readonly (readonly [Version, string])[]; // 並べる版と、その名
+
+const VERSION_LABEL: VersionLabel = [
+  ['FIRST', '初見'],
+  ['REWOUND', '回帰後の初見'],
+  ['KNOWN', '既知'],
+];
+const HEARD_LABEL: VersionLabel = [
+  ['FIRST', '残響を聞いていない'],
+  ['KNOWN', '残響を聞いた'],
+];
 
 // [I-PLAN-TEXT]［プレースホルダの書式］本文が [script_id] のみのレコードは未執筆。
 export function isWritten(record: ScriptMasterRecord): boolean {
@@ -43,9 +51,11 @@ export function isWritten(record: ScriptMasterRecord): boolean {
 
 function reviewData(masters: GameMasters, sceneId: string, version: Version): SaveData {
   const data = sceneJumpData(masters, sceneId);
+  if (version !== 'FIRST') {
+    data.meta.total_rewind_count = 1;
+  }
   if (version === 'KNOWN') {
     const sceneIds = Object.keys(masters.scenes).sort();
-    data.meta.total_rewind_count = 1;
     data.meta.close_5_10_heard = true;
     data.run.foreknown_scenes = [...sceneIds];
     data.run.forecleared_scenes = [...sceneIds];
@@ -61,15 +71,17 @@ const readerOf = (data: SaveData, masters: GameMasters) => conditionReader({ dat
 const scriptIdsOf = (steps: readonly ReviewStep[]): string =>
   steps.flatMap((step) => step.segments.flatMap((segment) => segment.records.map((record) => record.script_id))).join('/');
 
-// 版ごとの項目。選ばれる脚本が同じであれば1つにまとめ、脚本が無ければ置かない。
-function entriesOf(label: string, versionLabel: Readonly<Record<Version, string>>, stepsOf: (version: Version) => ReviewStep[]): ReviewEntry[] {
-  const [first, known] = VERSIONS.map(stepsOf);
-  if (scriptIdsOf(first) === scriptIdsOf(known)) {
-    return first.length === 0 ? [] : [{ label, steps: first }];
+// 版ごとの項目。選ばれる脚本がすべて同じであれば1つにまとめ、脚本が無ければ置かない。
+// 回帰後の初見は、初見とも既知とも違う脚本を選ぶときに限って置く。
+function entriesOf(label: string, versions: VersionLabel, stepsOf: (version: Version) => ReviewStep[]): ReviewEntry[] {
+  const all = versions.map(([version, name]) => ({ version, name, steps: stepsOf(version) }));
+  const ids = all.map((entry) => scriptIdsOf(entry.steps));
+  if (ids.every((id) => id === ids[0])) {
+    return all[0].steps.length === 0 ? [] : [{ label, steps: all[0].steps }];
   }
-  return VERSIONS.map((version, index) => ({ label: `${label}（${versionLabel[version]}）`, steps: [first, known][index] })).filter(
-    (entry) => entry.steps.length > 0,
-  );
+  return all
+    .filter((entry, index) => entry.steps.length > 0 && (entry.version !== 'REWOUND' || ids.indexOf(ids[index]) === ids.lastIndexOf(ids[index])))
+    .map((entry) => ({ label: `${label}（${entry.name}）`, steps: entry.steps }));
 }
 
 export function reviewRows(masters: GameMasters, scripts: Scripts): ReviewRow[] {
