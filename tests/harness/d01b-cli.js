@@ -11,7 +11,7 @@
 //   node --experimental-strip-types tests/harness/d01b-cli.js retime <outDir> --label <群> [--top 24] [--save 5] [--runs 3]
 //     全試行の上位局面を集め、時間の長い順に top 件を単独実行で計時し直す。最も遅い save 件を
 //     tests/ai/fixtures/d01b-<群>-*.json に保存する（リポジトリに置く最悪局面）。群は全シーンの通しが full、
-//     審査範囲が review。
+//     審査範囲が review、アクト3が act3。
 //   node --experimental-strip-types tests/harness/d01b-cli.js bench [--runs 3]
 //     保存した最悪局面（tests/ai/fixtures/d01b-*.json）を runs 回ずつ計時し、局面ごとの最も遅い値と、
 //     群ごとに1決定あたり2秒以内の合否を出力する。基準機ではこのコマンドだけを実行する。
