@@ -33,7 +33,7 @@
 - **保存**：リポジトリの中の `art-src\` に、`asset_id` に `.mp3` を付けた名前で置く（例：`ASSET_BGM_PULSE.mp3`）。
 - **記録**：生成した日付・ツール・依頼文を `art-src\log.txt` に1行ずつ残す。
 
-## 3. BGM（重低音1件・層2件・戦闘の合奏17件。アクト3で2件を加える）
+## 3. BGM（重低音1件・層2件・戦闘の合奏17件。アクト3で3件を加える）
 
 BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする（[M-DATA-AUDIO-CUE]【BGM の構成】）。重低音は曲ではなく一打の音とし、プログラムが 1.6 秒ごとに鳴らす。バトル中は、フレームドラム・大太鼓・鳴子・拍子木・低い撥弦・ハンマーダルシマー・ショーム・ナチュラルトランペット・リコーダー・低い弦・聖堂の大鐘の一打を、プログラムが重低音の拍に合わせて譜どおりに鳴らす（【戦闘の合奏】）。バトル以外の画面では、打楽器を持たない持続音の層を重ねる。
 
@@ -65,8 +65,12 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_RECORDER_HIGH` | 同上（2-04 の旋律） | 同じくリコーダーの高い一音。**D（D5）** の高さ。息の混じる澄んだ音で、耳に刺さらない。ほかは低い一音と同じ。設定する長さは3秒 |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 同上 | 低い弦楽合奏（チェロ・コントラバス）の持続音の一音。**D（D3）** の高さ。弓で弾き始めてすぐに音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る（すぐに弱まる音は採らない）。設定する長さは3秒。プログラムが3つの高さで同時に鳴らし、和音にする |
 | `ASSET_BGM_ENSEMBLE_BELL` | 同上 | 聖堂の大鐘の一打。**D（D2）** 付近の低い響きと、長い余韻 |
-| `ASSET_BGM_ENSEMBLE_ORGAN` | バトル中、戦闘の合奏の譜どおり（3-06 の旋律。2026-12-25 に追加、未着） | 小型のパイプオルガンの一音。**D（D4）** の高さ。硬く冷たい澄んだ音。頭から音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る。設定する長さは3秒。石の広間の短い響き |
+| `ASSET_BGM_ENSEMBLE_ORGAN` | バトル中、戦闘の合奏の譜どおり（3-06 の旋律） | 小型のパイプオルガンの一音。**D（D4）** の高さ。硬く冷たい澄んだ音。頭から音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る。設定する長さは3秒。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | 同上 | 同じくパイプオルガンの高い一音。**D（D5）** の高さ。澄んで耳に刺さらない音。ほかは低い一音と同じ。設定する長さは3秒 |
+| `ASSET_BGM_ENSEMBLE_HANDBELL` | バトル中、戦闘の合奏の譜どおり（3-03 から 3-06） | 聖堂の祭壇で鳴らす、小さな真鍮の手鐘の一打。**D（D6）** の高さ。冷たく澄み、耳に刺さらない音。振り鳴らさず一度だけ打ち、1秒ほどで自然に消える。設定する長さは2秒 |
+
+- **手鐘**（2026-12-25 に受け取り済み）：測ると、求めた D6 より高い約 3560Hz で鳴る。澄んだ一打で、約0.5秒で大きく引くため作り直さず、再生のときに D7 まで下げる。
+- **オルガンの2件**（2026-12-25 に受け取り済み）：測ると、求めた高さより1オクターブ低い。`ORGAN` は D3（147Hz）に D4 が重なり、`ORGAN_HIGH` は D4（294Hz）に D3・D2 の低い管が重なる。高さのずれは数セントで、頭から約0.1秒で音量が満ち、約1.9秒まで同じ強さを保つ。低い管の重なる厚い音は聖堂の権威に合うため作り直さず、旋律を1オクターブ低い音域で書く。3-06 の旋律は `ORGAN_HIGH` だけで弾き、`ORGAN` はいまはどの譜でも鳴らさない。
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
@@ -150,6 +154,7 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_BELL` | Single strike of a huge cathedral bell, low pitch around D2, deep resonant hum, long decay about three seconds, one hit only, no music, sound effect |
 | `ASSET_BGM_ENSEMBLE_ORGAN` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D4, clear cold solemn tone, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D5, clear cold solemn tone that is not shrill, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
+| `ASSET_BGM_ENSEMBLE_HANDBELL` | Single strike of a small medieval brass altar hand bell, one clear pure ding, pitch D6, cold and solemn, not shrill, starts immediately with no silence, natural decay fading out within about one second, short stone hall reverb, one hit only, no shaking, no repeated ringing, no jingles, no melody, no music, sound effect |
 
 ### SE
 

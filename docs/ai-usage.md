@@ -59,6 +59,7 @@
 | `ASSET_BGM_ENSEMBLE_TAMBOURINE` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_RATTLE` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_CLAPPER` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_HANDBELL` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_BASS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DULCIMER` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_DULCIMER_HIGH` | 生成AI（同上） | Stable Audio | |
@@ -68,6 +69,8 @@
 | `ASSET_BGM_ENSEMBLE_TRUMPET_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_RECORDER` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_RECORDER_HIGH` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_ORGAN` | 生成AI（同上） | Stable Audio | |
+| `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_STRINGS` | 生成AI（同上） | Stable Audio | |
 | `ASSET_BGM_ENSEMBLE_BELL` | 生成AI（同上） | Stable Audio | |
 | `ASSET_SE_HIT` | 生成AI（同上） | Stable Audio | |
