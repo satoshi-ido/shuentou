@@ -39,7 +39,7 @@
 | レコード群 | 執筆の手段 | 使用したツール・モデル | 備考 |
 | :---- | :---- | :---- | :---- |
 | 脚本：アクト1・2（`tools/genmaster/authoring/scripts-acts-1-2.js`） | 生成AIが合本の散文を `lines` へ書き起こした。〈目覚め〉の台詞は合本の本文をそのまま用いた。2026-12-23 に、作者が示した文体の方針に沿って、生成AIが地の文を書き直し、台詞6か所を改めた | Claude Code（Claude Opus 5.5、書き直しは Claude Opus 5.6） | 残響 `SCRIPT_ECHO_01`・`SCRIPT_ECHO_02` は、合本の要約から台詞と地の文を生成AIが新たに書いた |
-| 脚本：アクト3（`tools/genmaster/authoring/scripts-act-3.js`。2026-12-25 の時点で 3-01・3-02） | 生成AIが合本の散文を `lines` へ書き起こした。合本に台詞の無い箇所（3-01 の撃破後のバルデスとユナ、3-02 の全台詞）は、台詞を生成AIが新たに書いた | Claude Code（Claude Opus 5.6） | |
+| 脚本：アクト3（`tools/genmaster/authoring/scripts-act-3.js`。2026-12-25 の時点で 3-01〜3-03 と従者03の残響） | 生成AIが合本の散文を `lines` へ書き起こした。合本に台詞の無い箇所（3-01 の撃破後のバルデスとユナ、3-02 の全台詞）は、台詞を生成AIが新たに書いた | Claude Code（Claude Opus 5.6） | |
 | 脚本：アクト表題カード | 合本の確定文字列をそのまま用いた | ─ | |
 | 文言マスタ（`tools/genmaster/authoring/strings.js`） | 生成AIが全件を執筆した。監視条件ラベル「中断なし」など、合本が本文を定めるものはその文字列を用いた | Claude Code（Claude Opus 5.5） | |
 | アクションの効果説明（`tools/genmaster/authoring/action-descriptions.js`） | 生成AIが合本の基準式と各アクションのパラメータから執筆した。審査範囲に現れるものを先に書き、334件中304件 | Claude Code（Claude Opus 5.5） | 表示名は合本と生成器の入力のものを用いた |
