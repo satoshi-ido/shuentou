@@ -227,6 +227,7 @@ export interface AssetMasterRecord {
   readonly variant?: string | null; // 同じ所有者・スロットの差分を区別する名（UPPER_SNAKE）。基準の画は Null
   readonly condition?: string | null; // 差分を選ぶ条件式（[S-SCRIPT-CONDITION]）。基準の画は Null
   readonly elsewhere?: boolean; // 戦闘背景と別の場所を描く演出の画（BACKGROUND の差分に限る。[M-UI-SCRIPT]「勝利の後の二人」）
+  readonly text_below?: boolean; // 足元の線より上に見せるべき物を描き、本文を下に積む画（BACKGROUND の差分に限る。[M-UI-SCRIPT]「物を見せる背景」）
   readonly pose?: AssetPose | null; // 実行中アクションに応じて示す系統ごとの構えと、スタン中断による硬直のやられ（[M-DATA-ASSETMASTER]［構えの選択］）。従者の供犠の演出で示す目覚めの画（AWAKE。pose_phase は Null）。STANDING に限る
   readonly pose_phase?: AssetPosePhase | null; // 構えの段。pose が系統の構えのとき非Null（STARTUP 構え／CHARGE 溜め／SWING 中割り／FOLLOW 振り抜き／RETURN 戻り）、STAGGER のとき Null（やられの画）・RISE（起き上がりのコマ）、DOWN のとき Null（倒れの画）・FALL（崩れ落ちのコマ）
   readonly frame?: number | null; // コマの順。pose_phase が CHARGE（溜めの段）・SWING（中割り）・RETURN（戻りのコマ）・RISE（起き上がりのコマ）・FALL（崩れ落ちのコマ）のとき1以上、それ以外のとき Null

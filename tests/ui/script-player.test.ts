@@ -88,6 +88,17 @@ describe('[M-UI-SCRIPT]「勝利の後の二人」', () => {
     expect(player.view().lines).toHaveLength(1); // 前の場所の行を残さない
   });
 
+  it('物を見せる背景の行は、人物を描かなくても本文を足元より下に積む', () => {
+    const lines = [{ ...line('暗い地。'), background: 'DARK' }, { ...line('台帳。'), background: 'OBJECT' }];
+    const segments = [{ records: [record('A', lines)], lantern: true }];
+    const player = new ScriptPlayer(segments, false, () => false, (background) => background === 'OBJECT');
+    expect(player.view().lowered).toBe(false);
+    player.click(); // 行の全体を示す
+    player.click(); // 次の行へ
+    expect(player.view().lowered).toBe(true);
+    expect((ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>).ASSET_BG_3_03_ECHO?.text_below).toBe(true);
+  });
+
   it('撃破後の別の場所の画は elsewhere を持ち、同じ広場の画は持たない', () => {
     const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
     for (const id of ['ASSET_BG_1_02_AFTER', 'ASSET_BG_1_02_PILGRIM', 'ASSET_BG_2_04_AFTER_UNKNOWN']) {

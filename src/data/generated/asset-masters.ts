@@ -2646,6 +2646,7 @@ export const ASSET_MASTERS = {
     "cue": null,
     "variant": "ECHO",
     "elsewhere": true,
+    "text_below": true,
     "path": "art/bg/3-03-echo.png"
   },
   "ASSET_BG_3_04": {

@@ -470,7 +470,78 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_ECHO_03_KNOWN]",
+        "text": "マレンの帳面が、床に開いて落ちている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "罫線の割り付け。勘定科目の並び。カルナ商会の台帳と、寸分違わない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "燈の中で、芯の火が細く傾く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "荷台の上に、台帳が開いている。「封印儀式・供物輸送」の頁。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_03_ECHO"
+      },
+      {
+        "speaker": null,
+        "text": "荷台に積んだ人数。聖堂の受領証の人数。数は、三分の一ほどに減る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "残りは毎回、「輸送中の欠損」として締められている。五年分。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "行き先の欄は、最後の頁まで〈天疵〉。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "娘は、台帳を差し出しかける。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "目の前の青年は、鐘のほうを見ない。台帳にも、手を伸ばさない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "娘は台帳を外套へ戻す。二度と、取り出さない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "芯の火が、元の細さへ戻る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -488,7 +559,78 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_ECHO_03_UNKNOWN]",
+        "text": "マレンの帳面が、床に開いて落ちている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "罫線の割り付け。勘定科目の並び。カルナ商会の台帳と、寸分違わない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "燈の中で、芯の火が細く傾く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "荷台の上に、台帳が開いている。「封印儀式・供物輸送」の頁。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_03_ECHO"
+      },
+      {
+        "speaker": null,
+        "text": "荷台に積んだ人数。聖堂の受領証の人数。数は、三分の一ほどに減る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "残りは毎回、「輸送中の欠損」として締められている。五年分。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "行き先の欄は、最後の頁まで〈天疵〉。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "娘は、台帳を差し出しかける。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "目の前の青年が、鐘のほうを見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "娘は台帳を外套へ戻す。二度と、取り出さない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "芯の火が、元の細さへ戻る。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -3442,6 +3584,45 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_3_03_CUE": {
+    "script_id": "SCRIPT_SCENE_3_03_CUE",
+    "trigger": "BATTLE_CUE",
+    "anchor": "SCENE_3_03:ENEMY_FIRST_ACT",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "マレンは請願書を一瞥し、その端を指で裂く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "裂いた半分が、足元へ落ちる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "マレン",
+        "text": "この件は歩を割る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "マレンは、帳面に一行を足す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_3_03_INTRO": {
     "script_id": "SCRIPT_SCENE_3_03_INTRO",
     "trigger": "SCENE_INTRO",
@@ -3453,9 +3634,73 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_03_INTRO]",
+        "text": "大聖堂の地下、公文書庫。帳簿の棚が、天井まで並ぶ。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_03"
+      },
+      {
+        "speaker": null,
+        "text": "討伐隊の請願は、主計長の決裁を経なければ、王の前へ上がらない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "回廊の突き当たりに、執務室の扉が開いている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "銀縁の眼鏡の男が、帳面を抱えて出てくる。主計長マレン。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_MAREN_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "マレンは、自らの腕に小刀を走らせる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "流れた血で、帳面に一行を書く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "一行書き足すたびに、腕から落ちる血が細くなる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "腕の傷は、最初の一本のままだ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインが、請願書を差し出す。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_MAREN_STANDING"
         ]
       }
     ]

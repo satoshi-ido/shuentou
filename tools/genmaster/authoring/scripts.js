@@ -41,7 +41,7 @@ function ridealong(scriptId, trigger) {
   return { script_id: scriptId, trigger, anchor: null, order: 1, branch_group: null, condition: null, replay_on_rollback: true };
 }
 
-// [S-RETAINER-03]・[S-RETAINER-05]［版と脚本レコード］既知版と初見版を branch_group で切り替える。
+// [S-RETAINER-05]［版と脚本レコード］既知版と初見版を branch_group で切り替える。
 function echoVersions(number, trigger, knownVariable) {
   const version = (suffix, value) => ({
     ...ridealong(`SCRIPT_ECHO_${number}_${suffix}`, trigger),
@@ -52,7 +52,7 @@ function echoVersions(number, trigger, knownVariable) {
 }
 
 // [M-META-ECHO]［トリガー種別と判定タイミング］種別A の対象従者。02 は scripts-acts-1-2.js に置き、
-// 版を持つ 03 は下の echoVersions で置く。
+// 版を持つ 03 は scripts-act-3.js に置く。
 const ECHO_A_ATTENDANTS = ['04', '06', '07', '10', '11', '12', '13', '14', '15'];
 
 // [S-CROSS-02-03]〜[S-CROSS-12-13]。IDの形式は [S-CROSS-ID]。
@@ -65,7 +65,6 @@ export const SCRIPTS = [
   ...SCRIPTS_ACT_3,
   // 種別A の残響（[M-META-ECHO]）。
   ...ECHO_A_ATTENDANTS.map((number) => ridealong(`SCRIPT_ECHO_${number}`, 'SCENE_CLEAR')),
-  ...echoVersions('03', 'SCENE_CLEAR', 'ForeknownAt[SCENE_1_02]'),
 
   // ［INTERMISSION_ENTER］交差残響（[S-CROSS-DESIGN]）と種別C の残響（従者08）。
   ...CROSS_PAIRS.map((pair) => ridealong(`SCRIPT_CROSS_${pair}`, 'INTERMISSION_ENTER')),

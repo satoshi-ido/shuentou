@@ -832,6 +832,10 @@ const DEFAULT_FOE_POS = 2; // 敵陣の中央側
 const victoryPairAt = (background: string | null): boolean =>
   background === null || (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.elsewhere !== true;
 
+// [M-UI-SCRIPT]「物を見せる背景」
+const textBelowAt = (background: string | null): boolean =>
+  background !== null && (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[background]?.text_below === true;
+
 function victoryFigures(assetIds: readonly string[], background: string | null): ScriptFigure[] {
   if (!victoryPairAt(background)) {
     return scriptFiguresOf(assetIds);
@@ -1030,6 +1034,7 @@ function playScript(segments: readonly ScriptSegment[], sceneId: string, onDone:
     segments.filter((segment) => segment.records.length > 0),
     overBattle,
     victory ? victoryPairAt : null,
+    textBelowAt,
   );
   if (player.done) {
     onDone();

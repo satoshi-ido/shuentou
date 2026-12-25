@@ -39,7 +39,7 @@ export interface ScriptView {
   readonly figures: readonly string[];
   // 「場面の人物」現在の行の時点で背景の決まった位置に置く人物の画。残響でも描く。
   readonly staged: readonly StagedFigure[];
-  // [M-UI-SCRIPT]【画面の構成】「本文の位置」本文を足元の線より下に積む。提示のいずれかの行に立ち絵があるとき真とし、
+  // [M-UI-SCRIPT]【画面の構成】「本文の位置」本文を足元の線より下に積む。提示のいずれかの行に立ち絵（または「物を見せる背景」）があるとき真とし、
   // 勝利の後の脚本では行ごとに定める。
   readonly lowered: boolean;
   // [M-UI-SCRIPT]［戦闘中の提示］戦闘背景と立ち絵を残し、戦闘の UI を消して本文を重ねる提示（BATTLE_CUE）。
@@ -81,6 +81,8 @@ export class ScriptPlayer {
     private readonly overBattle = false,
     // 「勝利の後の二人」勝利の後の脚本で、その背景の行に二人を描くか。勝利の後の脚本でなければ Null。
     private readonly pairShownAt: ((background: string | null) => boolean) | null = null,
+    // 「物を見せる背景」人物を描かない行でも、本文を足元の線より下に積む背景か。
+    private readonly textBelowAt: (background: string | null) => boolean = () => false,
   ) {
     let recordIndex = 0;
     for (const segment of segments) {
@@ -108,7 +110,7 @@ export class ScriptPlayer {
         recordIndex += 1;
       }
     }
-    this.anyFigure = this.queue.some((line) => line.figures.length > 0 || line.staged.length > 0);
+    this.anyFigure = this.queue.some((line) => line.figures.length > 0 || line.staged.length > 0 || this.textBelowAt(line.background));
     this.finished = this.queue.length === 0;
   }
 
@@ -132,7 +134,7 @@ export class ScriptPlayer {
     if (this.pairShownAt === null || line === undefined) {
       return this.anyFigure;
     }
-    return line.figures.length > 0 || line.staged.length > 0 || this.pairShownAt(line.background);
+    return line.figures.length > 0 || line.staged.length > 0 || this.pairShownAt(line.background) || this.textBelowAt(line.background);
   }
 
   private get lineComplete(): boolean {

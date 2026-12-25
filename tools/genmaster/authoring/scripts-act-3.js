@@ -109,4 +109,52 @@ const SCENE_3_02 = [
   ]),
 ];
 
-export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02];
+// [S-SCENE-3-03]
+const SCENE_3_03 = [
+  record('SCRIPT_SCENE_3_03_INTRO', 'SCENE_INTRO', 'SCENE_3_03', 1, [
+    at('ASSET_BG_3_03', narrate('大聖堂の地下、公文書庫。帳簿の棚が、天井まで並ぶ。')),
+    narrate('討伐隊の請願は、主計長の決裁を経なければ、王の前へ上がらない。'),
+    narrate('回廊の突き当たりに、執務室の扉が開いている。'),
+    show(['ASSET_MAREN_STANDING'], narrate('銀縁の眼鏡の男が、帳面を抱えて出てくる。主計長マレン。')),
+    narrate('マレンは、自らの腕に小刀を走らせる。'),
+    narrate('流れた血で、帳面に一行を書く。'),
+    narrate('一行書き足すたびに、腕から落ちる血が細くなる。'),
+    narrate('腕の傷は、最初の一本のままだ。'),
+    show([SEIN_ACT3, 'ASSET_MAREN_STANDING'], narrate('セインが、請願書を差し出す。')),
+  ]),
+  record('SCRIPT_SCENE_3_03_CUE', 'BATTLE_CUE', 'SCENE_3_03:ENEMY_FIRST_ACT', 1, [
+    narrate('マレンは請願書を一瞥し、その端を指で裂く。'),
+    narrate('裂いた半分が、足元へ落ちる。'),
+    say('マレン', 'この件は歩を割る。'),
+    narrate('マレンは、帳面に一行を足す。'),
+  ]),
+];
+
+// [S-RETAINER-03] 種別A の残響（3-03 のクリア後）。共通の本文に、版ごとの結びを挟む。
+const echo03 = (scriptId, foreknown, closing) =>
+  record(
+    scriptId,
+    'SCENE_CLEAR',
+    null,
+    1,
+    [
+      narrate('マレンの帳面が、床に開いて落ちている。'),
+      narrate('罫線の割り付け。勘定科目の並び。カルナ商会の台帳と、寸分違わない。'),
+      narrate('燈の中で、芯の火が細く傾く。'),
+      at('ASSET_BG_3_03_ECHO', narrate('荷台の上に、台帳が開いている。「封印儀式・供物輸送」の頁。')),
+      narrate('荷台に積んだ人数。聖堂の受領証の人数。数は、三分の一ほどに減る。'),
+      narrate('残りは毎回、「輸送中の欠損」として締められている。五年分。'),
+      narrate('行き先の欄は、最後の頁まで〈天疵〉。'),
+      narrate('娘は、台帳を差し出しかける。'),
+      narrate(closing),
+      narrate('娘は台帳を外套へ戻す。二度と、取り出さない。'),
+      narrate('芯の火が、元の細さへ戻る。'),
+    ],
+    { branchGroup: 'ECHO_03', condition: `ForeknownAt[SCENE_1_02] == ${foreknown}` },
+  );
+const ECHO_03 = [
+  echo03('SCRIPT_ECHO_03_KNOWN', 'True', '目の前の青年は、鐘のほうを見ない。台帳にも、手を伸ばさない。'),
+  echo03('SCRIPT_ECHO_03_UNKNOWN', 'False', '目の前の青年が、鐘のほうを見る。'),
+];
+
+export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...ECHO_03];
