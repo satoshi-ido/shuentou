@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import type { AssetMasterRecord } from '../../src/data/types.js';
-import { ACT_RHYTHMS, CHORD_VOICINGS, CORRECTION, DORIAN_CENTS, LEAD_VOICES, phrasesOf, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
+import { ACT_RHYTHMS, CHORD_VOICINGS, CORRECTION, DORIAN_CENTS, LEAD_VOICES, phrasesOf, PHRYGIAN_CENTS, SCALE_CENTS, readGains, readScore, scaleOfScene, SCENE_SCORES, SCORE_STEPS, STAND_IN, VOICES } from '../../src/ui/audio/ensemble.js';
 
 const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
 const rateOfCents = (cents: number): number => 2 ** (cents / 1200);
@@ -13,6 +13,11 @@ const ADDED: Readonly<Record<string, { readonly added: readonly string[]; readon
   SCENE_2_02: { added: ['RATTLE'], thickened: ['DRUM_LOW'] },
   SCENE_2_03: { added: ['BASS', 'STRINGS'], thickened: [] },
   SCENE_2_04: { added: ['CLAPPER', 'RECORDER_HIGH'], thickened: ['DRUM_HIGH', 'RATTLE'] },
+  SCENE_3_02: { added: [], thickened: ['DRUM_BASS'] },
+  SCENE_3_03: { added: ['HANDBELL'], thickened: ['DRUM_HIGH'] },
+  SCENE_3_04: { added: [], thickened: ['DRUM_LOW'] },
+  SCENE_3_05: { added: ['BASS', 'STRINGS'], thickened: [] },
+  SCENE_3_06: { added: ['ORGAN_HIGH'], thickened: ['DRUM_HIGH'] },
 };
 
 describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
@@ -20,7 +25,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
       const beats = phrasesOf(sceneId) * 4;
       for (const voice of VOICES) {
-        const marks = `[xXo.1-8a-c-${voice === 'STRINGS' ? 'A-F' : voice === 'BASS' ? 'p-u' : ''}]{16}`;
+        const marks = `[xXo.1-8a-c-${voice === 'STRINGS' ? 'A-H' : voice === 'BASS' ? 'p-u' : ''}]{16}`;
         expect(score[voice], `${sceneId} ${voice}`).toMatch(new RegExp(`^(${marks}\\|){${beats - 1}}${marks}$`));
         // 書いた文字はすべて音になる。
         expect(readScore(voice, score[voice]).filter((rate) => rate !== null), `${sceneId} ${voice}`).toHaveLength(score[voice].replace(/[.|]/g, '').length);
@@ -34,7 +39,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
       VOICES.filter((voice) => readScore(voice, score[voice]).some((rate) => rate !== null));
     // 1周期の譜を1句ぶんに畳む（2句の譜は、前のシーンから引き継いだ声部が同じ句を繰り返す）。
     const firstPhrase = (line: string) => line.split('|').slice(0, 4).join('|');
-    const acts = [['SCENE_1_01', 'SCENE_1_02'], ['SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']];
+    const acts = [['SCENE_1_01', 'SCENE_1_02'], ['SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04'], ['SCENE_3_01', 'SCENE_3_02', 'SCENE_3_03', 'SCENE_3_04', 'SCENE_3_05', 'SCENE_3_06']];
     for (const [index, scenes] of acts.entries()) {
       const act = index + 1;
       for (let i = 1; i < scenes.length; i += 1) {
@@ -57,7 +62,7 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
         const melodic = added.some((voice) => lead.includes(voice));
         expect(melodic, scenes[i]).toBe(last);
         // 旋律は、そのアクトの主導する声部だけが担う。
-        const leads = VOICES.filter((voice) => /^(DULCIMER|SHAWM|TRUMPET|RECORDER)/.test(voice) && /[1-8a-c]/.test(next[voice]));
+        const leads = VOICES.filter((voice) => /^(DULCIMER|SHAWM|TRUMPET|RECORDER|ORGAN)/.test(voice) && /[1-8a-c]/.test(next[voice]));
         expect(leads.every((voice) => lead.includes(voice)), scenes[i]).toBe(true);
         expect({ added, thickened }, scenes[i]).toEqual(ADDED[scenes[i]!]);
       }
@@ -93,10 +98,11 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     expect(phrasesOf('SCENE_5_10')).toBe(4);
   });
 
-  it('音階は D の和声的短音階で、短3度・短6度・導音を持つ。act 2 は D のドリア（長6度・短7度）とする', () => {
+  it('音階は D の和声的短音階で、短3度・短6度・導音を持つ。act 2 は D のドリア（長6度・短7度）、act 3 は D のフリギア（短2度・短7度）とする', () => {
     expect(SCALE_CENTS).toEqual([0, 200, 300, 500, 700, 800, 1100]);
     expect(DORIAN_CENTS).toEqual([0, 200, 300, 500, 700, 900, 1000]);
-    expect(['SCENE_1_02', 'SCENE_2_01', 'SCENE_2_04'].map(scaleOfScene)).toEqual([SCALE_CENTS, DORIAN_CENTS, DORIAN_CENTS]);
+    expect(PHRYGIAN_CENTS).toEqual([0, 100, 300, 500, 700, 800, 1000]);
+    expect(['SCENE_1_02', 'SCENE_2_01', 'SCENE_2_04', 'SCENE_3_01'].map(scaleOfScene)).toEqual([SCALE_CENTS, DORIAN_CENTS, DORIAN_CENTS, PHRYGIAN_CENTS]);
     // act 2 の IV は長三和音（G・B・D）。
     const [root, third] = [0, 1].map((tone) => readScore('STRINGS', '4', tone, DORIAN_CENTS)[0] ?? 0);
     expect(root).toBeCloseTo(rateOfCents(500), 6);
@@ -150,8 +156,29 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     expect(readScore('RECORDER_HIGH', 'p')).toEqual([null]); // 低音に限る
   });
 
-  it('審査範囲の6シーンが譜を持ち、声部の鳴らす資産が ENSEMBLE にそろう', () => {
-    expect(Object.keys(SCENE_SCORES).sort()).toEqual(['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']);
+  it('［act 3 のフリギア］3-06 の低音は軸を D–G–B♭–C–F–G–B♭–A と動かし、各拍の同じ間隔に置く。前の句は 3-05 と同じ', () => {
+    const { BASS, STRINGS } = SCENE_SCORES.SCENE_3_06!;
+    const bars = BASS.split('|');
+    expect(bars.map((bar) => bar.replace(/^\.+/, '')[0]).join('')).toBe('14673465');
+    expect(STRINGS.replace(/[.|]/g, '')).toBe('CGEDCGHD');
+    expect(SCENE_SCORES.SCENE_3_05!.BASS).toBe(bars.slice(0, 4).join('|'));
+    expect(SCENE_SCORES.SCENE_3_05!.STRINGS).toBe(STRINGS.split('|').slice(0, 4).join('|'));
+    for (const bar of bars.slice(0, 7)) expect(bar).toMatch(/^(\.\.[1-8]\.){1}\.\.[1-8]\.\.\.[1-8]\.\.\.[1-8q-t][.-]$/);
+  });
+
+  it('［定めの旋律］3-06 のオルガンは、最後の拍を除くすべての拍で同じ2か所に8区切りの音を置き、資産から5半音の内で弾く', () => {
+    const { ORGAN, ORGAN_HIGH } = SCENE_SCORES.SCENE_3_06!;
+    expect(ORGAN).not.toMatch(/[^.|]/);
+    const bars = ORGAN_HIGH.split('|');
+    for (const bar of bars.slice(0, 7)) expect(bar).toMatch(/^\.{4}[1-4a-c]\.{7}[1-4a-c]\.{3}$/);
+    expect(bars[7]).toBe('1.......-.......');
+    for (const rate of readScore('ORGAN_HIGH', ORGAN_HIGH, 0, PHRYGIAN_CENTS)) {
+      if (rate !== null) expect(Math.abs(1200 * Math.log2(rate))).toBeLessThanOrEqual(500.001);
+    }
+  });
+
+  it('審査範囲の6シーンと act 3 の6シーンが譜を持ち、声部の鳴らす資産が ENSEMBLE にそろう', () => {
+    expect(Object.keys(SCENE_SCORES).sort()).toEqual(['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04', 'SCENE_3_01', 'SCENE_3_02', 'SCENE_3_03', 'SCENE_3_04', 'SCENE_3_05', 'SCENE_3_06']);
     const variants = Object.values(assets)
       .filter((record) => record.slot === 'BGM' && record.cue === 'ENSEMBLE')
       .map((record) => record.variant)
@@ -174,12 +201,14 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
       expect(score.BASS.split('|').every((bar) => bar.startsWith('.')), sceneId).toBe(true);
     }
-    for (const sceneId of ['SCENE_1_02', 'SCENE_2_04']) {
+    for (const sceneId of ['SCENE_1_02', 'SCENE_2_04', 'SCENE_3_06']) {
       for (const voice of VOICES) expect(SCENE_SCORES[sceneId]![voice].split('|')[7], `${sceneId} ${voice}`).toMatch(/\.{2}$/);
     }
     // 鳴子と拍子木は act 2 に限る。タンバリンはどの譜でも鳴らさない。
     for (const score of Object.values(SCENE_SCORES)) expect(score.TAMBOURINE).not.toMatch(/[xXo]/);
-    for (const voice of ['RATTLE', 'CLAPPER'] as const) expect(SCENE_SCORES.SCENE_1_02![voice]).not.toMatch(/[xXo]/);
+    for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
+      if (!sceneId.startsWith('SCENE_2_')) expect(score.RATTLE + score.CLAPPER, sceneId).not.toMatch(/[xXo]/);
+    }
   });
 
   it('［打楽器とアクトの主題］鳴子は拍の頭を空け、1文字の2打（その区切りと次の区切り）を重ねず、長い振りと短い振りを交互にする', () => {
@@ -192,6 +221,14 @@ describe('[M-DATA-AUDIO-CUE] 戦闘の合奏', () => {
     }
     for (const sceneId of ['SCENE_2_02', 'SCENE_2_03']) {
       for (const bar of SCENE_SCORES[sceneId]!.RATTLE.split('|')) expect(bar, sceneId).toBe('...X.x...x......');
+    }
+  });
+
+  it('［act 3 の手鐘］手鐘は 3-03 から 3-06 に限り、一打と三打の同じ合図を句ごとに繰り返す', () => {
+    const line = '....x...........|................|....x...o...o...|................';
+    for (const [sceneId, score] of Object.entries(SCENE_SCORES)) {
+      const phrases = Array.from({ length: phrasesOf(sceneId) }, () => line).join('|');
+      expect(score.HANDBELL, sceneId).toBe(/^SCENE_3_0[3-6]$/.test(sceneId) ? phrases : phrases.replace(/[xo]/g, '.'));
     }
   });
 

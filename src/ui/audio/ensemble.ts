@@ -23,6 +23,7 @@ export type Voice =
   | 'TAMBOURINE'
   | 'RATTLE'
   | 'CLAPPER'
+  | 'HANDBELL'
   | 'BASS'
   | 'DULCIMER'
   | 'DULCIMER_HIGH'
@@ -32,6 +33,8 @@ export type Voice =
   | 'TRUMPET_HIGH'
   | 'RECORDER'
   | 'RECORDER_HIGH'
+  | 'ORGAN'
+  | 'ORGAN_HIGH'
   | 'STRINGS'
   | 'BELL';
 export const VOICES: readonly Voice[] = [
@@ -41,6 +44,7 @@ export const VOICES: readonly Voice[] = [
   'TAMBOURINE',
   'RATTLE',
   'CLAPPER',
+  'HANDBELL',
   'BASS',
   'DULCIMER',
   'DULCIMER_HIGH',
@@ -50,16 +54,19 @@ export const VOICES: readonly Voice[] = [
   'TRUMPET_HIGH',
   'RECORDER',
   'RECORDER_HIGH',
+  'ORGAN',
+  'ORGAN_HIGH',
   'STRINGS',
   'BELL',
 ];
 
 // 【戦闘の合奏】「主導する声部」旋律を担う声部の組（低い一音と高い一音で1パート）。アクトごとに異なる楽器とし、
-// そのアクトのボスの人物像に合わせる（2026-12-23）。act 1 はナチュラルトランペット（ドルンの号令）、act 2 はリコーダー（アシャルの祈り）。
-// act 3 以降は旋律を作るときに定める。
+// そのアクトのボスの人物像に合わせる（2026-12-23）。act 1 はナチュラルトランペット（ドルンの号令）、act 2 はリコーダー（アシャルの祈り）、
+// act 3 は小型のパイプオルガン（ゼファルの手続き）。act 4 以降は旋律を作るときに定める。
 export const LEAD_VOICES: Readonly<Record<number, readonly Voice[]>> = {
   1: ['TRUMPET', 'TRUMPET_HIGH'],
   2: ['RECORDER', 'RECORDER_HIGH'],
+  3: ['ORGAN', 'ORGAN_HIGH'],
 };
 
 // 【戦闘の合奏】「単音の声部」管の声部と撥弦の低音は、一人の奏者のように一度に1音だけを鳴らす。次の音が鳴ると前の音を止める。
@@ -73,6 +80,8 @@ export const MONOPHONIC: Readonly<Partial<Record<Voice, string>>> = {
   TRUMPET_HIGH: 'TRUMPET',
   RECORDER: 'RECORDER',
   RECORDER_HIGH: 'RECORDER',
+  ORGAN: 'ORGAN',
+  ORGAN_HIGH: 'ORGAN',
 };
 
 // 資産がまだ無い声部の代わりに鳴らす声部。ショームの資産が揃うまで、同じ高さのダルシマーで鳴らす。
@@ -81,7 +90,7 @@ export const STAND_IN: Readonly<Partial<Record<Voice, Voice>>> = { SHAWM: 'DULCI
 
 // 音の高さを持つ声部。譜の数字は音階の度数を表し、資産（D の一音）の再生の速さを変えて鳴らす。
 // 鐘は x を資産そのままの高さ（D）とし、数字で高さを変える。
-const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'TRUMPET', 'TRUMPET_HIGH', 'RECORDER', 'RECORDER_HIGH', 'BELL'];
+const MELODIC: readonly Voice[] = ['BASS', 'DULCIMER', 'DULCIMER_HIGH', 'SHAWM', 'SHAWM_HIGH', 'TRUMPET', 'TRUMPET_HIGH', 'RECORDER', 'RECORDER_HIGH', 'ORGAN', 'ORGAN_HIGH', 'BELL'];
 
 // 和音の声部。譜の数字は和音の根音の度数を表し、音階の音を3度ずつ重ねた三和音を同時に鳴らす。大文字は CHORD_VOICINGS の3音を鳴らす。
 export const CHORDAL: readonly Voice[] = ['STRINGS'];
@@ -96,18 +105,22 @@ export const CHORD_VOICINGS: Readonly<Record<string, readonly [number, number, n
   D: [-200, 0, 500], // C・D・G（低音 G で Cadd9/G、低音 A で Am11）
   E: [0, 300, 700], // D・F・A（低音 B♭ で B♭maj7）
   F: [-200, 200, 500], // C・E・G（低音 B♭ で C/B♭）
+  G: [-400, 0, 300], // B♭・D・F（低音 G で Gm7）
+  H: [-400, 100, 500], // B♭・E♭・G（低音 B♭ で E♭/B♭）
 };
 // 【戦闘の合奏】「和音」次の和音が鳴ると、前の和音をこの長さ（秒）で引かせる。資産が1拍より長く続き、前の和音が濁って残るのを避ける。
 export const CHORD_RELEASE_SEC = 0.1;
 // 声部ごとの音量の倍率（暫定値）。続けて鳴る和音を、旋律より小さくする。
-// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。高い太鼓・鳴子・撥弦の低音は、利用者が聴き比べて定めた大きさとする（【戦闘の合奏】「声部の大きさ」）。
-export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2, DRUM_HIGH: 0.8, RATTLE: 0.4, BASS: 0.7 };
+// リコーダーは倍音が少なく、低音の撥弦・高い太鼓・弦と同じ高さに重なって埋もれるため、大きくする（「祈りの旋律」）。オルガンも、弦の和音と低音に近い高さにあるため大きくする（「定めの旋律」）。高い太鼓・鳴子・撥弦の低音は、利用者が聴き比べて定めた大きさとする（【戦闘の合奏】「声部の大きさ」）。
+export const VOICE_LEVEL: Readonly<Partial<Record<Voice, number>>> = { STRINGS: 0.5, RECORDER_HIGH: 2.2, ORGAN_HIGH: 2, DRUM_HIGH: 0.8, RATTLE: 0.4, HANDBELL: 0.2, BASS: 0.7 };
 
 // 【戦闘の合奏】「音階」D の和声的短音階（D・E・F・G・A・B♭・C♯）。1度を D とし、各度の D からの隔たり（セント）。
 export const SCALE_CENTS: readonly number[] = [0, 200, 300, 500, 700, 800, 1100];
 // 【戦闘の合奏】「音階」act 2 は D のドリア（D・E・F・G・A・B・C）とする（2026-12-22 の試み）。暗さを残しつつ、6度を上げて明るさを持たせる。
 export const DORIAN_CENTS: readonly number[] = [0, 200, 300, 500, 700, 900, 1000];
-const ACT_SCALES: Readonly<Record<number, readonly number[]>> = { 2: DORIAN_CENTS };
+// 【戦闘の合奏】「act 3 のフリギア」D・E♭・F・G・A・B♭・C。聖堂の教会旋法とし、導音を持たず E♭ から D へ下りて閉じる。
+export const PHRYGIAN_CENTS: readonly number[] = [0, 100, 300, 500, 700, 800, 1000];
+const ACT_SCALES: Readonly<Record<number, readonly number[]>> = { 2: DORIAN_CENTS, 3: PHRYGIAN_CENTS };
 // シーンの音階（シーンIDの幕の番号で引く）。
 export const scaleOfScene = (sceneId: string): readonly number[] => ACT_SCALES[Number(/^SCENE_(\d+)_/.exec(sceneId)?.[1])] ?? SCALE_CENTS;
 
@@ -123,6 +136,8 @@ export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: numbe
   // 鳴子は、続けて当たる初めの2打（約 0.09 秒の間隔）だけを鳴らす。後の打は区切りから外れ、太鼓とずれて聞こえる。
   RATTLE: { leadSec: 0.287, lengthSec: 0.19 },
   CLAPPER: { leadSec: 0.022 },
+  // 手鐘の資産は約 3560Hz で鳴るため、D7 まで下げて鐘の D と響きを合わせる。
+  HANDBELL: { cents: -720, leadSec: 0.045 },
   SHAWM: { leadSec: 0.4, attackSec: 0.02 },
   SHAWM_HIGH: { leadSec: 0.1, attackSec: 0.02 },
   // トランペットは吹き始めから音量が満ちるため、頭の無音だけを読み飛ばす。
@@ -131,6 +146,9 @@ export const CORRECTION: Readonly<Partial<Record<Voice, { readonly cents?: numbe
   // リコーダーの低い一音の資産は D5 で鳴るため、1オクターブ下げて D4 とする（どの譜でも鳴らさない）。
   RECORDER: { cents: -1209, leadSec: 0.14 },
   RECORDER_HIGH: { cents: -8, leadSec: 0.04 },
+  // オルガンは音量が満ちた所から鳴らす。資産は D3 と D4 で鳴る（求めた高さより1オクターブ低く、旋律をその音域で書く）。
+  ORGAN: { leadSec: 0.1, attackSec: 0.02 },
+  ORGAN_HIGH: { leadSec: 0.1, attackSec: 0.02 },
 };
 
 // 【戦闘の合奏】「強弱」打楽器の一打の大きさ（資産の音量に対する倍率。暫定値）。X は強打、x は普通、o は弱い打。
@@ -250,6 +268,13 @@ const STRINGS_ACT2 = 'A...............|B...............|C...............|D......
 const BASS_ACT2 = '..1..8.3..5.8.7.|..6..6.4..1.6.s-|..5..5.3..2.5.r-|..4..4.2..7.2.p-';
 const RATTLE_ACT2 = '...X.x...x......';
 
+// act 3 の和音と低音の前の句（「act 3 のフリギア」）。Dm7–Gm7–B♭maj7–Cadd9 と、低音の軸を一段ずつ登らせる。
+// 低音はどの拍も同じ間隔で置き、足並みの乱れない列の歩みとする。
+const STRINGS_ACT3 = 'C...............|G...............|E...............|D...............';
+// 手鐘（「act 3 の手鐘」）。4拍に一度の一打と、続く三打を変えずに繰り返す。
+const HANDBELL_ACT3 = '....x...........|................|....x...o...o...|................';
+const BASS_ACT3 = '..1...5...1...q-|..4...1...4...5.|..6...4...3...6.|..7...5...7...t-';
+
 export const SCENE_SCORES: Readonly<Record<string, Score>> = {
   // act 1 の基準（ACT_FIRST）。最も素朴な開幕とする。
   SCENE_1_01: score(1, 1, 0, {}),
@@ -306,6 +331,30 @@ export const SCENE_SCORES: Readonly<Record<string, Score>> = {
       DRUM_BASS: { 7: 'x...........X...' },
       RATTLE: { 3: '...X.x.x.X.x.x..', 7: REST },
       CLAPPER: { 3: '....X..o.o..X.xx', 7: '............X...' },
+    },
+  ),
+  // act 3 の基準（土台に打楽器の1パート目を足した形）。3-04 まで1パートずつ足す。
+  SCENE_3_01: score(3, 1, 1, {}),
+  SCENE_3_02: score(3, 1, 2, {}),
+  SCENE_3_03: score(3, 1, 3, { HANDBELL: HANDBELL_ACT3 }),
+  SCENE_3_04: score(3, 1, 4, { HANDBELL: HANDBELL_ACT3 }),
+  // 弦の和音と低音を足す。
+  SCENE_3_05: score(3, 1, 4, { HANDBELL: HANDBELL_ACT3, STRINGS: STRINGS_ACT3, BASS: BASS_ACT3 }),
+  // ボス。2句。オルガンの旋律・フィルイン・ブレイクを足す。後の句は F–Gm7–E♭/B♭–Am11 とし、最後は E♭ から半音で頭の D へ戻る。
+  SCENE_3_06: withBars(
+    score(3, 2, 4, {
+      HANDBELL: HANDBELL_ACT3,
+      STRINGS: [STRINGS_ACT3, 'C...............|G...............|H...............|D...............'].join('|'),
+      BASS: [BASS_ACT3, '..3...1...3...q-|..4...1...4...5.|..6...2...6...r-|..5.5.7...5.2-..'].join('|'),
+      // 「定めの旋律」。どの拍も同じ2か所に、同じ長さの一音を置く。8拍目は打楽器が抜けた中に D だけを残す。
+      ORGAN_HIGH:
+        '....1.......3...|....4.......3...|....3.......1...|....c.......1...|' +
+        '....c.......3...|....4.......3...|....2.......2...|1.......-.......',
+    }),
+    {
+      DRUM_HIGH: { 3: 'x.x.x.x.xxx.X.X.', 7: 'x...............' },
+      DRUM_LOW: { 7: 'x...............' },
+      DRUM_BASS: { 7: 'x...........X...' },
     },
   ),
 };

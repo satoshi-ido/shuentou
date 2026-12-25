@@ -2297,6 +2297,33 @@ export const ASSET_MASTERS = {
     "variant": "DULCIMER_HIGH",
     "path": "art/audio/bgm-ensemble-dulcimer-high.mp3"
   },
+  "ASSET_BGM_ENSEMBLE_HANDBELL": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_HANDBELL",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "HANDBELL",
+    "path": "art/audio/bgm-ensemble-handbell.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_ORGAN": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_ORGAN",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "ORGAN",
+    "path": "art/audio/bgm-ensemble-organ.mp3"
+  },
+  "ASSET_BGM_ENSEMBLE_ORGAN_HIGH": {
+    "asset_id": "ASSET_BGM_ENSEMBLE_ORGAN_HIGH",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "BGM",
+    "cue": "ENSEMBLE",
+    "variant": "ORGAN_HIGH",
+    "path": "art/audio/bgm-ensemble-organ-high.mp3"
+  },
   "ASSET_BGM_ENSEMBLE_RATTLE": {
     "asset_id": "ASSET_BGM_ENSEMBLE_RATTLE",
     "owner_kind": "GLOBAL",
