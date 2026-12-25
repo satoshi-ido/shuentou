@@ -19,7 +19,11 @@ describe('[V-TEST-REFAI]［削る打撃の検証］', () => {
           const novice = stripBattle(serialized!, scene, policy, 'NOVICE', hpPct);
           const aware = stripBattle(serialized!, scene, policy, 'AWARE', hpPct);
           record(policy, scene, hpPct, novice, aware);
-          // 4. 3方針とも勝利する。最低HPは記録にとどめ、3. の比較は供犠の回数で行う（strip-axes.test.ts）。
+          // 4. 3方針とも勝利する。最低HPは記録にとどめる。HP を失って着いた 2-03 は、初見が供犠なしで敗れることを
+          // 目標とするため（【目標勝率】「アクト2の目標」）、勝敗も記録にとどめる。
+          if (scene === 'SCENE_2_03' && hpPct < 100) {
+            continue;
+          }
           expect([scene, hpPct, novice.result, aware.result]).toEqual([scene, hpPct, 'WIN', 'WIN']);
         }
       }

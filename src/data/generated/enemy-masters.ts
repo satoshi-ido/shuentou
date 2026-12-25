@@ -7,7 +7,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_ASHAL",
     "display_name": "アシャル",
     "role_name": "虚穴の使徒",
-    "max_hp": 136,
+    "max_hp": 90,
     "acts": [
       "ACT_MIND_AR9",
       "ACT_MUSOU_AR9",
@@ -38,7 +38,7 @@ export const ENEMY_MASTERS = {
     "enemy_id": "ENEMY_CALVA",
     "display_name": "カルヴァ",
     "role_name": "腐術師",
-    "max_hp": 25,
+    "max_hp": 60,
     "acts": [
       "ACT_MIND_AR8",
       "ACT_MUSOU_AR8",

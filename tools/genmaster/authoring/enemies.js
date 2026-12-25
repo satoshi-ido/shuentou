@@ -176,7 +176,7 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 25, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
+    max_hp: 60, // [M-DATA-SCENES]「2-03・2-04 の敵マスター HP を 60・90 とする理由」
     ar_level: 8, // 同上。所持アクションの AR はシーンのレベル 12 でなく 8 から求める
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
@@ -210,7 +210,7 @@ export const ENEMIES = [
     display_name: 'アシャル',
     role_name: '虚穴の使徒',
     scene_id: 'SCENE_2_04',
-    max_hp: 136, // [M-DATA-SCENES]「2-04 のレベルと敵マスター HP の理由」
+    max_hp: 90, // [M-DATA-SCENES]「2-03・2-04 の敵マスター HP を 60・90 とする理由」
     ar_level: 9, // 同「アクションの基準レベルを 9 とする理由」所持アクションの AR はシーンのレベル 12 でなく 9 から求める
     template: 'BOSS',
     upper_picks: ['SUMMON', 'MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
