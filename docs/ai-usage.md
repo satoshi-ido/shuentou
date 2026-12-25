@@ -238,7 +238,7 @@
 | `ASSET_KAI_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_SERVIS_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_TOTO_STANDING_AWAKE` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
-| `ASSET_BGM_ENDING` | 生成AI | Suno | （要記入：生成時の Suno のプラン。利用規約（2026-09-03 発効）は、無料版の出力を個人の非商用に限り、後から有料版にしても遡らない） |
+| `ASSET_BGM_ENDING` | 生成AI | Suno | Suno 利用規約（2026-09-03 発効）が、有料版の利用者へ出力の権利を譲渡し、Suno の画面から正規にダウンロードした出力の商用利用を、解約の後も認める。有料版で生成（ファイルの日付は 2026-10-25）。2026-12-26 確認 |
 | `ASSET_ICON_MARTIAL`・`ASSET_ICON_MIND`・`ASSET_ICON_STANCE`・`ASSET_ICON_SUMMON`・`ASSET_ICON_SWAP` | 生成AI（Claude Code が SVG のシンボル集合 `src/ui/public/art/icons.svg` をコードとして書いた。コミット 3233f65） | Claude Code（Claude Opus 5.5） | Anthropic 消費者向け利用規約（2025-10-08 発効）が、出力の権利を利用者に譲渡する。2026-12-26 確認 |
 | 燈の印（`src/ui/public/art/icons.svg` の `lantern`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | Anthropic 消費者向け利用規約（2025-10-08 発効）が、出力の権利を利用者に譲渡する。2026-12-26 確認 |
 | マウスの絵（`src/ui/public/art/icons.svg` の `mouse`） | 生成AI（Claude Code が SVG のドット絵をコードとして書いた） | Claude Code（Claude Opus 5.6） | Anthropic 消費者向け利用規約（2025-10-08 発効）が、出力の権利を利用者に譲渡する。2026-12-26 確認 |
