@@ -3,6 +3,113 @@
 import type { AssetMasterRecord } from '../types.js';
 
 export const ASSET_MASTERS = {
+  "ASSET_ACOLYTE_STANDING": {
+    "asset_id": "ASSET_ACOLYTE_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte.png"
+  },
+  "ASSET_ACOLYTE_STANDING_HEAVY": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ACOLYTE_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ACOLYTE_STANDING_MARTIAL": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ACOLYTE_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ACOLYTE_STANDING_MIND": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ACOLYTE_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ACOLYTE_STANDING_STAGGER": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_ACOLYTE_STANDING_STANCE": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ACOLYTE_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_ACOLYTE_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ACOLYTE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/acolyte-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_ASHAL_STANDING": {
     "asset_id": "ASSET_ASHAL_STANDING",
     "owner_kind": "ENEMY",
@@ -2084,6 +2191,24 @@ export const ASSET_MASTERS = {
     "pose": "AWAKE",
     "pose_phase": null
   },
+  "ASSET_BALDES_STANDING_LAST": {
+    "asset_id": "ASSET_BALDES_STANDING_LAST",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_07",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "LAST",
+    "path": "art/standing/baldes-last.png"
+  },
+  "ASSET_BALDES_STANDING_LEDGER": {
+    "asset_id": "ASSET_BALDES_STANDING_LEDGER",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_07",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "LEDGER",
+    "path": "art/standing/baldes-ledger.png"
+  },
   "ASSET_BGM_CALM": {
     "asset_id": "ASSET_BGM_CALM",
     "owner_kind": "GLOBAL",
@@ -2441,6 +2566,16 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/bg/3-01.png"
   },
+  "ASSET_BG_3_01_FORK": {
+    "asset_id": "ASSET_BG_3_01_FORK",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_3_01",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "FORK",
+    "elsewhere": true,
+    "path": "art/bg/3-01-fork.png"
+  },
   "ASSET_BG_3_01_HUT": {
     "asset_id": "ASSET_BG_3_01_HUT",
     "owner_kind": "SCENE",
@@ -2450,6 +2585,15 @@ export const ASSET_MASTERS = {
     "variant": "HUT",
     "elsewhere": true,
     "path": "art/bg/3-01-hut.png"
+  },
+  "ASSET_BG_3_01_LEDGER": {
+    "asset_id": "ASSET_BG_3_01_LEDGER",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_3_01",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "LEDGER",
+    "path": "art/bg/3-01-ledger.png"
   },
   "ASSET_BG_3_02": {
     "asset_id": "ASSET_BG_3_02",
@@ -2466,6 +2610,16 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "path": "art/bg/3-03.png"
+  },
+  "ASSET_BG_3_03_ECHO": {
+    "asset_id": "ASSET_BG_3_03_ECHO",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_3_03",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "ECHO",
+    "elsewhere": true,
+    "path": "art/bg/3-03-echo.png"
   },
   "ASSET_BG_3_04": {
     "asset_id": "ASSET_BG_3_04",
@@ -2491,6 +2645,15 @@ export const ASSET_MASTERS = {
     "cue": null,
     "path": "art/bg/3-06.png"
   },
+  "ASSET_BG_3_06_AFTER": {
+    "asset_id": "ASSET_BG_3_06_AFTER",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_3_06",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "AFTER",
+    "path": "art/bg/3-06-after.png"
+  },
   "ASSET_BG_TITLE": {
     "asset_id": "ASSET_BG_TITLE",
     "owner_kind": "GLOBAL",
@@ -2499,6 +2662,113 @@ export const ASSET_MASTERS = {
     "cue": null,
     "variant": "TITLE",
     "path": "art/bg/title.png"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe.png"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_HEAVY": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_MARTIAL": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_MIND": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_STAGGER": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_STANCE": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_BLOOD_SCRIBE_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_BLOOD_SCRIBE_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_BLOOD_SCRIBE",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/blood-scribe-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
   },
   "ASSET_CALVA_STANDING": {
     "asset_id": "ASSET_CALVA_STANDING",
@@ -14915,6 +15185,113 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 7
   },
+  "ASSET_HOLLOW_ARMOR_STANDING": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor.png"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_HEAVY": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_MARTIAL": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_MIND": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_STAGGER": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_STANCE": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_HOLLOW_ARMOR_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_HOLLOW_ARMOR_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_HOLLOW_ARMOR",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/hollow-armor-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_ICON_MARTIAL": {
     "asset_id": "ASSET_ICON_MARTIAL",
     "owner_kind": "GLOBAL",
@@ -21447,6 +21824,25 @@ export const ASSET_MASTERS = {
     "pose": "STANCE",
     "pose_phase": "FOLLOW"
   },
+  "ASSET_MARUDIS_STANDING": {
+    "asset_id": "ASSET_MARUDIS_STANDING",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_15",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/marudis.png"
+  },
+  "ASSET_MARUDIS_STANDING_AWAKE": {
+    "asset_id": "ASSET_MARUDIS_STANDING_AWAKE",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_15",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/marudis-awake.png",
+    "variant": "AWAKE",
+    "pose": "AWAKE",
+    "pose_phase": null
+  },
   "ASSET_MIREILLE_STANDING": {
     "asset_id": "ASSET_MIREILLE_STANDING",
     "owner_kind": "ATTENDANT",
@@ -21612,6 +22008,15 @@ export const ASSET_MASTERS = {
     "pose": "AWAKE",
     "pose_phase": null
   },
+  "ASSET_ORFE_STANDING_FALLEN": {
+    "asset_id": "ASSET_ORFE_STANDING_FALLEN",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_09",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "FALLEN",
+    "path": "art/standing/orfe-fallen.png"
+  },
   "ASSET_REFUGEE_STANDING_QUEUE": {
     "asset_id": "ASSET_REFUGEE_STANDING_QUEUE",
     "owner_kind": "GLOBAL",
@@ -21629,6 +22034,15 @@ export const ASSET_MASTERS = {
     "cue": null,
     "variant": "REFUGEE_SEATED",
     "path": "art/standing/refugee-seated.png"
+  },
+  "ASSET_REFUGEE_STANDING_THIEVES": {
+    "asset_id": "ASSET_REFUGEE_STANDING_THIEVES",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "REFUGEE_THIEVES",
+    "path": "art/standing/refugee-thieves.png"
   },
   "ASSET_RINA_STANDING": {
     "asset_id": "ASSET_RINA_STANDING",
@@ -23592,6 +24006,220 @@ export const ASSET_MASTERS = {
     "slot": "STANDING",
     "cue": null,
     "path": "art/standing/roud-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ROYAL_GUARD_STANDING": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard.png"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_HEAVY": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_MARTIAL": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_MIND": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_STAGGER": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_ROYAL_GUARD_STANDING_STANCE": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_ROYAL_GUARD_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_ROYAL_GUARD_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_ROYAL_GUARD",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/royal-guard-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1.png"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_HEAVY": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MARTIAL": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MIND": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_STAGGER": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_STANCE": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-stance-follow.png",
     "variant": "STANCE_FOLLOW",
     "pose": "STANCE",
     "pose_phase": "FOLLOW"
@@ -32294,6 +32922,113 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 4
   },
+  "ASSET_STROKE_SHADOW_STANDING": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow.png"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_HEAVY": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_HEAVY",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-heavy.png",
+    "variant": "HEAVY",
+    "pose": "HEAVY",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_HEAVY_FOLLOW": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_HEAVY_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-heavy-follow.png",
+    "variant": "HEAVY_FOLLOW",
+    "pose": "HEAVY",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_MARTIAL": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_MARTIAL",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-martial.png",
+    "variant": "MARTIAL",
+    "pose": "MARTIAL",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_MARTIAL_FOLLOW": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_MARTIAL_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-martial-follow.png",
+    "variant": "MARTIAL_FOLLOW",
+    "pose": "MARTIAL",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_MIND": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_MIND",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-mind.png",
+    "variant": "MIND",
+    "pose": "MIND",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_MIND_FOLLOW": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_MIND_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-mind-follow.png",
+    "variant": "MIND_FOLLOW",
+    "pose": "MIND",
+    "pose_phase": "FOLLOW"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_STAGGER": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STAGGER",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-stagger.png",
+    "variant": "STAGGER",
+    "pose": "STAGGER",
+    "pose_phase": null
+  },
+  "ASSET_STROKE_SHADOW_STANDING_STANCE": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-stance.png",
+    "variant": "STANCE",
+    "pose": "STANCE",
+    "pose_phase": "STARTUP"
+  },
+  "ASSET_STROKE_SHADOW_STANDING_STANCE_FOLLOW": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE_FOLLOW",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-stance-follow.png",
+    "variant": "STANCE_FOLLOW",
+    "pose": "STANCE",
+    "pose_phase": "FOLLOW"
+  },
   "ASSET_TARGA_STANDING": {
     "asset_id": "ASSET_TARGA_STANDING",
     "owner_kind": "ENEMY",
@@ -35061,6 +35796,24 @@ export const ASSET_MASTERS = {
     "variant": "AWAKE",
     "pose": "AWAKE",
     "pose_phase": null
+  },
+  "ASSET_YUNA_STANDING_FALLEN": {
+    "asset_id": "ASSET_YUNA_STANDING_FALLEN",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_08",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "FALLEN",
+    "path": "art/standing/yuna-fallen.png"
+  },
+  "ASSET_YUNA_STANDING_KNEEL": {
+    "asset_id": "ASSET_YUNA_STANDING_KNEEL",
+    "owner_kind": "ATTENDANT",
+    "owner_id": "ATTENDANT_08",
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "KNEEL",
+    "path": "art/standing/yuna-kneel.png"
   },
   "ASSET_ZEFAL_STANDING": {
     "asset_id": "ASSET_ZEFAL_STANDING",

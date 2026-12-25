@@ -52,4 +52,17 @@ export const FIGURE_HEIGHTS = {
   ASSET_ROUD_STANDING: { height: 92 },
   ASSET_ODERIK_STANDING: { height: 96 }, // 冠を含む
   ASSET_ZEFAL_STANDING: { height: 100, body: 86 }, // 司教冠
+  ASSET_REFUGEE_STANDING_THIEVES: { height: 74, wide: true },
+  ASSET_BALDES_STANDING_LEDGER: { height: 96 },
+  ASSET_BALDES_STANDING_LAST: { height: 91 }, // 頭を垂れた高さ
+  ASSET_YUNA_STANDING_KNEEL: { height: 48 }, // 片膝をついた高さ
+  ASSET_YUNA_STANDING_FALLEN: { height: 17 }, // 横たわった厚み
+  ASSET_ORFE_STANDING_FALLEN: { height: 17 },
+  ASSET_MARUDIS_STANDING: { height: 92 },
+  ASSET_HOLLOW_ARMOR_STANDING: { height: 94, body: 92 }, // 槍の先
+  ASSET_ACOLYTE_STANDING: { height: 88 },
+  ASSET_BLOOD_SCRIBE_STANDING: { height: 87 },
+  ASSET_STROKE_SHADOW_STANDING: { height: 92 },
+  ASSET_ROYAL_GUARD_STANDING: { height: 103, body: 92 }, // 斧槍の先
+  ASSET_SAINT_IMAGE_1_STANDING: { height: 95, body: 92 }, // 槍の先
 };

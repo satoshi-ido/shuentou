@@ -61,6 +61,15 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_JAR_STANDING', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'JAR', path: 'art/standing/jar.png' },
   { asset_id: 'ASSET_REFUGEE_STANDING_SEATED', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'REFUGEE_SEATED', path: 'art/standing/refugee-seated.png' },
   { asset_id: 'ASSET_REFUGEE_STANDING_QUEUE', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'REFUGEE_QUEUE', path: 'art/standing/refugee-queue.png' },
+  { asset_id: 'ASSET_REFUGEE_STANDING_THIEVES', owner_kind: 'GLOBAL', owner_id: null, slot: 'STANDING', cue: null, variant: 'REFUGEE_THIEVES', path: 'art/standing/refugee-thieves.png' },
+  // [S-LOOK-RETAINER-07]〜[S-LOOK-RETAINER-09]「差分」3-06 の脚本の staged だけが指す
+  { asset_id: 'ASSET_BALDES_STANDING_LEDGER', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_07', slot: 'STANDING', cue: null, variant: 'LEDGER', path: 'art/standing/baldes-ledger.png' },
+  { asset_id: 'ASSET_BALDES_STANDING_LAST', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_07', slot: 'STANDING', cue: null, variant: 'LAST', path: 'art/standing/baldes-last.png' },
+  { asset_id: 'ASSET_YUNA_STANDING_KNEEL', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_08', slot: 'STANDING', cue: null, variant: 'KNEEL', path: 'art/standing/yuna-kneel.png' },
+  { asset_id: 'ASSET_YUNA_STANDING_FALLEN', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_08', slot: 'STANDING', cue: null, variant: 'FALLEN', path: 'art/standing/yuna-fallen.png' },
+  { asset_id: 'ASSET_ORFE_STANDING_FALLEN', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_09', slot: 'STANDING', cue: null, variant: 'FALLEN', path: 'art/standing/orfe-fallen.png' },
+  // [S-LOOK-RETAINER-15] 3-05 では玉座の脇に控える
+  { asset_id: 'ASSET_MARUDIS_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_15', slot: 'STANDING', cue: null, path: 'art/standing/marudis.png' },
   // 仮身（[S-LOOK-SUMMON-ENEMY]）。所有者はクリーチャーマスタ。2-04 の三体は同じ画を用いる。
   { asset_id: 'ASSET_STITCHED_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STITCHED', slot: 'STANDING', cue: null, path: 'art/standing/stitched.png' },
   { asset_id: 'ASSET_LISTENER_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_LISTENER', slot: 'STANDING', cue: null, path: 'art/standing/listener.png' },
@@ -68,6 +77,12 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_SHARD_ARM_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_1', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm.png' },
   { asset_id: 'ASSET_SHARD_ARM_2_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_2', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm-2.png' }, // 結晶の鉤腕の画（15b、12-20）
   { asset_id: 'ASSET_SHARD_ARM_3_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SHARD_ARM_3', slot: 'STANDING', cue: null, path: 'art/standing/shard-arm-3.png' },
+  { asset_id: 'ASSET_HOLLOW_ARMOR_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_HOLLOW_ARMOR', slot: 'STANDING', cue: null, path: 'art/standing/hollow-armor.png' },
+  { asset_id: 'ASSET_ACOLYTE_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_ACOLYTE', slot: 'STANDING', cue: null, path: 'art/standing/acolyte.png' },
+  { asset_id: 'ASSET_BLOOD_SCRIBE_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_BLOOD_SCRIBE', slot: 'STANDING', cue: null, path: 'art/standing/blood-scribe.png' },
+  { asset_id: 'ASSET_STROKE_SHADOW_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_STROKE_SHADOW', slot: 'STANDING', cue: null, path: 'art/standing/stroke-shadow.png' },
+  { asset_id: 'ASSET_ROYAL_GUARD_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_ROYAL_GUARD', slot: 'STANDING', cue: null, path: 'art/standing/royal-guard.png' },
+  { asset_id: 'ASSET_SAINT_IMAGE_1_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SAINT_IMAGE_1', slot: 'STANDING', cue: null, path: 'art/standing/saint-image-1.png' },
   // 背景（[S-BG-PRINCIPLE] 以下）。シーンの戦闘背景は variant を Null とし、演出の画は variant で区別する。
   // elsewhere は、戦闘背景と別の場所を描く画（[M-UI-SCRIPT]「勝利の後の二人」）。
   { asset_id: 'ASSET_BG_TITLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BACKGROUND', cue: null, variant: 'TITLE', path: 'art/bg/title.png' },
@@ -90,12 +105,16 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_2_04_AFTER', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER', path: 'art/bg/2-04-after.png' },
   { asset_id: 'ASSET_BG_2_04_AFTER_UNKNOWN', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER_UNKNOWN', elsewhere: true, path: 'art/bg/2-04-after-unknown.png' },
   { asset_id: 'ASSET_BG_3_01_HUT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'HUT', elsewhere: true, path: 'art/bg/3-01-hut.png' },
+  { asset_id: 'ASSET_BG_3_01_FORK', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'FORK', elsewhere: true, path: 'art/bg/3-01-fork.png' },
   { asset_id: 'ASSET_BG_3_01', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-01.png' },
+  { asset_id: 'ASSET_BG_3_01_LEDGER', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'LEDGER', path: 'art/bg/3-01-ledger.png' },
   { asset_id: 'ASSET_BG_3_02', owner_kind: 'SCENE', owner_id: 'SCENE_3_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-02.png' },
   { asset_id: 'ASSET_BG_3_03', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-03.png' },
+  { asset_id: 'ASSET_BG_3_03_ECHO', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, variant: 'ECHO', elsewhere: true, path: 'art/bg/3-03-echo.png' },
   { asset_id: 'ASSET_BG_3_04', owner_kind: 'SCENE', owner_id: 'SCENE_3_04', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-04.png' },
   { asset_id: 'ASSET_BG_3_05', owner_kind: 'SCENE', owner_id: 'SCENE_3_05', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-05.png' },
   { asset_id: 'ASSET_BG_3_06', owner_kind: 'SCENE', owner_id: 'SCENE_3_06', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-06.png' },
+  { asset_id: 'ASSET_BG_3_06_AFTER', owner_kind: 'SCENE', owner_id: 'SCENE_3_06', slot: 'BACKGROUND', cue: null, variant: 'AFTER', path: 'art/bg/3-06-after.png' },
   // 系統アイコン5種（心気・武技・体勢・召喚・隊列交代）。SVG のシンボル集合1ファイル（src/ui/public/art/icons.svg）を指す。
   { asset_id: 'ASSET_ICON_MIND', owner_kind: 'GLOBAL', owner_id: null, slot: 'ICON', cue: null, variant: 'MIND', path: 'art/icons.svg#mind' },
   { asset_id: 'ASSET_ICON_MARTIAL', owner_kind: 'GLOBAL', owner_id: null, slot: 'ICON', cue: null, variant: 'MARTIAL', path: 'art/icons.svg#martial' },
@@ -247,7 +266,7 @@ const STAGGER_MOTIONS = {
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
-const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN'];
+const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN', 'ASSET_BALDES_STANDING_LEDGER', 'ASSET_BALDES_STANDING_LAST', 'ASSET_YUNA_STANDING_KNEEL', 'ASSET_YUNA_STANDING_FALLEN', 'ASSET_ORFE_STANDING_FALLEN'];
 
 function poseRecord(base, pose, phase, name) {
   return {
