@@ -5,22 +5,22 @@
 // 生成AIによる執筆を含む（[I-PLAN-SUBMISSION]【AIの使用の開示】）。
 
 // 行は既定で入力を待つ（[S-SCRIPT-DIRECTIVE] WAIT_INPUT）。
-const narrate = (text) => ({ speaker: null, text, directives: ['WAIT_INPUT'] });
-const say = (speaker, text) => ({ speaker, text, directives: ['WAIT_INPUT'] });
+export const narrate = (text) => ({ speaker: null, text, directives: ['WAIT_INPUT'] });
+export const say = (speaker, text) => ({ speaker, text, directives: ['WAIT_INPUT'] });
 // [S-SCRIPT-SCHEMA]「背景」この行から背景を切り替える（docs/asset-brief.md の差分の画）。省略した行は直前の背景を保つ。
-const at = (background, line) => ({ ...line, background });
+export const at = (background, line) => ({ ...line, background });
 // [S-SCRIPT-SCHEMA]「立ち絵」この行から立ち絵を差し替える（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。省略した行は直前の立ち絵を保つ。
 // 本文が述べる姿と食い違う画（膝をつくセインなど）は指さない。SCENE_INTRO の最後の行はバトル開始時の配置（セインと敵マスター）に揃える。
-const show = (figures, line) => ({ ...line, figures });
+export const show = (figures, line) => ({ ...line, figures });
 // 「場面の人物」この行から、立ち姿でない人物を背景の画の座標 (x, y) に置く（同「場面の人物」）。省略した行は直前を保つ。
-const stage = (staged, line) => ({ ...line, staged });
+export const stage = (staged, line) => ({ ...line, staged });
 const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x, y }];
 const CHILDREN = { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', x: 478, y: 352 };
 const SEIN = 'ASSET_HERO_STANDING';
 const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
 const RINA_LAID = { asset_id: 'ASSET_RINA_STANDING_LAID', x: 222, y: 386 }; // 戦闘背景に重ねた位置（art/import.js）と揃える
 
-function record(scriptId, trigger, anchor, order, lines, { branchGroup = null, condition = null } = {}) {
+export function record(scriptId, trigger, anchor, order, lines, { branchGroup = null, condition = null } = {}) {
   return {
     script_id: scriptId,
     trigger,

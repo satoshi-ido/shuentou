@@ -22,7 +22,7 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
   });
 
   it('脚本を書いていないアクトは並べない', () => {
-    expect(rows.map((row) => row.label).filter((label) => label.startsWith('アクト'))).toEqual(['アクト1', 'アクト2']);
+    expect(rows.map((row) => row.label).filter((label) => label.startsWith('アクト'))).toEqual(['アクト1', 'アクト2', 'アクト3']);
   });
 
   it('版で脚本が分かれるときだけ、初見と既知を分ける', () => {

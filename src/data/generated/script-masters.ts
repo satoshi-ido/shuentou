@@ -2779,8 +2779,211 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_3_01_CLEAR": {
+    "script_id": "SCRIPT_SCENE_3_01_CLEAR",
+    "trigger": "SCENE_CLEAR",
+    "anchor": "SCENE_3_01",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "槌の音が止む。内門の壁は、崩れたままだ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "バルデス",
+        "text": "用件を聞こう。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_BALDES_STANDING"
+        ]
+      },
+      {
+        "speaker": "セイン",
+        "text": "天疵へ降りる隊の裁可を請いに来た。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスは、拾った一冊を腰帯に挟む。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "バルデス",
+        "text": "記された者がどこへ送られるのか、確かめる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "バルデス",
+        "text": "それまで、護衛に就く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "内門の内側で、藍の帯の巫女が待っている。目は、燈から離れない。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_YUNA_STANDING"
+        ]
+      },
+      {
+        "speaker": "藍の帯の巫女",
+        "text": "社の床に、熱が届いたの。地脈を伝って、その燈の。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "藍の帯の巫女",
+        "text": "だから、降りてきた。……ユナ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "ユナはセインの後ろにつく。燈を見たまま、歩き出す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_3_01_INTRO": {
     "script_id": "SCRIPT_SCENE_3_01_INTRO",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_01",
+    "order": 5,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "エルデン王国の王都カルデン。外郭の門をくぐると、内門がある。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01",
+        "staged": [
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_QUEUE",
+            "x": 420,
+            "y": 398
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "内門の前に、避難民の列。脇の詰所で、一人ずつ名を記される。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "列は途切れない。中ほどで、老婆がつぶやく。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "老婆",
+        "text": "もう封の順を待つしかあるまいよ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "大槌が振り下ろされる。詰所と内門の壁が、一撃で砕ける。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_TARGA_STANDING"
+        ],
+        "staged": []
+      },
+      {
+        "speaker": null,
+        "text": "槌を握るのは、重装門衛隊長タルガ。胸に、王国軍の紋がある。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "床に、入城記録の束が散る。表紙に、聖堂の印。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01_LEDGER",
+        "figures": []
+      },
+      {
+        "speaker": null,
+        "text": "タルガは束を踏み、次の壁へ向かう。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01",
+        "figures": [
+          "ASSET_TARGA_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "内門の守将バルデスは動かない。二十年守った門が、砕かれていく。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_BALDES_STANDING",
+          "ASSET_TARGA_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスは、足元の一冊を拾う。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは内門へ歩く。タルガが、槌を向ける。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_TARGA_STANDING"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_01_JAR": {
+    "script_id": "SCRIPT_SCENE_3_01_JAR",
     "trigger": "SCENE_INTRO",
     "anchor": "SCENE_3_01",
     "order": 1,
@@ -2790,7 +2993,300 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_01_INTRO]",
+        "text": "シャルムを発って二日目の昼。街道の辻に、巡礼の小屋がある。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01_HUT",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
+            "x": 480,
+            "y": 356
+          },
+          {
+            "asset_id": "ASSET_JAR_STANDING_ROW",
+            "x": 380,
+            "y": 360
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
+            "x": 730,
+            "y": 398
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "炉の前に、シャルムから逃れた避難民が詰めている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "炉の向こうに、黒い外套の男が座っている。頭巾は、炉にも燈にも向かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "背から下ろした黒鉄の壺が、縄で括られて並んでいる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "避難民の男が三人、壺のそばへ寄る。一人が囁く。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "避難民の男",
+        "text": "燃料の壺だ。王都の聖堂なら買い取る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "一人が縄を切る。三人は壺を抱えて、戸口へ走る。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
+            "x": 480,
+            "y": 356
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
+            "x": 730,
+            "y": 398
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_THIEVES",
+            "x": 1010,
+            "y": 393
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "巡礼の男は座ったまま動かない。小屋の誰も、声を上げない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインが立つ。戸口で、最後の一人の手首を掴む。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "壺が落ちる。逃げる男は手を振りほどき、街道へ消える。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
+            "x": 480,
+            "y": 356
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
+            "x": 730,
+            "y": 398
+          },
+          {
+            "asset_id": "ASSET_JAR_STANDING",
+            "x": 1010,
+            "y": 388
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "先の二人の姿は、もう見えない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは壺を拾い、切れた縄を結び直す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_01_JAR_CLOSE": {
+    "script_id": "SCRIPT_SCENE_3_01_JAR_CLOSE",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_01",
+    "order": 3,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "壺を、巡礼の男の足元へ置く。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01_HUT",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
+            "x": 480,
+            "y": 356
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
+            "x": 730,
+            "y": 398
+          },
+          {
+            "asset_id": "ASSET_JAR_STANDING",
+            "x": 400,
+            "y": 362
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "頭巾がわずかに下を向く。男は何も言わない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインも黙って、炉の前へ戻る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "小屋を発つとき、男はまだ炉の向こうに座っている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_01_JAR_KNOWN": {
+    "script_id": "SCRIPT_SCENE_3_01_JAR_KNOWN",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_01",
+    "order": 2,
+    "branch_group": null,
+    "condition": "Close510Heard == True",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "セインは燈を、男から遠い手へ持ち替える。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01_HUT",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
+            "x": 480,
+            "y": 356
+          },
+          {
+            "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
+            "x": 730,
+            "y": 398
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "男は気づかない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_3_01_PILGRIM": {
+    "script_id": "SCRIPT_SCENE_3_01_PILGRIM",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_3_01",
+    "order": 4,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "四日の後。王都の外郭の手前で、街道から巡礼路が分かれる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_01_FORK",
+        "staged": [
+          {
+            "asset_id": "ASSET_VEIN_STANDING_HOODED_JAR",
+            "x": 650,
+            "y": 414
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "分かれ目の小屋の軒下に、巡礼の男が立っている。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "背の壺は、一つだけ。縄に、セインの結び目がある。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "男",
+        "text": "中へは入らん。巡礼は街を通らぬ決まりだ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "男は外郭の壁を見たまま言う。セインは門へ向かう。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "男は背を向け、巡礼路を北へ歩き出す。数歩で、声だけが届く。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "staged": []
+      },
+      {
+        "speaker": "男",
+        "text": "下りる日に、また会う。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -2808,7 +3304,138 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_02_INTRO]",
+        "text": "白亜の階が、大聖堂の扉まで続いている。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_02"
+      },
+      {
+        "speaker": null,
+        "text": "階の下に、弓を負った男が待っている。弓兵長シグルド。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_SIGURD_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "バルデスの旧い部下だ。内門が砕かれた日に、彼の下へ戻ってきた。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_BALDES_STANDING",
+          "ASSET_SIGURD_STANDING"
+        ]
+      },
+      {
+        "speaker": "バルデス",
+        "text": "上まで行く。後ろを頼む。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "シグルド",
+        "text": "矢の届く所に、おります。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "もう一人、錬気術師の身なりの男が、一行の前に立つ。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_ORFE_STANDING"
+        ]
+      },
+      {
+        "speaker": "オルフェ",
+        "text": "天疵へ降りる隊を組むと聞いて、来ました。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "名は、オルフェ。それ以上は話さない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "一行は階を上る。途中で、オルフェが短く咳き込む。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "誰も振り返らない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "階の上に、典礼杖を持つ男が立つ。聖務官テオドル。剣は帯びていない。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_TEODOR_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "その前を、叙任の行列が上っていく。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "テオドルは杖で一人を打ち、名を呼ぶ。打たれた者が、列の後ろへ回る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "また一人。階の下へ回された者から、順に死んでいく。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "テオドルは死んだ者を見ない。次の名を呼ぶ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは足を止めない。杖の先が、セインの前で止まる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_TEODOR_STANDING"
+        ]
+      },
+      {
+        "speaker": "テオドル",
+        "text": "その名は、序列にない。降りよ。",
         "directives": [
           "WAIT_INPUT"
         ]

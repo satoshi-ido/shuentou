@@ -1,7 +1,7 @@
 // [I-PLAN-MASTERGEN]［人が書く入力］脚本マスタ（[S-SCRIPT-SCHEMA]）。
 // 要求集合の正本は [S-SCRIPT-RECORDS]、発火点は [S-SCRIPT-TRIGGER]、表示条件は [S-SCRIPT-CONDITION]。
 // 範囲は [I-PLAN-TEXT]［執筆時点］が M5 に置く全件。審査範囲（アクト1・2）の本文は
-// scripts-acts-1-2.js に置く（[I-PLAN-SUBMISSION]【審査範囲】）。
+// scripts-acts-1-2.js に置く（[I-PLAN-SUBMISSION]【審査範囲】）。アクト3の執筆済みの本文は scripts-act-3.js に置く。
 //
 // それ以外の本文は [I-PLAN-TEXT]［プレースホルダの書式］に従い未執筆とし、lines を1行・speaker を Null・
 // directives を WAIT_INPUT のみとする。例外はアクト表題カードであり、提示する文字列が
@@ -11,6 +11,7 @@
 // 生成器がシーンマスタの入力から展開する（本ファイルには置かない）。
 
 import { SCRIPTS_ACTS_1_2 } from './scripts-acts-1-2.js';
+import { SCRIPTS_ACT_3 } from './scripts-act-3.js';
 
 // [S-SCRIPT-CONDITION] INTACT / REWOUND の対は total_rewind_count による二択である
 // （[S-SCRIPT-RECORDS] が SCRIPT_END_C2_TAIL_* について明示する分岐条件に揃える）。
@@ -61,6 +62,7 @@ export const SCRIPTS = [
   // ［SCENE_INTRO］
   actTitle(1, 'SCENE_INTRO', 'SCENE_1_01', '第一幕　灰の村', 'ASSET_BG_1_01_OPENING'),
   ...SCRIPTS_ACTS_1_2,
+  ...SCRIPTS_ACT_3,
   // 種別A の残響（[M-META-ECHO]）。
   ...ECHO_A_ATTENDANTS.map((number) => ridealong(`SCRIPT_ECHO_${number}`, 'SCENE_CLEAR')),
   ...echoVersions('03', 'SCENE_CLEAR', 'ForeknownAt[SCENE_1_02]'),
