@@ -3891,6 +3891,45 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_3_05_CUE": {
+    "script_id": "SCRIPT_SCENE_3_05_CUE",
+    "trigger": "BATTLE_CUE",
+    "anchor": "SCENE_3_05:ENEMY_HP_HALF",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "王は刃を止めない。玉座の脇の弟へ、声だけを向ける。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "オルデリク",
+        "text": "民の半分を名簿に回して、歩を割った。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "オルデリク",
+        "text": "何年もつか、お前の表で数え直しておけ。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "マルディスは、動かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_3_05_INTRO": {
     "script_id": "SCRIPT_SCENE_3_05_INTRO",
     "trigger": "SCENE_INTRO",
@@ -3902,9 +3941,121 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "[SCRIPT_SCENE_3_05_INTRO]",
+        "text": "エルデン王宮、玉座の間。高窓から、夕刻の薄い光が入る。",
         "directives": [
           "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_3_05"
+      },
+      {
+        "speaker": null,
+        "text": "玉座の前に、緋の王衣の老人が立つ。エルデン王オルデリク。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_ODERIK_STANDING",
+            "x": 1064,
+            "y": 368
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "脇に、王弟マルディスが控えている。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_ODERIK_STANDING",
+            "x": 1064,
+            "y": 368
+          },
+          {
+            "asset_id": "ASSET_MARUDIS_STANDING",
+            "x": 930,
+            "y": 372
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインが、裁可を請う。天疵へ降り、主を討つ隊の。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "王は最後まで聞く。それから、玉座を降りてくる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_ODERIK_STANDING"
+        ],
+        "staged": [
+          {
+            "asset_id": "ASSET_MARUDIS_STANDING",
+            "x": 930,
+            "y": 372
+          }
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "指揮刀が、振り抜かれる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "王は、刃の先を見返さない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "何を斬ったかを確かめないまま、次の一太刀へ移る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "ユナは、王の太刀筋をひととおり見届ける。それから、目を伏せる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_YUNA_STANDING",
+          "ASSET_ODERIK_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "マルディスは、玉座の脇から動かない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインが、王の前に立つ。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT3",
+          "ASSET_ODERIK_STANDING"
         ]
       }
     ]

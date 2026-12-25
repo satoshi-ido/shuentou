@@ -174,6 +174,31 @@ const SCENE_3_04 = [
   ),
 ];
 
+// [S-SCENE-3-05]。マルディスは従者の画で右を向くため、玉座の左脇へ置く。名簿の意味は書かない（3-06 で明かす）。
+const THRONE_MARUDIS = { asset_id: 'ASSET_MARUDIS_STANDING', x: 930, y: 372 };
+const THRONE_ODERIK = { asset_id: 'ASSET_ODERIK_STANDING', x: 1064, y: 368 };
+const SCENE_3_05 = [
+  record('SCRIPT_SCENE_3_05_INTRO', 'SCENE_INTRO', 'SCENE_3_05', 1, [
+    at('ASSET_BG_3_05', narrate('エルデン王宮、玉座の間。高窓から、夕刻の薄い光が入る。')),
+    stage([THRONE_ODERIK], narrate('玉座の前に、緋の王衣の老人が立つ。エルデン王オルデリク。')),
+    stage([THRONE_ODERIK, THRONE_MARUDIS], narrate('脇に、王弟マルディスが控えている。')),
+    show([SEIN_ACT3], narrate('セインが、裁可を請う。天疵へ降り、主を討つ隊の。')),
+    stage([THRONE_MARUDIS], show([SEIN_ACT3, 'ASSET_ODERIK_STANDING'], narrate('王は最後まで聞く。それから、玉座を降りてくる。'))),
+    narrate('指揮刀が、振り抜かれる。'),
+    narrate('王は、刃の先を見返さない。'),
+    narrate('何を斬ったかを確かめないまま、次の一太刀へ移る。'),
+    show(['ASSET_YUNA_STANDING', 'ASSET_ODERIK_STANDING'], narrate('ユナは、王の太刀筋をひととおり見届ける。それから、目を伏せる。')),
+    narrate('マルディスは、玉座の脇から動かない。'),
+    show([SEIN_ACT3, 'ASSET_ODERIK_STANDING'], narrate('セインが、王の前に立つ。')),
+  ]),
+  record('SCRIPT_SCENE_3_05_CUE', 'BATTLE_CUE', 'SCENE_3_05:ENEMY_HP_HALF', 1, [
+    narrate('王は刃を止めない。玉座の脇の弟へ、声だけを向ける。'),
+    say('オルデリク', '民の半分を名簿に回して、歩を割った。'),
+    say('オルデリク', '何年もつか、お前の表で数え直しておけ。'),
+    narrate('マルディスは、動かない。'),
+  ]),
+];
+
 // [S-RETAINER-03] 種別A の残響（3-03 のクリア後）。共通の本文に、版ごとの結びを挟む。
 const echo03 = (scriptId, foreknown, closing) =>
   record(
@@ -201,4 +226,4 @@ const ECHO_03 = [
   echo03('SCRIPT_ECHO_03_UNKNOWN', 'False', '目の前の青年が、鐘のほうを見る。'),
 ];
 
-export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...SCENE_3_04, ...ECHO_03];
+export const SCRIPTS_ACT_3 = [...SCENE_3_01, ...SCENE_3_02, ...SCENE_3_03, ...SCENE_3_04, ...SCENE_3_05, ...ECHO_03];
