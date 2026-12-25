@@ -61,7 +61,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_MARUDIS_STANDING: { height: 92 },
   ASSET_HOLLOW_ARMOR_STANDING: { height: 94, body: 92 }, // 槍の先
   ASSET_ACOLYTE_STANDING: { height: 88 },
-  ASSET_BLOOD_SCRIBE_STANDING: { height: 87 },
+  ASSET_BLOOD_SCRIBE_STANDING: { height: 87 }, // 暗い書棚に沈まないよう、明るさを 1.5 倍にした art-src/keys/ASSET_BLOOD_SCRIBE_STANDING.fixed.png を取り込む
   ASSET_STROKE_SHADOW_STANDING: { height: 92 },
   ASSET_ROYAL_GUARD_STANDING: { height: 103, body: 92 }, // 斧槍の先
   ASSET_SAINT_IMAGE_1_STANDING: { height: 95, body: 92 }, // 槍の先
