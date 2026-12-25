@@ -146,7 +146,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     hero.ap = 30;
     const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
     const plate = view.plates.find((candidate) => candidate.side === 'MINE')!;
-    expect(plate).toMatchObject({ name: 'セイン', roleName: 'マスター', hp: '60 / 60', ap: 30 });
+    expect(plate).toMatchObject({ name: 'セイン', roleName: null, hp: '60 / 60', ap: 30 });
     expect(plate.chips).toEqual([
       { kind: 'SLIP', label: '灼け', value: '1.50', sign: '' },
       { kind: 'BUFF', label: '必要思考', value: '0.20', sign: '−' },

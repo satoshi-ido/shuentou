@@ -7,6 +7,8 @@ import { easeInOut, easedSteps } from './easing.js';
 export const INHERIT_THREAD_MS = 400; // 倒れた敵から従者へ光の糸を引く
 export const INHERIT_GLOW_MS = 300; // 従者を燈火の色で一度灯す
 export const INHERIT_FLOW_MS = 400; // 従者からセインの燈へ粒を流す
+const INHERIT_STAGGER_MS = 120; // まとめて継承するときの、従者ごとの始まりのずれ
+const INHERIT_STAGGER_TOTAL_MS = 600; // ずれの合計の上限
 export const AWAKE_HOLD_MS = 500; // 目覚めの画へ替えてから燃やし始めるまでの一呼吸
 export const BURN_MS = 1000; // 足元から燃やして消す
 export const FADE_MS = 500; // 演出の簡略化での薄れ
@@ -125,11 +127,10 @@ function track(stage: Stage, animation: Animation): Animation {
 }
 
 // 従者の立ち絵を燈火の色で一度だけ明るく灯す。
-function glow(stage: Stage, image: HTMLElement, delay: number): void {
+function glowOf(image: HTMLElement, delay: number): Animation[] {
   // 呼吸で上下に分けた立ち絵（ambient.ts）は、両方を灯す。
   const parts = image.closest('.idle-shot')?.querySelectorAll<HTMLElement>(':scope > img') ?? [image];
-  parts.forEach((part) => track(
-    stage,
+  return [...parts].map((part) =>
     part.animate(
       [
         { filter: 'brightness(1) drop-shadow(0 0 0 rgba(255, 138, 43, 0))' },
@@ -138,24 +139,46 @@ function glow(stage: Stage, image: HTMLElement, delay: number): void {
       ],
       { duration: INHERIT_GLOW_MS, delay, easing: 'ease-out' },
     ),
-  ));
+  );
 }
 
-/**
- * 「継承の演出」継承を確定して場を描き直した後に呼ぶ。クリックで終わりの姿へ飛ばせる。
- */
-export function playInherit(attendantId: string, simplify: boolean): void {
+function glow(stage: Stage, image: HTMLElement, delay: number): void {
+  glowOf(image, delay).forEach((animation) => track(stage, animation));
+}
+
+// [M-REWIND-UNDO]「継承の場での示し方」供犠の取消で戻った従者を一度灯す。操作は止めない。
+export function playReturn(attendantIds: readonly string[]): void {
   if (!canAnimate()) {
     return;
   }
-  const image = attendantImage(attendantId);
-  const stage = image === null ? null : openStage();
-  if (image === null || stage === null) {
+  for (const attendantId of attendantIds) {
+    const image = attendantImage(attendantId);
+    if (image !== null) {
+      glowOf(image, 0);
+    }
+  }
+}
+
+/**
+ * 「継承の演出」継承を確定して場を描き直した後に呼ぶ。まとめて継承した従者を、始まりを少しずつずらして重ねる。
+ * クリックで終わりの姿へ飛ばせる。
+ */
+export function playInherit(attendantIds: readonly string[], simplify: boolean): void {
+  if (!canAnimate()) {
     return;
   }
-  if (simplify) {
-    glow(stage, image, 0);
-  } else {
+  const images = attendantIds.map(attendantImage).filter((image) => image !== null);
+  const stage = images.length === 0 ? null : openStage();
+  if (stage === null) {
+    return;
+  }
+  const stagger = Math.min(INHERIT_STAGGER_MS, INHERIT_STAGGER_TOTAL_MS / Math.max(1, images.length - 1));
+  images.forEach((image, order) => {
+    if (simplify) {
+      glow(stage, image, 0);
+      return;
+    }
+    const start = Math.round(order * stagger);
     const from = foeChestOf(stage);
     const to = chestOf(stage, image);
     const length = Math.hypot(to.x - from.x, to.y - from.y);
@@ -175,10 +198,10 @@ export function playInherit(attendantId: string, simplify: boolean): void {
           { transform: `${rotate} scaleX(1)`, opacity: 1, offset: INHERIT_THREAD_MS / (INHERIT_THREAD_MS + INHERIT_GLOW_MS) },
           { transform: `${rotate} scaleX(1)`, opacity: 0 },
         ],
-        { duration: INHERIT_THREAD_MS + INHERIT_GLOW_MS, fill: 'forwards' },
+        { duration: INHERIT_THREAD_MS + INHERIT_GLOW_MS, delay: start, fill: 'forwards' },
       ),
     );
-    glow(stage, image, INHERIT_THREAD_MS);
+    glow(stage, image, start + INHERIT_THREAD_MS);
     const lantern = lanternOf(stage);
     for (let index = 0; index < FLOW_MOTES; index += 1) {
       const node = mote(stage, to, 4);
@@ -195,13 +218,13 @@ export function playInherit(attendantId: string, simplify: boolean): void {
           ],
           {
             duration: FLOW_MOTE_MS,
-            delay: INHERIT_THREAD_MS + INHERIT_GLOW_MS + ((INHERIT_FLOW_MS - FLOW_MOTE_MS) * index) / (FLOW_MOTES - 1),
+            delay: start + INHERIT_THREAD_MS + INHERIT_GLOW_MS + ((INHERIT_FLOW_MS - FLOW_MOTE_MS) * index) / (FLOW_MOTES - 1),
             easing: 'ease-in',
           },
         ),
       );
     }
-  }
+  });
   const finish = (): void => {
     for (const animation of stage.animations) {
       animation.finish();

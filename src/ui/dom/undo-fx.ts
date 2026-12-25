@@ -1,6 +1,6 @@
 // [M-REWIND-UNDO]「巻き戻しの示し方」一瞬で替えた画面の上に重ねる、残像・戻る光・戻った値の光。入力は受けない。
 
-import type { PlateValue } from '../view/undo-view.js';
+import type { IntermissionUndoView, PlateValue } from '../view/undo-view.js';
 import { stageBox, type Box } from './stage-box.js';
 
 const VALUE_SELECTOR: Readonly<Record<PlateValue, string>> = { hp: '.hp', vp: '.res .vp', pp: '.res .pp', ap: '.res .ap' };
@@ -34,6 +34,18 @@ export class UndoFx {
     this.mark('undo-sweep', stageBox(this.stage, this.screen, '.timeline'), 0);
     for (const { unitId, value } of changed) {
       this.mark('undo-value', stageBox(this.stage, this.screen, `.plate[data-unit-id="${unitId}"] ${VALUE_SELECTOR[value]}`), 2);
+    }
+  }
+
+  // [M-REWIND-UNDO]「継承の場での示し方」戻る光を名札の帯に走らせ、戻った名札と現在HPを光らせる。残像は重ねない。
+  playIntermission(view: IntermissionUndoView): void {
+    this.root.replaceChildren();
+    this.mark('undo-sweep', stageBox(this.stage, this.screen, '.implates'), 0);
+    for (const attendantId of [...view.slots, ...view.returned]) {
+      this.mark('undo-value', stageBox(this.stage, this.screen, `.pmp[data-attendant-id="${attendantId}"]`), 2);
+    }
+    if (view.hp) {
+      this.mark('undo-value', stageBox(this.stage, this.screen, '.hero-body .imrow .v'), 2);
     }
   }
 

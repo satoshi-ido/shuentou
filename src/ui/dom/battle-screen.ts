@@ -12,7 +12,8 @@ import { live, reuseOrBuild } from './morph.js';
 // 前のフレームで描いたカードの姿（dom/morph.ts の reuseOrBuild の key）。
 let cardKeys: Record<string, string> = {};
 let nextCardKeys: Record<string, string> = {};
-import { lanternMarkNode, systemIconNode } from './icons.js';
+import { systemIconNode } from './icons.js';
+import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import type { PlaybackSpeed } from '../config.js';
 import { formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
 import type {
@@ -50,13 +51,6 @@ export interface BattleScreenHandlers {
   readonly onQuitBattle: () => void;
   readonly onOpenConfig: () => void;
   readonly onOpenDictionary: () => void;
-}
-
-// [M-META-COUNTERS]・[M-META-PENDING] 因果再走の累積回数と、巻き戻し保留の有無。
-export interface RewindIndicator {
-  readonly count: number;
-  readonly pending: boolean;
-  readonly pendingText: string; // 保留中に示す文言（文言マスタ由来）。保留がなければ空文字。
 }
 
 // 再生速度（[M-UI-PLAYBACK]）。
@@ -437,7 +431,10 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   const tone = delta?.tone === 'DAMAGE' ? 'chg-damage' : 'chg-self';
   const name = element('div', 'pname');
   name.append(element('b', '', plate.name));
-  name.append(element('span', `role-tag${plate.side === 'FOE' ? ' foe' : ''}`, plate.roleName ?? POS_LABEL[plate.posIdx] ?? ''));
+  // [M-UI-HUD]「ユニットプレート」役割名は敵マスターの肩書きに限る。持たないユニットには何も添えない。
+  if (plate.roleName !== null) {
+    name.append(element('span', `role-tag${plate.side === 'FOE' ? ' foe' : ''}`, plate.roleName));
+  }
   const hp = element('span', 'hp num');
   if (delta?.hp === null || delta?.hp === undefined) {
     hp.textContent = `${SYMBOL.hp} ${plate.hp}`;
@@ -1105,32 +1102,6 @@ function fillPreview(
     return;
   }
   fillGroups(prev, [...(fireStep === null ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
-}
-
-// [M-UI-HUD]「回帰の数の増加」示した回数と、増えた時刻。画面は描き直すたびに組み直すため、増えた後の光りは
-// 経過の分だけ進めて続ける（組み直すたびに最初から始めない）。開いた時点で既に増えていた分は示さない。
-const REWIND_BUMP_MS = 1600;
-let shownRewindCount: number | null = null;
-let rewindBumpAt = -Infinity;
-
-// [M-META-COUNTERS] 終焉燈による因果再走の累積回数。巻き戻し保留が立っている間はその旨を併せて示す。
-function renderRewindCore(rewind: RewindIndicator): HTMLElement {
-  const now = performance.now();
-  if (shownRewindCount !== null && rewind.count > shownRewindCount) {
-    rewindBumpAt = now;
-  }
-  shownRewindCount = rewind.count;
-  const elapsed = now - rewindBumpAt;
-  const bumping = elapsed < REWIND_BUMP_MS;
-  const core = element('div', `rewind-core${rewind.pending ? ' pending' : ''}${bumping ? ' bump' : ''}`);
-  core.title = rewind.pendingText === '' ? '回帰の累積回数' : rewind.pendingText;
-  core.append(lanternMarkNode()); // 「燈の印」数の意味を示す語は添えない
-  core.append(element('b', 'rewind-count num', String(rewind.count)));
-  if (bumping) {
-    core.style.setProperty('--bump-elapsed', `${Math.round(elapsed)}ms`);
-    core.append(element('span', 'rewind-plus num', '+1'));
-  }
-  return core;
 }
 
 // [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。

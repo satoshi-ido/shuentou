@@ -1,6 +1,7 @@
 // [M-UI-SCREENS] タイトル・バトル開始前演出・インターミッション・従者補充・エンディングの描画と、
 // 重畳する要素（設定・辞典・確認ダイアログ）。同時に開く重畳は1件に限る。
 
+import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import type { HelpMasterRecord } from '../../data/types.js';
 import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { WatchDefaultMode } from '../../engine/watch.js';
@@ -34,7 +35,9 @@ export interface ScreenHandlers {
   readonly onCloseOverlay: () => void;
   readonly onConfigChange: (config: DisplayConfig) => void;
   readonly onShowHelp: (helpId: string) => void;
-  readonly onInherit: (attendantId: string, target: InheritTarget) => void;
+  // [M-INHERIT-POOL]［継承の予定とまとめての確定］予定を付け替える（同じ継承先なら外す）。
+  readonly onPlanInherit: (attendantId: string, target: InheritTarget) => void;
+  readonly onCommitInherit: () => void;
   readonly onSacrifice: (attendantId: string) => void;
   readonly onSelectAttendant: (attendantId: string) => void;
   readonly onSettleIntermission: () => void;
@@ -203,9 +206,9 @@ function systemMark(icon: SystemIcon | null | undefined): HTMLElement | null {
 
 const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';
 
-function heroBodyContent(hero: HeroView, changedInstanceId: string | null): HTMLElement[] {
+function heroBodyContent(hero: HeroView, changed: readonly string[]): HTMLElement[] {
   const rows = element('div', 'imrows');
-  const hp = element('div', `imrow${changedInstanceId === HERO_MAX_HP_CHANGE ? ' changed' : ''}`);
+  const hp = element('div', `imrow${changed.includes(HERO_MAX_HP_CHANGE) ? ' changed' : ''}`);
   hp.append(element('span', 'k', SYMBOL.hp));
   hp.append(element('span', 'v num', `${hero.hp} / ${hero.maxHp}`));
   rows.append(hp);
@@ -215,8 +218,10 @@ function heroBodyContent(hero: HeroView, changedInstanceId: string | null): HTML
   rows.append(count);
 
   const acts = element('div', 'hero-acts');
-  for (const act of hero.acts) {
-    const card = element('div', `hero-act${act.instanceId === changedInstanceId ? ' changed' : ''}`);
+  // [M-INHERIT-POOL]［継承の予定とまとめての確定］「見込み」変わる手は、欄の外に隠れないよう先頭に並べる。
+  const ordered = [...hero.acts.filter((act) => changed.includes(act.instanceId)), ...hero.acts.filter((act) => !changed.includes(act.instanceId))];
+  for (const act of ordered) {
+    const card = element('div', `hero-act${changed.includes(act.instanceId) ? ' changed' : ''}`);
     card.dataset.instanceId = act.instanceId;
     const head = element('div', 'hero-act-head');
     const heroMark = systemMark(act.icon);
@@ -255,7 +260,7 @@ function inheritOption(
 ): HTMLElement {
   // 従者特性係数で基礎値から改善した値は、その値自体を強調して示す（[M-DATA-INSTANTIATE]・[M-INHERIT-MERGE]［UI要件］）。
   const improved = (key: string): string => (option.boosted.includes(key) ? ' boost' : '');
-  const card = element('div', `inherit-card${enabled ? '' : ' disabled'}`);
+  const card = element('div', `inherit-card${enabled ? '' : ' disabled'}${option.planned ? ' planned' : ''}`);
   card.dataset.index = String(index);
   const head = element('div', 'inherit-head');
   const mark = systemMark(option.icon);
@@ -296,6 +301,9 @@ function inheritOption(
   card.append(metrics);
 
   const outcome = element('div', 'inherit-outcome');
+  if (option.planned) {
+    outcome.append(element('span', 'plan-mark', '予定'));
+  }
   outcome.append(element('span', 'kind', INHERIT_KIND_LABEL[option.kind]));
   if (option.kind === 'MERGE') {
     // [M-INHERIT-MERGE]［UI要件］統合で何項目が改善するかを示す。0件はその旨を明示する。
@@ -430,11 +438,16 @@ export function spreadXs(count: number, from: number, to: number, blockedCenters
 // [S-BG-INTERMISSION]「名札」場の下の帯に、立ち絵の真下へ置く名札。クリックで同じ従者を選ぶ。
 function partyPlate(slot: PartySlotView, selected: boolean, handlers: ScreenHandlers): HTMLElement {
   const plate = element('div', `pmp${selected ? ' sel' : ''}`);
+  plate.dataset['attendantId'] = slot.attendantId; // 取消の示し方（[M-REWIND-UNDO]「継承の場での示し方」）が名札を引く
   // 帯を低く保つため、名と二つ名を1行に収める。
   const name = element('div', 'pmn', slot.name);
   name.append(element('span', 'pmt', `〈${slot.epithet}〉`));
   plate.append(name);
-  plate.append(element('div', 'pms', INHERIT_STATE_LABEL[slot.inheritState]));
+  plate.append(
+    slot.plannedLabel === null
+      ? element('div', 'pms', INHERIT_STATE_LABEL[slot.inheritState])
+      : element('div', 'pms planned', `予定：${slot.plannedLabel}`),
+  );
   plate.addEventListener('click', () => handlers.onSelectAttendant(slot.attendantId));
   return plate;
 }
@@ -453,6 +466,8 @@ export function renderIntermission(
   head.append(element('span', 'spacer'));
   head.append(button('rbtn util', '辞典', handlers.onOpenDictionary));
   head.append(button('rbtn util', '設定', handlers.onOpenConfig));
+  // [M-UI-HUD]「回帰の数を示す画面」取消の隣に置く
+  head.append(renderRewindCore(view.rewind));
   head.append(button('rbtn btn-undo', '⟲ 取消', handlers.onUndo));
   head.append(rollbackButton(handlers)); // [M-REWIND-ROLLBACK]「入口」
   head.append(button('primary', '確定して進む', handlers.onSettleIntermission, !view.canSettle));
@@ -516,19 +531,32 @@ export function renderIntermission(
   if (pool === null) {
     leftColumn.append(sacrificeContent(view, selected, handlers));
   } else {
-    leftColumn.append(
+    // [M-INHERIT-POOL]［継承の予定とまとめての確定］予定を選んだ後、全員分を1回で確定する。
+    const planBar = element('div', 'plan-bar');
+    planBar.append(
       element('h3', '', selected === undefined ? '継承できる資質' : `継承できる資質 ─ ${selected.name}を介して受け継ぐ場合`),
     );
+    if (view.planTotal > 0) {
+      planBar.append(
+        button(
+          'primary plan-commit',
+          view.planTotal === 1 ? '継承する' : `継承する（${view.planCount} / ${view.planTotal}人）`,
+          handlers.onCommitInherit,
+          view.planCount === 0,
+        ),
+      );
+    }
+    leftColumn.append(planBar);
     const canInheritNow = selected !== undefined && selected.inheritState === 'UNUSED';
     view.pool.forEach((option, index) => {
       pool.append(
         inheritOption(option, index, canInheritNow, strings, () =>
-          selected === undefined ? undefined : handlers.onInherit(selected.attendantId, option.target),
+          selected === undefined ? undefined : handlers.onPlanInherit(selected.attendantId, option.target),
         ),
       );
     });
     if (view.pool.length === 0) {
-      pool.append(element('p', 'notice', '継承できる資質がない'));
+      pool.append(element('p', 'notice', selected?.inheritState === 'SPENT' ? 'この従者は継承を終えている' : '継承できる資質がない'));
     }
     leftColumn.append(pool);
   }
@@ -546,11 +574,12 @@ export function renderIntermission(
   grid.append(leftColumn);
 
   const heroColumn = element('div', 'imcol');
-  const heroHead = element('h3', '', `${view.hero.name}の現状`);
+  const heroTitle = view.planCount === 0 ? `${view.hero.name}の現状` : `${view.hero.name} ─ 予定をすべて受け継いだ後`;
+  const heroHead = element('h3', '', heroTitle);
   heroColumn.append(heroHead);
   const heroBody = element('div', 'hero-body');
   heroColumn.append(heroBody);
-  heroBody.append(...heroBodyContent(view.hero, null));
+  heroBody.append(...heroBodyContent(view.hero, view.heroChanged));
 
   if (view.noticeText !== '') {
     heroColumn.append(element('p', 'notice', view.noticeText));
@@ -567,9 +596,11 @@ export function renderIntermission(
       return;
     }
     focusedLabel = label;
-    heroHead.textContent = option === null ? `${view.hero.name}の現状` : `${view.hero.name} ─ ${option.label}を受け継いだ後`;
+    heroHead.textContent = option === null ? heroTitle : `${view.hero.name} ─ ${option.label}を受け継いだ後`;
     heroBody.replaceChildren(
-      ...heroBodyContent(option === null ? view.hero : option.heroAfter, option?.changedInstanceId ?? null),
+      ...(option === null
+        ? heroBodyContent(view.hero, view.heroChanged)
+        : heroBodyContent(option.heroAfter, option.changedInstanceId === null ? [] : [option.changedInstanceId])),
     );
   };
   pool?.addEventListener('mousemove', (event) => {
@@ -620,6 +651,7 @@ const REFILL_POOL_START = 720;
 export interface RefillStage {
   readonly heroX: number; // 継承の場と同じセインの位置（[M-UI-INTERMISSION]「セインと倒れた敵の位置」）
   readonly heroFigure: string | null;
+  readonly rewind: RewindIndicator;
 }
 
 // [S-ACT-TITLECARD]「プレイヤーに示す呼び名」アクトを「第一幕」のように漢数字の幕で呼ぶ。
@@ -636,6 +668,7 @@ export function renderRefill(view: RefillView, stageView: RefillStage, handlers:
   head.append(element('span', 'spacer'));
   head.append(button('rbtn util', '辞典', handlers.onOpenDictionary));
   head.append(button('rbtn util', '設定', handlers.onOpenConfig));
+  head.append(renderRewindCore(stageView.rewind));
   head.append(button('rbtn btn-undo', '⟲ 取消', handlers.onUndo));
   head.append(rollbackButton(handlers)); // [M-REWIND-ROLLBACK]「入口」
   head.append(button('primary', '補充を確定して進む', handlers.onSettleIntermission, !view.canSettle));

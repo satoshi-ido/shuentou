@@ -25,7 +25,8 @@ const handlers = {
   onCloseOverlay: () => undefined,
   onConfigChange: () => undefined,
   onShowHelp: () => undefined,
-  onInherit: () => undefined,
+  onPlanInherit: () => undefined,
+  onCommitInherit: () => undefined,
   onSacrifice: () => undefined,
   onSelectAttendant: () => undefined,
   onSettleIntermission: () => undefined,
@@ -44,6 +45,7 @@ function intermission(): IntermissionView {
   const { run } = session.data;
   const attendantId = run.party[0]?.attendant_id ?? null;
   return {
+    rewind: { count: 0, pending: false, pendingText: '' },
     objectiveStringId: null,
     sceneName: '灰の村',
     sceneNumber: '1-02',
@@ -53,6 +55,7 @@ function intermission(): IntermissionView {
       epithet: '',
       inheritState: slot.inherit_state,
       canSacrifice: false,
+      plannedLabel: null,
     })),
     fallenFoe: null,
     heroFigure: null,
@@ -60,6 +63,9 @@ function intermission(): IntermissionView {
     foeX: 800,
     selectedAttendantId: attendantId,
     hero: heroView(run, HERO_INIT_UNIT.display_name, actionName),
+    heroChanged: [],
+    planCount: 0,
+    planTotal: 1,
     inheritDone: false,
     pool: inheritOptions(run, MASTERS, attendantId, HERO_INIT_UNIT.display_name, actionName, () => '改善なし'),
     canSettle: true,
@@ -78,6 +84,20 @@ describe('[M-REWIND-ROLLBACK] インターミッション画面の入口', () =>
     expect(entry).toBeDefined();
     entry?.dispatch('click', {});
     expect(opened).toBe(1);
+  });
+});
+
+describe('[M-UI-HUD]「回帰の数を示す画面」', () => {
+  it('継承の場に回帰の数を示し、保留中は沈め、増えたときに「+1」を浮かべる', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const view = intermission();
+    const core = (rewind: IntermissionView['rewind']): FakeElement | null =>
+      (renderIntermission({ ...view, rewind }, (id) => id, actionName, handlers) as unknown as FakeElement).find('rewind-core');
+    const held = core({ count: 0, pending: true, pendingText: '保留' });
+    expect(held?.text()).toContain('0');
+    expect(held?.className).toContain('pending');
+    expect(held?.find('rewind-plus')).toBeNull();
+    expect(core({ count: 1, pending: false, pendingText: '' })?.find('rewind-plus')).not.toBeNull();
   });
 });
 
@@ -101,6 +121,28 @@ describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
     expect(root.find('hero-body')).not.toBeNull();
     expect(sac?.text()).toContain(`${view.hero.hp} → ${view.hero.maxHp}`);
     expect(sac?.text()).toContain(`${view.slots.length} → ${view.slots.length - 1}`);
+  });
+});
+
+describe('[M-INHERIT-POOL]［継承の予定とまとめての確定］', () => {
+  it('カードを押すと予定の付け替えだけを呼び、確定は予定があるときの確定ボタンに限る', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const planned: string[] = [];
+    let commits = 0;
+    const spy = { ...handlers, onPlanInherit: (id: string) => void planned.push(id), onCommitInherit: () => (commits += 1) };
+    const view = intermission();
+    const root = renderIntermission(view, (id) => id, actionName, spy) as unknown as FakeElement;
+    root.findAll('inherit-card')[0]?.dispatch('click', {});
+    expect(planned).toEqual([view.selectedAttendantId]);
+    expect(commits).toBe(0);
+
+    const pool = view.pool.map((option, index) => ({ ...option, planned: index === 0 }));
+    const slots = view.slots.map((slot) => ({ ...slot, plannedLabel: view.pool[0]?.label ?? null }));
+    const ready = renderIntermission({ ...view, pool, slots, planCount: 1 }, (id) => id, actionName, spy) as unknown as FakeElement;
+    expect(ready.findAll('inherit-card')[0]?.className).toContain('planned');
+    expect(ready.find('pms')?.text()).toBe(`予定：${view.pool[0]?.label}`);
+    ready.find('plan-commit')?.dispatch('click', {});
+    expect(commits).toBe(1);
   });
 });
 

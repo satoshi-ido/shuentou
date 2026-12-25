@@ -3085,3 +3085,22 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* [M-UI-PLAYBACK]「余白の印」 */
 .resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .screen-root.time-stopped ~ .resume-mark.on { display: block; }
+
+/* [M-INHERIT-POOL]［継承の予定とまとめての確定］ */
+.plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; min-height: 30px; }
+.plan-bar h3 { margin: 0; }
+.plan-commit { flex-shrink: 0; }
+.inherit-card.planned { border-color: var(--ember); border-left-color: var(--ember); background: #1b1309; }
+.inherit-outcome .plan-mark { color: var(--ember); font-weight: 700; white-space: nowrap; }
+.implates .pms { max-width: 190px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
+.implates-party.tight .pms { max-width: 108px; }
+.implates .pms.planned { color: #ffd08a; }
+
+/* [M-UI-HUD]「回帰の数を示す画面」画面の上端の帯では、上へ浮かべると切れるため、「+1」を印の左に浮かべる */
+.imhead .rewind-core { margin-left: 20px; } /* 「+1」が隣のボタンに重ならない幅 */
+.imhead .rewind-plus { right: 100%; top: 0; margin-right: 6px; animation-name: rewind-plus-side; }
+@keyframes rewind-plus-side {
+  0% { opacity: 0; transform: translateX(6px); }
+  15%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(-4px); }
+}

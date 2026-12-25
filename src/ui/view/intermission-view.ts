@@ -5,6 +5,8 @@ import { attendantStrengths, formatUses } from '../format.js';
 import { canInherit, inheritPool, previewInherit, type InheritPreview } from '../../engine/progress/inherit.js';
 import { attendantOf, sceneByOrder, sceneOf, type GameMasters } from '../../engine/run/masters.js';
 import { canSettleIntermission, refillCapacity, refillPool } from '../../engine/progress/refill.js';
+import { sameTarget } from './inherit-plan.js';
+import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
 import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
@@ -106,6 +108,7 @@ export function heroAfterOf(
 }
 
 // 継承プールの各項目を、選択中の従者を介して受け継ぐ場合の見込みとして組む。
+// run には、ほかの従者の予定を実行した後の写しを渡す（[M-INHERIT-POOL]［継承の予定とまとめての確定］）。
 export function inheritOptions(
   run: RunState,
   masters: GameMasters,
@@ -113,6 +116,7 @@ export function inheritOptions(
   heroName: string,
   actionName: ActionNaming,
   noImproveText: (label: string) => string,
+  planned?: InheritTarget,
 ): InheritOptionView[] {
   if (attendantId === null) {
     return [];
@@ -134,6 +138,7 @@ export function inheritOptions(
         heroAfter: after.hero,
         changedInstanceId: after.changedInstanceId,
         noImproveText: '',
+        planned: sameTarget(planned, target),
         ...detail,
       };
       if (preview.kind === 'MAX_HP') {

@@ -11,7 +11,7 @@ describe('intermission-fx', () => {
       done += 1;
     });
     expect(done).toBe(1);
-    expect(() => playInherit('ATTENDANT_01', false)).not.toThrow();
+    expect(() => playInherit(['ATTENDANT_01'], false)).not.toThrow();
   });
 
   it('セインの燈の位置は、実在する立ち絵の画の内を指す', () => {

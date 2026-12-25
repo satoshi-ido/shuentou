@@ -80,6 +80,8 @@ export interface PartySlotView {
   readonly epithet: string;
   readonly inheritState: 'UNUSED' | 'SPENT' | 'FORFEITED';
   readonly canSacrifice: boolean;
+  // [M-INHERIT-POOL]［継承の予定とまとめての確定］予定している継承先の名。無ければ Null。
+  readonly plannedLabel: string | null;
 }
 
 // [M-INHERIT-MERGE]［UI要件］継承対象1件分のプレビュー。選択中の従者の係数を適用した後の値を持つ。
@@ -99,6 +101,8 @@ export interface InheritOptionView {
   readonly improved: readonly string[];
   // 改善が0件である旨（STR_INHERIT_NO_IMPROVE）。0件でなければ空文字。
   readonly noImproveText: string;
+  // 選択中の従者の予定か。
+  readonly planned: boolean;
   // [M-INHERIT-MERGE]［UI要件］受け継いだ後の主人公と、変化する所持アクション。
   readonly heroAfter: HeroView;
   readonly changedInstanceId: string | null;
@@ -132,6 +136,8 @@ export interface HeroView {
 }
 
 export interface IntermissionView {
+  // [M-UI-HUD]「回帰の数を示す画面」
+  readonly rewind: { readonly count: number; readonly pending: boolean; readonly pendingText: string };
   readonly objectiveStringId: string | null;
   readonly sceneName: string; // 次に遷移するシーン
   readonly sceneNumber: string;
@@ -146,7 +152,13 @@ export interface IntermissionView {
   readonly foeX: number;
   // 壇で選択中の従者。継承先・供犠の対象となる。
   readonly selectedAttendantId: string | null;
+  // 予定があるときは、全員の予定を合わせた姿とする。
   readonly hero: HeroView;
+  // 予定によって今の姿から変わる行（所持アクションのインスタンスID または HERO_MAX_HP_CHANGE）。
+  readonly heroChanged: readonly string[];
+  // 予定のある従者の数と、継承枠の残る従者の数。
+  readonly planCount: number;
+  readonly planTotal: number;
   // 同行従者全員の継承権を使い切った（または継承できる資質がない）か。供犠はこの後に提示する。
   readonly inheritDone: boolean;
   readonly pool: readonly InheritOptionView[];

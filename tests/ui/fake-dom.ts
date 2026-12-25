@@ -9,7 +9,11 @@ export class FakeElement {
   disabled = false;
   textContent = '';
   readonly dataset: Record<string, string> = {};
-  readonly style: Record<string, string> = {};
+  readonly style = Object.defineProperty({} as Record<string, string>, 'setProperty', {
+    value(this: Record<string, string>, name: string, value: string): void {
+      this[name] = value;
+    },
+  });
   readonly children: FakeElement[] = [];
   parent: FakeElement | null = null;
   private readonly listeners: Record<string, ((event: unknown) => void)[]> = {};

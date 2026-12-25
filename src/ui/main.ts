@@ -30,7 +30,7 @@ import type {
 } from '../data/types.js';
 import { instruct, resumeBattle, resumeTime, setWatch, startBattle, type AdvanceOptions, type BattleResult } from '../engine/game/battle.js';
 import {
-  confirmInherit,
+  confirmInherits,
   confirmRefill,
   confirmSacrifice,
   enterTransition,
@@ -41,7 +41,7 @@ import { canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, undo } f
 import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
 import { executableActions } from '../engine/decision.js';
-import { inheritPool, previewInherit, type InheritTarget } from '../engine/progress/inherit.js';
+import { inheritPool, previewInherit, type InheritPick, type InheritTarget } from '../engine/progress/inherit.js';
 import { canEnterTransition, canSettleIntermission, forfeitingSlots } from '../engine/progress/refill.js';
 import { canSacrifice } from '../engine/progress/sacrifice.js';
 import type { GameMasters } from '../engine/run/masters.js';
@@ -59,6 +59,7 @@ import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-sel
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
 import { captureListeners, materialize, morph } from './dom/morph.js';
+import type { RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
@@ -67,7 +68,7 @@ import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
 import { UndoFx } from './dom/undo-fx.js';
-import { changedValues, InstructedLog } from './view/undo-view.js';
+import { changedValues, InstructedLog, intermissionUndoOf } from './view/undo-view.js';
 import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, PASS_SHOWS, type Guide, type GuideSkill } from './view/guide.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { ValueChanges } from './dom/value-change.js';
@@ -103,11 +104,12 @@ import {
   type RollbackTarget,
   type ScreenHandlers,
 } from './dom/screens.js';
-import { AWAKE_HOLD_MS, playInherit, playSacrifice } from './dom/intermission-fx.js';
+import { AWAKE_HOLD_MS, playInherit, playReturn, playSacrifice } from './dom/intermission-fx.js';
 import { PARAM_LABEL } from './format.js';
 import { PlaybackLoop, stepsPerFrame } from './playback.js';
 import { BattleCueTracker } from './script-cues.js';
 import { ScriptPlayer, type ScriptSegment } from './script-player.js';
+import { changedRows, nextUnplanned, plannedPicks, projectPicks, sameTarget } from './view/inherit-plan.js';
 import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
 import { createStringTable, resolveHelp, type BundleValues } from './text.js';
 import { buildBattleView, focusPreview, type BattleView, type UnitNaming } from './view/battle-view.js';
@@ -556,6 +558,67 @@ function inheritDoneText(attendantId: string, target: InheritTarget): string {
       ATTENDANT: attendantBundle(attendantId),
     },
   });
+}
+
+// [M-INHERIT-POOL]［継承の予定とまとめての確定］予定は画面だけが持ち、セーブデータにも履歴にも残さない。
+// committed は、確定した時点の HistoryStack の段数ごとの予定。アンドゥで戻したときに予定を選んだ状態へ戻す。
+interface InheritPlanState {
+  readonly session: GameSession;
+  readonly sceneId: string;
+  readonly picks: Map<string, InheritTarget>;
+  readonly committed: Map<number, readonly InheritPick[]>;
+}
+let inheritPlanState: InheritPlanState | null = null;
+
+function inheritPlan(): InheritPlanState {
+  const current = requireSession();
+  const sceneId = current.data.run.current_scene_id;
+  if (inheritPlanState === null || inheritPlanState.session !== current || inheritPlanState.sceneId !== sceneId) {
+    inheritPlanState = { session: current, sceneId, picks: new Map(), committed: new Map() };
+  }
+  return inheritPlanState;
+}
+
+function commitInheritPlan(): void {
+  const current = requireSession();
+  const state = inheritPlan();
+  const picks = plannedPicks(current.data.run, masters, state.picks);
+  const [first] = picks;
+  if (first === undefined) {
+    return;
+  }
+  // 結果の提示は継承の見込み（適用前）から組む（[M-DATA-STRINGS]）。
+  notice = picks.length === 1 ? inheritDoneText(first.attendantId, first.target) : resolveString('STR_INHERIT_BATCH_DONE');
+  state.committed.set(current.data.run.history_stack.length, picks);
+  confirmInherits(current, ctx, picks);
+  state.picks.clear();
+  selectedAttendantId = nextUnplanned(current.data.run, state.picks, first.attendantId) ?? selectedAttendantId;
+  render();
+  playSe('INHERIT'); // [M-DATA-AUDIO-CUE] INHERIT：継承の確定時
+  playInherit(picks.map((pick) => pick.attendantId), config.simplifyEffects); // [M-UI-INTERMISSION]「継承の演出」
+}
+
+// [M-UI-HUD]「回帰の数を示す画面」
+function rewindIndicator(): RewindIndicator {
+  const { meta, pending } = requireSession().data;
+  return {
+    count: meta.total_rewind_count,
+    pending: pending.rewind_pending,
+    pendingText: pending.rewind_pending ? resolveString('STR_REWIND_PENDING') : '',
+  };
+}
+
+function restoreInheritPlan(): void {
+  const { run } = requireSession().data;
+  if (run.phase !== 'INTERMISSION') {
+    return;
+  }
+  const state = inheritPlan();
+  const depth = run.history_stack.length;
+  for (const pick of state.committed.get(depth) ?? []) {
+    state.picks.set(pick.attendantId, pick.target);
+  }
+  state.committed.delete(depth);
 }
 
 // [M-DATA-INTERP] 従者1名分の文脈束。HpAdd は継承結果の提示でのみ意味を持つ。
@@ -1387,13 +1450,21 @@ const screenHandlers: ScreenHandlers = {
     overlay = 'DICTIONARY';
     render();
   },
-  onInherit: (attendantId, target: InheritTarget) => {
-    // 結果の提示は継承の見込み（適用前）から組む（[M-DATA-STRINGS]）。
-    notice = inheritDoneText(attendantId, target);
-    confirmInherit(requireSession(), ctx, attendantId, target);
+  // [M-INHERIT-POOL]［継承の予定とまとめての確定］予定は確定操作ではない。同じ継承先を選び直すと外す。
+  onPlanInherit: (attendantId, target: InheritTarget) => {
+    const { picks } = inheritPlan();
+    if (sameTarget(picks.get(attendantId), target)) {
+      picks.delete(attendantId);
+      selectedAttendantId = attendantId;
+    } else {
+      picks.delete(attendantId); // 取消が最後に選んだ予定から外せるよう、挿入順の末尾へ移す
+      picks.set(attendantId, target);
+      selectedAttendantId = nextUnplanned(requireSession().data.run, picks, attendantId) ?? attendantId;
+    }
     render();
-    playSe('INHERIT'); // [M-DATA-AUDIO-CUE] INHERIT：継承の確定時
-    playInherit(attendantId, config.simplifyEffects); // [M-UI-INTERMISSION]「継承の演出」
+  },
+  onCommitInherit: () => {
+    commitInheritPlan();
   },
   onSelectAttendant: (attendantId) => {
     selectedAttendantId = attendantId;
@@ -1434,6 +1505,11 @@ const screenHandlers: ScreenHandlers = {
   },
   onSettleIntermission: () => {
     const current = requireSession();
+    // ［継承の予定とまとめての確定］予定を残したまま進むと、選んだつもりの継承が失効する。先に実行するかを確かめる。
+    if (current.data.run.phase === 'INTERMISSION' && plannedPicks(current.data.run, masters, inheritPlan().picks).length > 0) {
+      openConfirm('STR_CONFIRM_INHERIT_PLAN', [], () => commitInheritPlan());
+      return;
+    }
     // [M-INHERIT-POOL]［継承枠の失効］どの従者の枠が失効するかを明示した確認を1度だけ行う。
     // アクト最終シーンのクリア後は、補充の画面へ進む操作で失効するため、その前に確かめる。
     const forfeited = forfeitingSlots(current.data.run);
@@ -1497,6 +1573,19 @@ const screenHandlers: ScreenHandlers = {
     if (requireSession().data.run.phase === 'BATTLE') {
       learnGuide('UNDO');
     }
+    // ［継承の予定とまとめての確定］予定が残る間は、最後に選んだ予定を外す。巻き戻しには数えない。
+    if (requireSession().data.run.phase === 'INTERMISSION') {
+      const { picks } = inheritPlan();
+      const last = [...picks.keys()].at(-1);
+      if (last !== undefined) {
+        picks.delete(last);
+        selectedAttendantId = last;
+        notice = '';
+        playSe('UI_CANCEL');
+        render();
+        return;
+      }
+    }
     if (!canUndo(requireSession())) {
       notice = resolveString('STR_UNDO_UNAVAILABLE');
       render();
@@ -1506,7 +1595,9 @@ const screenHandlers: ScreenHandlers = {
     playSe('UI_CANCEL'); // [M-DATA-AUDIO-CUE] UI_CANCEL：アンドゥ実行時
     const before = requireSession().data.run.phase === 'BATTLE' ? guideView : null;
     const ghost = before === null ? null : undoFx.capture();
+    const runBefore = requireSession().data.run;
     undo(requireSession(), ctx);
+    restoreInheritPlan();
     guideUndone = true;
     undoneInstanceId = before === null ? null : instructedLog.at(requireSession().data.run.history_stack.length);
     // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
@@ -1528,6 +1619,12 @@ const screenHandlers: ScreenHandlers = {
     render();
     if (ghost !== null && before !== null && guideView !== null) {
       undoFx.play(ghost, changedValues(before, guideView));
+    }
+    const runAfter = requireSession().data.run;
+    if (runBefore.phase === 'INTERMISSION' && runAfter.phase === 'INTERMISSION' && runAfter.intermission_stage === 'INHERIT') {
+      const undone = intermissionUndoOf(runBefore, runAfter);
+      undoFx.playIntermission(undone);
+      playReturn(undone.returned);
     }
   },
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択。バトル画面・インターミッション画面・従者補充画面から開く。
@@ -1559,6 +1656,7 @@ const screenHandlers: ScreenHandlers = {
     openConfirm('STR_CONFIRM_ROLLBACK_IM', rows, () => {
       leaveBattle();
       rollbackIntermission(requireSession(), ctx, order);
+      inheritPlanState = null;
       render();
     });
   },
@@ -1802,7 +1900,6 @@ function renderBattle(): HTMLElement | null {
           unitRoleName: naming.roleName,
           actionName,
         });
-  const { meta, pending } = requireSession().data;
   const host = document.createElement('div');
   host.className = BATTLE_HOST; // 論理解像度の高さを画面まで伝える器（[M-UI-VIEWPORT]）
   renderBattleScreen(
@@ -1820,11 +1917,7 @@ function renderBattle(): HTMLElement | null {
       speed: loop.speed,
       stopped: battleResult === 'PAUSED',
       worldStopped: isTimeStopped(),
-      rewind: {
-        count: meta.total_rewind_count,
-        pending: pending.rewind_pending,
-        pendingText: pending.rewind_pending ? resolveString('STR_REWIND_PENDING') : '',
-      },
+      rewind: rewindIndicator(),
       focusFor: (id) => focusPreview(state, id, stepDeps, naming),
       // [M-UI-HUD]［判定語彙］相方に関する理由は文言マスタの完結した文。対象ユニットの束を供給する。
       lockText: (stringId, unitId) => {
@@ -1861,8 +1954,19 @@ function renderScreen(): HTMLElement {
     case 'INTERMISSION': {
       const selected =
         run.party.find((slot) => slot.attendant_id === selectedAttendantId)?.attendant_id ?? run.party[0]?.attendant_id ?? null;
+      // ［継承の予定とまとめての確定］右欄は全員の予定を合わせた姿、資質の見込みはほかの従者の予定を実行した後の姿から組む。
+      const plan = inheritPlan().picks;
+      const picks = plannedPicks(run, masters, plan);
+      const heroNow = heroView(run, HERO_INIT_UNIT.display_name, actionName, masters);
+      const heroPlanned = picks.length === 0 ? heroNow : heroView(projectPicks(run, masters, picks), HERO_INIT_UNIT.display_name, actionName, masters);
+      const others = projectPicks(run, masters, picks.filter((pick) => pick.attendantId !== selected));
+      const plannedLabel = (attendantId: string): string | null => {
+        const target = picks.find((pick) => pick.attendantId === attendantId)?.target;
+        return target === undefined ? null : target.kind === 'MAX_HP' ? '最大HP加算' : actionName(target.class_id);
+      };
       return renderIntermission(
         {
+          rewind: rewindIndicator(),
           objectiveStringId: objectiveStringId(scene.order),
           sceneName: scene.display_name,
           sceneNumber: sceneNumberOf(scene.scene_id),
@@ -1872,6 +1976,7 @@ function renderScreen(): HTMLElement {
             epithet: attendantEpithet(ATTENDANT_MASTERS, slot.attendant_id),
             inheritState: slot.inherit_state,
             canSacrifice: canSacrifice(run, slot.attendant_id),
+            plannedLabel: plannedLabel(slot.attendant_id),
           })),
           fallenFoe: fallenFoeOf(scene.order),
           heroFigure: figureOf('HERO', null),
@@ -1879,11 +1984,20 @@ function renderScreen(): HTMLElement {
           foeX: cellCenterX(victoryStage?.foePos ?? DEFAULT_FOE_POS),
           // 選択が失われた場合（供犠・決済）は先頭の従者へ戻す。
           selectedAttendantId: selected,
-          hero: heroView(run, HERO_INIT_UNIT.display_name, actionName, masters),
+          hero: heroPlanned,
+          heroChanged: changedRows(heroNow, heroPlanned),
+          planCount: picks.length,
+          planTotal: run.party.filter((slot) => slot.inherit_state === 'UNUSED').length,
           // 継承権を使い切った（または継承できる資質がない）時点で供犠を選べるようにする。
           inheritDone: run.party.every((slot) => slot.inherit_state !== 'UNUSED') || inheritPool(run, masters).length === 0,
-          pool: inheritOptions(run, masters, selected, HERO_INIT_UNIT.display_name, actionName, (label) =>
-            strings.resolve('STR_INHERIT_NO_IMPROVE', { common: commonKeys(), bundles: { ACTION: { ActionName: label } } }),
+          pool: inheritOptions(
+            others,
+            masters,
+            selected,
+            HERO_INIT_UNIT.display_name,
+            actionName,
+            (label) => strings.resolve('STR_INHERIT_NO_IMPROVE', { common: commonKeys(), bundles: { ACTION: { ActionName: label } } }),
+            selected === null ? undefined : plan.get(selected),
           ),
           canSettle: canSettleIntermission(run, masters) || canEnterTransition(run, masters),
           isActTransition: canEnterTransition(run, masters),
@@ -1910,6 +2024,7 @@ function renderScreen(): HTMLElement {
         {
           heroX: cellCenterX(victoryStage?.heroPos ?? DEFAULT_HERO_POS),
           heroFigure: figureOf('HERO', null),
+          rewind: rewindIndicator(),
         },
         screenHandlers,
         lanternView(run, masters, meta.total_rewind_count),

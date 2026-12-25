@@ -40,6 +40,21 @@ export const STRING_MASTERS = {
     "text": "編成の確定",
     "context": []
   },
+  "STR_CONFIRM_INHERIT_PLAN": {
+    "string_id": "STR_CONFIRM_INHERIT_PLAN",
+    "text": "選んだ継承が、まだ実行されていない。ここで受け継ぐ。",
+    "context": []
+  },
+  "STR_CONFIRM_INHERIT_PLAN_BTN": {
+    "string_id": "STR_CONFIRM_INHERIT_PLAN_BTN",
+    "text": "継承する",
+    "context": []
+  },
+  "STR_CONFIRM_INHERIT_PLAN_HEAD": {
+    "string_id": "STR_CONFIRM_INHERIT_PLAN_HEAD",
+    "text": "継承の予定",
+    "context": []
+  },
   "STR_CONFIRM_NEWGAME": {
     "string_id": "STR_CONFIRM_NEWGAME",
     "text": "いまの記録を消して、最初から始める。",
@@ -155,6 +170,11 @@ export const STRING_MASTERS = {
   "STR_IM_COMMIT_DONE": {
     "string_id": "STR_IM_COMMIT_DONE",
     "text": "次の戦いへ向かう。",
+    "context": []
+  },
+  "STR_INHERIT_BATCH_DONE": {
+    "string_id": "STR_INHERIT_BATCH_DONE",
+    "text": "選んだものを、まとめて受け継いだ。",
     "context": []
   },
   "STR_INHERIT_HP_ADD": {

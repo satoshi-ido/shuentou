@@ -18,6 +18,6 @@ export const HERO_INIT_USES = {
 
 export const HERO_INIT_UNIT = {
   "display_name": "セイン",
-  "role_name": "マスター",
+  "role_name": null,
   "max_hp": 60
 } as const;

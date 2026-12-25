@@ -18,6 +18,14 @@ export const STRINGS = [
     button: '失効させて進む',
   },
   { string_id: 'STR_CONFIRM_FORFEIT_ROW', context: ['ATTENDANT'], text: '{AttendantName}〈{AttendantEpithet}〉の継承枠' },
+  {
+    string_id: 'STR_CONFIRM_INHERIT_PLAN',
+    context: [],
+    confirm: true,
+    text: '選んだ継承が、まだ実行されていない。ここで受け継ぐ。',
+    head: '継承の予定',
+    button: '継承する',
+  },
   { string_id: 'STR_INHERIT_NO_IMPROVE', context: ['ACTION'], text: 'この継承では、{ActionName}の性能は何も変わらない。' },
   {
     string_id: 'STR_CONFIRM_SACRIFICE',
@@ -50,6 +58,7 @@ export const STRINGS = [
     keys: ['ImprovedList'],
     text: '{AttendantName}の資質が{ActionName}に重なった。改善：{ImprovedList}',
   },
+  { string_id: 'STR_INHERIT_BATCH_DONE', context: [], text: '選んだものを、まとめて受け継いだ。' },
   { string_id: 'STR_SACRIFICE_DONE', context: ['ATTENDANT'], text: '{AttendantName}を焚いた。{HeroName}の傷が癒えた。' },
   { string_id: 'STR_IM_COMMIT_DONE', context: [], text: '次の戦いへ向かう。' },
   // ［従者補充］

@@ -1,5 +1,6 @@
 // [M-REWIND-UNDO]「巻き戻しの示し方」戻った値と、前に選んだ手。表示側だけの記録で、BattleState にもセーブデータにも含めない。
 
+import type { RunState } from '../../engine/run/state.js';
 import type { BattleView, PlateView } from './battle-view.js';
 
 export type PlateValue = 'hp' | 'vp' | 'pp' | 'ap';
@@ -41,4 +42,23 @@ export class InstructedLog {
   clear(): void {
     this.byDepth.clear();
   }
+}
+
+// [M-REWIND-UNDO]「継承の場での示し方」取り消した継承・供犠によって戻ったもの。
+export interface IntermissionUndoView {
+  readonly slots: readonly string[]; // 継承枠が戻った従者
+  readonly returned: readonly string[]; // 供犠の取消で戻った従者
+  readonly hp: boolean; // 主人公の現在HPが戻ったか
+}
+
+export function intermissionUndoOf(before: RunState, after: RunState): IntermissionUndoView {
+  const earlier = (attendantId: string): string | undefined =>
+    before.party.find((slot) => slot.attendant_id === attendantId)?.inherit_state;
+  return {
+    slots: after.party
+      .filter((slot) => slot.inherit_state === 'UNUSED' && earlier(slot.attendant_id) === 'SPENT')
+      .map((slot) => slot.attendant_id),
+    returned: after.party.filter((slot) => earlier(slot.attendant_id) === undefined).map((slot) => slot.attendant_id),
+    hp: before.hero_hp !== after.hero_hp,
+  };
 }

@@ -12,6 +12,12 @@ import type { RunState } from '../run/state.js';
 
 export type InheritTarget = { readonly kind: 'MAX_HP' } | { readonly kind: 'ACTION'; readonly class_id: string };
 
+// 従者1名分の継承先。
+export interface InheritPick {
+  readonly attendantId: string;
+  readonly target: InheritTarget;
+}
+
 const CENTI = 100;
 const RATE_MAX = 100;
 
