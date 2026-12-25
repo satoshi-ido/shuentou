@@ -19,7 +19,8 @@ export const SCRIPT_MASTERS = {
           "FADE_IN",
           "ACT_TITLE_CARD",
           "WAIT_INPUT"
-        ]
+        ],
+        "background": "ASSET_BG_1_01_OPENING"
       }
     ]
   },

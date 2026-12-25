@@ -20,7 +20,8 @@ const REWOUND = 'TotalRewindCount > 0';
 // [S-ACT-TITLECARD] アクト4の表題は 3-06 クリア後にしか表示されないため、新称 `虚穴` で直接記述する。
 const ACT_TITLE_DIRECTIVES = ['FADE_IN', 'ACT_TITLE_CARD', 'WAIT_INPUT'];
 
-function actTitle(number, trigger, anchor, text) {
+// background：表題の背景。省略時はシーンの背景（[S-ACT-TITLECARD]「第一幕の表題の画」）。
+function actTitle(number, trigger, anchor, text, background) {
   return {
     script_id: `SCRIPT_ACT_TITLE_${number}`,
     trigger,
@@ -29,7 +30,7 @@ function actTitle(number, trigger, anchor, text) {
     branch_group: null,
     condition: null,
     replay_on_rollback: true,
-    lines: [{ speaker: null, text, directives: ACT_TITLE_DIRECTIVES }],
+    lines: [{ speaker: null, text, directives: ACT_TITLE_DIRECTIVES, ...(background === undefined ? {} : { background }) }],
   };
 }
 
@@ -58,7 +59,7 @@ const CROSS_PAIRS = ['02_03', '03_05', '03_15', '04_06', '07_15', '10_11', '11_1
 
 export const SCRIPTS = [
   // ［SCENE_INTRO］
-  actTitle(1, 'SCENE_INTRO', 'SCENE_1_01', '第一幕　灰の村'),
+  actTitle(1, 'SCENE_INTRO', 'SCENE_1_01', '第一幕　灰の村', 'ASSET_BG_1_01_OPENING'),
   ...SCRIPTS_ACTS_1_2,
   // 種別A の残響（[M-META-ECHO]）。
   ...ECHO_A_ATTENDANTS.map((number) => ridealong(`SCRIPT_ECHO_${number}`, 'SCENE_CLEAR')),
