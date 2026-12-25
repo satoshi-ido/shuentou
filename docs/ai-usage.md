@@ -225,7 +225,7 @@
 | `ASSET_REFUGEE_STANDING_THIEVES` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_HOLLOW_ARMOR_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_ACOLYTE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
-| `ASSET_BLOOD_SCRIBE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
+| `ASSET_BLOOD_SCRIBE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた。取り込みの前に、Claude Code がスクリプトで明るさを1.5倍にした） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_STROKE_SHADOW_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_ROYAL_GUARD_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
 | `ASSET_SAINT_IMAGE_1_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | （要記入：ChatGPT の利用規約の確認） |
