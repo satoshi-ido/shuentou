@@ -77,7 +77,7 @@ export const SCENES = [
     order: 4,
     attendant_capacity: 2,
     unlock: ['STRIP_VP'],
-    level: 9, // 同上
+    level: 8, // [M-DATA-SCENES]「2-02 を 8・18、2-03 を 63 とする理由」
     enemy_id: 'ENEMY_ISH',
     hp_bonus_base: 122,
     max_depth: 3,
@@ -94,7 +94,7 @@ export const SCENES = [
     order: 5,
     attendant_capacity: 2,
     unlock: ['STRIP_PP'],
-    level: 12, // 同上
+    level: 12, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
     enemy_id: 'ENEMY_CALVA',
     hp_bonus_base: 143,
     max_depth: 3,

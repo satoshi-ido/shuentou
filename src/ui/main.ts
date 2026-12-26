@@ -304,6 +304,11 @@ const battleDeps = {
     }
     if (cue.kind === 'HIT') {
       const struck = session?.data.run.battle_state?.units.find((unit) => unit?.unit_id === cue.unitId);
+      if (cue.stunnedState === 'THOUGHT') {
+        valueChanges.noteThoughtLost(cue.unitId); // [M-UI-HUD]「蓄積の失われ方」
+      } else if (cue.stunnedState === 'STARTUP') {
+        valueChanges.noteStartupLost(cue.unitId); // [M-UI-HUD]「発生の失われ方」
+      }
       guideStruck ||= struck?.side === 'MINE' && struck.unit_kind === 'MASTER'; // [M-UI-GUIDE]「取消」
     }
     effects.play(cue);

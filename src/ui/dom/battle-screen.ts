@@ -32,7 +32,7 @@ import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline } from '../../engine/timeline.js';
-import { type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
+import { type ThoughtLoss, type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
   readonly onSelect: (instanceId: string) => void;
@@ -471,6 +471,14 @@ function renderThinkSlot(plate: PlateView): HTMLElement {
   state.append(document.createTextNode(`${SYMBOL.stepThought}考中（蓄積 `));
   state.append(element('b', 'num', String(plate.thought)));
   state.append(document.createTextNode('）'));
+  const loss = valueChanges?.thoughtLossOf(plate.unitId) ?? null;
+  if (loss !== null) {
+    // [M-UI-HUD]「蓄積の失われ方」失った量を蓄積の数字の上に浮かべる。
+    const float = element('i', 'val-float think-loss num', `−${loss.amount}`);
+    float.style.animationDelay = `${-Math.round(loss.elapsedMs)}ms`;
+    state.classList.add('val-chg');
+    state.append(float);
+  }
   think.append(state);
   think.append(markChange(element('span', 'def-val num', `${SYMBOL.defense} ${plate.defense}`), plate.unitId, 'DEF'));
   return think;
@@ -493,10 +501,25 @@ function dockContent(plate: PlateView | null, pausedInstanceId: string | null = 
   gauge.append(fill);
   card.append(gauge);
   const main = element('div', 'dock-inline-main');
-  main.append(element('span', 'phase-tag', running.stateLabel));
-  main.append(element('span', 'dock-nm', running.name));
+  const tag = element('span', 'phase-tag', running.stateLabel);
+  const name = element('span', 'dock-nm', running.name);
+  main.append(tag, name);
   card.append(main);
   const right = element('div', 'dock-inline-right num');
+  const cut = running.phase === 'RECOVERY' ? (valueChanges?.startupLossOf(plate.unitId) ?? null) : null;
+  if (cut !== null) {
+    // [M-UI-HUD]「発生の失われ方」断たれた帯を割り、現在ステートと技の名に中断を重ねて示す。静止中も時間で消えるよう CSS で動かす。
+    const delay = `${-Math.round(cut.elapsedMs)}ms`;
+    gauge.append(renderLostBand(cut, cut.required));
+    const cutTag = element('b', 'cut-tag', '中断');
+    cutTag.style.animationDelay = delay;
+    tag.append(cutTag);
+    name.classList.add('cut-name');
+    name.style.animationDelay = delay;
+    const lost = element('i', 'cut-loss', `−${cut.amount}`);
+    lost.style.animationDelay = delay;
+    right.append(lost);
+  }
   right.append(valueSpan('', SYMBOL.remaining, String(Math.max(running.required - running.elapsed, 0))));
   right.append(valueSpan('atk-val', SYMBOL.atk, String(running.atk)));
   right.append(markChange(valueSpan('def-val', SYMBOL.defense, String(running.defense)), plate.unitId, 'DEF'));
@@ -647,7 +670,31 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
   return metrics;
 }
 
-function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonly string[], handlers: BattleScreenHandlers): HTMLElement {
+// [M-UI-HUD]「蓄積の失われ方」失う直前の幅の帯を、欠片に割って落とす。
+const LOST_SHARDS = 7;
+
+function renderLostBand(loss: ThoughtLoss, required: number): HTMLElement {
+  const band = element('div', 'thought-lost');
+  band.style.width = `${Math.min((loss.amount * 100) / required, 100)}%`;
+  for (let index = 0; index < LOST_SHARDS; index++) {
+    const shard = element('i', '');
+    shard.style.left = `${(index * 100) / LOST_SHARDS}%`;
+    shard.style.width = `${100 / LOST_SHARDS + 1}%`;
+    shard.style.setProperty('--turn', `${((index * 37) % 50) - 25}deg`);
+    shard.style.animationDelay = `${((index * 53) % 90) - Math.round(loss.elapsedMs)}ms`;
+    band.append(shard);
+  }
+  return band;
+}
+
+function renderCard(
+  card: ActionCardView,
+  selected: boolean,
+  pauseFocus: readonly string[],
+  handlers: BattleScreenHandlers,
+  mine = false,
+  loss: ThoughtLoss | null = null,
+): HTMLElement {
   const dim = card.rank >= 2 || card.sealed;
   const classes = ['action-card', `card-rank${card.rank}`];
   if (selected) {
@@ -666,6 +713,12 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
   if (card.sealed) {
     classes.push('sealed');
   }
+  if (mine && card.rank === 1 && !card.sealed && !card.running) {
+    classes.push('waiting-thought'); // [M-UI-HUD]「思考を待つカード」
+  }
+  if (card.rootImminent) {
+    classes.push('root-imminent');
+  }
   const box = element('div', classes.join(' '));
   box.dataset.instanceId = card.instanceId;
 
@@ -674,6 +727,9 @@ function renderCard(card: ActionCardView, selected: boolean, pauseFocus: readonl
     const progress = element('div', `thought-progress-bg${card.thoughtProgress >= 100 ? ' full' : ''}`);
     progress.style.width = `${card.thoughtProgress}%`;
     box.append(progress);
+    if (loss !== null && card.stepThought > 0) {
+      box.append(renderLostBand(loss, card.stepThought));
+    }
   }
 
   box.append(renderCardHead(card));
@@ -760,6 +816,12 @@ function renderColumn(
     body.append(figure, element('span', 'chest-flame'));
     body.style.cssText = figure.style.cssText; // 画の高さと背丈を、呼吸で分ける器にも与える
   }
+  if (plate !== null && plate.rootOmen > 0) {
+    // [M-UI-HUD]「終の一拍の前触れ」立ち絵より先に置き、人物の後ろから立ち上らせる。
+    const omen = element('div', 'root-omen');
+    omen.style.setProperty('--omen', String(plate.rootOmen / 100));
+    cell.append(omen);
+  }
   const downed = plate === null ? (figureMotion?.downedAt(column.posIdx) ?? null) : null;
   if (downed !== null) {
     // [M-UI-HUD]［立ち絵の動き］「倒れの画」撤去されたマスターの倒れた姿を、空いたマスに置いたまま示す。
@@ -834,15 +896,16 @@ function renderColumn(
   if (column.cards.length === 0) {
     list.append(element('div', 'blist-empty', plate === null ? '' : '（アクションなし）'));
   }
+  const loss = plate === null ? null : (valueChanges?.thoughtLossOf(plate.unitId) ?? null);
   for (const card of column.cards) {
     const selected = card.instanceId === selectedInstanceId;
     const focused = pauseFocus.includes(card.instanceId);
     // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
     const undone = card.instanceId === undoneInstanceId;
-    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${undone ? 1 : 0}${JSON.stringify(card)}`;
+    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${undone ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
     list.append(
       reuseOrBuild(key, cardKeys[card.instanceId], () => {
-        const node = renderCard(card, selected, pauseFocus, handlers);
+        const node = renderCard(card, selected, pauseFocus, handlers, plate?.side === 'MINE', loss);
         if (undone) {
           node.classList.add('undone'); // [M-REWIND-UNDO]「前に選んだ手」
         }

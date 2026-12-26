@@ -13115,7 +13115,7 @@ export const ACTION_MASTERS = {
       "decay_ap": 100,
       "is_swap": false,
       "summon_id": null,
-      "deploy_ap": 45,
+      "deploy_ap": 36,
       "gain_vp": 0,
       "charge_pp": 0,
       "purify_rate": 50,

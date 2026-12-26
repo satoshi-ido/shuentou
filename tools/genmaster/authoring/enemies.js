@@ -139,8 +139,8 @@ export const ENEMIES = [
     display_name: 'イシュ',
     role_name: '囁き',
     scene_id: 'SCENE_2_02',
-    max_hp: 21, // [M-DATA-SCENES]「2-01〜2-03 のレベルと敵マスター HP の理由」
-    ar_level: 6, // 同上。所持アクションの AR はシーンのレベル 9 でなく 6 から求める
+    max_hp: 18, // [M-DATA-SCENES]「2-02 を 8・18、2-03 を 63 とする理由」
+    ar_level: 6, // 同上。所持アクションの AR はシーンのレベル 8 でなく 6 から求める
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統
     ai_profile_id: 'PROFILE_DRAIN_VP',
@@ -176,7 +176,7 @@ export const ENEMIES = [
     display_name: 'カルヴァ',
     role_name: '腐術師',
     scene_id: 'SCENE_2_03',
-    max_hp: 60, // [M-DATA-SCENES]「2-03・2-04 の敵マスター HP を 60・90 とする理由」
+    max_hp: 63, // [M-DATA-SCENES]「2-02 を 8・18、2-03 を 63 とする理由」
     ar_level: 8, // 同上。所持アクションの AR はシーンのレベル 12 でなく 8 から求める
     template: 'NORMAL',
     upper_picks: ['MARTIAL'], // [M-TMPL-ENEMY-NORMAL]・[M-TMPL-ENEMY-BOSS]「または」で上位の値を選ぶ系統

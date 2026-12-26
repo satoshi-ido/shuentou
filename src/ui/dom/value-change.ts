@@ -11,6 +11,20 @@ export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
 // 浮かべた増減が消えるまでの時間（暫定値 0.8 秒）。数字を明るくする 0.5 秒はこの内に収まる。
 export const VALUE_CHANGE_MS = 800;
 
+// [M-UI-HUD]「蓄積の失われ方」「発生の失われ方」これに満たない蓄積・経過を失っても示さない（暫定値）。
+export const THOUGHT_LOSS_MIN = 10;
+
+// 失った思考の蓄積と、失ってからの経過。
+export interface ThoughtLoss {
+  readonly amount: number;
+  readonly elapsedMs: number;
+}
+
+// 中断で失った発生の経過。required は断たれた時点の必要発生。
+export interface StartupLoss extends ThoughtLoss {
+  readonly required: number;
+}
+
 // 浮かべる変化の一片。起きた順に並べる。
 // ADD：前の値への加算・減算（[M-UI-HUD]「値の変化の示し方」）。隣り合う ADD は足し合わせる。
 // MUL：AP の減衰の掛ける数（同「減衰の示し方」）。隣り合う MUL は掛け合わせる。
@@ -74,6 +88,10 @@ export class ValueChanges {
   private last: Record<string, number> = {};
   private active: Record<string, Active> = {};
   private pending: Record<string, PendingOp[]> = {};
+  private thoughts: Record<string, number> = {}; // 直前の描画の思考の蓄積
+  private lost: Record<string, { readonly amount: number; readonly start: number }> = {};
+  private startups: Record<string, { readonly elapsed: number; readonly required: number }> = {}; // 直前の描画の発生の経過
+  private cut: Record<string, { readonly amount: number; readonly required: number; readonly start: number }> = {};
 
   constructor(private readonly now: () => number = () => performance.now()) {}
 
@@ -89,17 +107,69 @@ export class ValueChanges {
     (this.pending[`${set.unitId}:${set.key}`] ??= []).push({ kind: 'SET', label, before: set.before, after: set.after });
   }
 
+  // [M-UI-HUD]「蓄積の失われ方」思考中のユニットがスタンを受けた通知で、直前に描いた蓄積を失った量として控える。
+  noteThoughtLost(unitId: string): void {
+    const amount = this.thoughts[unitId] ?? 0;
+    if (amount >= THOUGHT_LOSS_MIN) {
+      this.lost[unitId] = { amount, start: this.now() };
+    }
+  }
+
+  // [M-UI-HUD]「発生の失われ方」発生中のユニットが中断された通知で、直前に描いた経過を失った量として控える。
+  noteStartupLost(unitId: string): void {
+    const startup = this.startups[unitId];
+    if (startup !== undefined && startup.elapsed >= THOUGHT_LOSS_MIN) {
+      this.cut[unitId] = { amount: startup.elapsed, required: startup.required, start: this.now() };
+    }
+  }
+
+  // 示している最中の、失った発生の経過。
+  startupLossOf(unitId: string): StartupLoss | null {
+    const running = this.cut[unitId];
+    if (running === undefined) {
+      return null;
+    }
+    const elapsedMs = this.now() - running.start;
+    if (elapsedMs >= VALUE_CHANGE_MS) {
+      delete this.cut[unitId];
+      return null;
+    }
+    return { amount: running.amount, required: running.required, elapsedMs };
+  }
+
+  // 示している最中の、失った蓄積。
+  thoughtLossOf(unitId: string): ThoughtLoss | null {
+    const running = this.lost[unitId];
+    if (running === undefined) {
+      return null;
+    }
+    const elapsedMs = this.now() - running.start;
+    if (elapsedMs >= VALUE_CHANGE_MS) {
+      delete this.lost[unitId];
+      return null;
+    }
+    return { amount: running.amount, elapsedMs };
+  }
+
   // 描画のたびに、そのときのステップとプレートを渡す。ステップが戻っていなければ差を変化として記録する。
   observe(step: number, plates: readonly PlateView[]): void {
     const forward = this.lastStep !== null && step >= this.lastStep;
     if (this.lastStep !== null && step < this.lastStep) {
       this.active = {}; // 時間を戻したときは浮かべている増減も捨てる
+      this.lost = {};
+      this.cut = {};
     }
     const pending = forward ? this.pending : {};
     this.pending = {};
     const now = this.now();
     const next: Record<string, number> = {};
+    this.thoughts = {};
+    this.startups = {};
     for (const plate of plates) {
+      this.thoughts[plate.unitId] = plate.running === null ? plate.thought : 0;
+      if (plate.running?.phase === 'STARTUP') {
+        this.startups[plate.unitId] = { elapsed: plate.running.elapsed, required: plate.running.required };
+      }
       const values = valuesOf(plate);
       for (const key of KEYS) {
         const id = `${plate.unitId}:${key}`;
@@ -161,5 +231,9 @@ export class ValueChanges {
     this.last = {};
     this.active = {};
     this.pending = {};
+    this.thoughts = {};
+    this.lost = {};
+    this.startups = {};
+    this.cut = {};
   }
 }

@@ -132,7 +132,7 @@ const SPECIALS = {
   CREATURE_STITCHED: martial('ACT_SPEC_THROW_STITCHED', '骸の念撒き', { base: 'MARTIAL/HEAVY', override: { range: 3, dmg_hp: 100 } }),
   // 黙しの帳：味方全体の壁（防御）。イシュが攻撃（萎えの旋律）と成長（終わらない歌）を受け持つ。
   // 聴き手の影は PP がコストちょうどまでしかたまらず、ほとんど撃てなかったため（［撃てない理由］(b)）、息吹と同じ HP で払う。
-  CREATURE_LISTENER: { ...stanceA('ACT_SPEC_WALL_LISTENER', '黙しの帳', { target_scope: 'PARTY' }), cost_hp_mind: 100 },
+  CREATURE_LISTENER: { ...stanceA('ACT_SPEC_WALL_LISTENER', '黙しの帳', { target_scope: 'PARTY' }), ar_mult: 250, cost_hp_mind: 100 },
   // 腐汁吐き・鉤の念薙ぎは、PP に代えて息吹と同じ HP で払う（PP を積む前に使い魔・鉤腕が討たれ、撃たれなかったため）。
   CREATURE_ROTTED_FAMILIAR: { ...longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'), cost_hp_mind: 100 },
   // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。

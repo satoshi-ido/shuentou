@@ -10,6 +10,40 @@ function plate(hp: number, vp = 0, pp = 0, ap = 0, defense = 0, defenseEfficienc
 const tokensOf = (changes: ValueChanges, key: 'HP' | 'VP' | 'PP' | 'AP' | 'DEF') => changes.changeOf('U1', key)?.tokens;
 
 describe('ValueChanges', () => {
+  it('[M-UI-HUD]「発生の失われ方」中断の通知で直前の発生の経過を示し、短い溜めでは示さない', () => {
+    let now = 0;
+    const changes = new ValueChanges(() => now);
+    const winding = (elapsed: number): PlateView =>
+      ({ ...plate(60), thought: 0, running: { phase: 'STARTUP', elapsed, required: 154 } }) as unknown as PlateView;
+    changes.observe(151, [winding(151)]);
+    changes.noteStartupLost('U1');
+    expect(changes.startupLossOf('U1')).toEqual({ amount: 151, required: 154, elapsedMs: 0 });
+    now = 900;
+    expect(changes.startupLossOf('U1')).toBeNull();
+    changes.observe(160, [winding(9)]);
+    changes.noteStartupLost('U1');
+    expect(changes.startupLossOf('U1')).toBeNull();
+  });
+
+  it('[M-UI-HUD]「蓄積の失われ方」スタンの通知で直前の蓄積を示し、少ない蓄積・時間を戻した描画では示さない', () => {
+    let now = 0;
+    const changes = new ValueChanges(() => now);
+    const thinking = (thought: number): PlateView => ({ ...plate(60), thought, running: null }) as PlateView;
+    changes.observe(212, [thinking(212)]);
+    changes.noteThoughtLost('U1');
+    changes.observe(213, [thinking(0)]);
+    expect(changes.thoughtLossOf('U1')).toEqual({ amount: 212, elapsedMs: 0 });
+    now = 900;
+    expect(changes.thoughtLossOf('U1')).toBeNull();
+    changes.observe(218, [thinking(5)]);
+    changes.noteThoughtLost('U1');
+    expect(changes.thoughtLossOf('U1')).toBeNull();
+    changes.observe(300, [thinking(80)]);
+    changes.noteThoughtLost('U1');
+    changes.observe(250, [thinking(30)]);
+    expect(changes.thoughtLossOf('U1')).toBeNull();
+  });
+
   it('最初の描画では示さず、時間が進んだ描画どうしの差を示す', () => {
     let now = 0;
     const changes = new ValueChanges(() => now);

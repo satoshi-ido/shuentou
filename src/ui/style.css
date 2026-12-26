@@ -570,6 +570,34 @@ body {
   animation: aura-pulse 1.1s ease-in-out infinite;
 }
 .simplify-effects .aura { animation: none; }
+/* [M-UI-HUD]「終の一拍の前触れ」敵のマスターの足元から立ち上る瘴気の色の光。--omen（0.1〜1）で高さと濃さが増す。 */
+.root-omen {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  width: calc(110px + var(--omen) * 50px);
+  height: calc(50px + var(--omen) * 170px);
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 50% 16px at 50% 100%, rgba(226, 204, 255, 0.95), transparent 100%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(186, 138, 255, 0.9), rgba(144, 96, 224, 0.45) 45%, transparent 100%);
+  opacity: calc(0.3 + var(--omen) * 0.65);
+  pointer-events: none;
+}
+.root-omen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  animation: aura-pulse 0.9s ease-in-out infinite;
+}
+.action-card.root-imminent { animation: root-imminent 0.7s ease-in-out infinite; }
+@keyframes root-imminent {
+  0%, 100% { border-color: rgba(196, 160, 255, 0.5); box-shadow: 0 0 0 1px rgba(196, 160, 255, 0.2) inset; }
+  50% { border-color: #e2ccff; box-shadow: 0 0 14px rgba(196, 160, 255, 0.85), 0 0 18px rgba(196, 160, 255, 0.4) inset; }
+}
+.simplify-effects .root-omen::after { animation: none; }
+.simplify-effects .action-card.root-imminent { animation: none; border-color: #e2ccff; }
 @keyframes aura-pulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
@@ -1494,7 +1522,7 @@ button:focus-visible {
   flex: 0 0 auto;
 }
 
-.action-card > *:not(.thought-progress-bg) {
+.action-card > *:not(.thought-progress-bg, .thought-lost) {
   position: relative;
   z-index: 1;
 }
@@ -1512,6 +1540,48 @@ button:focus-visible {
   background: rgba(255, 138, 43, 0.18);
 }
 
+/* [M-UI-HUD]「蓄積の失われ方」失った蓄積の帯。光ってから欠片に割れて落ちる。 */
+.thought-lost {
+  --lost: 255, 170, 90;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.bcol-foe .thought-lost { --lost: 190, 150, 255; }
+.thought-lost i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(var(--lost), 0.6);
+  animation: thought-shatter 0.7s ease-in both;
+}
+@keyframes thought-shatter {
+  0% { transform: none; opacity: 1; background: rgba(var(--lost), 0.62); box-shadow: 0 0 8px rgba(var(--lost), 0.6); }
+  30% { transform: none; opacity: 1; background: rgba(var(--lost), 0.42); }
+  100% { transform: translateY(46px) rotate(var(--turn)); opacity: 0; background: rgba(var(--lost), 0.3); }
+}
+.acting-card-dock .gauge-bar-bg .thought-lost i { display: block; height: auto; background: rgba(var(--lost), 0.6); }
+.phase-tag { position: relative; }
+.cut-tag {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #a5303c;
+  animation: cut-hold 0.8s linear both;
+}
+.dock-nm.cut-name { text-decoration: line-through transparent; animation: cut-strike 0.8s linear both; }
+.cut-loss { padding: 0 3px; border-radius: 2px; background: rgba(8, 7, 11, 0.82); font-style: normal; font-weight: 700; color: var(--hp); animation: cut-hold 0.8s linear both; }
+@keyframes cut-hold { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cut-strike { 0%, 85% { text-decoration-color: var(--hp); } 100% { text-decoration-color: transparent; } }
+.simplify-effects .thought-lost i { animation-name: thought-lost-fade; }
+@keyframes thought-lost-fade { from { opacity: 0.8; } to { opacity: 0; } }
+.think-slot .state-lbl { position: relative; }
+.think-slot .think-loss { --val-c: var(--hp); top: -2px; right: auto; bottom: auto; left: calc(100% + 6px); animation-name: val-float-res; }
+
 .bcol-foe .thought-progress-bg {
   background: rgba(144, 112, 200, 0.12);
   border-right-color: rgba(144, 112, 200, 0.35);
@@ -1527,6 +1597,7 @@ button:focus-visible {
 .bcol-foe .action-card.sel { border-color: var(--miasma); box-shadow: 0 0 0 1px rgba(144, 112, 200, 0.3) inset; }
 .action-card.in-use { border-color: var(--ember-dim); background: #1b1309; }
 .action-card.dim { opacity: 0.62; }
+.action-card.waiting-thought:not(:hover, .sel, .pause-focus, .undone) { opacity: 0.8; }
 .action-card.inert { cursor: default; }
 .action-card.inert:hover { border-color: var(--line); }
 .action-card.sealed { border-color: #5b2b35; background: #170e12; cursor: not-allowed; }
@@ -2308,6 +2379,8 @@ button:focus-visible {
 
 .sac h3 { color: #e2626d; margin: 0 0 6px; font-size: 12.5px; letter-spacing: 0.08em; }
 .sac p { font-size: 11.5px; color: #c4bcb2; margin: 0 0 8px; line-height: 1.5; }
+.sac p.sac-free { color: var(--ember); }
+.sac p.sac-loss { color: #ef8a92; }
 
 .sacbtn {
   width: 100%;

@@ -35,7 +35,7 @@ import { evaluateActionWatch, plannedState, runningFate, type WatchStatus } from
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { isMuso, isSpecialClass, poseOfAction } from './figure-motion.js';
+import { isMuso, isSpecialClass, poseOfAction, ROOT_COUNTER_ID, ROOT_MARTIAL_ID } from './figure-motion.js';
 import { previewOf, type ActionPreview } from './preview.js';
 import { activationRank, sortedActions } from './sort.js';
 
@@ -77,6 +77,7 @@ export interface PlateView {
   readonly defense: number; // 実効防御力（[M-CALC-EFFECTIVE]）
   readonly defenseEfficiencyCenti: number; // 現在の防御効率（[M-UI-HUD]「上書きの示し方」の防の式に用いる）
   readonly thought: number; // 思考中ステートの蓄積ステップ数
+  readonly rootOmen: number; // [M-UI-HUD]「終の一拍の前触れ」の強さ（0〜100。0は示さない）
   readonly chips: readonly ChipView[];
   readonly running: RunningCardView | null;
   readonly figure: string | null; // 立ち絵の実体のURL。Null はプレースホルダ
@@ -128,6 +129,7 @@ export interface ActionCardView {
   readonly sealed: boolean; // 封印蓄積値が 1.00 に達している
   readonly isCopy: boolean; // ［写し］コピーで得たインスタンス
   readonly thoughtProgress: number; // 思考蓄積の充足率（0〜100、必要思考0は100）
+  readonly rootImminent: boolean; // [M-UI-HUD]「終の一拍の前触れ」「直前」
   readonly uses: string;
   readonly stepThought: number;
   readonly stepStartup: number;
@@ -261,6 +263,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     defense: currentDefense(unit),
     defenseEfficiencyCenti: currentDefenseEfficiencyCenti(unit),
     thought: unit.elapsed_thought,
+    rootOmen: rootOmenOf(unit),
     chips: chipsOf(unit),
     running: runningOf(unit, naming.actionName),
     figure: naming.figure?.(unit) ?? null,
@@ -269,6 +272,37 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     material: unit.unit_kind !== 'CREATURE' ? null : unit.side === 'MINE' ? 'KI' : (naming.material?.(unit) ?? null),
     wall: wallOf(unit),
   };
+}
+
+// [M-UI-HUD]「終の一拍の前触れ」。敵のマスターが思考中のまま、拍止めの必要思考に達してから終の一拍の必要思考に達するまでの
+// 進みを 10〜100 の10刻みで返す（毎フレームの描き替えを抑える）。示さないときは 0。
+export const ROOT_OMEN_IMMINENT_PERCENT = 90; // 終の一拍の必要思考に対する割合。これ以上でカードも明滅させる
+
+function rootOmenOf(unit: Unit): number {
+  if (unit.side !== 'FOE' || unit.unit_kind !== 'MASTER' || unit.state !== 'THOUGHT') {
+    return 0;
+  }
+  const strike = unit.acts.find((action) => action.master_ref === ROOT_MARTIAL_ID);
+  const counter = unit.acts.find((action) => action.master_ref === ROOT_COUNTER_ID);
+  if (strike === undefined || counter === undefined || strike.uses_left === 0) {
+    return 0;
+  }
+  const from = effectiveStepThought(unit, counter);
+  const to = effectiveStepThought(unit, strike);
+  if (unit.elapsed_thought < from || to <= from) {
+    return 0;
+  }
+  const ratio = Math.min((unit.elapsed_thought - from) / (to - from), 1);
+  return 10 + Math.floor(ratio * 9) * 10;
+}
+
+// 敵のマスターの終の一拍が、必要思考の9割に達したか（カードの明滅）。
+function rootImminentOf(unit: Unit, action: ActionInstance): boolean {
+  return (
+    action.master_ref === ROOT_MARTIAL_ID &&
+    rootOmenOf(unit) > 0 &&
+    unit.elapsed_thought * 100 >= effectiveStepThought(unit, action) * ROOT_OMEN_IMMINENT_PERCENT
+  );
 }
 
 // 実効消費コストと、そのリソースが現在値で払えるかどうか。
@@ -454,6 +488,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     previewable: (unit.state === 'STARTUP' && running) || (unit.side === 'MINE' && rank === 0),
     sealed: action.seal_accum >= SEAL_LIMIT_CENTI,
     isCopy: action.is_copy,
+    rootImminent: rootImminentOf(unit, action),
     thoughtProgress: thought === 0 ? 100 : Math.min(Math.round((unit.elapsed_thought * 100) / thought), 100),
     uses: formatUses(action.uses_left, action.uses_initial),
     stepThought: thought,

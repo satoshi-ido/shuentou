@@ -83,7 +83,7 @@ export const SCENE_MASTERS = {
     "unlock": [
       "STRIP_VP"
     ],
-    "level": 9,
+    "level": 8,
     "enemy_id": "ENEMY_ISH",
     "hp_bonus_base": 122,
     "max_depth": 3,

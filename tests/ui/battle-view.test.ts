@@ -582,3 +582,35 @@ describe('[M-UI-HUD]［実効消費コスト］不足しているリソースの
     ]);
   });
 });
+
+describe('[M-UI-HUD]「終の一拍の前触れ」', () => {
+  const COUNTER = martialAction('ACT_ROOT_COUNTER', { atk: 999, step_thought: 313, step_startup: 1 });
+  const STRIKE = martialAction('ACT_ROOT_MARTIAL', { atk: 999, step_thought: 550, step_startup: 1 });
+
+  function omenAt(thought: number, side: 'MINE' | 'FOE' = 'FOE', state = 'THOUGHT'): { omen: number; imminent: boolean } {
+    const battle = createDuel({ heroMaxHp: 60, heroActs: [COUNTER, STRIKE], enemyMaxHp: 40, enemyActs: [COUNTER, STRIKE] });
+    syncWatchKeys(battle);
+    const unit = findUnit(battle, side);
+    if (state === 'STARTUP') {
+      setStartup(unit, 'ACT_ROOT_COUNTER', 0);
+    }
+    unit.elapsed_thought = thought;
+    const view = buildBattleView({ state: battle, deps: NO_SUMMON_DEPS, naming });
+    const column = view.columns.find((entry) => entry.plate?.unitId === unit.unit_id)!;
+    return { omen: column.plate!.rootOmen, imminent: column.cards.some((card) => card.rootImminent) };
+  }
+
+  it('敵の思考が拍止めの必要思考に達すると現れ、終の一拍へ向けて強まり、9割でカードも明滅する', () => {
+    expect(omenAt(312)).toEqual({ omen: 0, imminent: false });
+    expect(omenAt(313)).toEqual({ omen: 10, imminent: false });
+    expect(omenAt(494).omen).toBeGreaterThan(omenAt(400).omen);
+    expect(omenAt(494).imminent).toBe(false);
+    expect(omenAt(495).imminent).toBe(true);
+    expect(omenAt(550)).toEqual({ omen: 100, imminent: true });
+  });
+
+  it('セインの側と、思考中でない敵には示さない', () => {
+    expect(omenAt(550, 'MINE')).toEqual({ omen: 0, imminent: false });
+    expect(omenAt(550, 'FOE', 'STARTUP').omen).toBe(0);
+  });
+});

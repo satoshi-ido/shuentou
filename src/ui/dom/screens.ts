@@ -347,6 +347,15 @@ function sacrificeContent(
   sac.append(
     element('p', '', `同行従者1名を消滅させ、${view.hero.name}の現在HPを最新の最大HPまで全回復する。消滅した枠は幕が移るまで空き枠のままとなる。`),
   );
+  if (view.isActTransition) {
+    // [M-UI-INTERMISSION]「幕の変わり目の供犠」アクトの移行の全回復ボーナス（[M-PROG-REFILL]）を先に知らせる。
+    sac.append(element('p', 'sac-free', `幕が移るとき、${view.hero.name}のHPは供犠をしなくても全回復する。`));
+  } else if (view.slots.length > 0) {
+    // [M-UI-INTERMISSION]「供犠で失う継承」
+    const rest = view.slots.length - 1;
+    const text = rest > 0 ? `戦いの後に継承できる者は、あと${rest}人になる。` : '戦いの後の継承ができなくなる。';
+    sac.append(element('p', 'sac-loss', `この幕のあいだ、${text}`));
+  }
   const rows = element('div', 'imrows');
   const hp = element('div', 'imrow');
   hp.append(element('span', 'k', '現在HP回復'));
@@ -725,7 +734,7 @@ export function renderRefill(view: RefillView, stageView: RefillStage, handlers:
   });
   const poolXs = spreadXs(waiting.length, REFILL_POOL_START, FIELD_WIDTH, []);
   waiting.forEach((candidate, index) => {
-    place({ kind: 'dead', label: candidate.name, tag: '戦死', attendantId: candidate.attendantId }, poolXs[index] ?? 0, -1);
+    place({ kind: 'dead', label: candidate.name, tag: view.remainCount > 0 ? '戦死・魂を迎えられる' : '戦死', attendantId: candidate.attendantId }, poolXs[index] ?? 0, -1);
   });
   stage.append(party);
   stage.append(hero);
@@ -748,7 +757,7 @@ export function renderRefill(view: RefillView, stageView: RefillStage, handlers:
   row('移行', `${actName(view.fromAct)} → ${actName(view.toAct)}`, true);
   row('従者定員', `${view.capacityBefore} → ${view.capacityAfter}`, true);
   row('継続する生存従者', `${view.survivors.length} 名`, false);
-  row('補充可能数', `${view.filledCount} / ${view.slotCount}`, true);
+  row('従者の補充', view.remainCount > 0 ? `あと${view.remainCount}人迎えられる` : view.slotCount > 0 ? '迎え終えた' : '空いた枠は無い', view.slotCount > 0);
   row('全回復ボーナス', `${view.heroHpBefore} → ${view.heroHpAfter}`, true);
   row('遺芯に迎えた従者', `${view.enshrinedBefore} → ${view.enshrinedAfter}`, false);
   side.append(rows);
