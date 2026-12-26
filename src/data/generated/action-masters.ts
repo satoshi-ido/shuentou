@@ -3696,7 +3696,7 @@ export const ACTION_MASTERS = {
   "ACT_HEAVY_CRUSH_SHARD_ARM_3": {
     "class_id": "ACT_HEAVY_CRUSH_SHARD_ARM_3",
     "display_name": "結晶の重圧",
-    "description": "PPを払い、思考を待たずに結晶の重みを溜め、長い溜めの後にその重圧を浴びせる。ひとつ離れた敵まで届く。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "PPを払い、思考を待たずに結晶の重みを溜め、長い溜めの後にその重圧を浴びせる。ひとつ離れた敵まで届く。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -6402,7 +6402,7 @@ export const ACTION_MASTERS = {
   "ACT_ROOT_MARTIAL": {
     "class_id": "ACT_ROOT_MARTIAL",
     "display_name": "終の一拍",
-    "description": "マスターが初めから持つ、尽きることのない武技。命の拍を長く溜めてから放ち、射程の内の敵を一撃で倒す。",
+    "description": "マスターが初めから持つ武技。命の拍を長く溜めてから放ち、射程の内の敵を一撃で倒す。",
     "base_uses": -1,
     "inheritable": false,
     "is_root": true,
@@ -10379,7 +10379,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_AVALANCHE_SHARD_ARM_3": {
     "class_id": "ACT_SPEC_AVALANCHE_SHARD_ARM_3",
     "display_name": "結晶の雪崩",
-    "description": "PPを払い、思考を待たずに結晶を積み上げ、長い溜めの後に崩れ落とし、ひとつ離れた敵まで重く打つ。打ち下ろした後、自らにAPの壁を張る。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "PPを払い、思考を待たずに結晶を積み上げ、長い溜めの後に崩れ落とし、ひとつ離れた敵まで重く打つ。打ち下ろした後、自らにAPの壁を張る。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10420,7 +10420,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BREAK_ZEFAL": {
     "class_id": "ACT_SPEC_BREAK_ZEFAL",
     "display_name": "枢機卿の断罪",
-    "description": "思考を短く溜め、ふたつ離れた敵までを強く打つ。APの壁を打ち破るほどの力を持ち、命中すれば構えている相手を中断させる。一度きり。",
+    "description": "思考を短く溜め、ふたつ離れた敵までを強く打つ。APの壁を打ち破るほどの力を持ち、命中すれば構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10461,7 +10461,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BREAK_ZOL_VOD": {
     "class_id": "ACT_SPEC_BREAK_ZOL_VOD",
     "display_name": "深核の顎",
-    "description": "思考を短く溜め、ふたつ離れた敵までを噛み砕く。APの壁を打ち破るほどの力を持ち、命中すれば構えている相手を中断させる。一度きり。",
+    "description": "思考を短く溜め、ふたつ離れた敵までを噛み砕く。APの壁を打ち破るほどの力を持ち、命中すれば構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10502,7 +10502,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_AIM_GRAVE": {
     "class_id": "ACT_SPEC_BUFF_AIM_GRAVE",
     "display_name": "渡しの見定め",
-    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らの技の届く距離と攻撃力を高める。一度きり。",
+    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らの技の届く距離と攻撃力を高める。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10546,7 +10546,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_COST_HP_MAREN": {
     "class_id": "ACT_SPEC_BUFF_COST_HP_MAREN",
     "display_name": "帳尻の秤",
-    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らがHPを払う技の代価を軽くする。自らの減衰・灼け・封印を弱める。一度きり。",
+    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らがHPを払う技の代価を軽くする。自らの減衰・灼け・封印を弱める。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10589,7 +10589,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_COST_PP_ROUD": {
     "class_id": "ACT_SPEC_BUFF_COST_PP_ROUD",
     "display_name": "剣聖の省き手",
-    "description": "思考を待たずに構え、長い溜めの後にひとつ離れた敵まで打つ。放てば自らのVPとPPを引き上げ、以後の武技と体勢のPPの代価を軽くする。命中すれば構えている相手を中断させる。一度きり。",
+    "description": "思考を待たずに構え、長い溜めの後にひとつ離れた敵まで打つ。放てば自らのVPとPPを引き上げ、以後の武技と体勢のPPの代価を軽くする。命中すれば構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10632,7 +10632,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_STEP_RECOVERY_ODERIK": {
     "class_id": "ACT_SPEC_BUFF_STEP_RECOVERY_ODERIK",
     "display_name": "王の号令",
-    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らの技の硬直を短くする。自らの減衰・灼け・封印を弱める。一度きり。",
+    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らの技の硬直を短くする。自らの減衰・灼け・封印を弱める。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10675,7 +10675,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_STEP_STARTUP_OREIN": {
     "class_id": "ACT_SPEC_BUFF_STEP_STARTUP_OREIN",
     "display_name": "囁く岩の報せ",
-    "description": "思考を待たずに構え、長い溜めの後にひとつ離れた敵まで打つ。放てば自らのVPとPPを引き上げ、以後の技の溜めを短くする。命中すれば構えている相手を中断させる。一度きり。",
+    "description": "思考を待たずに構え、長い溜めの後にひとつ離れた敵まで打つ。放てば自らのVPとPPを引き上げ、以後の技の溜めを短くする。命中すれば構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10718,7 +10718,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_STEP_THOUGHT_HAUSEN": {
     "class_id": "ACT_SPEC_BUFF_STEP_THOUGHT_HAUSEN",
     "display_name": "先駆けの号",
-    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵まで踏み込んで打つ。放てば自らのVPとPPを引き上げ、以後の思考を短くする。命中すれば構えている相手を中断させる。一度きり。",
+    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵まで踏み込んで打つ。放てば自らのVPとPPを引き上げ、以後の思考を短くする。命中すれば構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10761,7 +10761,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_TIDE_RIIN": {
     "class_id": "ACT_SPEC_BUFF_TIDE_RIIN",
     "display_name": "沈鐘の唱和",
-    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのVPとPPの溜まりと、壁の張りを大きくする。一度きり。",
+    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのVPとPPの溜まりと、壁の張りを大きくする。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10806,7 +10806,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_BUFF_WALL_SERG": {
     "class_id": "ACT_SPEC_BUFF_WALL_SERG",
     "display_name": "逆さの守り",
-    "description": "PPを払って構え、厚いAPの壁を張る体勢。VPとPPも引き上げ、以後の自らの壁を崩れにくく、張り直しやすくする。一度きり。",
+    "description": "PPを払って構え、厚いAPの壁を張る体勢。VPとPPも引き上げ、以後の自らの壁を崩れにくく、張り直しやすくする。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10891,7 +10891,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_COLLECT_BLOOD_SCRIBE": {
     "class_id": "ACT_SPEC_COLLECT_BLOOD_SCRIBE",
     "display_name": "血の取り立て",
-    "description": "HPを払い、隣り合う敵の血を取り立てて帳簿に記す武技。自陣のすべての者のVPを積み、命中すれば傷を与える。構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、隣り合う敵の血を取り立てて帳簿に記す武技。自陣のすべての者のVPを積み、命中すれば傷を与える。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -10932,7 +10932,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_COPY_ERNA_300": {
     "class_id": "ACT_SPEC_COPY_ERNA_300",
     "display_name": "倣い",
-    "description": "隣り合う敵を打ち、命中すれば相手の技を写し取る。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の技を写し取る。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11014,7 +11014,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_CRUSH_CORE_SHARD_2": {
     "class_id": "ACT_SPEC_CRUSH_CORE_SHARD_2",
     "display_name": "熱の呑み込み",
-    "description": "思考を待たずに熱を溜め、長い溜めの後にひとつ離れた敵まで熱で呑み込む。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "思考を待たずに熱を溜め、長い溜めの後にひとつ離れた敵まで熱で呑み込む。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11055,7 +11055,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_CRUSH_FALLEN_VESSEL_8": {
     "class_id": "ACT_SPEC_CRUSH_FALLEN_VESSEL_8",
     "display_name": "似姿の念",
-    "description": "思考を待たずに念を凝らし、長い溜めの後にひとつ離れた敵まで似姿の念を重く浴びせる。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "思考を待たずに念を凝らし、長い溜めの後にひとつ離れた敵まで似姿の念を重く浴びせる。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11096,7 +11096,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_CRUSH_RIM_DEATH_3": {
     "class_id": "ACT_SPEC_CRUSH_RIM_DEATH_3",
     "display_name": "縁切りの呪い",
-    "description": "思考を待たずに呪いを編み、溜めの後にひとつ離れた敵まで縁を切る呪いを重く浴びせる。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "思考を待たずに呪いを編み、溜めの後にひとつ離れた敵まで縁を切る呪いを重く浴びせる。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11137,7 +11137,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_CRUSH_SAINT_IMAGE_1": {
     "class_id": "ACT_SPEC_CRUSH_SAINT_IMAGE_1",
     "display_name": "聖光の裁き",
-    "description": "HPを払い、思考を待たずに槍を掲げて光を集め、長い溜めの後にひとつ離れた敵へ裁きの光を降ろす。溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、思考を待たずに槍を掲げて光を集め、長い溜めの後にひとつ離れた敵へ裁きの光を降ろす。溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11178,7 +11178,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_AIM_ERNA_200": {
     "class_id": "ACT_SPEC_DEBUFF_AIM_ERNA_200",
     "display_name": "名を呼ぶ鈍り",
-    "description": "隣り合う敵を打ち、命中すれば相手の技の届く距離と攻撃力を下げる。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の技の届く距離と攻撃力を下げる。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11222,7 +11222,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_COST_HP_VOD_RIA": {
     "class_id": "ACT_SPEC_DEBUFF_COST_HP_VOD_RIA",
     "display_name": "喰らう環",
-    "description": "隣り合う敵を打ち、命中すれば相手がHPを払う技の代価を重くする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手がHPを払う技の代価を重くする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11265,7 +11265,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_COST_PP_ZOL_NA": {
     "class_id": "ACT_SPEC_DEBUFF_COST_PP_ZOL_NA",
     "display_name": "門前の枷",
-    "description": "隣り合う敵を打ち、命中すれば相手の武技と体勢のPPの代価を重くする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の武技と体勢のPPの代価を重くする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11308,7 +11308,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_STEP_RECOVERY_BELL_CHILD": {
     "class_id": "ACT_SPEC_DEBUFF_STEP_RECOVERY_BELL_CHILD",
     "display_name": "鐘の残響",
-    "description": "隣り合う敵を打ち、命中すれば鐘の残響で相手の技の硬直を長くする。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば鐘の残響で相手の技の硬直を長くする。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11351,7 +11351,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_STEP_RECOVERY_ERNA_007": {
     "class_id": "ACT_SPEC_DEBUFF_STEP_RECOVERY_ERNA_007",
     "display_name": "物言わぬ滞り",
-    "description": "隣り合う敵を打ち、命中すれば相手の技の硬直を長くする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の技の硬直を長くする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11394,7 +11394,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_STEP_STARTUP_ERNA_044": {
     "class_id": "ACT_SPEC_DEBUFF_STEP_STARTUP_ERNA_044",
     "display_name": "手だけの遅れ",
-    "description": "隣り合う敵を打ち、命中すれば相手の技の溜めを長くする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の技の溜めを長くする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11437,7 +11437,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_STEP_STARTUP_FALLEN_VESSEL_1": {
     "class_id": "ACT_SPEC_DEBUFF_STEP_STARTUP_FALLEN_VESSEL_1",
     "display_name": "泥の纏わり",
-    "description": "隣り合う敵に泥を纏わせ、命中すれば相手の技の溜めを長くする。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵に泥を纏わせ、命中すれば相手の技の溜めを長くする。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11480,7 +11480,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_STEP_THOUGHT_ERNA_019": {
     "class_id": "ACT_SPEC_DEBUFF_STEP_THOUGHT_ERNA_019",
     "display_name": "数える停滞",
-    "description": "隣り合う敵を打ち、命中すれば相手の思考を長引かせる。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手の思考を長引かせる。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11523,7 +11523,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_TIDE_ERNA_130": {
     "class_id": "ACT_SPEC_DEBUFF_TIDE_ERNA_130",
     "display_name": "息をする枯れ",
-    "description": "隣り合う敵を打ち、命中すれば相手のVPとPPの溜まりを小さくする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手のVPとPPの溜まりを小さくする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11567,7 +11567,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DEBUFF_WALL_ERNA_080": {
     "class_id": "ACT_SPEC_DEBUFF_WALL_ERNA_080",
     "display_name": "剥がれる鎧",
-    "description": "隣り合う敵を打ち、自らにAPの壁を張る。命中すれば相手の壁を崩れやすく、張りにくくする。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、自らにAPの壁を張る。命中すれば相手の壁を崩れやすく、張りにくくする。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11611,7 +11611,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DRAIN_PP_CORE_SHARD_1": {
     "class_id": "ACT_SPEC_DRAIN_PP_CORE_SHARD_1",
     "display_name": "欠片の熱",
-    "description": "隣り合う敵に核の熱を移し、命中すればPPを大きく削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵に核の熱を移し、命中すればPPを大きく削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11652,7 +11652,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DRAIN_PP_FALLEN_VESSEL_2": {
     "class_id": "ACT_SPEC_DRAIN_PP_FALLEN_VESSEL_2",
     "display_name": "影の吸い",
-    "description": "隣り合う敵に影を重ね、命中すればPPを大きく削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵に影を重ね、命中すればPPを大きく削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11693,7 +11693,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DRAIN_VP_FALLEN_VESSEL_6": {
     "class_id": "ACT_SPEC_DRAIN_VP_FALLEN_VESSEL_6",
     "display_name": "名の剥ぎ取り",
-    "description": "隣り合う敵を打ち、命中すればVPを大きく剥ぎ取る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵を打ち、命中すればVPを大きく剥ぎ取る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11734,7 +11734,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_DRAIN_VP_FERRY_SHADE": {
     "class_id": "ACT_SPEC_DRAIN_VP_FERRY_SHADE",
     "display_name": "渡し賃",
-    "description": "隣り合う敵を打ち、命中すれば渡し賃としてVPを大きく削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば渡し賃としてVPを大きく削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11775,7 +11775,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_ENDLESS_SONG_ISH": {
     "class_id": "ACT_SPEC_ENDLESS_SONG_ISH",
     "display_name": "終わらない歌",
-    "description": "HPを払い、歌いながらひとつ離れた敵まで声を届ける。自らのVPを積み、命中すれば傷を与える。構えている相手は中断させない。PPは引き上げない。一度きり。",
+    "description": "HPを払い、歌いながらひとつ離れた敵まで声を届ける。自らのVPを積み、命中すれば傷を与える。構えている相手は中断させない。PPは引き上げない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11816,7 +11816,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_INTERFERE_FALLEN_VESSEL_3": {
     "class_id": "ACT_SPEC_INTERFERE_FALLEN_VESSEL_3",
     "display_name": "白い手の招き",
-    "description": "ひとつ離れた敵を白い手で招き、命中すれば相手を前へ引き寄せる。構えている相手は中断させない。一度きり。",
+    "description": "ひとつ離れた敵を白い手で招き、命中すれば相手を前へ引き寄せる。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11857,7 +11857,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_INTERFERE_GATE_REMNANT": {
     "class_id": "ACT_SPEC_INTERFERE_GATE_REMNANT",
     "display_name": "番人の拒絶",
-    "description": "隣り合う敵へ拒む念を放ち、命中すれば相手を後ろへ退ける。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵へ拒む念を放ち、命中すれば相手を後ろへ退ける。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11898,7 +11898,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_INTERFERE_HUNG_FOLLOWER": {
     "class_id": "ACT_SPEC_INTERFERE_HUNG_FOLLOWER",
     "display_name": "縄の呼び寄せ",
-    "description": "ひとつ離れた敵を縄の気配で呼び、命中すれば相手を前へ呼び寄せる。構えている相手は中断させない。一度きり。",
+    "description": "ひとつ離れた敵を縄の気配で呼び、命中すれば相手を前へ呼び寄せる。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11939,7 +11939,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_INTERFERE_RIM_DEATH_1": {
     "class_id": "ACT_SPEC_INTERFERE_RIM_DEATH_1",
     "display_name": "縁の引き戻し",
-    "description": "ひとつ離れた敵まで手を伸ばし、命中すれば相手を前へ引き戻す。構えている相手は中断させない。一度きり。",
+    "description": "ひとつ離れた敵まで手を伸ばし、命中すれば相手を前へ引き戻す。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -11980,7 +11980,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_INTERFERE_TEODOR": {
     "class_id": "ACT_SPEC_INTERFERE_TEODOR",
     "display_name": "階の突き落とし",
-    "description": "隣り合う敵を打ち、命中すれば相手を後ろへ突き落とす。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手を後ろへ突き落とす。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12021,7 +12021,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_MIND_VEIN": {
     "class_id": "ACT_SPEC_MIND_VEIN",
     "display_name": "復輪の呼気",
-    "description": "HPを大きく払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの溜まりと攻撃力を高める。一度きり。",
+    "description": "HPを大きく払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの溜まりと攻撃力を高める。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12065,7 +12065,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_PARRY_STROKE_SHADOW": {
     "class_id": "ACT_SPEC_PARRY_STROKE_SHADOW",
     "display_name": "影の受け流し",
-    "description": "HPを払い、思考を待たずに相手の太刀を受け流す体勢。隣り合う敵に傷を与えながら、自らにAPの壁を張る。構えている相手は中断させず、発動の後に長い硬直が残る。一度きり。",
+    "description": "HPを払い、思考を待たずに相手の太刀を受け流す体勢。隣り合う敵に傷を与えながら、自らにAPの壁を張る。構えている相手は中断させず、発動の後に長い硬直が残る。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12106,7 +12106,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_REACH_ODERIK": {
     "class_id": "ACT_SPEC_REACH_ODERIK",
     "display_name": "王の裁断",
-    "description": "HPを払い、王の裁きを下して後ろの列の敵まで届かせる武技。命中すれば傷を与える。構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、王の裁きを下して後ろの列の敵まで届かせる武技。命中すれば傷を与える。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12147,7 +12147,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_REACH_ROTTED_FAMILIAR": {
     "class_id": "ACT_SPEC_REACH_ROTTED_FAMILIAR",
     "display_name": "腐汁吐き",
-    "description": "HPを払い、腐った汁を遠くへ吐きかける武技。後ろの列の敵まで届くが、威力は控えめで、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、腐った汁を遠くへ吐きかける武技。後ろの列の敵まで届くが、威力は控えめで、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12188,7 +12188,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_REACH_SHARD_ARM_2": {
     "class_id": "ACT_SPEC_REACH_SHARD_ARM_2",
     "display_name": "鉤の念薙ぎ",
-    "description": "HPを払い、鉤を大きく薙いで後ろの列の敵まで届かせる武技。威力は控えめで、構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、鉤を大きく薙いで後ろの列の敵まで届かせる武技。威力は控えめで、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12270,7 +12270,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_ROT_BARRIER_CALVA": {
     "class_id": "ACT_SPEC_ROT_BARRIER_CALVA",
     "display_name": "腐蝕の結界",
-    "description": "HPを払い、隣り合う敵を腐蝕の術で灼きながら、自らにAPの壁を張る。命中すれば傷を与える。構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、隣り合う敵を腐蝕の術で灼きながら、自らにAPの壁を張る。命中すれば傷を与える。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12311,7 +12311,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_RUSH_FALLEN_VESSEL_5": {
     "class_id": "ACT_SPEC_RUSH_FALLEN_VESSEL_5",
     "display_name": "ちぐはぐな念",
-    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵までちぐはぐな念をぶつける。構えのあいだも防御を保つが、構えている相手は中断させない。一度きり。",
+    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵までちぐはぐな念をぶつける。構えのあいだも防御を保つが、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12352,7 +12352,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_RUSH_REFLECTION": {
     "class_id": "ACT_SPEC_RUSH_REFLECTION",
     "display_name": "鏡の閃き",
-    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵まで鏡の光を閃かせる。構えのあいだも防御を保つが、構えている相手は中断させない。一度きり。",
+    "description": "PPとAPを払い、思考を待たずにひとつ離れた敵まで鏡の光を閃かせる。構えのあいだも防御を保つが、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12393,7 +12393,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SEAL_MIRROR": {
     "class_id": "ACT_SPEC_SEAL_MIRROR",
     "display_name": "写し身の封",
-    "description": "隣り合う敵を強く打ち、命中すれば相手に封印を残す。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を強く打ち、命中すれば相手に封印を残す。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12434,7 +12434,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SELFBUFF_STONE_COURIER": {
     "class_id": "ACT_SPEC_SELFBUFF_STONE_COURIER",
     "display_name": "石の早報せ",
-    "description": "HPを払ってVPを積む心気。PPは引き上げない。以後、自らの技の溜めを短くする。一度きり。",
+    "description": "HPを払ってVPを積む心気。PPは引き上げない。以後、自らの技の溜めを短くする。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12477,7 +12477,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SELFBUFF_ZEFAL": {
     "class_id": "ACT_SPEC_SELFBUFF_ZEFAL",
     "display_name": "聖別の祈り",
-    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの代価を軽くし、硬直を短くする。自らの減衰・灼け・封印を弱める。一度きり。",
+    "description": "HPを払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの代価を軽くし、硬直を短くする。自らの減衰・灼け・封印を弱める。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12521,7 +12521,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SELFBUFF_ZOL_VOD": {
     "class_id": "ACT_SPEC_SELFBUFF_ZOL_VOD",
     "display_name": "深核の呼吸",
-    "description": "HPを大きく払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの溜まりを大きくする。一度きり。",
+    "description": "HPを大きく払ってVPを積み、そのVPに応じてPPを引き上げる心気。以後、自らのPPの溜まりを大きくする。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12564,7 +12564,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SLIP_ASH_KNIGHT": {
     "class_id": "ACT_SPEC_SLIP_ASH_KNIGHT",
     "display_name": "灰被せ",
-    "description": "隣り合う敵に灰を被せ、命中すれば灼けを残して時とともにHPを削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵に灰を被せ、命中すれば灼けを残して時とともにHPを削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12605,7 +12605,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SLIP_ERNA_299": {
     "class_id": "ACT_SPEC_SLIP_ERNA_299",
     "display_name": "灰蝕",
-    "description": "隣り合う敵を打ち、命中すれば相手に灼けを残し、時とともにHPを削る。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち、命中すれば相手に灼けを残し、時とともにHPを削る。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12646,7 +12646,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SLIP_FALLEN_VESSEL_7": {
     "class_id": "ACT_SPEC_SLIP_FALLEN_VESSEL_7",
     "display_name": "伸びる髪の絡み",
-    "description": "隣り合う敵に伸びた髪を絡ませ、命中すれば灼けを残して時とともにHPを削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵に伸びた髪を絡ませ、命中すれば灼けを残して時とともにHPを削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12687,7 +12687,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_STRIP_AP_RIM_DEATH_2": {
     "class_id": "ACT_SPEC_STRIP_AP_RIM_DEATH_2",
     "display_name": "縁の締め",
-    "description": "隣り合う敵を締め上げ、命中すればAPを大きく削る。構えている相手は中断させない。一度きり。",
+    "description": "隣り合う敵を締め上げ、命中すればAPを大きく削る。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12728,7 +12728,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_STRIP_AP_TARGA": {
     "class_id": "ACT_SPEC_STRIP_AP_TARGA",
     "display_name": "砕きの一撃",
-    "description": "隣り合う敵を打ち砕き、命中すれば相手のAPを大きく削る。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を打ち砕き、命中すれば相手のAPを大きく削る。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12769,7 +12769,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SWARM_ASHAL": {
     "class_id": "ACT_SPEC_SWARM_ASHAL",
     "display_name": "虚穴の招来",
-    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を一度ずつ持つ。指示したその場で現れ、前の仮身は消える。一度きり。",
+    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を持つ。指示したその場で現れ、前の仮身は消える。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12810,7 +12810,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_TERMINUS_VEIN": {
     "class_id": "ACT_SPEC_TERMINUS_VEIN",
     "display_name": "終焉の刃",
-    "description": "隣り合う敵を、壁ごと断つほどの力で打つ。終の一拍のように一撃で倒しはしないが、溜めは短い。構えている相手を中断させる。一度きり。",
+    "description": "隣り合う敵を、壁ごと断つほどの力で打つ。終の一拍のように一撃で倒しはしないが、溜めは短い。構えている相手を中断させる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12851,7 +12851,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_THROW_SAINT_IMAGE_2": {
     "class_id": "ACT_SPEC_THROW_SAINT_IMAGE_2",
     "display_name": "光槍の顕し射ち",
-    "description": "HPを払い、光の槍を顕して射ち、ふたつ離れた敵まで届かせる。構えている相手は中断させない。一度きり。",
+    "description": "HPを払い、光の槍を顕して射ち、ふたつ離れた敵まで届かせる。構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12892,7 +12892,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_THROW_STITCHED": {
     "class_id": "ACT_SPEC_THROW_STITCHED",
     "display_name": "骸の念撒き",
-    "description": "PPを払い、思考を待たずに念で骸の骨片を浮かせ、長い溜めの後に後ろの列の敵まで撒き散らす武技。当たれば重い傷を負わせるが、溜めのあいだは無防備で、構えている相手は中断させない。一度きり。",
+    "description": "PPを払い、思考を待たずに念で骸の骨片を浮かせ、長い溜めの後に後ろの列の敵まで撒き散らす武技。当たれば重い傷を負わせるが、溜めのあいだは無防備で、構えている相手は中断させない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12933,7 +12933,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_ACOLYTE": {
     "class_id": "ACT_SPEC_WALL_ACOLYTE",
     "display_name": "列の踏み止まり",
-    "description": "HPを払い、列を乱さず踏み止まり、自陣のすべての者にAPの壁を張る体勢。壁は長く保つが、発動の後にとても長い硬直が残り、そのあいだは動けない。一度きり。",
+    "description": "HPを払い、列を乱さず踏み止まり、自陣のすべての者にAPの壁を張る体勢。壁は長く保つが、発動の後にとても長い硬直が残り、そのあいだは動けない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -12974,7 +12974,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_FALLEN_VESSEL_4": {
     "class_id": "ACT_SPEC_WALL_FALLEN_VESSEL_4",
     "display_name": "外殻の籠もり",
-    "description": "PPを払って外殻に籠もり、厚いAPの壁を張る体勢。壁は長く保つが、発動の後はひときわ長い硬直が残る。一度きり。",
+    "description": "PPを払って外殻に籠もり、厚いAPの壁を張る体勢。壁は長く保つが、発動の後はひときわ長い硬直が残る。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13015,7 +13015,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_FLESH_BUD": {
     "class_id": "ACT_SPEC_WALL_FLESH_BUD",
     "display_name": "芽の根張り",
-    "description": "PPを払って根を張り、APの壁を張る体勢。壁は長く保つが、発動の後はひときわ長い硬直が残る。一度きり。",
+    "description": "PPを払って根を張り、APの壁を張る体勢。壁は長く保つが、発動の後はひときわ長い硬直が残る。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13056,7 +13056,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_HOLLOW_ARMOR": {
     "class_id": "ACT_SPEC_WALL_HOLLOW_ARMOR",
     "display_name": "門の居座り",
-    "description": "HPを払い、門の前に腰を据えて、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。一度きり。",
+    "description": "HPを払い、門の前に腰を据えて、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13097,7 +13097,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_LISTENER": {
     "class_id": "ACT_SPEC_WALL_LISTENER",
     "display_name": "黙しの帳",
-    "description": "HPを払い、影が黙して帳を下ろし、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。一度きり。",
+    "description": "HPを払い、影が黙して帳を下ろし、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13138,7 +13138,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_LONG_SHARD_ARM_1": {
     "class_id": "ACT_SPEC_WALL_LONG_SHARD_ARM_1",
     "display_name": "結晶の根籠もり",
-    "description": "HPを払い、結晶の根を張って籠もり、自陣のすべての者にAPの壁を張る体勢。壁は長く保つが、発動の後にとても長い硬直が残り、そのあいだは動けない。一度きり。",
+    "description": "HPを払い、結晶の根を張って籠もり、自陣のすべての者にAPの壁を張る体勢。壁は長く保つが、発動の後にとても長い硬直が残り、そのあいだは動けない。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13179,7 +13179,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_MAREN": {
     "class_id": "ACT_SPEC_WALL_MAREN",
     "display_name": "血の担保",
-    "description": "HPを払い、流した血を担保に積んで、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。一度きり。",
+    "description": "HPを払い、流した血を担保に積んで、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13220,7 +13220,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_ROYAL_GUARD": {
     "class_id": "ACT_SPEC_WALL_ROYAL_GUARD",
     "display_name": "身代わりの構え",
-    "description": "HPを払い、身を挺して自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁はすぐに崩れる。一度きり。",
+    "description": "HPを払い、身を挺して自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁はすぐに崩れる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13261,7 +13261,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_SHARD_ARM_1": {
     "class_id": "ACT_SPEC_WALL_SHARD_ARM_1",
     "display_name": "結晶の殻",
-    "description": "HPを払い、結晶の殻を広げて、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。一度きり。",
+    "description": "HPを払い、結晶の殻を広げて、自陣のすべての者にAPの壁を張る体勢。構えを待たずに張れるが、壁は着地のたびに大きく崩れる。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13302,7 +13302,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_SLOW_SHARD_ARM_1": {
     "class_id": "ACT_SPEC_WALL_SLOW_SHARD_ARM_1",
     "display_name": "結晶の層壁",
-    "description": "HPを払い、結晶を幾重にも積み上げて、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。一度きり。",
+    "description": "HPを払い、結晶を幾重にも積み上げて、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13343,7 +13343,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_WALL_ZEFAL": {
     "class_id": "ACT_SPEC_WALL_ZEFAL",
     "display_name": "聖堂の帳",
-    "description": "HPを払い、聖堂の帳を降ろして、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。一度きり。",
+    "description": "HPを払い、聖堂の帳を降ろして、自陣のすべての者にAPの壁を張る体勢。壁が立つまで長く溜め、そのあいだに打たれれば中断する。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -14737,7 +14737,7 @@ export const ACTION_MASTERS = {
   "ACT_SWAP_SINGLE": {
     "class_id": "ACT_SWAP_SINGLE",
     "display_name": "隊列交代",
-    "description": "自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行え、回数に限りはない。",
+    "description": "自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行える。",
     "base_uses": -1,
     "inheritable": false,
     "is_root": false,

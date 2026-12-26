@@ -277,6 +277,8 @@ describe('[M-STATE-ACTIONMASTER] 効果説明', () => {
       // 数値は表示時に実効値から生成するため、本文に数字を書かない。
       if (!isPlaceholderText(record.class_id, description)) {
         expect(description).not.toMatch(/[0-9０-９]/u);
+        // ［効果説明の書き方］使用回数はカードの数値で示すため、文では触れない。
+        expect(description).not.toMatch(/一度きり|一度ずつ|一度だけ|回数|何度でも|尽きること/u);
       }
     }
   });
