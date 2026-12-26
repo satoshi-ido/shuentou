@@ -199,6 +199,7 @@
 | `ASSET_ORFE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_SIGURD_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_TARGA_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
+| `ASSET_TARGA_STANDING_MARTIAL`・`_CHARGE_1`〜`_CHARGE_9`・`_SWING_1`〜`_SWING_5`・`_FOLLOW` | 生成AI（`docs/asset-brief.md` 9.4 の武技の振りの GIF。`ASSET_TARGA_STANDING` を添付して GIF を生成し、`art/import.js` がコマを取り出して背景を抜き、縮めた。止めのコマは、幅の上限に収めるため、大槌の柄を Claude Code のスクリプトで詰めた） | Gemini（Google） | Google 利用規約（2026-07-30 発効）「Google won’t claim ownership over that content」。有料版を使用。2026-12-26 確認 |
 | `ASSET_TEODOR_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_MAREN_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_ROUD_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
