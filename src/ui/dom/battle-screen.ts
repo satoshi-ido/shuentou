@@ -54,7 +54,6 @@ export interface BattleScreenHandlers {
 
 // 再生速度（[M-UI-PLAYBACK]）。
 const SPEED_GLYPH: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '❙❙', X1: '▷', FAST: '▷▷' };
-const POS_LABEL: Readonly<Record<number, string>> = { 0: '自後', 1: '自前', 2: '敵前', 3: '敵後' };
 const SYSTEM_CLASS: Readonly<Record<SystemIcon, string>> = {
   MIND: 'mind',
   MARTIAL: 'martial',
@@ -463,11 +462,27 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   return box;
 }
 
-function renderThinkSlot(plate: PlateView): HTMLElement {
+function plateNodeOf(plate: PlateView | null, deltas: readonly PlateDelta[]): HTMLElement {
+  return plate === null ? element('div', 'plate plate-empty') : renderPlate(plate, deltas.find((delta) => delta.unitId === plate.unitId) ?? null);
+}
+
+// 「名札への反映」召喚で配置されるクリーチャーの初期の値。まだ盤面にいないため、ユニットの目印を付けない。
+function arrivalPlate(plate: PlateView): HTMLElement {
+  const node = renderPlate(plate, null);
+  node.classList.add('plate-arrival');
+  delete node.dataset.unitId;
+  return node;
+}
+
+function renderThinkSlot(plate: PlateView, losing = false): HTMLElement {
   const think = element('div', 'think-slot');
   const state = element('span', 'state-lbl');
   state.append(document.createTextNode(`${SYMBOL.stepThought}考中（蓄積 `));
   state.append(element('b', 'num', String(plate.thought)));
+  if (losing) {
+    // 「名札への反映」その場で失う経過思考
+    state.append(element('span', 'arrow', ' → '), element('b', 'num lost', '0'));
+  }
   state.append(document.createTextNode('）'));
   const loss = valueChanges?.thoughtLossOf(plate.unitId) ?? null;
   if (loss !== null) {
@@ -553,12 +568,17 @@ const EFFECT_SYMBOL: Readonly<Record<StampEffect['key'], string>> = { DEF: SYMBO
 
 // ［判定プレビュー］戦域の対象マスへ重ねる着弾の見込み。
 // 自軍のアクションは命中・回避を、敵軍のアクションは被弾・回避として示す。
-const STAMP_LABEL = { MISS: '回避', INTERRUPT: '中断', STANCE: '体勢', MIND: '心気', SWAP: '交代', SUMMON: '召喚', OUT: '射程外', CANCEL: '不発' } as const;
+const STAMP_LABEL = { MISS: '回避', INTERRUPT: '中断', STANCE: '体勢', MIND: '心気', SWAP: '交代', SUMMON: '召喚', VANISH: '消える', THOUGHT_LOST: '思考', OUT: '射程外', CANCEL: '不発' } as const;
+
+// 前列は、両陣営が向かい合う内側の2マス。
+function rowLabel(posIdx: number): string {
+  return posIdx === 1 || posIdx === 2 ? '前列' : '後列';
+}
 
 function stampNode(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
   const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON'].includes(stamp.kind);
-  const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
+  const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${stamp.kind === 'VANISH' || stamp.kind === 'THOUGHT_LOST' ? ' stamp-vanish' : effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
   // 「変化の示し方」種類が変わる札は見出しを、ダメージが変わる札は数値を、素の見込みからの変化として示す
   const from = stamp.change?.from ?? null;
   const labelOf = (kind: ForecastStamp['kind']): string => (kind === 'HIT' ? (incoming ? '被弾' : '命中') : STAMP_LABEL[kind]);
@@ -573,10 +593,28 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${changes}）`));
     return box;
   }
-  if (stamp.kind === 'SWAP' || stamp.kind === 'SUMMON') {
+  if (stamp.kind === 'SWAP') {
+    // 「召喚と隊列交代の札」移る先の列と向き。失う思考は赤く添える。
+    const after = stamp.posIdxAfter ?? stamp.posIdx;
+    const row = rowLabel(after);
+    box.append(element('div', 's', heading(STAMP_LABEL.SWAP)));
+    box.append(element('div', 'n', after > stamp.posIdx ? `${row}へ →` : `← ${row}へ`));
+    if (stamp.thoughtLost !== undefined) {
+      box.append(element('div', 'sub num lost', `思考 ${stamp.thoughtLost} → 0`));
+    }
+    return box;
+  }
+  if (stamp.kind === 'THOUGHT_LOST') {
+    box.append(element('div', 's', heading(STAMP_LABEL.THOUGHT_LOST)));
+    box.append(element('div', 'n num', `${stamp.thoughtLost ?? 0} → 0`));
+    return box;
+  }
+  if (stamp.kind === 'SUMMON' || stamp.kind === 'VANISH') {
     box.append(element('div', 's', heading(STAMP_LABEL[stamp.kind])));
-    box.append(element('div', 'n', stamp.kind === 'SWAP' ? (POS_LABEL[stamp.posIdxAfter ?? -1] ?? '') : (stamp.creatureName ?? '')));
-    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
+    box.append(element('div', 'n', stamp.creatureName ?? ''));
+    if (stamp.kind === 'SUMMON') {
+      box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
+    }
     return box;
   }
   if (stamp.kind === 'INTERRUPT') {
@@ -884,7 +922,7 @@ function renderColumn(
     }
   }
   cell.append(ground);
-  const plateNode = plate === null ? element('div', 'plate plate-empty') : renderPlate(plate, null);
+  const plateNode = plateNodeOf(plate, []);
   cell.append(plateNode);
   box.append(cell);
 
@@ -917,7 +955,7 @@ function renderColumn(
     nextCardKeys[card.instanceId] = key;
   }
   box.append(list);
-  return { root: box, dock, stamps, plate: plate === null ? null : plateNode };
+  return { root: box, dock, stamps, plate: plateNode };
 }
 
 // ── 下段：判定プレビューと再生操作 ──
@@ -1010,7 +1048,7 @@ function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => strin
         },
       ];
     case 'SWAP':
-      return [{ cap: '隊列交代', rows: [{ key: '交代後', value: POS_LABEL[preview.posIdxAfter] ?? '' }] }];
+      return [{ cap: '隊列交代', rows: [{ key: '交代後', value: rowLabel(preview.posIdxAfter) }] }];
     case 'SUMMON':
       return []; // 配置される仮身の表示名は効き目の側で示す（effectGroups）
     default:
@@ -1320,14 +1358,14 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   };
 
   // ユニットプレートへ見込み値（実行側の消費・対象側のHP推移）を映す。
-  const paintPlates = (deltas: readonly PlateDelta[]): void => {
+  const paintPlates = (deltas: readonly PlateDelta[], arrival: PlateView | null): void => {
     for (const column of view.columns) {
       const current = plateNodes[column.posIdx];
       const plate = column.plate;
-      if (current === undefined || current === null || plate === null) {
+      if (current === undefined || current === null) {
         continue;
       }
-      const next = renderPlate(plate, deltas.find((delta) => delta.unitId === plate.unitId) ?? null);
+      const next = arrival?.posIdx === column.posIdx ? arrivalPlate(arrival) : plateNodeOf(plate, deltas);
       live(current).replaceWith(next);
       plateNodes[column.posIdx] = next;
     }
@@ -1344,7 +1382,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       live(dock).replaceChildren(dockContent(plate, pausedInstanceId));
     }
     paintStamps(null);
-    paintPlates([]);
+    paintPlates([], null);
     paintTimeline(view.timeline, null);
   };
 
@@ -1380,11 +1418,21 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       if (dock === undefined || dock === null) {
         continue;
       }
-      const target = other.posIdx === column.posIdx && plate !== null && plate.running === null;
-      live(dock).replaceChildren(target && plate !== null ? dockPreviewContent(plate, card, focus.preview) : dockContent(plate, pausedInstanceId));
+      // 「名札への反映」その場で思考へ戻る手（発生0・硬直0）は、実行者の欄に硬直を示さない
+      const settles = card.stepStartup === 0 && card.stepRecovery === 0 && !['INTERRUPT', 'CANCEL'].includes(focus.preview.kind);
+      const target = other.posIdx === column.posIdx && plate !== null && plate.running === null && !settles;
+      live(dock).replaceChildren(
+        focus.arrival?.posIdx === other.posIdx
+          ? dockContent(focus.arrival)
+          : plate !== null && focus.thoughtLosses.includes(plate.unitId) && !target
+            ? renderThinkSlot(plate, true)
+            : target && plate !== null
+              ? dockPreviewContent(plate, card, focus.preview)
+              : dockContent(plate, pausedInstanceId),
+      );
     }
     paintStamps({ unitId: card.unitId, stamps: focus.stamps, runningStamps: focus.runningStamps });
-    paintPlates(focus.deltas);
+    paintPlates(focus.deltas, focus.arrival);
     // [M-UI-TIMELINE]「注目中のアクションの仮定展開」素の展開との差分を際立たせて描く。
     if (focus.timeline === null) {
       paintTimeline(view.timeline, null);

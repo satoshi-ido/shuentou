@@ -12769,7 +12769,7 @@ export const ACTION_MASTERS = {
   "ACT_SPEC_SWARM_ASHAL": {
     "class_id": "ACT_SPEC_SWARM_ASHAL",
     "display_name": "虚穴の招来",
-    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を持つ。指示したその場で現れ、前の仮身は消える。",
+    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を持つ。指示したその場で現れ、前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -13384,7 +13384,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR12_TEODOR": {
     "class_id": "ACT_SUMMON_AR12_TEODOR",
     "display_name": "侍祭の列呼び",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13425,7 +13425,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR136_VEIN": {
     "class_id": "ACT_SUMMON_AR136_VEIN",
     "display_name": "六度目の縁返り",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13466,7 +13466,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR15_MAREN": {
     "class_id": "ACT_SUMMON_AR15_MAREN",
     "display_name": "血の記帳",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13507,7 +13507,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR17_ROUD": {
     "class_id": "ACT_SUMMON_AR17_ROUD",
     "display_name": "太刀筋の写し",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13548,7 +13548,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR18_ASHAL": {
     "class_id": "ACT_SUMMON_AR18_ASHAL",
     "display_name": "鉤腕の芽吹き",
-    "description": "VPとPPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPとPPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13589,7 +13589,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR19_ODERIK": {
     "class_id": "ACT_SUMMON_AR19_ODERIK",
     "display_name": "近衛の招集",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13630,7 +13630,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR204_VEIN": {
     "class_id": "ACT_SUMMON_AR204_VEIN",
     "display_name": "九度目の縁返り",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13671,7 +13671,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR20_HAUSEN": {
     "class_id": "ACT_SUMMON_AR20_HAUSEN",
     "display_name": "灰騎士の呼集",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13712,7 +13712,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR20_ZEFAL": {
     "class_id": "ACT_SUMMON_AR20_ZEFAL",
     "display_name": "聖像の顕し",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13753,7 +13753,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR24_OREIN": {
     "class_id": "ACT_SUMMON_AR24_OREIN",
     "display_name": "伝令の石起こし",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13794,7 +13794,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR27_ASHAL": {
     "class_id": "ACT_SUMMON_AR27_ASHAL",
     "display_name": "大腕の芽吹き",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13835,7 +13835,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR28_SERG": {
     "class_id": "ACT_SUMMON_AR28_SERG",
     "display_name": "後続の吊り下ろし",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13876,7 +13876,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR31_RIIN": {
     "class_id": "ACT_SUMMON_AR31_RIIN",
     "display_name": "鐘の子呼び",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13917,7 +13917,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR34_GRAVE": {
     "class_id": "ACT_SUMMON_AR34_GRAVE",
     "display_name": "渡しの影招き",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13958,7 +13958,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR36_VOD_RIA": {
     "class_id": "ACT_SUMMON_AR36_VOD_RIA",
     "display_name": "肉の芽ぐみ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -13999,7 +13999,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR38_ZOL_NA": {
     "class_id": "ACT_SUMMON_AR38_ZOL_NA",
     "display_name": "残骸の番立て",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14040,7 +14040,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR39_ERNA_007": {
     "class_id": "ACT_SUMMON_AR39_ERNA_007",
     "display_name": "第七の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14081,7 +14081,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR39_ZOL_VOD": {
     "class_id": "ACT_SUMMON_AR39_ZOL_VOD",
     "display_name": "核の欠け落とし",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14122,7 +14122,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR44_ERNA_019": {
     "class_id": "ACT_SUMMON_AR44_ERNA_019",
     "display_name": "第十九の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14163,7 +14163,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR49_ERNA_044": {
     "class_id": "ACT_SUMMON_AR49_ERNA_044",
     "display_name": "第四十四の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14204,7 +14204,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR4_VOLG": {
     "class_id": "ACT_SUMMON_AR4_VOLG",
     "display_name": "死骸縫い",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14245,7 +14245,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR53_ERNA_080": {
     "class_id": "ACT_SUMMON_AR53_ERNA_080",
     "display_name": "第八十の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14286,7 +14286,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR57_ERNA_130": {
     "class_id": "ACT_SUMMON_AR57_ERNA_130",
     "display_name": "第百三十の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14327,7 +14327,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR60_ERNA_200": {
     "class_id": "ACT_SUMMON_AR60_ERNA_200",
     "display_name": "第二百の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14368,7 +14368,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR60_ZEFAL": {
     "class_id": "ACT_SUMMON_AR60_ZEFAL",
     "display_name": "光槍の顕し",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14409,7 +14409,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR63_ERNA_299": {
     "class_id": "ACT_SUMMON_AR63_ERNA_299",
     "display_name": "第二百九十九の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14450,7 +14450,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR65_ERNA_300": {
     "class_id": "ACT_SUMMON_AR65_ERNA_300",
     "display_name": "第三百の器伏せ",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14491,7 +14491,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR67_MIRROR_SEIN": {
     "class_id": "ACT_SUMMON_AR67_MIRROR_SEIN",
     "display_name": "映り身の呼び出し",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14532,7 +14532,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR68_VEIN": {
     "class_id": "ACT_SUMMON_AR68_VEIN",
     "display_name": "三度目の縁返り",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14573,7 +14573,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR6_ISH": {
     "class_id": "ACT_SUMMON_AR6_ISH",
     "display_name": "影の呼び声",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14614,7 +14614,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR78_ZOL_VOD": {
     "class_id": "ACT_SUMMON_AR78_ZOL_VOD",
     "display_name": "核の塊起こし",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14655,7 +14655,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR8_CALVA": {
     "class_id": "ACT_SUMMON_AR8_CALVA",
     "display_name": "使い魔の召し出し",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14696,7 +14696,7 @@ export const ACTION_MASTERS = {
   "ACT_SUMMON_AR9_TARGA": {
     "class_id": "ACT_SUMMON_AR9_TARGA",
     "display_name": "空鎧起こし",
-    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。",
+    "description": "VPを払い、自陣の空いたマスへ仮身を呼び出す召喚。思考も構えも要さず、指示したその場で現れる。前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
@@ -14737,7 +14737,7 @@ export const ACTION_MASTERS = {
   "ACT_SWAP_SINGLE": {
     "class_id": "ACT_SWAP_SINGLE",
     "display_name": "隊列交代",
-    "description": "自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行える。",
+    "description": "自陣の前列と後列を入れ替える。思考も構えも要さず、指示したその場で行える。入れ替わった二人は、ためた思考を失う。",
     "base_uses": -1,
     "inheritable": false,
     "is_root": false,

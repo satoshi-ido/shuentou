@@ -1017,6 +1017,11 @@ button:focus-visible {
 .stamp-no .n { color: var(--miss); font-size: 11px; text-shadow: none; }
 .stamp-no .sub { color: var(--miss); }
 
+/* 「召喚と隊列交代の札」消える仮身と失う思考。失うことを示すため、減りと同じ赤とする */
+.stamp .sub.lost { color: #ff8a92; font-size: 12px; }
+.stamp-vanish .s { border-color: #e0525f; color: #ff8a92; background: rgba(28, 8, 12, 0.95); }
+.stamp-vanish .n { width: fit-content; margin: 0 auto; padding: 0 5px; background: rgba(10, 8, 13, 0.78); color: #ff8a92; font-size: 13px; text-shadow: none; }
+
 .figure {
   position: relative;
   width: 52px;
@@ -1398,6 +1403,10 @@ button:focus-visible {
 
 .think-slot .state-lbl b { color: var(--ink); }
 .think-slot .def-val { color: var(--ap); font-weight: 700; }
+/* 「名札への反映」その場で失う経過思考と、召喚で現れるクリーチャー */
+.think-slot .state-lbl b.lost { color: #ff8a92; }
+.plate-arrival .pname b,
+.plate-arrival .pname .hp { color: var(--ember); }
 
 .acting-card-dock {
   position: relative;

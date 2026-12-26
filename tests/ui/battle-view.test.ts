@@ -338,6 +338,8 @@ describe('[M-UI-HUD]［判定プレビュー］注目中のアクションへの
       stamps: [],
       runningStamps: null,
       deltas: [],
+      arrival: null,
+      thoughtLosses: [],
       timeline: null,
       lock: null,
     });
@@ -347,6 +349,8 @@ describe('[M-UI-HUD]［判定プレビュー］注目中のアクションへの
       stamps: [],
       runningStamps: null,
       deltas: [],
+      arrival: null,
+      thoughtLosses: [],
       timeline: null,
       lock: null,
     });
@@ -422,6 +426,44 @@ describe('[M-UI-HUD]［判定プレビュー］注目中のアクションへの
     ]);
     // 発動のステップは判定欄の先頭にも示す。
     expect(focusPreview(state, hit.instance_id, NO_SUMMON_DEPS, naming).fireStep).toBe(10);
+  });
+
+  it('召喚で前の仮身が消えるときは、そのマスに「消える」を示す', () => {
+    const call = makeAction('CALL', { summon_id: 'NEW', step_startup: 0, step_recovery: 0 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [call], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const hero = findUnit(state, 'MINE');
+    const deps = { ...NO_SUMMON_DEPS, createCreature: () => ({ ...structuredClone(hero), unit_id: 'NEW', unit_kind: 'CREATURE' as const, pos_idx: 0, elapsed_thought: 0 }) };
+    const stamps = () => focusPreview(state, hero.acts[0].instance_id, deps, naming).stamps;
+    expect(stamps()).toMatchObject([{ kind: 'SUMMON', posIdx: 0 }]);
+    // 「名札への反映」現れる仮身の名札と、実行者が失う思考
+    hero.elapsed_thought = 12;
+    expect(focusPreview(state, hero.acts[0].instance_id, deps, naming)).toMatchObject({
+      arrival: { unitId: 'NEW', posIdx: 0, isCreature: true, thought: 0 },
+      thoughtLosses: [hero.unit_id],
+    });
+    state.units[0] = { ...structuredClone(hero), unit_id: 'OLD', unit_kind: 'CREATURE', pos_idx: 0, acts: [] };
+    expect(stamps()).toMatchObject([
+      { kind: 'VANISH', posIdx: 0, creatureName: HERO_INIT_UNIT.display_name },
+      { kind: 'SUMMON', posIdx: 0 },
+      { kind: 'THOUGHT_LOST', posIdx: 1, thoughtLost: 12 },
+    ]);
+  });
+
+  it('隊列交代は、入れ替わる二人のマスに、移る先と失う思考を示す', () => {
+    const swap = makeAction('SWAP', { is_swap: true, step_startup: 0, step_recovery: 0 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [swap], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const hero = findUnit(state, 'MINE');
+    state.units[0] = { ...structuredClone(hero), unit_id: 'MATE', unit_kind: 'CREATURE', pos_idx: 0, acts: [], elapsed_thought: 3 };
+    const stamps = focusPreview(state, hero.acts[0].instance_id, NO_SUMMON_DEPS, naming).stamps;
+    expect(stamps).toMatchObject([
+      { kind: 'SWAP', posIdx: 1, posIdxAfter: 0 },
+      { kind: 'SWAP', posIdx: 0, posIdxAfter: 1, thoughtLost: 3 },
+    ]);
+    expect(stamps[0]).not.toHaveProperty('thoughtLost');
+    // 「名札への反映」思考がたまっている者だけ、蓄積が0になることを映す
+    expect(focusPreview(state, hero.acts[0].instance_id, NO_SUMMON_DEPS, naming)).toMatchObject({ arrival: null, thoughtLosses: ['MATE'], deltas: [] });
   });
 });
 
@@ -569,7 +611,10 @@ describe('[M-UI-HUD]［判定プレビュー］注目中の仮定を映す札', 
     placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 40, acts: [MIND], counter: { instance_id_seq: 100 } });
     syncWatchKeys(state);
     const stamps = (index: number) => focusPreview(state, hero.acts[index].instance_id, NO_SUMMON_DEPS, naming).stamps;
-    expect(stamps(0)).toMatchObject([{ kind: 'SWAP', posIdx: hero.pos_idx, posIdxAfter: 0 }]);
+    expect(stamps(0)).toMatchObject([
+      { kind: 'SWAP', posIdx: hero.pos_idx, posIdxAfter: 0 },
+      { kind: 'SWAP', posIdx: 0, posIdxAfter: hero.pos_idx },
+    ]);
     expect(stamps(1)).toMatchObject([{ kind: 'HIT', damage: 0, mainEffect: '中断' }]);
   });
 

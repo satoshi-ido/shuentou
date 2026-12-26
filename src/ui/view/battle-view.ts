@@ -4,7 +4,7 @@
 import { currentDefense, currentDefenseEfficiencyCenti } from '../../engine/defense.js';
 import { isInstant } from '../../engine/decision.js';
 import { distance, opposingUnits } from '../../engine/resolve/martial.js';
-import { partnerOf } from '../../engine/resolve/partner.js';
+import { partnerOf, partnerSlotOf } from '../../engine/resolve/partner.js';
 import {
   effectiveAtk,
   effectiveChargePpCenti,
@@ -548,7 +548,7 @@ export interface ForecastStamp {
   readonly side: Side; // 攻撃側の陣営
   readonly posIdx: number; // 提示するマス
   // OUT・CANCEL は、仮定のもとで着弾しなくなる札（「着弾しなくなる札」）。
-  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'SWAP' | 'SUMMON' | 'OUT' | 'CANCEL';
+  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'SWAP' | 'SUMMON' | 'VANISH' | 'THOUGHT_LOST' | 'OUT' | 'CANCEL';
   readonly running: boolean; // 発生中の実行アクション（仮定ではない）
   readonly actionName: string;
   readonly atk: number;
@@ -559,7 +559,8 @@ export interface ForecastStamp {
   readonly fireStep: number; // 発動（中断は成立）のステップ
   readonly effects?: readonly StampEffect[]; // 体勢・心気の発動後の値
   readonly posIdxAfter?: number; // 隊列交代の後の位置
-  readonly creatureName?: string; // 召喚で配置されるクリーチャーの表示名
+  readonly thoughtLost?: number; // 隊列交代・召喚で失う経過思考（0 は省略）
+  readonly creatureName?: string; // 召喚で配置される、または撤去される（VANISH）クリーチャーの表示名
   readonly mainEffect?: string; // HPを削らない武技の命中で、ダメージに代えて示す語
   // 「注目中の仮定を映す札」仮定で変わった札に添える、素の見込み。from が Null の札は新たに生じる。省略は変わらない札。
   readonly change?: { readonly from: Pick<ForecastStamp, 'kind' | 'damage'> | null };
@@ -617,10 +618,31 @@ function forecastOf(
     return [{ ...self, kind: 'MIND', effects: [vp, pp] }];
   }
   if (preview.kind === 'SWAP') {
-    return [{ ...self, kind: 'SWAP', posIdxAfter: preview.posIdxAfter }];
+    // 「召喚と隊列交代の札」入れ替わる二人それぞれのマスへ、移る先と失う思考を示す。
+    return [unit, partnerOf(state.units, unit)].flatMap((mover) =>
+      mover === null
+        ? []
+        : [
+            {
+              ...self,
+              kind: 'SWAP' as const,
+              posIdx: mover.pos_idx,
+              posIdxAfter: partnerSlotOf(mover.pos_idx),
+              ...(mover.state === 'THOUGHT' && mover.elapsed_thought > 0 ? { thoughtLost: mover.elapsed_thought } : {}),
+            },
+          ],
+    );
   }
   if (preview.kind === 'SUMMON') {
-    return [{ ...self, kind: 'SUMMON', creatureName: naming.creatureName?.(preview.creatureId) ?? '─' }];
+    // 「召喚と隊列交代の札」現れるマスへ示す。撤去される既存のクリーチャー（[M-RESOLVE-SUMMON]）は、その上に「消える」と示す。
+    const at = { ...self, posIdx: partnerSlotOf(unit.pos_idx) };
+    const summon: ForecastStamp = { ...at, kind: 'SUMMON', creatureName: naming.creatureName?.(preview.creatureId) ?? '─' };
+    const old = state.units[at.posIdx] ?? null;
+    const vanish: ForecastStamp[] = old === null ? [] : [{ ...at, kind: 'VANISH', creatureName: naming.displayName(old) }];
+    // 召喚した者が直ちに思考へ戻るときは、その者のマスへ失う思考を示す（[M-PIPE-INSTANT]#4）。
+    const forgets = isInstant(action) && effectiveStepRecovery(unit, action) === 0 && unit.state === 'THOUGHT' && unit.elapsed_thought > 0;
+    const lost: ForecastStamp[] = forgets ? [{ ...self, kind: 'THOUGHT_LOST', thoughtLost: unit.elapsed_thought }] : [];
+    return [...vanish, summon, ...lost];
   }
   if (preview.kind !== 'MARTIAL') {
     return [];
@@ -658,7 +680,8 @@ function runningStampsOf(state: BattleState, unit: Unit, deps: StepDeps, naming:
 }
 
 function cancelled(stamps: readonly ForecastStamp[]): ForecastStamp[] {
-  return stamps.map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }));
+  // 不発なら召喚による撤去も思考の喪失も起こらない
+  return stamps.filter((stamp) => stamp.kind !== 'VANISH' && stamp.kind !== 'THOUGHT_LOST').map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }));
 }
 
 // ［判定プレビュー］「不発の見込み」発動の前に実行者が倒れるか、決着するか。発生中でない手は、指示確定したものと仮定して判定する。
@@ -884,6 +907,8 @@ export interface FocusPreview {
   readonly runningStamps: readonly ForecastStamp[] | null;
   // ユニットプレートへ反映する見込み値（実行側の消費・対象側のHP推移）。
   readonly deltas: readonly PlateDelta[];
+  readonly arrival: PlateView | null; // 「名札への反映」即時型の召喚で配置されるクリーチャー
+  readonly thoughtLosses: readonly string[]; // 「名札への反映」その場で経過思考を失うユニット
   // [M-UI-TIMELINE]「注目中のアクションの仮定展開」。提示できない場合は Null。
   readonly timeline: Timeline | null;
   // 自軍の実行できないアクションに注目した場合の理由。実行可能・敵軍の手札では Null。
@@ -892,15 +917,39 @@ export interface FocusPreview {
 
 // 注目中のアクション1件に対する提示（判定プレビューと戦域の着弾予測）。ホバーのたびに
 // ビュー全体を組み直さないための入口であり、見込みの計算は1回に限る。
+// 「名札への反映」押したその場で確定する、召喚で現れるクリーチャーと、失われる経過思考。
+function instantOutcome(
+  state: BattleState,
+  unit: Unit,
+  action: ActionInstance,
+  preview: ActionPreview,
+  deps: StepDeps,
+  naming: UnitNaming,
+): Pick<FocusPreview, 'arrival' | 'thoughtLosses'> {
+  const planned = isInstant(action) ? plannedState(state, unit.unit_id, action.instance_id, deps) : null;
+  if (planned === null) {
+    return { arrival: null, thoughtLosses: [] };
+  }
+  const arrived = preview.kind === 'SUMMON' ? (planned.units[partnerSlotOf(unit.pos_idx)] ?? null) : null;
+  const thoughtLosses = state.units.flatMap((before) => {
+    if (before === null || before.state !== 'THOUGHT' || before.elapsed_thought === 0) {
+      return [];
+    }
+    const after = planned.units.find((candidate) => candidate?.unit_id === before.unit_id);
+    return after?.state === 'THOUGHT' && after.elapsed_thought === 0 ? [before.unit_id] : [];
+  });
+  return { arrival: arrived === null ? null : plateOf(arrived, naming), thoughtLosses };
+}
+
 export function focusPreview(state: BattleState, instanceId: string, deps: StepDeps, naming: UnitNaming): FocusPreview {
   const owner = ownerOf(state, instanceId);
   if (owner === null) {
-    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], timeline: null, lock: null };
+    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], arrival: null, thoughtLosses: [], timeline: null, lock: null };
   }
   if (!isPreviewTarget(state, owner.unit, owner.action)) {
     // 見込みは提示しない。自軍のアクションに限り、実行できない理由を示す（[M-UI-HUD]［判定語彙］）。
     const lock = owner.unit.side === 'MINE' ? { reasons: lockReasonsOf(state, owner.unit, owner.action) } : null;
-    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], timeline: null, lock };
+    return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], arrival: null, thoughtLosses: [], timeline: null, lock };
   }
   const preview = previewOf(state, owner.unit, owner.action, deps);
   const doomed = isDoomed(state, owner.unit, owner.action, deps);
@@ -915,6 +964,7 @@ export function focusPreview(state: BattleState, instanceId: string, deps: StepD
     stamps,
     runningStamps: plan === null ? null : plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming),
     deltas: plateDeltasOf(state, owner.unit, owner.action, preview, stamps),
+    ...(plan === null || doomed ? { arrival: null, thoughtLosses: [] } : instantOutcome(state, owner.unit, owner.action, preview, deps, naming)),
     timeline: plan === null ? null : simulateTimeline(state, timelineSpan(state), deps, plan),
     lock: null,
   };
