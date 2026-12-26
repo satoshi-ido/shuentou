@@ -49,7 +49,7 @@ export function actionDetailOf(
   return { icon: iconOfFlags(flags), detail: text === '' ? null : text };
 }
 
-const MAX_HP_DETAIL = '主人公の最大HPに加算する。アクションとしては加わらない。';
+const MAX_HP_DETAIL = '主人公の最大HPに加算する。今のHPは増えない。アクションとしては加わらない。';
 
 // インターミッションでは補正が存在しないため、所持アクションは基礎値をそのまま示す。
 export function heroView(run: RunState, heroName: string, actionName: ActionNaming, masters?: GameMasters): HeroView {

@@ -94,6 +94,20 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     expect(text).toContain(strings.resolve(WATCH_LABEL_STRING_ID.HIT_FRONT));
   });
 
+  it('前列と後列の命中がともに成り立つ手は、両方に当たることを示す', () => {
+    const { state, hero } = duel();
+    const id = hero.acts[0].instance_id;
+    const textOf = (watch_kind: 'HIT_FRONT' | 'HIT_BACK' | 'EVADE_FRONT') =>
+      pauseReasonText(state, { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: id, watch_kind, remaining_steps: 0, watch_also: [] }, sources);
+    const met = { STUN: false, HIT_FRONT: true, HIT_BACK: false, EVADE_FRONT: true, EVADE_BACK: false };
+    state.watch_prev_met[id] = met;
+    expect(textOf('HIT_FRONT')).toContain('、前列の敵に当たる。');
+    state.watch_prev_met[id] = { ...met, HIT_BACK: true };
+    expect(textOf('HIT_FRONT')).toContain('、前列と後列の敵に当たる。');
+    expect(textOf('HIT_BACK')).toContain('、前列と後列の敵に当たる。');
+    expect(textOf('EVADE_FRONT')).toContain('前列からの攻撃をしのげる');
+  });
+
   it('『スタン』の事由はユニットを主語に、中断されずに放てることを示す', () => {
     const { state, hero } = duel();
     const text = pauseReasonText(

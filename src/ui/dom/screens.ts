@@ -200,12 +200,26 @@ function systemMark(icon: SystemIcon | null | undefined): HTMLElement | null {
 
 const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';
 
-function heroBodyContent(hero: HeroView, changed: readonly string[]): HTMLElement[] {
+const LOW_HP_RATIO = 0.25;
+
+// [M-UI-INTERMISSION]「HPの持ち越し」今のHPが最大HPのどれだけかを帯で示し、次の戦いでの扱いを添える。
+function hpCarry(hero: HeroView, isActTransition: boolean): HTMLElement {
+  const ratio = hero.maxHp > 0 ? hero.hp / hero.maxHp : 0;
+  const carry = element('div', `hp-carry${ratio <= LOW_HP_RATIO && !isActTransition ? ' low' : ''}`);
+  const bar = element('div', 'hp-carry-bar');
+  const fill = element('i', '');
+  fill.style.width = `${ratio * 100}%`;
+  bar.append(fill);
+  carry.append(bar, element('span', '', isActTransition ? '幕が移るとき、全回復する' : `HP ${hero.hp} のまま、次の戦いへ進む`));
+  return carry;
+}
+
+function heroBodyContent(hero: HeroView, changed: readonly string[], isActTransition: boolean): HTMLElement[] {
   const rows = element('div', 'imrows');
   const hp = element('div', `imrow${changed.includes(HERO_MAX_HP_CHANGE) ? ' changed' : ''}`);
   hp.append(element('span', 'k', SYMBOL.hp));
   hp.append(element('span', 'v num', `${hero.hp} / ${hero.maxHp}`));
-  rows.append(hp);
+  rows.append(hp, hpCarry(hero, isActTransition));
   const count = element('div', 'imrow');
   count.append(element('span', 'k', '所持アクション'));
   count.append(element('span', 'v num', String(hero.acts.length)));
@@ -586,7 +600,7 @@ export function renderIntermission(
   heroColumn.append(heroHead);
   const heroBody = element('div', 'hero-body');
   heroColumn.append(heroBody);
-  heroBody.append(...heroBodyContent(view.hero, view.heroChanged));
+  heroBody.append(...heroBodyContent(view.hero, view.heroChanged, view.isActTransition));
 
   if (view.noticeText !== '') {
     heroColumn.append(element('p', 'notice', view.noticeText));
@@ -606,8 +620,8 @@ export function renderIntermission(
     heroHead.textContent = option === null ? heroTitle : `${view.hero.name} ─ ${option.label}を受け継いだ後`;
     heroBody.replaceChildren(
       ...(option === null
-        ? heroBodyContent(view.hero, view.heroChanged)
-        : heroBodyContent(option.heroAfter, option.changedInstanceId === null ? [] : [option.changedInstanceId])),
+        ? heroBodyContent(view.hero, view.heroChanged, view.isActTransition)
+        : heroBodyContent(option.heroAfter, option.changedInstanceId === null ? [] : [option.changedInstanceId], view.isActTransition)),
     );
   };
   pool?.addEventListener('mousemove', (event) => {

@@ -2371,6 +2371,13 @@ button:focus-visible {
 
 .imrow.changed .v { color: var(--ember); font-weight: 700; }
 
+/* [M-UI-INTERMISSION]「HPの持ち越し」 */
+.hp-carry { display: grid; gap: 3px; padding: 2px 0 5px; font-size: 11px; color: var(--muted); }
+.hp-carry-bar { height: 5px; border: 1px solid var(--line); background: #0d0b11; }
+.hp-carry-bar i { display: block; height: 100%; background: #c2566b; }
+.hp-carry.low { color: #ff7a88; }
+.hp-carry.low .hp-carry-bar { border-color: #8e3a44; }
+
 /* [M-PROG-SACRIFICE] 供犠。取り返しのつかない決済であることを配色で示す。 */
 /* [M-PROG-SACRIFICE] 継承を終えた後、資質一覧に代えて左欄へ置く。欄の幅いっぱいには広げない。 */
 .sac {

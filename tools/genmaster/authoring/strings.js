@@ -155,6 +155,7 @@ export const STRINGS = [
   { string_id: 'STR_WATCH_STUN', context: [], text: '中断なし' },
   { string_id: 'STR_WATCH_HIT_FRONT', context: [], text: '前列の敵に当たる' },
   { string_id: 'STR_WATCH_HIT_BACK', context: [], text: '後列の敵に当たる' },
+  { string_id: 'STR_WATCH_HIT_BOTH', context: [], text: '前列と後列の敵に当たる' },
   { string_id: 'STR_WATCH_EVADE_FRONT', context: [], text: '前列からの攻撃をしのげる' },
   { string_id: 'STR_WATCH_EVADE_BACK', context: [], text: '後列からの攻撃をしのげる' },
   { string_id: 'STR_WATCH_NA', context: [], text: '対象外' },

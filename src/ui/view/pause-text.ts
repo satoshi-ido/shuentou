@@ -14,10 +14,11 @@ export const PAUSE_REASON_STRING_ID: Readonly<Record<PauseReasonCode, string>> =
 };
 
 // [M-DATA-PAUSE-REASON]［監視条件ラベル］監視条件と非対象状態に対応する文言ID。
-export const WATCH_LABEL_STRING_ID: Readonly<Record<WatchKind | 'NA' | 'IDLE', string>> = {
+export const WATCH_LABEL_STRING_ID: Readonly<Record<WatchKind | 'HIT_BOTH' | 'NA' | 'IDLE', string>> = {
   STUN: 'STR_WATCH_STUN',
   HIT_FRONT: 'STR_WATCH_HIT_FRONT',
   HIT_BACK: 'STR_WATCH_HIT_BACK',
+  HIT_BOTH: 'STR_WATCH_HIT_BOTH',
   EVADE_FRONT: 'STR_WATCH_EVADE_FRONT',
   EVADE_BACK: 'STR_WATCH_EVADE_BACK',
   NA: 'STR_WATCH_NA',
@@ -55,6 +56,13 @@ export function unitBundleOf(unit: Unit, sources: UnitTextSources): BundleValues
   };
 }
 
+// 「両列への命中」停止の時点で前列命中と後列命中がともに成り立つ手は、両方に当たることを示す。
+function watchLabelOf(state: BattleState, kind: WatchKind, instanceId: string | null): WatchKind | 'HIT_BOTH' {
+  const met = instanceId === null ? undefined : state.watch_prev_met[instanceId];
+  const hits = kind === 'HIT_FRONT' || kind === 'HIT_BACK';
+  return hits && met?.HIT_FRONT === true && met.HIT_BACK ? 'HIT_BOTH' : kind;
+}
+
 export function pauseReasonText(state: BattleState, reason: PauseReason, sources: PauseTextSources): string {
   const bundles: NonNullable<TextContext['bundles']> = {};
   const unit = unitOf(state, reason.unit_id);
@@ -71,7 +79,7 @@ export function pauseReasonText(state: BattleState, reason: PauseReason, sources
   }
   if (reason.watch_kind !== null || reason.remaining_steps !== null) {
     bundles.PAUSE = {
-      WatchLabel: reason.watch_kind === null ? '' : sources.strings.resolve(WATCH_LABEL_STRING_ID[reason.watch_kind]),
+      WatchLabel: reason.watch_kind === null ? '' : sources.strings.resolve(WATCH_LABEL_STRING_ID[watchLabelOf(state, reason.watch_kind, reason.instance_id)]),
       RemainingSteps: reason.remaining_steps ?? 0,
     };
   }

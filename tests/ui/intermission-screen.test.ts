@@ -101,6 +101,22 @@ describe('[M-UI-HUD]「回帰の数を示す画面」', () => {
   });
 });
 
+describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
+  it('今のHPのまま次の戦いへ進むことを示し、残りわずかなら赤く、幕の変わり目では全回復を示す', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const base = intermission();
+    const carry = (hp: number, isActTransition: boolean): FakeElement | null =>
+      (
+        renderIntermission({ ...base, isActTransition, hero: { ...base.hero, hp, maxHp: 60 } }, (id) => id, actionName, handlers) as unknown as FakeElement
+      ).find('hp-carry');
+    expect(carry(16, false)?.text()).toContain('HP 16 のまま、次の戦いへ進む');
+    expect(carry(16, false)?.className).toBe('hp-carry');
+    expect(carry(15, false)?.className).toBe('hp-carry low');
+    expect(carry(15, true)?.className).toBe('hp-carry');
+    expect(carry(15, true)?.text()).toContain('幕が移るとき、全回復する');
+  });
+});
+
 describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
   it('継承を終える前は左欄が資質一覧であり、供犠は現れない', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');

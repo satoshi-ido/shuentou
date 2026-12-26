@@ -81,6 +81,7 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
   ['STR_WATCH_STUN', []],
   ['STR_WATCH_HIT_FRONT', []],
   ['STR_WATCH_HIT_BACK', []],
+  ['STR_WATCH_HIT_BOTH', []],
   ['STR_WATCH_EVADE_FRONT', []],
   ['STR_WATCH_EVADE_BACK', []],
   ['STR_WATCH_NA', []],

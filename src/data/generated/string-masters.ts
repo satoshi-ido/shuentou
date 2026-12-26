@@ -387,6 +387,11 @@ export const STRING_MASTERS = {
     "text": "後列の敵に当たる",
     "context": []
   },
+  "STR_WATCH_HIT_BOTH": {
+    "string_id": "STR_WATCH_HIT_BOTH",
+    "text": "前列と後列の敵に当たる",
+    "context": []
+  },
   "STR_WATCH_HIT_FRONT": {
     "string_id": "STR_WATCH_HIT_FRONT",
     "text": "前列の敵に当たる",
