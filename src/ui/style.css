@@ -1742,7 +1742,7 @@ button:focus-visible {
 
 .action-metrics .atk-val { color: #ffb27a; }
 .action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
-.action-metrics .harm-val.blocked { opacity: 0.4; } /* 「防がれる手」 */
+.action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」 */
 .action-metrics .seal-val { color: #e2626d; }
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */
