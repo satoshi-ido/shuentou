@@ -3,6 +3,7 @@
 
 import { currentDefense, currentDefenseEfficiencyCenti } from '../../engine/defense.js';
 import { isInstant } from '../../engine/decision.js';
+import { distance, opposingUnits } from '../../engine/resolve/martial.js';
 import { partnerOf } from '../../engine/resolve/partner.js';
 import {
   effectiveAtk,
@@ -26,6 +27,7 @@ import {
 import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
 import { effectsOfParams, type HitEffect } from '../../engine/cue.js';
 import { hasFlag } from '../../engine/flags.js';
+import { isIdleMind } from '../../engine/idle-mind.js';
 import { PARAM_IDS, type ParamId } from '../../engine/params.js';
 import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
@@ -137,6 +139,8 @@ export interface ActionCardView {
   readonly range: number | null;
   readonly atk: number | null;
   readonly harm: string | null; // [M-UI-HUD]「削る量」命中した対象から削る量（武技でなければ null）
+  readonly harmBlocked: boolean; // [M-UI-HUD]「防がれる手」
+  readonly idle: boolean; // [M-UI-HUD]「何も得られない心気のカード」
   readonly seal: string | null; // 封印蓄積値（0.00 は描画しない）
   readonly watch: readonly WatchToggleView[];
 }
@@ -273,12 +277,12 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
   };
 }
 
-// [M-UI-HUD]「終の一拍の前触れ」。敵のマスターが思考中のまま、拍止めの必要思考に達してから終の一拍の必要思考に達するまでの
+// [M-UI-HUD]「終の一拍の前触れ」。マスターが思考中のまま、拍止めの必要思考に達してから終の一拍の必要思考に達するまでの
 // 進みを 10〜100 の10刻みで返す（毎フレームの描き替えを抑える）。示さないときは 0。
 export const ROOT_OMEN_IMMINENT_PERCENT = 90; // 終の一拍の必要思考に対する割合。これ以上でカードも明滅させる
 
 function rootOmenOf(unit: Unit): number {
-  if (unit.side !== 'FOE' || unit.unit_kind !== 'MASTER' || unit.state !== 'THOUGHT') {
+  if (unit.unit_kind !== 'MASTER' || unit.state !== 'THOUGHT') {
     return 0;
   }
   const strike = unit.acts.find((action) => action.master_ref === ROOT_MARTIAL_ID);
@@ -298,6 +302,7 @@ function rootOmenOf(unit: Unit): number {
 // 敵のマスターの終の一拍が、必要思考の9割に達したか（カードの明滅）。
 function rootImminentOf(unit: Unit, action: ActionInstance): boolean {
   return (
+    unit.side === 'FOE' &&
     action.master_ref === ROOT_MARTIAL_ID &&
     rootOmenOf(unit) > 0 &&
     unit.elapsed_thought * 100 >= effectiveStepThought(unit, action) * ROOT_OMEN_IMMINENT_PERCENT
@@ -468,6 +473,12 @@ export function baseEffectsOf(params: ActionInstance['base_params'], martial: bo
   );
 }
 
+// [M-UI-HUD]「防がれる手」射程内の相手がいて、そのすべての現在の防御力が攻撃力を上回る。
+function blockedNow(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const targets = opposingUnits(state.units, unit.side).filter((target) => distance(unit.pos_idx, target.pos_idx) <= effectiveRange(unit, action));
+  return targets.length > 0 && targets.every((target) => effectiveAtk(unit, action) < currentDefense(target));
+}
+
 function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {
   const rank = activationRank(state, unit, action);
   const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
@@ -496,6 +507,8 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     range: martial ? effectiveRange(unit, action) : null,
     atk: martial ? effectiveAtk(unit, action) : null,
     harm: martial ? harmText(damagePartsOf(state, unit, action), action.base_params) : null,
+    harmBlocked: martial && blockedNow(state, unit, action),
+    idle: unit.side === 'MINE' && !running && isIdleMind(unit, action),
     seal: action.seal_accum === 0 ? null : formatCenti(action.seal_accum),
     // [M-UI-WATCH] 監視トグルは自軍アクションに対して設ける。敵軍のカードは提示のみで切り替えを持たない。
     watch: unit.side === 'MINE' ? watchTogglesOf(state, unit, action, deps) : [],

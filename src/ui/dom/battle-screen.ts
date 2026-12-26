@@ -673,7 +673,7 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
     metrics.append(element('span', 'atk-val', `${SYMBOL.atk} ${card.atk}`));
   }
   if (card.harm !== null) {
-    metrics.append(element('span', 'harm-val', `→ ${card.harm}`));
+    metrics.append(element('span', `harm-val${card.harmBlocked ? ' blocked' : ''}`, `→ ${card.harm}`));
   }
   if (card.seal !== null) {
     metrics.append(element('span', 'seal-val', `封 ${card.seal}`));
@@ -708,8 +708,11 @@ function renderCard(
   const dim = card.rank >= 2 || card.sealed;
   const classes = ['action-card', `card-rank${card.rank}`];
   // [M-DATA-PAUSE-REASON]「停止の焦点」事由が指すアクションと、同じステップで成り立った監視のアクションを強調する。
-  if (pauseFocus.includes(card.instanceId)) {
+  if (pauseFocus.includes(card.instanceId) && !card.idle) {
     classes.push('pause-focus');
+  }
+  if (card.idle && !dim) {
+    classes.push('idle-mind'); // [M-UI-HUD]「何も得られない心気のカード」
   }
   if (card.running) {
     classes.push('in-use');
@@ -731,7 +734,7 @@ function renderCard(
 
   // 思考蓄積の充足率を背景で示す（発動を待つアクション。敵軍も同じく示し、敵の次の手の時機を読めるようにする）。
   if (!card.running && !card.sealed && card.rank <= 1) {
-    const progress = element('div', `thought-progress-bg${card.thoughtProgress >= 100 ? ' full' : ''}`);
+    const progress = element('div', `thought-progress-bg${card.thoughtProgress >= 100 && !card.idle ? ' full' : ''}`);
     progress.style.width = `${card.thoughtProgress}%`;
     box.append(progress);
     if (loss !== null && card.stepThought > 0) {
@@ -818,7 +821,7 @@ function renderColumn(
   }
   if (plate !== null && plate.rootOmen > 0) {
     // [M-UI-HUD]「終の一拍の前触れ」立ち絵より先に置き、人物の後ろから立ち上らせる。
-    const omen = element('div', 'root-omen');
+    const omen = element('div', `root-omen${plate.side === 'MINE' ? ' mine' : ''}`);
     omen.style.setProperty('--omen', String(plate.rootOmen / 100));
     cell.append(omen);
   }

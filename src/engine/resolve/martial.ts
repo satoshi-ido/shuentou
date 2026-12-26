@@ -19,14 +19,14 @@ import { hasFlag } from '../flags.js';
 import { allocateInstanceId, type InstanceIdCounter } from '../instantiate.js';
 import type { ActionInstance, Side, Unit } from '../types.js';
 
-function opposingUnits(units: readonly (Unit | null)[], side: Side): Unit[] {
+export function opposingUnits(units: readonly (Unit | null)[], side: Side): Unit[] {
   const opposing = side === 'MINE' ? [2, 3] : [0, 1];
   return opposing
     .map((idx) => units[idx])
     .filter((unit): unit is Unit => unit !== null);
 }
 
-function distance(a: number, b: number): number {
+export function distance(a: number, b: number): number {
   return Math.abs(a - b);
 }
 

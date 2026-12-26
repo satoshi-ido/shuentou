@@ -591,6 +591,13 @@ body {
   background: inherit;
   animation: aura-pulse 0.9s ease-in-out infinite;
 }
+.root-omen.mine { /* 「セインの側」燈火の色で、敵の光より低く薄く */
+  height: calc((50px + var(--omen) * 170px) * 0.7);
+  background:
+    radial-gradient(ellipse 50% 16px at 50% 100%, rgba(255, 224, 176, 0.95), transparent 100%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(255, 158, 74, 0.9), rgba(224, 108, 32, 0.45) 45%, transparent 100%);
+  opacity: calc((0.3 + var(--omen) * 0.65) * 0.6);
+}
 .action-card.root-imminent { animation: root-imminent 0.7s ease-in-out infinite; }
 @keyframes root-imminent {
   0%, 100% { border-color: rgba(196, 160, 255, 0.5); box-shadow: 0 0 0 1px rgba(196, 160, 255, 0.2) inset; }
@@ -1595,7 +1602,8 @@ button:focus-visible {
 .bcol-foe .action-card:hover { border-color: var(--miasma-dim); }
 .action-card.in-use { border-color: var(--ember-dim); background: #1b1309; }
 .action-card.dim { opacity: 0.62; }
-.action-card.waiting-thought:not(:hover, .pause-focus, .undone) { opacity: 0.8; }
+.action-card.waiting-thought:not(:hover, .pause-focus, .undone),
+.action-card.idle-mind:not(:hover, .undone) { opacity: 0.8; }
 .action-card.inert { cursor: default; }
 .action-card.inert:hover { border-color: var(--line); }
 .action-card.sealed { border-color: #5b2b35; background: #170e12; cursor: not-allowed; }
@@ -1734,6 +1742,7 @@ button:focus-visible {
 
 .action-metrics .atk-val { color: #ffb27a; }
 .action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
+.action-metrics .harm-val.blocked { opacity: 0.4; } /* 「防がれる手」 */
 .action-metrics .seal-val { color: #e2626d; }
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */
@@ -3036,7 +3045,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   0%, 100% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0) inset; }
   50% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.6) inset, 0 0 8px -2px rgba(255, 138, 43, 0.55); }
 }
-.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.pause-focus) {
+.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.pause-focus):not(.waiting-thought):not(.idle-mind) {
   animation: ready-card 2.4s ease-in-out infinite;
 }
 

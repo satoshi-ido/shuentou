@@ -221,6 +221,32 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(foe.effects.slice(1).map((effect) => effect.parts.join('・'))).toEqual(['AP 26・自陣の全員・着地で ×0.3', '防 ×0']);
   });
 
+  it('防がれる手：射程内の相手すべての防御力が攻撃力を上回るときだけ、削る量を暗くする印を持つ', () => {
+    const CUT = martialAction('CUT', { atk: 12, dmg_hp: 100 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const enemy = state.units.find((unit) => unit?.side === 'FOE')!;
+    const blocked = () => buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).cards.find((card) => card.name === 'CUT')!.harmBlocked;
+    enemy.ap = 12;
+    expect(blocked()).toBe(false); // 攻撃力と同じ防御力は破れる
+    enemy.ap = 13;
+    expect(blocked()).toBe(true);
+  });
+
+  it('何も得られない心気のカード：VPが0の無想だけに印を付け、VPを得たら外す', () => {
+    const MUSO = makeAction('MUSO', { gain_vp: 0, charge_pp: 133, step_thought: 0, step_startup: 9, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, MUSO], enemyMaxHp: 40, enemyActs: [MUSO] });
+    syncWatchKeys(state);
+    const idle = () =>
+      buildBattleView({ state, deps: NO_SUMMON_DEPS, naming })
+        .columns.flatMap((column) => column.cards)
+        .filter((card) => card.idle)
+        .map((card) => `${card.side}:${card.name}`);
+    expect(idle()).toEqual(['MINE:MUSO']);
+    state.units.find((unit) => unit?.side === 'MINE')!.vp = 3;
+    expect(idle()).toEqual([]);
+  });
+
   it('削る量：何も削らない武技は中断と示し、バトルの外では削るリソースの名だけを示す', () => {
     const CUT = martialAction('CUT', { atk: 999, dmg_hp: 0, stun: true });
     const DRAIN = martialAction('DRAIN', { atk: 55, dmg_hp: 0, dmg_pp: 268 });
@@ -637,8 +663,10 @@ describe('[M-UI-HUD]「終の一拍の前触れ」', () => {
     expect(omenAt(550)).toEqual({ omen: 100, imminent: true });
   });
 
-  it('セインの側と、思考中でない敵には示さない', () => {
-    expect(omenAt(550, 'MINE')).toEqual({ omen: 0, imminent: false });
+  it('セインの側は光だけを示してカードは明滅させず、思考中でない間は示さない', () => {
+    expect(omenAt(550, 'MINE')).toEqual({ omen: omenAt(550).omen, imminent: false });
     expect(omenAt(550, 'FOE', 'STARTUP').omen).toBe(0);
+    expect(omenAt(312, 'MINE').omen).toBe(0);
+    expect(omenAt(550, 'MINE', 'STARTUP').omen).toBe(0);
   });
 });
