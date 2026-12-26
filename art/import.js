@@ -59,8 +59,8 @@ const DOWN_MAX = { width: 142, height: 104 };
 // 1.5 倍まで広げてよい（[S-LOOK-PRINCIPLE]【盤面の大きさ】「振りのコマの上限」）。高さの上限は変えない。
 const SWING_MAX = { width: 192, height: POSE_MAX.height };
 
-// 武技の振り抜きの画（<構えの画のID>_FOLLOW）。長い得物を前へ伸ばすため、幅の上限だけを広げる（[I-PLAN-POSES]【盤面の大きさ】「上限」）。
-const MARTIAL_FOLLOW_MAX = { width: 160, height: POSE_MAX.height };
+// 武技の振り抜きの画（<構えの画のID>_FOLLOW）と、そこから始まる戻りのコマ（_RETURN_<順>）。長い得物を前へ伸ばすため、幅の上限だけを広げる（[I-PLAN-POSES]【盤面の大きさ】「上限」）。
+const MARTIAL_REACH_MAX = { width: 160, height: POSE_MAX.height };
 
 // 背景を除いた画素と、不透明な範囲。
 function cutOut(source) {
@@ -353,7 +353,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
 function placeFrames(gif, outputs, windows, keyRatio) {
   return outputs.map(([id, index], order) => {
     const w = windows[order];
-    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : /_DOWN(_FALL_\d+)?$/.test(id) ? DOWN_MAX : id.endsWith('_MARTIAL_FOLLOW') ? MARTIAL_FOLLOW_MAX : POSE_MAX;
+    const max = /_SWING_\d+$/.test(id) ? SWING_MAX : /_DOWN(_FALL_\d+)?$/.test(id) ? DOWN_MAX : /_MARTIAL_(FOLLOW|RETURN_\d+)$/.test(id) ? MARTIAL_REACH_MAX : POSE_MAX;
     const ratio = Math.min(keyRatio, max.width / w.width, max.height / w.height);
     if (ratio < keyRatio) {
       console.log(`枠を越えるため、元の画の ${Math.round((100 * ratio) / keyRatio)}% に縮める：${id}（コマ ${index}）`);
