@@ -40,8 +40,8 @@ export const FIGURE_HEIGHTS = {
   ASSET_VEIN_STANDING_HOODED_JAR: { height: 96 }, // 頭巾の先まで
   ASSET_JAR_STANDING_ROW: { height: 14 }, // 背に負った壺とそろえる
   ASSET_JAR_STANDING: { height: 14 },
-  ASSET_REFUGEE_STANDING_SEATED: { height: 50, wide: true },
-  ASSET_REFUGEE_STANDING_QUEUE: { height: 88, wide: true },
+  ASSET_REFUGEE_STANDING_SEATED: { height: 47, wide: true },
+  ASSET_REFUGEE_STANDING_QUEUE: { height: 82, wide: true },
   ASSET_BALDES_STANDING: { height: 96 },
   ASSET_YUNA_STANDING: { height: 83 },
   ASSET_ORFE_STANDING: { height: 92 },
@@ -52,7 +52,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_ROUD_STANDING: { height: 92 },
   ASSET_ODERIK_STANDING: { height: 96 }, // 冠を含む
   ASSET_ZEFAL_STANDING: { height: 100, body: 86 }, // 司教冠
-  ASSET_REFUGEE_STANDING_THIEVES: { height: 74, wide: true },
+  ASSET_REFUGEE_STANDING_THIEVES: { height: 69, wide: true },
   ASSET_BALDES_STANDING_LEDGER: { height: 96 },
   ASSET_BALDES_STANDING_LAST: { height: 91 }, // 頭を垂れた高さ
   ASSET_YUNA_STANDING_KNEEL: { height: 48 }, // 片膝をついた高さ
