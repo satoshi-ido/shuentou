@@ -96,7 +96,7 @@ describe('決着の一打', () => {
   });
 
   // [M-UI-HUD]【立ち絵の動き】「被弾のやられ」
-  it('思考を失ったときは、やられと起き上がりのコマを LAPSE_MS で流して基準の画へ戻し、次の手を始めれば直ちに替える', () => {
+  it('思考を失ったときは、やられと起き上がりのコマを LAPSE_MS で流して基準の画へ戻し、次の手を始めても示し切り、発動すれば直ちに替える', () => {
     const clock = { t: 0 };
     const build = (simplify: boolean) =>
       new FigureMotion(
@@ -120,11 +120,34 @@ describe('決着の一打', () => {
     expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 4 });
     clock.t = LAPSE_MS;
     expect(figures.figurePose('U_HERO', null)).toBeNull();
-    // 表示の間に発生中へ移れば直ちに替え、やられへ戻らない
+    // 「やられの最短の表示」発生中へ移っても示し切る
     figures.cue(lost);
     const startup = { pose: 'STANCE', phase: 'STARTUP' } as const;
+    expect(figures.figurePose('U_HERO', startup)).toEqual({ pose: 'STAGGER', phase: null });
+    clock.t += LAPSE_MS;
     expect(figures.figurePose('U_HERO', startup)).toEqual(startup);
+    // 表示の間に次の手が発動すれば直ちに替え、やられへ戻らない
+    figures.cue(lost);
+    figures.cue(trigger('U_HERO'));
+    expect(figures.figurePose('U_HERO', null)?.pose).toBe('MARTIAL');
+    clock.t += LAPSE_MS - 1;
+    expect(figures.figurePose('U_HERO', null)?.pose).not.toBe('STAGGER');
+    clock.t += LAPSE_MS * 10;
+    figures.figurePose('U_HERO', null);
+    // 中断の硬直が先に明けても、残りを示し切る。硬直が長ければ、硬直の進捗から定まるコマより先へ進めない
+    const stagger = { pose: 'STAGGER', phase: null } as const;
+    const cut = { ...lost, stunnedState: 'STARTUP' } as const;
+    figures.cue(cut);
+    expect(figures.figurePose('U_HERO', stagger, 1)).toEqual(stagger); // 硬直は終わり際でも、始まりのコマから示す
+    clock.t += LAPSE_MS / 5;
+    expect(figures.figurePose('U_HERO', null)).toEqual({ pose: 'STAGGER', phase: 'RISE', frame: 1 });
+    clock.t += (LAPSE_MS * 4) / 5;
     expect(figures.figurePose('U_HERO', null)).toBeNull();
+    figures.cue(cut);
+    clock.t += LAPSE_MS - 1;
+    expect(figures.figurePose('U_HERO', stagger, 0.2)).toEqual(stagger);
+    clock.t += LAPSE_MS;
+    expect(figures.figurePose('U_HERO', stagger, 0.2)).toEqual(stagger);
     // 演出の簡略化では、起き上がりのコマを示さず、同じ間やられの画だけを示す
     const plain = build(true);
     plain.cue(lost);

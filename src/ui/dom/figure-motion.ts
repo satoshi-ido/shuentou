@@ -481,9 +481,7 @@ export class FigureMotion {
         // 「被弾のやられ」画を替えるのはスタンが効いたときに限り、先の発動の表示を除く。中断のやられはステートから定まる
         delete this.holds[cue.unitId];
         delete this.reels[cue.unitId];
-      }
-      if (cue.stunnedState === 'THOUGHT') {
-        this.lapse(cue.unitId);
+        this.lapse(cue.unitId); // 「思考を失ったときのやられ」「やられの最短の表示」
       }
       // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
@@ -837,17 +835,19 @@ export class FigureMotion {
     }
   }
 
-  // 表示の間に次の手を始めれば（発生中・硬直中へ移る、または発動の表示がある）、直ちにやめる。
-  private lapsePose(unitId: string, current: StancePose | null): StancePose | null {
+  // 「やられの最短の表示」発生中へ移っても示し切り、次の手が発動すれば（発動の表示がある）直ちにやめる。
+  // スタン中断による硬直の間（pose がやられ）は、硬直の進捗から定まるコマより先へは進めない。
+  private lapsePose(unitId: string, current: StancePose | null, pose: StancePose | null): StancePose | null {
     const lapse = this.lapses[unitId];
     if (lapse === undefined) {
       return null;
     }
-    const pose = current === null && this.holds[unitId] === undefined ? lapsePoseOf(this.motionNow() - lapse.start, lapse.rise) : null;
-    if (pose === null) {
+    const timed = this.holds[unitId] === undefined ? lapsePoseOf(this.motionNow() - lapse.start, lapse.rise) : null;
+    if (timed === null) {
       delete this.lapses[unitId];
+      return null;
     }
-    return pose;
+    return current?.pose === 'STAGGER' && (pose?.frame ?? 0) < (timed.frame ?? 0) ? pose : timed;
   }
 
   // ステートから定めた構え（current）に契機の表示を重ねた、いま描く構え。描いた構えを覚える。
@@ -864,7 +864,7 @@ export class FigureMotion {
     if (this.stoppedAt !== null && hold !== null && samePose(pose, heldPoseOf(current, null, this.motionNow(), view))) {
       delete this.holds[unitId];
     }
-    const shown = this.lapsePose(unitId, current) ?? this.returnTailPose(unitId, pose);
+    const shown = this.lapsePose(unitId, current, pose) ?? this.returnTailPose(unitId, pose);
     this.shown[unitId] = shown;
     return shown;
   }

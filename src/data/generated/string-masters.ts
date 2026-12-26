@@ -301,7 +301,7 @@ export const STRING_MASTERS = {
   },
   "STR_REFILL_SHORT": {
     "string_id": "STR_REFILL_SHORT",
-    "text": "同行枠{SlotCount}のうち、{RemainCount}枠が空いている。空いた枠は、この幕のあいだ埋まらない。",
+    "text": "この幕で迎えられるのは、あと{RemainCount}人。空いた枠は、この幕のあいだ埋まらない。",
     "context": [
       "REFILL"
     ]

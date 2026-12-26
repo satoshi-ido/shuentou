@@ -74,7 +74,7 @@ export const STRINGS = [
   {
     string_id: 'STR_REFILL_SHORT',
     context: ['REFILL'],
-    text: '同行枠{SlotCount}のうち、{RemainCount}枠が空いている。空いた枠は、この幕のあいだ埋まらない。',
+    text: 'この幕で迎えられるのは、あと{RemainCount}人。空いた枠は、この幕のあいだ埋まらない。',
   },
   { string_id: 'STR_REFILL_DONE', context: [], text: '新たな魂が芯に結ばれた。{HeroName}の傷が癒えた。' },
   // ［巻き戻し］
