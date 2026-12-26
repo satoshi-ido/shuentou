@@ -15,22 +15,48 @@ function isUndoTarget(entry: HistoryEntry): boolean {
   return state === null || state.units.some((unit) => unit !== null && unit.side === 'MINE' && hasExecutableAction(state, unit));
 }
 
+// 「継承の場から直前のバトルへ戻る」戻る先の、控えた履歴での位置。戻れないときは -1。
+function wonBattleTarget(session: GameSession): number {
+  const { run } = session.data;
+  const won = session.won_battle ?? null;
+  if (won === null || run.phase !== 'INTERMISSION' || run.intermission_stage !== 'INHERIT' || run.history_stack.length > 0) {
+    return -1;
+  }
+  return won.last_instruct ?? won.history.findLastIndex(isUndoTarget);
+}
+
 export function canUndo(session: GameSession): boolean {
   const { run } = session.data;
-  return run.phase !== 'ENDING' && run.history_stack.some(isUndoTarget);
+  return run.phase !== 'ENDING' && (run.history_stack.some(isUndoTarget) || wonBattleTarget(session) >= 0);
+}
+
+// 主人公3項目とインターミッションスナップショットは、バトル開始時のラン進行ステートから戻す。
+function undoIntoWonBattle(session: GameSession, target: number): void {
+  const won = session.won_battle;
+  const entry = won?.history[target];
+  if (won === null || won === undefined || entry === undefined) {
+    throw new Error('直前のバトルの控えがない');
+  }
+  session.data.run = fromHistoryEntry(entry, cloneRun(won.start_run), won.history.slice(0, target));
+  session.battle_start_run = won.start_run;
+  session.won_battle = null;
 }
 
 // 直前に手を選べた場面へ巻き戻す（インターミッションでは確定操作1単位）。敵軍AIの行動決定状態は記録時点のまま復元され、
 // 再計算しない。
 export function undo(session: GameSession, ctx: GameContext): void {
   const { run } = session.data;
-  const index = canUndo(session) ? run.history_stack.findLastIndex(isUndoTarget) : -1;
-  const entry = run.history_stack[index];
-  if (entry === undefined) {
-    throw new Error('アンドゥできる履歴がない');
+  const target = wonBattleTarget(session);
+  if (target >= 0) {
+    undoIntoWonBattle(session, target);
+  } else {
+    const index = canUndo(session) ? run.history_stack.findLastIndex(isUndoTarget) : -1;
+    const entry = run.history_stack[index];
+    if (entry === undefined) {
+      throw new Error('アンドゥできる履歴がない');
+    }
+    session.data.run = fromHistoryEntry(entry, run, run.history_stack.slice(0, index));
   }
-  const remaining = run.history_stack.slice(0, index);
-  session.data.run = fromHistoryEntry(entry, run, remaining);
   applyRewindKnowledge(session.data.run, ctx.masters);
   session.pending_step = null; // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する
   markPending(session, 'UNDO');
@@ -64,5 +90,6 @@ export function rollbackIntermission(session: GameSession, ctx: GameContext, ord
   applyRewindKnowledge(session.data.run, ctx.masters);
   session.pending_step = null;
   session.battle_start_run = null;
+  session.won_battle = null;
   markPending(session, 'ROLLBACK_INTERMISSION');
 }

@@ -7,7 +7,7 @@ import type { RewindPendingType, SaveData } from '../meta/types.js';
 import type { StepDeps } from '../pipeline/step.js';
 import type { GameMasters } from '../run/masters.js';
 import { toHistoryEntry } from '../run/snapshot.js';
-import type { RunState } from '../run/state.js';
+import type { HistoryEntry, RunState } from '../run/state.js';
 
 export interface GameContext {
   readonly masters: GameMasters;
@@ -21,6 +21,13 @@ export interface GameContext {
 export type { PendingStep } from './advance.js';
 import type { PendingStep } from './advance.js';
 
+// [M-STATE-HISTORY]「決着したバトルの控え」継承の場から直前のバトルへ戻るために用いる。セーブデータに含めない。
+export interface WonBattle {
+  readonly history: HistoryEntry[];
+  readonly start_run: RunState;
+  readonly last_instruct: number | null; // 最後の指示確定の、history での位置
+}
+
 export interface GameSession {
   data: SaveData;
   // 決定待ちで中断しているとき非Null。時間停止中・決着後は常に Null。
@@ -32,6 +39,9 @@ export interface GameSession {
   cleared_echoes?: string[];
   // 直近の勝利で決着したバトルの、決着時の BattleState。表示側が勝敗の確定の直前の契機判定に用いる。
   won_battle_state?: BattleState | null;
+  won_battle?: WonBattle | null;
+  // HistoryStack のうち指示確定（確定操作1）で積んだ項目の位置（昇順）。
+  instruct_depths?: number[];
 }
 
 // [M-STATE-HISTORY]［保存契機］の番号。SETTLEMENT はインターミッション決済の確定。
@@ -88,5 +98,8 @@ export function readTotalRewindCount(session: GameSession): number {
 export function beginConfirmOperation(session: GameSession, operation: 1 | 2 | 3 | 4 | 5, ctx: GameContext): void {
   commitOnOperation(session, operation, ctx);
   const { run } = session.data;
+  const depth = run.history_stack.length;
+  const kept = (session.instruct_depths ?? []).filter((index) => index < depth); // 取り消した道筋の記録を捨てる
+  session.instruct_depths = operation === 1 ? [...kept, depth] : kept;
   run.history_stack.push(toHistoryEntry(run));
 }

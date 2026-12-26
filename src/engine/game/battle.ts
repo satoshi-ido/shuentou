@@ -61,7 +61,12 @@ function finish(session: GameSession, ctx: GameContext, outcome: Exclude<BattleO
     // [S-SCRIPT-TRIGGER]【バトル中の契機】勝敗の確定の直前の判定に、表示側が決着時の盤面を用いる。
     session.won_battle_state = session.data.run.battle_state;
     const cleared = sceneOf(ctx.masters, session.data.run.current_scene_id);
+    const history = session.data.run.history_stack;
     settleBattleClear(session.data.run, ctx.masters);
+    session.won_battle =
+      session.battle_start_run === null
+        ? null
+        : { history, start_run: session.battle_start_run, last_instruct: session.instruct_depths?.at(-1) ?? null };
     recordSceneCleared(session.data.meta, cleared.order);
     session.cleared_echoes = fireSceneClearEchoes(session.data.meta, session.data.run, ctx.masters, cleared.scene_id);
     session.battle_start_run = null;
@@ -113,6 +118,8 @@ export function startBattle(session: GameSession, ctx: GameContext, options: Sta
   const scene = sceneOf(ctx.masters, run.current_scene_id);
   const enemy = enemyOf(ctx.masters, scene.enemy_id);
   run.history_stack = []; // [M-STATE-HISTORY]［破棄契機］1.
+  session.won_battle = null;
+  session.instruct_depths = [];
   const enemyActs = instantiateActionList(enemy.acts, ctx.masters.actions, run);
   run.battle_state = createBattleState({
     sceneLevel: scene.level,

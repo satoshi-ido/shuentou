@@ -28,9 +28,9 @@ export class UndoFx {
     return ghost;
   }
 
-  // 適用の後の画面を描き終えてから重ねる。前の演出は捨てる。
-  play(ghost: HTMLElement, changed: readonly { readonly unitId: string; readonly value: PlateValue }[]): void {
-    this.root.replaceChildren(ghost);
+  // 適用の後の画面を描き終えてから重ねる。前の演出は捨てる。継承の場からバトルへ戻ったときは残像を持たない。
+  play(ghost: HTMLElement | null, changed: readonly { readonly unitId: string; readonly value: PlateValue }[]): void {
+    this.root.replaceChildren(...(ghost === null ? [] : [ghost]));
     this.mark('undo-sweep', stageBox(this.stage, this.screen, '.timeline'), 0);
     for (const { unitId, value } of changed) {
       this.mark('undo-value', stageBox(this.stage, this.screen, `.plate[data-unit-id="${unitId}"] ${VALUE_SELECTOR[value]}`), 2);

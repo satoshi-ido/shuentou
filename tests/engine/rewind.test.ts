@@ -88,6 +88,74 @@ describe('[M-REWIND-UNDO] アンドゥ', () => {
     expect(runJson(session)).toBe(beforeInherit);
   });
 
+  // 最後の指示の後に待って時間を進めてから勝つ。戻る先の照合に、最後の指示の直前のステートも返す。
+  function winAfterWaiting() {
+    const kit = setup();
+    const { session, ctx } = kit;
+    let result = startBattle(session, ctx);
+    let beforeInstruct = '';
+    for (let i = 0; i < 1000 && result === 'PAUSED'; i += 1) {
+      const before = runJson(session);
+      const depths = session.instruct_depths?.length ?? 0;
+      result = playOneOperation(session, ctx);
+      if ((session.instruct_depths?.length ?? 0) > depths) {
+        beforeInstruct = before;
+      }
+    }
+    expect(result).toBe('WIN');
+    return { ...kit, beforeInstruct };
+  }
+
+  it('継承の場で確定操作が無ければ、直前のバトルの最後の指示の直前へ戻り、勝ち直せる', () => {
+    const { session, ctx, beforeInstruct } = winAfterWaiting();
+    const won = runJson(session);
+    const rewinds = session.data.meta.total_rewind_count;
+    expect(canUndo(session)).toBe(true);
+    undo(session, ctx);
+    expect(session.data.run.phase).toBe('BATTLE');
+    expect(runJson(session)).toBe(beforeInstruct);
+    expect(session.data.run.im_snapshots).toEqual([]);
+    expect(session.data.pending.rewind_pending_type).toBe('UNDO');
+    let result = playOneOperation(session, ctx);
+    for (let i = 0; i < 1000 && result === 'PAUSED'; i += 1) {
+      result = playOneOperation(session, ctx);
+    }
+    expect(result).toBe('WIN');
+    expect(runJson(session)).toBe(won);
+    expect(session.data.meta.total_rewind_count).toBe(rewinds + 1);
+    expect(canUndo(session)).toBe(true);
+  });
+
+  it('継承を取り消した後、続けて直前のバトルへ戻り、バトル開始時ロールバックもできる', () => {
+    const { session, ctx, beforeInstruct } = winAfterWaiting();
+    confirmInherit(session, ctx, 'ATTENDANT_01', { kind: 'MAX_HP' });
+    undo(session, ctx);
+    expect(session.data.run.phase).toBe('INTERMISSION');
+    undo(session, ctx);
+    expect(runJson(session)).toBe(beforeInstruct);
+    rollbackBattle(session, ctx);
+    expect(session.data.run.phase).toBe('BATTLE');
+    expect(session.data.run.history_stack).toEqual([]);
+  });
+
+  it('次のバトルの開始・ロールバック・再開の後は、直前のバトルへ戻れない', () => {
+    const started = winAfterWaiting();
+    settleIntermission(started.session, started.ctx);
+    startBattle(started.session, started.ctx);
+    expect(started.session.won_battle).toBeNull();
+
+    const rolled = winAfterWaiting();
+    rollbackIntermission(rolled.session, rolled.ctx, 1);
+    expect(canUndo(rolled.session)).toBe(false);
+
+    const loaded = winAfterWaiting();
+    const save = loaded.recorder.saves.at(-1) ?? '';
+    expect(save).not.toContain('won_battle');
+    const resumed = newGameSession(loaded.ctx);
+    resumed.data = JSON.parse(save) as GameSession['data'];
+    expect(canUndo(resumed)).toBe(false);
+  });
+
   it('バトル開始時に HistoryStack を破棄する', () => {
     const { session, ctx } = setup();
     playBattle(session, ctx);

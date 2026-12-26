@@ -1609,7 +1609,8 @@ const screenHandlers: ScreenHandlers = {
     undo(requireSession(), ctx);
     restoreInheritPlan();
     guideUndone = true;
-    undoneInstanceId = before === null ? null : instructedLog.at(requireSession().data.run.history_stack.length);
+    const intoBattle = requireSession().data.run.phase === 'BATTLE';
+    undoneInstanceId = intoBattle ? instructedLog.at(requireSession().data.run.history_stack.length) : null;
     // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
     figureMotion.clear();
     valueChanges.clear();
@@ -1629,6 +1630,8 @@ const screenHandlers: ScreenHandlers = {
     render();
     if (ghost !== null && before !== null && guideView !== null) {
       undoFx.play(ghost, changedValues(before, guideView));
+    } else if (intoBattle) {
+      undoFx.play(null, []); // 「直前のバトルへ戻ったとき」
     }
     const runAfter = requireSession().data.run;
     if (runBefore.phase === 'INTERMISSION' && runAfter.phase === 'INTERMISSION' && runAfter.intermission_stage === 'INHERIT') {
