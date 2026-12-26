@@ -125,7 +125,6 @@ export interface ActionCardView {
   readonly rank: 0 | 1 | 2 | 3;
   readonly executable: boolean;
   readonly running: boolean; // 実行中（発生中・硬直中の実行対象）
-  readonly previewable: boolean; // 判定プレビューの対象（実行可能な自軍アクション、または実行中）
   readonly sealed: boolean; // 封印蓄積値が 1.00 に達している
   readonly isCopy: boolean; // ［写し］コピーで得たインスタンス
   readonly thoughtProgress: number; // 思考蓄積の充足率（0〜100、必要思考0は100）
@@ -161,7 +160,7 @@ export interface BattleView {
   readonly preview: ActionPreview | null;
   readonly previewFireStep: number | null; // preview の発動（中断は成立）のステップ
   // 選択中・実行中の見込みをユニットプレートへ反映する値。
-  readonly previewDeltas: readonly PlateDelta[];
+  readonly previewInstanceId: string | null; // preview の対象のアクション
   readonly pauseReason: PauseReason | null;
   readonly instructable: boolean;
 }
@@ -485,7 +484,6 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     rank,
     executable: rank === 0 && unit.side === 'MINE',
     running,
-    previewable: (unit.state === 'STARTUP' && running) || (unit.side === 'MINE' && rank === 0),
     sealed: action.seal_accum >= SEAL_LIMIT_CENTI,
     isCopy: action.is_copy,
     rootImminent: rootImminentOf(unit, action),
@@ -537,7 +535,7 @@ export interface ForecastStamp {
   readonly side: Side; // 攻撃側の陣営
   readonly posIdx: number; // 提示するマス
   // OUT・CANCEL は、仮定のもとで着弾しなくなる札（「着弾しなくなる札」）。
-  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'OUT' | 'CANCEL';
+  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'SWAP' | 'SUMMON' | 'OUT' | 'CANCEL';
   readonly running: boolean; // 発生中の実行アクション（仮定ではない）
   readonly actionName: string;
   readonly atk: number;
@@ -547,6 +545,9 @@ export interface ForecastStamp {
   readonly hpAfter: number;
   readonly fireStep: number; // 発動（中断は成立）のステップ
   readonly effects?: readonly StampEffect[]; // 体勢・心気の発動後の値
+  readonly posIdxAfter?: number; // 隊列交代の後の位置
+  readonly creatureName?: string; // 召喚で配置されるクリーチャーの表示名
+  readonly mainEffect?: string; // HPを削らない武技の命中で、ダメージに代えて示す語
   // 「注目中の仮定を映す札」仮定で変わった札に添える、素の見込み。from が Null の札は新たに生じる。省略は変わらない札。
   readonly change?: { readonly from: Pick<ForecastStamp, 'kind' | 'damage'> | null };
 }
@@ -578,7 +579,7 @@ function forecastOf(
   naming: UnitNaming,
 ): ForecastStamp[] {
   const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
-  if (!martial && preview.kind !== 'INTERRUPT' && preview.kind !== 'STANCE' && preview.kind !== 'MIND') {
+  if (!martial && !['INTERRUPT', 'STANCE', 'MIND', 'SWAP', 'SUMMON'].includes(preview.kind)) {
     return [];
   }
   const base = {
@@ -602,9 +603,16 @@ function forecastOf(
     const pp = { key: 'PP' as const, before: preview.ppBefore, after: preview.raises ? preview.targetPp : preview.ppBefore };
     return [{ ...self, kind: 'MIND', effects: [vp, pp] }];
   }
+  if (preview.kind === 'SWAP') {
+    return [{ ...self, kind: 'SWAP', posIdxAfter: preview.posIdxAfter }];
+  }
+  if (preview.kind === 'SUMMON') {
+    return [{ ...self, kind: 'SUMMON', creatureName: naming.creatureName?.(preview.creatureId) ?? '─' }];
+  }
   if (preview.kind !== 'MARTIAL') {
     return [];
   }
+  const mainEffect = hitEffectsOf(state, unit, action).find((part) => !part.startsWith(`${SYMBOL.hp} `));
   // 見込みは発動ステップの開始時点の値（preview）。提示するマスは、対象ユニットの現在のマスとする。
   return preview.targets.flatMap((target) => {
     const victim = state.units.find((candidate) => candidate?.unit_id === target.unitId);
@@ -618,6 +626,7 @@ function forecastOf(
         kind: target.hit ? ('HIT' as const) : ('MISS' as const),
         defense: target.defense,
         damage: target.damage ?? 0,
+        ...(target.hit && (target.damage ?? 0) === 0 && mainEffect !== undefined ? { mainEffect } : {}),
         hpBefore: target.hpBefore,
         hpAfter: target.hpAfter,
       },
@@ -632,9 +641,25 @@ function runningStampsOf(state: BattleState, unit: Unit, deps: StepDeps, naming:
     return [];
   }
   const stamps = forecastOf(state, unit, action, previewOf(state, unit, action, deps), naming);
-  return runningFate(state, unit, action, deps).kind === 'GONE'
-    ? stamps.map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }))
-    : stamps;
+  return runningFate(state, unit, action, deps).kind === 'GONE' ? cancelled(stamps) : stamps;
+}
+
+function cancelled(stamps: readonly ForecastStamp[]): ForecastStamp[] {
+  return stamps.map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }));
+}
+
+// ［判定プレビュー］「不発の見込み」発動の前に実行者が倒れるか、決着するか。発生中でない手は、指示確定したものと仮定して判定する。
+function isDoomed(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps): boolean {
+  if (isRunning(unit, action)) {
+    return runningFate(state, unit, action, deps).kind === 'GONE';
+  }
+  const planned = plannedState(state, unit.unit_id, action.instance_id, deps);
+  const actor = planned?.units.find((candidate) => candidate?.unit_id === unit.unit_id);
+  const running = actor?.acts.find((candidate) => candidate.instance_id === action.instance_id);
+  if (planned === null || actor === null || actor === undefined || running === undefined || !isRunning(actor, running)) {
+    return false; // 即時型はその場で発動する
+  }
+  return runningFate(planned, actor, running, deps).kind === 'GONE';
 }
 
 // ［判定プレビュー］「注目中の仮定を映す札」planUnitId が planInstanceId を指示確定したと仮定したときの、他のユニットの発生中の札。
@@ -865,12 +890,14 @@ export function focusPreview(state: BattleState, instanceId: string, deps: StepD
     return { preview: null, fireStep: null, stamps: [], runningStamps: null, deltas: [], timeline: null, lock };
   }
   const preview = previewOf(state, owner.unit, owner.action, deps);
-  const stamps = forecastOf(state, owner.unit, owner.action, preview, naming);
+  const doomed = isDoomed(state, owner.unit, owner.action, deps);
+  const forecast = forecastOf(state, owner.unit, owner.action, preview, naming);
+  const stamps = doomed ? cancelled(forecast) : forecast;
   // 実行中アクションは既に展開へ現れているため、仮定展開を重ねない。
   const running = owner.unit.state !== 'THOUGHT' && owner.unit.last_act?.instance_id === owner.action.instance_id;
   const plan = running ? null : { unitId: owner.unit.unit_id, instanceId: owner.action.instance_id };
   return {
-    preview,
+    preview: doomed ? { kind: 'CANCEL' } : preview,
     fireStep: fireStepOf(state, owner.unit, owner.action, preview),
     stamps,
     runningStamps: plan === null ? null : plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming),
@@ -886,8 +913,6 @@ export interface BattleViewOptions {
   readonly naming: UnitNaming;
   // アクション一覧を表示する自軍ユニット（既定は前列側の自軍ユニット）。
   readonly cardsUnitId?: string | null;
-  // 判定プレビューの対象（選択中のアクション）。
-  readonly selectedInstanceId?: string | null;
 }
 
 function mineUnits(state: BattleState): Unit[] {
@@ -908,26 +933,17 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
   const plates = columns.flatMap((column) => (column.plate === null ? [] : [column.plate]));
   const mine = mineUnits(state);
   const cardsUnit = mine.find((unit) => unit.unit_id === options.cardsUnitId) ?? [...mine].sort((a, b) => b.pos_idx - a.pos_idx)[0];
-  // 判定プレビューの対象は選択中のアクションを所持するユニット。未選択のときは注目自軍ユニットの実行中アクション。
-  const selectedUnit = units.find((unit) => unit.acts.some((action) => action.instance_id === options.selectedInstanceId)) ?? cardsUnit;
-  const runningOf = (unit: Unit): ActionInstance | undefined =>
-    unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id && unit.state === 'STARTUP');
-  const chosen = selectedUnit?.acts.find((action) => action.instance_id === options.selectedInstanceId);
-  // ［判定プレビュー］提示するのは実行可能な自軍アクションと実行中アクションに限る。
-  const selected =
-    selectedUnit === undefined
-      ? undefined
-      : chosen !== undefined && isPreviewTarget(state, selectedUnit, chosen)
-        ? chosen
-        : runningOf(selectedUnit);
-  // 発生中のユニットについては、選択・注目によらず常に着弾の見込みを戦域へ示す。
+  // 「何も注目していないとき」カードを示す自軍ユニットの、発生中のアクションの見込みを示す。
+  const running =
+    cardsUnit === undefined ? undefined : cardsUnit.acts.find((action) => isRunning(cardsUnit, action));
+  // 発生中のユニットについては、注目によらず常に着弾の見込みを戦域へ示す。
   const stamps = units.flatMap((unit) => runningStampsOf(state, unit, deps, naming));
-  // 選択中または実行中のアクションの見込み。プレートへ反映する値も同じ見込みから導く。
-  const preview = selectedUnit === undefined || selected === undefined ? null : previewOf(state, selectedUnit, selected, deps);
-  const previewDeltas =
-    preview === null || selectedUnit === undefined || selected === undefined
-      ? []
-      : plateDeltasOf(state, selectedUnit, selected, preview, forecastOf(state, selectedUnit, selected, preview, naming));
+  const preview =
+    cardsUnit === undefined || running === undefined
+      ? null
+      : isDoomed(state, cardsUnit, running, deps)
+        ? ({ kind: 'CANCEL' } as const)
+        : previewOf(state, cardsUnit, running, deps);
   return {
     step: state.step,
     plates,
@@ -937,9 +953,8 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
     cardsUnitId: cardsUnit?.unit_id ?? null,
     timeline: simulateTimeline(state, timelineSpan(state), deps),
     preview,
-    previewFireStep:
-      preview === null || selectedUnit === undefined || selected === undefined ? null : fireStepOf(state, selectedUnit, selected, preview),
-    previewDeltas,
+    previewInstanceId: running?.instance_id ?? null,
+    previewFireStep: preview === null || cardsUnit === undefined || running === undefined ? null : fireStepOf(state, cardsUnit, running, preview),
     pauseReason: state.pause_reason,
     instructable: columns.some((column) => column.cards.some((card) => card.executable)),
   };

@@ -331,7 +331,6 @@ let review: ReviewStep | null = null;
 let client: AiDecisionClient | null = null;
 let overlay: OverlayKind = 'NONE';
 let dialog: ConfirmDialog | null = null;
-let selectedInstanceId: string | null = null;
 let focusedInstanceId: string | null = null; // 注目中のアクション（判定プレビューの対象）
 let battleResult: BattleResult = 'PAUSED';
 let notice = ''; // 一度だけ提示するシステム文言（履歴が空である旨など）
@@ -1623,7 +1622,6 @@ const screenHandlers: ScreenHandlers = {
     client?.invalidate();
     resultText = ''; // 決着の前へ戻った場合、決着の提示を残さない
     focusedInstanceId = null;
-    selectedInstanceId = null;
     // 復元先は確定操作の直前、すなわち《処理8》の時間停止中である。巻き戻した局面を
     // 見直せるよう、再生を続けずその場で静止させる（[M-REWIND-UNDO]・[M-UI-PLAYBACK]）。
     loop.speed = 'PAUSE';
@@ -1790,7 +1788,6 @@ function leaveBattle(): void {
   client = null;
   battleResult = 'PAUSED';
   resultText = '';
-  selectedInstanceId = null;
   focusedInstanceId = null;
   effects.clear();
   resetUndoMarks();
@@ -1800,10 +1797,6 @@ function leaveBattle(): void {
 
 
 const battleHandlers: BattleScreenHandlers = {
-  onSelect: (instanceId) => {
-    selectedInstanceId = instanceId;
-    render();
-  },
   onInstruct: (instanceId) => {
     const state = requireSession().data.run.battle_state;
     const unit = state?.units.find(
@@ -1816,7 +1809,6 @@ const battleHandlers: BattleScreenHandlers = {
     if (!executableActions(state, unit).some((action) => action.instance_id === instanceId)) {
       return;
     }
-    selectedInstanceId = null;
     focusedInstanceId = null;
     learnGuide('CARD');
     guideStruck = false;
@@ -1833,7 +1825,6 @@ const battleHandlers: BattleScreenHandlers = {
     render();
   },
   onCancel: () => {
-    selectedInstanceId = null;
     focusedInstanceId = null; // 右クリックは注目も解く
     render();
   },
@@ -1903,7 +1894,7 @@ function renderBattle(): HTMLElement | null {
   if (state === null) {
     return null;
   }
-  const view = buildBattleView({ state, deps: stepDeps, naming, selectedInstanceId });
+  const view = buildBattleView({ state, deps: stepDeps, naming });
   guideView = view;
   const pauseText =
     state.pause_reason === null
@@ -1924,7 +1915,6 @@ function renderBattle(): HTMLElement | null {
       pauseText,
       noticeText: takeNotice(),
       resultText,
-      selectedInstanceId,
       undoneInstanceId,
       figureMotion,
       valueChanges,

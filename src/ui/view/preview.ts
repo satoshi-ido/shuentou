@@ -49,6 +49,7 @@ export type ActionPreview =
       readonly chargeCenti: number; // 実効PP充填効率（[M-RESOLVE-MIND]#3）
       readonly raises: boolean;
     }
+  | { readonly kind: 'CANCEL' } // 「不発の見込み」発動の前に実行者が倒れる、または決着する
   | { readonly kind: 'SWAP'; readonly posIdxAfter: number }
   | { readonly kind: 'SUMMON'; readonly creatureId: string }
   | { readonly kind: 'NONE' };

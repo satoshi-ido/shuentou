@@ -1593,11 +1593,9 @@ button:focus-visible {
 
 .action-card:hover { border-color: var(--ember-dim); }
 .bcol-foe .action-card:hover { border-color: var(--miasma-dim); }
-.action-card.sel { border-color: var(--ember); box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.22) inset; }
-.bcol-foe .action-card.sel { border-color: var(--miasma); box-shadow: 0 0 0 1px rgba(144, 112, 200, 0.3) inset; }
 .action-card.in-use { border-color: var(--ember-dim); background: #1b1309; }
 .action-card.dim { opacity: 0.62; }
-.action-card.waiting-thought:not(:hover, .sel, .pause-focus, .undone) { opacity: 0.8; }
+.action-card.waiting-thought:not(:hover, .pause-focus, .undone) { opacity: 0.8; }
 .action-card.inert { cursor: default; }
 .action-card.inert:hover { border-color: var(--line); }
 .action-card.sealed { border-color: #5b2b35; background: #170e12; cursor: not-allowed; }
@@ -3038,7 +3036,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   0%, 100% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0) inset; }
   50% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.6) inset, 0 0 8px -2px rgba(255, 138, 43, 0.55); }
 }
-.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.sel):not(.pause-focus) {
+.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.pause-focus) {
   animation: ready-card 2.4s ease-in-out infinite;
 }
 

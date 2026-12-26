@@ -518,6 +518,35 @@ describe('[M-UI-HUD]［判定プレビュー］注目中の仮定を映す札', 
     expect(stamps?.find((stamp) => stamp.posIdx === hero.pos_idx)).toMatchObject({ kind: 'OUT', change: { from: { kind: 'HIT' } } });
   });
 
+  it('「不発の見込み」発動の前に倒される手は、指示の前も後も、注目の有無によらず不発と示す', () => {
+    const FAST = martialAction('FAST', { atk: 50, dmg_hp: 9900, step_startup: 5 });
+    const SLOW = martialAction('SLOW', { atk: 50, dmg_hp: 300, step_startup: 20 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW], enemyMaxHp: 40, enemyActs: [FAST] });
+    syncWatchKeys(state);
+    const hero = findUnit(state, 'MINE');
+    const enemy = findUnit(state, 'FOE');
+    setStartup(enemy, 'FAST', 0);
+    const id = hero.acts[0].instance_id;
+    const doomed = { preview: { kind: 'CANCEL' }, stamps: [{ kind: 'CANCEL', posIdx: enemy.pos_idx, damage: 0 }] };
+    expect(focusPreview(state, id, NO_SUMMON_DEPS, naming)).toMatchObject(doomed);
+    setStartup(hero, 'SLOW', 0);
+    expect(focusPreview(state, id, NO_SUMMON_DEPS, naming)).toMatchObject(doomed);
+    const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
+    expect(view).toMatchObject({ preview: { kind: 'CANCEL' }, previewInstanceId: id });
+    expect(view.stamps.find((stamp) => stamp.unitId === hero.unit_id)).toMatchObject({ kind: 'CANCEL' });
+  });
+
+  it('隊列交代は交代後の位置を、HPを削らない武技は効き目の語を、札に示す', () => {
+    const JAB = martialAction('JAB', { atk: 20, dmg_hp: 0, stun: true, step_startup: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SWAP, JAB], enemyMaxHp: 40, enemyActs: [MIND] });
+    const hero = findUnit(state, 'MINE');
+    placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 40, acts: [MIND], counter: { instance_id_seq: 100 } });
+    syncWatchKeys(state);
+    const stamps = (index: number) => focusPreview(state, hero.acts[index].instance_id, NO_SUMMON_DEPS, naming).stamps;
+    expect(stamps(0)).toMatchObject([{ kind: 'SWAP', posIdx: hero.pos_idx, posIdxAfter: 0 }]);
+    expect(stamps(1)).toMatchObject([{ kind: 'HIT', damage: 0, mainEffect: '中断' }]);
+  });
+
   it('発生中の手や実行できない手への注目では、仮定を置かない', () => {
     const { enemy, state, hero } = threatened();
     expect(focusPreview(state, enemy.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps).toBeNull();
@@ -551,7 +580,6 @@ describe('[M-UI-HUD]［判定プレビュー］ユニットプレートへの反
     const { state, hero } = duel();
     setStartup(hero, 'HIT', 4);
     const view = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
-    expect(view.previewDeltas).toEqual([]);
     expect(view.stamps).toMatchObject([{ kind: 'HIT', hpAfter: 31 }]);
   });
 });

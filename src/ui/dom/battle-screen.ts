@@ -35,7 +35,6 @@ import type { Timeline } from '../../engine/timeline.js';
 import { type ThoughtLoss, type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
-  readonly onSelect: (instanceId: string) => void;
   readonly onInstruct: (instanceId: string) => void;
   readonly onCancel: () => void;
   readonly onToggleWatch: (instanceId: string, kind: WatchKind) => void;
@@ -530,9 +529,10 @@ function dockContent(plate: PlateView | null, pausedInstanceId: string | null = 
 function dockPreviewContent(plate: PlateView, card: ActionCardView, preview: ActionPreview | null): HTMLElement {
   const startup = card.stepStartup > 0;
   const cut = preview !== null && preview.kind === 'INTERRUPT';
-  const box = element('div', `acting-card-dock preview phase-${startup ? 'startup' : 'recovery'}${cut ? ' cut' : ''}`);
+  const doomed = preview !== null && preview.kind === 'CANCEL';
+  const box = element('div', `acting-card-dock preview phase-${startup ? 'startup' : 'recovery'}${cut || doomed ? ' cut' : ''}`);
   const main = element('div', 'dock-inline-main');
-  main.append(element('span', 'phase-tag', cut ? '中断' : startup ? '発生' : '硬直'));
+  main.append(element('span', 'phase-tag', cut ? '中断' : doomed ? '不発' : startup ? '発生' : '硬直'));
   main.append(element('span', 'dock-nm', card.name));
   box.append(main);
   const right = element('div', 'dock-inline-right num');
@@ -553,11 +553,11 @@ const EFFECT_SYMBOL: Readonly<Record<StampEffect['key'], string>> = { DEF: SYMBO
 
 // ［判定プレビュー］戦域の対象マスへ重ねる着弾の見込み。
 // 自軍のアクションは命中・回避を、敵軍のアクションは被弾・回避として示す。
-const STAMP_LABEL = { MISS: '回避', INTERRUPT: '中断', STANCE: '体勢', MIND: '心気', OUT: '射程外', CANCEL: '不発' } as const;
+const STAMP_LABEL = { MISS: '回避', INTERRUPT: '中断', STANCE: '体勢', MIND: '心気', SWAP: '交代', SUMMON: '召喚', OUT: '射程外', CANCEL: '不発' } as const;
 
 function stampNode(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
-  const effective = stamp.kind === 'HIT' || stamp.kind === 'STANCE' || stamp.kind === 'MIND';
+  const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON'].includes(stamp.kind);
   const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
   // 「変化の示し方」種類が変わる札は見出しを、ダメージが変わる札は数値を、素の見込みからの変化として示す
   const from = stamp.change?.from ?? null;
@@ -571,6 +571,12 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     box.append(element('div', 'n num', lead === undefined ? '' : `${EFFECT_SYMBOL[lead.key]} ${lead.after}`));
     const changes = effects.map((effect) => `${EFFECT_SYMBOL[effect.key]} ${effect.before} → ${effect.after}`).join(' / ');
     box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${changes}）`));
+    return box;
+  }
+  if (stamp.kind === 'SWAP' || stamp.kind === 'SUMMON') {
+    box.append(element('div', 's', heading(STAMP_LABEL[stamp.kind])));
+    box.append(element('div', 'n', stamp.kind === 'SWAP' ? (POS_LABEL[stamp.posIdxAfter ?? -1] ?? '') : (stamp.creatureName ?? '')));
+    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
     return box;
   }
   if (stamp.kind === 'INTERRUPT') {
@@ -593,6 +599,12 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     return box;
   }
   box.append(element('div', 's', heading(incoming ? '被弾' : stamp.running ? '命中（発生中）' : '命中')));
+  if (stamp.mainEffect !== undefined) {
+    // 「戦域への提示」HPを削らない武技は、効き目の語を示す。
+    box.append(element('div', 'n num', stamp.mainEffect));
+    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
+    return box;
+  }
   box.append(element('div', 'n num', from?.kind === 'HIT' && from.damage !== stamp.damage ? `${from.damage} → ${stamp.damage}` : String(stamp.damage)));
   box.append(
     element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}）`),
@@ -688,7 +700,6 @@ function renderLostBand(loss: ThoughtLoss, required: number): HTMLElement {
 
 function renderCard(
   card: ActionCardView,
-  selected: boolean,
   pauseFocus: readonly string[],
   handlers: BattleScreenHandlers,
   mine = false,
@@ -696,9 +707,6 @@ function renderCard(
 ): HTMLElement {
   const dim = card.rank >= 2 || card.sealed;
   const classes = ['action-card', `card-rank${card.rank}`];
-  if (selected) {
-    classes.push('sel');
-  }
   // [M-DATA-PAUSE-REASON]「停止の焦点」事由が指すアクションと、同じステップで成り立った監視のアクションを強調する。
   if (pauseFocus.includes(card.instanceId)) {
     classes.push('pause-focus');
@@ -743,20 +751,14 @@ function renderCard(
   }
 
   // ［判定プレビュー］実行できないアクション（コスト不足・思考蓄積待ち・封印・敵軍の手札）は
-  // 選択も注目もできない。提示するのは実行可能な自軍アクションと実行中アクションに限る。
-  if (!card.previewable) {
+  // 発生中のカードは、押しても何も起きない。
+  if (!card.executable) {
     box.classList.add('inert');
     return box;
   }
   // [M-UI-VIEWPORT] ホバーが判定プレビューを担い、左クリックが選択および確定を担う。
   // 実行可能なアクションは1回のクリックで実行を開始する（時間が進んでいる間も同じ）。
-  onPrimary(box, () => {
-    if (card.executable) {
-      handlers.onInstruct(card.instanceId);
-      return;
-    }
-    handlers.onSelect(card.instanceId); // 実行中カードなど確定できないものは選択のみ
-  });
+  onPrimary(box, () => handlers.onInstruct(card.instanceId));
   return box;
 }
 
@@ -792,7 +794,6 @@ const EFFECT_OMEN_LABEL: Readonly<Record<HitEffect, string>> = { VP: 'VP', PP: '
 
 function renderColumn(
   column: BoardColumnView,
-  selectedInstanceId: string | null,
   pausedInstanceId: string | null,
   pauseFocus: readonly string[],
   handlers: BattleScreenHandlers,
@@ -897,14 +898,13 @@ function renderColumn(
   }
   const loss = plate === null ? null : (valueChanges?.thoughtLossOf(plate.unitId) ?? null);
   for (const card of column.cards) {
-    const selected = card.instanceId === selectedInstanceId;
     const focused = pauseFocus.includes(card.instanceId);
     // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
     const undone = card.instanceId === undoneInstanceId;
-    const key = `${selected ? 1 : 0}${focused ? 1 : 0}${undone ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
+    const key = `${focused ? 1 : 0}${undone ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
     list.append(
       reuseOrBuild(key, cardKeys[card.instanceId], () => {
-        const node = renderCard(card, selected, pauseFocus, handlers, plate?.side === 'MINE', loss);
+        const node = renderCard(card, pauseFocus, handlers, plate?.side === 'MINE', loss);
         if (undone) {
           node.classList.add('undone'); // [M-REWIND-UNDO]「前に選んだ手」
         }
@@ -944,6 +944,8 @@ function timingGroup(preview: ActionPreview, fireStep: number, step: number): Pr
 // 「結果を先に示す」変化する値を 現在値 → 見込み値 で示し、式は note として後ろに添える。
 function previewGroups(preview: ActionPreview, nameOf: (unitId: string) => string): PreviewGroup[] {
   switch (preview.kind) {
+    case 'CANCEL':
+      return [{ cap: '結果', rows: [{ key: '', value: '不発', tone: 'stop', note: '発動の前に倒れるか、決着する' }] }];
     case 'INTERRUPT':
       return [{ cap: '結果', rows: [{ key: '', value: '不発', tone: 'stop' }] }];
     case 'MARTIAL': {
@@ -1166,7 +1168,7 @@ function fillPreview(
     fillGroups(prev, effects);
     return;
   }
-  fillGroups(prev, [...(fireStep === null ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
+  fillGroups(prev, [...(fireStep === null || preview.kind === 'CANCEL' ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
 }
 
 // [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。
@@ -1231,7 +1233,6 @@ export interface BattleScreenState {
   readonly noticeText: string;
   // [M-PIPE-P5-DISCARD] 決着した場合の勝敗の提示。決着していなければ空文字。
   readonly resultText: string;
-  readonly selectedInstanceId: string | null;
   // [M-REWIND-UNDO]「前に選んだ手」アンドゥで戻った場面で、前に指示した手。
   readonly undoneInstanceId?: string | null;
   readonly focusedInstanceId: string | null;
@@ -1257,12 +1258,10 @@ export interface BattleScreenState {
 // スクロールのたびに覚え、差し込んだ後に戻す。中央自動スクロール補正は、選択が変わったときに限って行う
 // （描き直しのたびに行うと、プレイヤーのスクロールを戻してしまう）。いずれも画面へ差し込まれた後でなければ効かない。
 const listScroll = new Map<string, number>();
-let lastScrolledSelection: string | null = null;
 
 // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で全列のスクロール位置を先頭へ戻す。
 export function resetActionListScroll(): void {
   listScroll.clear();
-  lastScrolledSelection = null;
 }
 
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
@@ -1298,8 +1297,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const plateNodes: (HTMLElement | null)[] = [null, null, null, null];
   const pausedInstanceId = view.pauseReason?.instance_id ?? null;
   const pauseFocus = view.pauseReason === null ? [] : [...(pausedInstanceId === null ? [] : [pausedInstanceId]), ...view.pauseReason.watch_also];
-  const selectedCard = view.columns.flatMap((column) => column.cards).find((card) => card.instanceId === screen.selectedInstanceId);
-  const selectedFocus = selectedCard === undefined ? null : screen.focusFor(selectedCard.instanceId);
+  const runningCard = view.columns.flatMap((column) => column.cards).find((card) => card.instanceId === view.previewInstanceId);
 
   // 戦域の着弾予測：発生中アクションの見込みを常に示し、注目中のアクションがあれば
   // 当該ユニットの分をその仮定で置き換える（1ユニットが同時に持つ実行は1件に限るため）。
@@ -1340,21 +1338,18 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       if (dock === undefined || dock === null) {
         continue;
       }
-      const previewing = selectedCard !== undefined && plate !== null && plate.running === null && selectedCard.unitId === plate.unitId;
-      live(dock).replaceChildren(
-        previewing && plate !== null ? dockPreviewContent(plate, selectedCard, view.preview) : dockContent(plate, pausedInstanceId),
-      );
+      live(dock).replaceChildren(dockContent(plate, pausedInstanceId));
     }
-    paintStamps(selectedCard === undefined || selectedFocus === null ? null : { unitId: selectedCard.unitId, stamps: selectedFocus.stamps, runningStamps: selectedFocus.runningStamps });
-    paintPlates(view.previewDeltas);
+    paintStamps(null);
+    paintPlates([]);
     paintTimeline(view.timeline, null);
   };
 
-  // 注目を解いたときの姿：選択中のアクションがあればその見込み、なければ実行中カードそのもの。
+  // 「何も注目していないとき」自軍の発生中の手があれば、その名・見込み・効果説明を示す。
   const restore = (): void => {
-    live(inspector.name).textContent = selectedCard === undefined ? '' : selectedCard.name;
-    live(inspector.desc).textContent = selectedCard?.description ?? '';
-    fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf, selectedCard);
+    live(inspector.name).textContent = runningCard?.name ?? '';
+    live(inspector.desc).textContent = runningCard?.description ?? '';
+    fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf, runningCard);
     restoreBoard();
   };
 
@@ -1423,7 +1418,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   boardWrap.append(background);
   const board = element('div', 'board');
   for (const column of view.columns) {
-    const nodes = renderColumn(column, screen.selectedInstanceId, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null);
+    const nodes = renderColumn(column, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null);
     docks[column.posIdx] = nodes.dock;
     stampBoxes[column.posIdx] = nodes.stamps;
     plateNodes[column.posIdx] = nodes.plate;
@@ -1493,19 +1488,12 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   stage.append(root);
 
   // 呼び出し側は描き終えた画面を同じ処理の中で差し込むため、マイクロタスクで差し込まれた後に適用する。
-  const selectionChanged = lastScrolledSelection !== screen.selectedInstanceId;
-  lastScrolledSelection = screen.selectedInstanceId;
   queueMicrotask(() => {
     for (const list of live(board).querySelectorAll<HTMLElement>('.blist[data-pos]')) {
       const top = listScroll.get(list.dataset.pos ?? '');
       if (top !== undefined) {
         list.scrollTop = top;
       }
-    }
-    // [M-UI-SCROLL] フォーカス時の中央自動スクロール補正。
-    if (screen.selectedInstanceId !== null && selectionChanged) {
-      const selected = live(board).querySelector(`[data-instance-id="${screen.selectedInstanceId}"]`);
-      selected?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   });
 }
