@@ -191,12 +191,12 @@ const DOWN_OWNER_KINDS = ['HERO', 'ENEMY'];
 // いずれも任意であり、ここに挙げた構えだけが持つ。asset_id・variant・path は構えの画に _CHARGE_<段>・_SWING_<順>・_RETURN_<順> を
 // 添える（art/import.js が取り込み元の GIF から作る）。
 const MOTIONS = {
-  ASSET_HERO_STANDING_MARTIAL: { charge: 3, swing: 3, ret: 28 }, // 切り上げの振りの GIF と、振り抜きから前で下ろして戻る戻りの GIF（12-14）
+  ASSET_HERO_STANDING_MARTIAL: { charge: 3, swing: 3, ret: 22 }, // 切り上げの振りの GIF と、振り抜きから前で下ろして戻る戻りの GIF（12-14）
   ASSET_HERO_STANDING_STANCE: { charge: 6, swing: 7, ret: 20 }, // 受けへまっすぐ入る振り（溜めで刃を起こし、振りで垂らす）と顔を隠す受けの戻りの GIF（12-15）
   ASSET_HERO_STANDING_MIND: { charge: 9, swing: 9, ret: 26 },
   ASSET_HERO_STANDING_HEAVY: { charge: 10, swing: 6 }, // 頭上の弧の振りの GIF 1本から作る（12-12）。大振りは硬直を持たないため、戻りのコマを持たない
   ASSET_HERO_STANDING_COAT_ACT2_HEAVY: { charge: 10, swing: 4 }, // 外套の差分の頭上の弧の振りの GIF 1本（4本目）から作る（12-16）。ランタンの手が空に描かれた2コマは用いない（12-23）
-  ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 3, swing: 3, ret: 29 },
+  ASSET_HERO_STANDING_COAT_ACT2_MARTIAL: { charge: 4, swing: 3, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_STANCE: { charge: 12, swing: 6, ret: 29 },
   ASSET_HERO_STANDING_COAT_ACT2_MIND: { charge: 10, swing: 11, ret: 27 },
   ASSET_LEF_STANDING_MARTIAL: { charge: 7, swing: 3, ret: 28 }, // 切り上げの振り（鉤の爪を後上へ掲げる。12-15）と戻りの GIF（12-14）
@@ -207,11 +207,11 @@ const MOTIONS = {
   ASSET_DORN_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-14）。止めでは竿を前へ傾ける
   ASSET_DORN_STANDING_STANCE: { charge: 7, swing: 6, ret: 28 }, // 受けへ入る振り（溜めで手を胸へ上げ、振りで顔の前へ上げて刃を垂らす）と戻りの GIF（12-16）
   ASSET_DORN_STANDING_MIND: { charge: 17, swing: 9, ret: 28 },
-  ASSET_VOLG_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 28 }, // 切り上げの振りと戻りの GIF（12-15）。振りのコマは白い弧の描かれた12〜15コマ目（12-21）
+  ASSET_VOLG_STANDING_MARTIAL: { charge: 10, swing: 3, ret: 24 }, // 切り上げの振りと戻りの GIF（12-15）。止めは戻りの途中の少し上向きの姿とする（12-26）
   ASSET_VOLG_STANDING_HEAVY: { charge: 10, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-15）。構えは肩越しに振りかぶったコマ
   ASSET_VOLG_STANDING_STANCE: { charge: 13, swing: 6, ret: 26 },
   ASSET_VOLG_STANDING_MIND: { charge: 8, swing: 16, ret: 23 },
-  ASSET_STITCHED_STANDING_MARTIAL: { charge: 8, swing: 5, ret: 27 }, // 拳のアッパーカットの振りと戻りの GIF（12-16）。振りのコマは白い弧の描かれた11〜15コマ目（12-21）
+  ASSET_STITCHED_STANDING_MARTIAL: { charge: 7, swing: 4, ret: 29 }, // 引いた拳を前へ、少し上向きに打ち抜く振りと戻りの GIF（12-26）
   ASSET_STITCHED_STANDING_HEAVY: { charge: 6, swing: 5 }, // 頭上の弧の振りの GIF 1本から作る（12-16）。構えは握り合わせた両腕を後ろ低くへ引いたコマ
   ASSET_STITCHED_STANDING_STANCE: { charge: 14, swing: 4, ret: 27 },
   ASSET_STITCHED_STANDING_MIND: { charge: 16, swing: 11, ret: 27 },
@@ -223,11 +223,11 @@ const MOTIONS = {
   ASSET_LISTENER_STANDING_HEAVY: { charge: 10, swing: 4 }, // 袖を頭上へ振りかぶって溜め、前の地面へ叩きつける。溜めと振り始めは4本目、振り下ろしは3本目の GIF から取り、1本につないだ複製で作る（12-23）
   ASSET_LISTENER_STANDING_STANCE: { charge: 13, swing: 7, ret: 14 },
   ASSET_LISTENER_STANDING_MIND: { charge: 12, swing: 9, ret: 16 },
-  ASSET_CALVA_STANDING_MARTIAL: { charge: 10, swing: 4, ret: 27 }, // 下からの切り上げの振りの GIF（黒い弧、12-18）と、その振り抜きからの戻り（12-19 の GIF、12-21 に取り込み）
+  ASSET_CALVA_STANDING_MARTIAL: { charge: 7, swing: 4, ret: 29 }, // 霧をまとった手を前へ、少し上向きに突き出す振りと戻りの GIF（12-26）
   ASSET_CALVA_STANDING_HEAVY: { charge: 10, swing: 5 }, // 霧を足元に溜めて屈み、腕を後ろ上へ掲げて黒い霧の弧ごと前の地面へ叩きつける振りの GIF 1本から作る（12-19）
   ASSET_CALVA_STANDING_STANCE: { charge: 11, swing: 16, ret: 27 },
   ASSET_CALVA_STANDING_MIND: { charge: 14, swing: 10, ret: 23 },
-  ASSET_ASHAL_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 28 }, // 下からの切り上げ（手前の結晶の腕一本）の振りと、その振り抜きからの戻りの GIF（12-20）
+  ASSET_ASHAL_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 29 }, // 下からの切り上げ（手前の結晶の腕一本）の振りと、その振り抜きからの戻りの GIF（12-20）
   ASSET_ASHAL_STANDING_HEAVY: { charge: 10, swing: 5 }, // 背中の結晶の腕二本を拳にして後ろへ引き絞り、頭上を越えて前の地面へ叩きつける振りの GIF 1本から、叩きつけた後の土ぼこりと弧の残りを塗り消して作る（12-20）
   ASSET_SHARD_ARM_STANDING_HEAVY: { charge: 10, swing: 4 }, // 拳を肘の上へ振りかぶり、左の地面へ叩きつける振りの GIF 1本から作る（12-20）
   ASSET_ASHAL_STANDING_STANCE: { charge: 8, swing: 10, ret: 21 },

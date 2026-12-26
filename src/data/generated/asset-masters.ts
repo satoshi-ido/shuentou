@@ -1013,6 +1013,18 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 28
   },
+  "ASSET_ASHAL_STANDING_MARTIAL_RETURN_29": {
+    "asset_id": "ASSET_ASHAL_STANDING_MARTIAL_RETURN_29",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ASHAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/ashal-martial-return-29.png",
+    "variant": "MARTIAL_RETURN_29",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 29
+  },
   "ASSET_ASHAL_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_ASHAL_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "ENEMY",
@@ -3258,18 +3270,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_CALVA_STANDING_MARTIAL_CHARGE_10": {
-    "asset_id": "ASSET_CALVA_STANDING_MARTIAL_CHARGE_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_CALVA",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/calva-martial-charge-10.png",
-    "variant": "MARTIAL_CHARGE_10",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
   "ASSET_CALVA_STANDING_MARTIAL_CHARGE_2": {
     "asset_id": "ASSET_CALVA_STANDING_MARTIAL_CHARGE_2",
     "owner_kind": "ENEMY",
@@ -3341,30 +3341,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "CHARGE",
     "frame": 7
-  },
-  "ASSET_CALVA_STANDING_MARTIAL_CHARGE_8": {
-    "asset_id": "ASSET_CALVA_STANDING_MARTIAL_CHARGE_8",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_CALVA",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/calva-martial-charge-8.png",
-    "variant": "MARTIAL_CHARGE_8",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 8
-  },
-  "ASSET_CALVA_STANDING_MARTIAL_CHARGE_9": {
-    "asset_id": "ASSET_CALVA_STANDING_MARTIAL_CHARGE_9",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_CALVA",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/calva-martial-charge-9.png",
-    "variant": "MARTIAL_CHARGE_9",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 9
   },
   "ASSET_CALVA_STANDING_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_CALVA_STANDING_MARTIAL_FOLLOW",
@@ -3616,6 +3592,30 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "RETURN",
     "frame": 27
+  },
+  "ASSET_CALVA_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_CALVA_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_CALVA",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/calva-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
+  },
+  "ASSET_CALVA_STANDING_MARTIAL_RETURN_29": {
+    "asset_id": "ASSET_CALVA_STANDING_MARTIAL_RETURN_29",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_CALVA",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/calva-martial-return-29.png",
+    "variant": "MARTIAL_RETURN_29",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 29
   },
   "ASSET_CALVA_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_CALVA_STANDING_MARTIAL_RETURN_3",
@@ -8421,6 +8421,19 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 3
   },
+  "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL_CHARGE_4": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL_CHARGE_4",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT2_MARTIAL_CHARGE_4",
+    "condition": "ActNumber == 2",
+    "path": "art/standing/hero-coat-act2-martial-charge-4.png",
+    "pose": "MARTIAL",
+    "pose_phase": "CHARGE",
+    "frame": 4
+  },
   "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_MARTIAL_FOLLOW",
     "owner_kind": "HERO",
@@ -11020,6 +11033,19 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "CHARGE",
     "frame": 3
+  },
+  "ASSET_HERO_STANDING_COAT_ACT3_MARTIAL_CHARGE_4": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT3_MARTIAL_CHARGE_4",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT3_MARTIAL_CHARGE_4",
+    "condition": "ActNumber == 3",
+    "path": "art/standing/hero-coat-act2-martial-charge-4.png",
+    "pose": "MARTIAL",
+    "pose_phase": "CHARGE",
+    "frame": 4
   },
   "ASSET_HERO_STANDING_COAT_ACT3_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT3_MARTIAL_FOLLOW",
@@ -13777,78 +13803,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "RETURN",
     "frame": 22
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_23": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_23",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-23.png",
-    "variant": "MARTIAL_RETURN_23",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 23
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_24": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_24",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-24.png",
-    "variant": "MARTIAL_RETURN_24",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 24
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_25": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_25",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-25.png",
-    "variant": "MARTIAL_RETURN_25",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 25
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_26": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_26",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-26.png",
-    "variant": "MARTIAL_RETURN_26",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 26
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_27": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_27",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-27.png",
-    "variant": "MARTIAL_RETURN_27",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 27
-  },
-  "ASSET_HERO_STANDING_MARTIAL_RETURN_28": {
-    "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_28",
-    "owner_kind": "HERO",
-    "owner_id": null,
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/hero-martial-return-28.png",
-    "variant": "MARTIAL_RETURN_28",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 28
   },
   "ASSET_HERO_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_HERO_STANDING_MARTIAL_RETURN_3",
@@ -31239,18 +31193,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 7
   },
-  "ASSET_STITCHED_STANDING_MARTIAL_CHARGE_8": {
-    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_CHARGE_8",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_STITCHED",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/stitched-martial-charge-8.png",
-    "variant": "MARTIAL_CHARGE_8",
-    "pose": "MARTIAL",
-    "pose_phase": "CHARGE",
-    "frame": 8
-  },
   "ASSET_STITCHED_STANDING_MARTIAL_FOLLOW": {
     "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_FOLLOW",
     "owner_kind": "CREATURE",
@@ -31502,6 +31444,30 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 27
   },
+  "ASSET_STITCHED_STANDING_MARTIAL_RETURN_28": {
+    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_RETURN_28",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-martial-return-28.png",
+    "variant": "MARTIAL_RETURN_28",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 28
+  },
+  "ASSET_STITCHED_STANDING_MARTIAL_RETURN_29": {
+    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_RETURN_29",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STITCHED",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stitched-martial-return-29.png",
+    "variant": "MARTIAL_RETURN_29",
+    "pose": "MARTIAL",
+    "pose_phase": "RETURN",
+    "frame": 29
+  },
   "ASSET_STITCHED_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "CREATURE",
@@ -31633,18 +31599,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "SWING",
     "frame": 4
-  },
-  "ASSET_STITCHED_STANDING_MARTIAL_SWING_5": {
-    "asset_id": "ASSET_STITCHED_STANDING_MARTIAL_SWING_5",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_STITCHED",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/stitched-martial-swing-5.png",
-    "variant": "MARTIAL_SWING_5",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 5
   },
   "ASSET_STITCHED_STANDING_MIND": {
     "asset_id": "ASSET_STITCHED_STANDING_MIND",
@@ -34286,54 +34240,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 24
   },
-  "ASSET_VOLG_STANDING_MARTIAL_RETURN_25": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_25",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-return-25.png",
-    "variant": "MARTIAL_RETURN_25",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 25
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_RETURN_26": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_26",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-return-26.png",
-    "variant": "MARTIAL_RETURN_26",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 26
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_RETURN_27": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_27",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-return-27.png",
-    "variant": "MARTIAL_RETURN_27",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 27
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_RETURN_28": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_28",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-return-28.png",
-    "variant": "MARTIAL_RETURN_28",
-    "pose": "MARTIAL",
-    "pose_phase": "RETURN",
-    "frame": 28
-  },
   "ASSET_VOLG_STANDING_MARTIAL_RETURN_3": {
     "asset_id": "ASSET_VOLG_STANDING_MARTIAL_RETURN_3",
     "owner_kind": "ENEMY",
@@ -34453,18 +34359,6 @@ export const ASSET_MASTERS = {
     "pose": "MARTIAL",
     "pose_phase": "SWING",
     "frame": 3
-  },
-  "ASSET_VOLG_STANDING_MARTIAL_SWING_4": {
-    "asset_id": "ASSET_VOLG_STANDING_MARTIAL_SWING_4",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_VOLG",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/volg-martial-swing-4.png",
-    "variant": "MARTIAL_SWING_4",
-    "pose": "MARTIAL",
-    "pose_phase": "SWING",
-    "frame": 4
   },
   "ASSET_VOLG_STANDING_MIND": {
     "asset_id": "ASSET_VOLG_STANDING_MIND",
