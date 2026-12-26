@@ -33,7 +33,8 @@ export interface ScreenHandlers {
   readonly onOpenConfig: () => void;
   readonly onOpenDictionary: () => void;
   readonly onCloseOverlay: () => void;
-  readonly onConfigChange: (config: DisplayConfig) => void;
+  // redraw を false とすると、画面を描き直さずに設定だけを改める（音量のつまみを引く間）。
+  readonly onConfigChange: (config: DisplayConfig, redraw?: boolean) => void;
   readonly onShowHelp: (helpId: string) => void;
   // [M-INHERIT-POOL]［継承の予定とまとめての確定］予定を付け替える（同じ継承先なら外す）。
   readonly onPlanInherit: (attendantId: string, target: InheritTarget) => void;
@@ -118,23 +119,18 @@ export function renderSceneSelectOverlay(
   foeHpOne = false,
   onToggleFoeHpOne: () => void = () => undefined,
 ): HTMLElement {
-  const root = element('div', 'overlay overlay-scene-select');
-  root.append(element('h2', 'overlay-title', '開発用：シーン選択'));
-  root.append(element('p', 'notice', '主人公は初期の能力のまま、従者はそのアクトまでに加わる者を定員まで入れて始める。今のセーブは上書きされる。'));
+  const lead = element('p', 'notice', '主人公は初期の能力のまま、従者はそのアクトまでに加わる者を定員まで入れて始める。今のセーブは上書きされる。');
   const toggle = element('label', 'scene-select-toggle');
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = foeHpOne;
   box.addEventListener('change', onToggleFoeHpOne);
   toggle.append(box, document.createTextNode(' 敵マスターの HP を1にして始める（勝利の後の移りを確かめる）'));
-  root.append(toggle);
   const grid = element('div', 'scene-select-grid');
   for (const entry of entries) {
     grid.append(button('scene-select-item', entry.label, () => onPick(entry.sceneId)));
   }
-  root.append(grid);
-  root.append(button('menu', '閉じる', handlers.onCloseOverlay));
-  return root;
+  return overlayFrame('scene-select', '開発用：シーン選択', [lead, toggle, grid], [button('menu', '閉じる', handlers.onCloseOverlay)]);
 }
 
 // [M-UI-SCREENS]［開発用のシナリオ確認］選んだ項目の脚本だけを再生する。
@@ -143,19 +139,16 @@ export function renderScenarioReviewOverlay<Entry extends { readonly label: stri
   onPick: (entry: Entry) => void,
   handlers: ScreenHandlers,
 ): HTMLElement {
-  const root = element('div', 'overlay overlay-scenario-review');
-  root.append(element('h2', 'overlay-title', '開発用：シナリオ確認'));
-  root.append(element('p', 'notice', '戦わずに脚本だけを読む。セーブは読み書きしない。'));
+  const body = [element('p', 'notice', '戦わずに脚本だけを読む。セーブは読み書きしない。')];
   for (const row of rows) {
     const line = element('div', 'scenario-review-row');
     line.append(element('span', 'scenario-review-label', row.label));
     for (const entry of row.entries) {
       line.append(button('scene-select-item', entry.label, () => onPick(entry)));
     }
-    root.append(line);
+    body.push(line);
   }
-  root.append(button('menu', '閉じる', handlers.onCloseOverlay));
-  return root;
+  return overlayFrame('scenario-review', '開発用：シナリオ確認', body, [button('menu', '閉じる', handlers.onCloseOverlay)]);
 }
 
 // [M-UI-SCREENS]［バトル開始前の画面を置かない］バトル開始前演出フェーズは開幕の脚本の下地のみを描く。
@@ -821,6 +814,18 @@ export function renderEnding(handlers: ScreenHandlers): HTMLElement {
 
 // ── 重畳する要素 ──
 
+// [M-UI-SCREENS]［重畳する要素］「枠の構成」見出し・中身・ボタンの順に並べ、中身だけを動かす。
+function overlayFrame(kind: string, title: string, body: readonly HTMLElement[], actions: readonly HTMLElement[], head: readonly HTMLElement[] = []): HTMLElement {
+  const root = element('div', `overlay overlay-${kind}`);
+  root.append(...head, element('h2', 'overlay-title', title));
+  const content = element('div', 'overlay-body');
+  content.append(...body);
+  const foot = element('div', 'overlay-actions');
+  foot.append(...actions);
+  root.append(content, foot);
+  return root;
+}
+
 const TEXT_SPEEDS: readonly TextSpeed[] = ['SLOW', 'NORMAL', 'FAST', 'INSTANT'];
 
 // [M-UI-CONFIG]［選択肢の表示名］列挙値の識別子を画面に出さない。
@@ -838,19 +843,19 @@ export function renderFirstSightOverlay(
   help: { readonly title: string; readonly body: string; readonly leadText: string },
   handlers: ScreenHandlers,
 ): HTMLElement {
-  const root = element('div', 'overlay overlay-first-sight');
-  root.append(element('p', 'first-sight-lead', help.leadText));
-  root.append(element('h2', 'overlay-title', help.title));
-  root.append(element('p', 'help-body', help.body));
-  const actions = element('div', 'confirm-actions');
-  actions.append(button('primary', '読み終えた', handlers.onCloseOverlay));
-  root.append(actions);
-  return root;
+  return overlayFrame(
+    'first-sight',
+    help.title,
+    [element('p', 'help-body', help.body)],
+    [button('primary', '読み終えた', handlers.onCloseOverlay)],
+    [element('p', 'first-sight-lead', help.leadText)],
+  );
 }
 
 export function renderConfigOverlay(config: DisplayConfig, handlers: ScreenHandlers): HTMLElement {
-  const root = element('div', 'overlay overlay-config');
-  root.append(element('h2', 'overlay-title', '設定'));
+  const rows: HTMLElement[] = [];
+  // つまみを引く間は枠を描き直さない（描き直すと、つかんでいるつまみが失われる）。以後の変更は最新の値に重ねる。
+  let latest = config;
 
   const volume = (label: string, value: number, apply: (next: number) => DisplayConfig): HTMLElement => {
     const row = element('div', 'config-row');
@@ -861,13 +866,17 @@ export function renderConfigOverlay(config: DisplayConfig, handlers: ScreenHandl
     input.max = '100';
     input.step = '1';
     input.value = String(value);
-    input.addEventListener('input', () => handlers.onConfigChange(apply(Number(input.value))));
-    row.append(input);
-    row.append(element('span', 'config-value num', String(value)));
+    const shown = element('span', 'config-value num', String(value));
+    input.addEventListener('input', () => {
+      latest = apply(Number(input.value));
+      shown.textContent = input.value;
+      handlers.onConfigChange(latest, false);
+    });
+    row.append(input, shown);
     return row;
   };
-  root.append(volume('BGM音量', config.bgmVolume, (next) => ({ ...config, bgmVolume: next })));
-  root.append(volume('SE音量', config.seVolume, (next) => ({ ...config, seVolume: next })));
+  rows.push(volume('BGM音量', config.bgmVolume, (next) => ({ ...latest, bgmVolume: next })));
+  rows.push(volume('SE音量', config.seVolume, (next) => ({ ...latest, seVolume: next })));
 
   const choice = <T extends string>(
     label: string,
@@ -883,23 +892,22 @@ export function renderConfigOverlay(config: DisplayConfig, handlers: ScreenHandl
     }
     return row;
   };
-  root.append(choice('バトル再生速度の既定', PLAYBACK_SPEEDS, PLAYBACK_SPEED_LABELS, config.defaultPlaybackSpeed, (next) => ({ ...config, defaultPlaybackSpeed: next })));
-  root.append(choice('テキスト送り速度', TEXT_SPEEDS, TEXT_SPEED_LABELS, config.textSpeed, (next) => ({ ...config, textSpeed: next })));
+  rows.push(choice('バトル再生速度の既定', PLAYBACK_SPEEDS, PLAYBACK_SPEED_LABELS, config.defaultPlaybackSpeed, (next) => ({ ...latest, defaultPlaybackSpeed: next })));
+  rows.push(choice('テキスト送り速度', TEXT_SPEEDS, TEXT_SPEED_LABELS, config.textSpeed, (next) => ({ ...latest, textSpeed: next })));
 
-  root.append(
+  rows.push(
     choice('演出の簡略化', ['OFF', 'ON'] as const, SIMPLIFY_LABELS, config.simplifyEffects ? 'ON' : 'OFF', (next) => ({
-      ...config,
+      ...latest,
       simplifyEffects: next === 'ON',
     })),
   );
 
   // [M-UI-CONFIG]「監視トグルの既定」BY_SYSTEM は系統別の既定（[M-UI-WATCH]［既定の監視条件］）。
-  root.append(
-    choice('監視トグルの既定', WATCH_DEFAULT_MODES, WATCH_DEFAULT_LABELS, config.watchDefault, (next) => ({ ...config, watchDefault: next })),
+  rows.push(
+    choice('監視トグルの既定', WATCH_DEFAULT_MODES, WATCH_DEFAULT_LABELS, config.watchDefault, (next) => ({ ...latest, watchDefault: next })),
   );
 
-  root.append(button('primary', '閉じる', handlers.onCloseOverlay));
-  return root;
+  return overlayFrame('config', '設定', rows, [button('primary', '閉じる', handlers.onCloseOverlay)]);
 }
 
 // [M-DATA-HELPMASTER]［随時参照］辞典。随時参照は既読状態を書き換えない。
@@ -909,21 +917,36 @@ export function renderDictionaryOverlay(
   categoryLabel: (category: HelpMasterRecord['category']) => string,
   handlers: ScreenHandlers,
 ): HTMLElement {
-  const root = element('div', 'overlay overlay-dictionary');
-  root.append(element('h2', 'overlay-title', '辞典'));
+  const items: HTMLElement[] = [];
+  const headings: HTMLElement[] = [];
   let current: HelpMasterRecord['category'] | null = null;
   for (const entry of entries) {
     if (entry.category !== current) {
       current = entry.category;
-      root.append(element('h3', 'dict-category', categoryLabel(entry.category)));
+      const heading = element('h3', 'dict-category', categoryLabel(entry.category));
+      headings.push(heading);
+      items.push(heading);
     }
     const resolved = resolve(entry.helpId);
     const item = element('div', 'dict-entry');
     item.append(element('div', 'dict-title', resolved.title));
     item.append(element('div', 'dict-body', resolved.body));
-    root.append(item);
+    items.push(item);
   }
-  root.append(button('primary', '閉じる', handlers.onCloseOverlay));
+  const root = overlayFrame('dictionary', '辞典', items, [button('primary', '閉じる', handlers.onCloseOverlay)]);
+  // 「辞典の分類」押すとその分類の先頭へ移る。
+  const nav = element('div', 'dict-nav');
+  const body = root.querySelector<HTMLElement>('.overlay-body');
+  for (const heading of headings) {
+    nav.append(
+      button('config-choice', heading.textContent ?? '', () => {
+        if (body !== null) {
+          body.scrollTop = heading.offsetTop;
+        }
+      }),
+    );
+  }
+  body?.before(nav);
   return root;
 }
 
@@ -936,20 +959,13 @@ export interface RollbackTarget {
 }
 
 export function renderRollbackOverlay(targets: readonly RollbackTarget[], strings: (id: string) => string, handlers: ScreenHandlers): HTMLElement {
-  const root = element('div', 'overlay overlay-rollback');
-  root.append(element('h2', 'overlay-title', '再走（編成・継承）'));
-  if (targets.length === 0) {
-    root.append(element('p', 'notice', strings('STR_UNDO_UNAVAILABLE')));
-  }
-  for (const target of targets) {
-    root.append(
-      button('rollback-target', `${target.sceneNumber} ${target.sceneName} の前のインターミッションへ`, () =>
-        handlers.onRollbackIntermission(target.order),
-      ),
-    );
-  }
-  root.append(button('menu', '閉じる', handlers.onCloseOverlay));
-  return root;
+  const rows =
+    targets.length === 0
+      ? [element('p', 'notice', strings('STR_ROLLBACK_EMPTY'))]
+      : targets.map((target) =>
+          button('rollback-target', `${target.sceneNumber} ${target.sceneName} の前へ`, () => handlers.onRollbackIntermission(target.order)),
+        );
+  return overlayFrame('rollback', '再走（編成・継承）', rows, [button('menu', '閉じる', handlers.onCloseOverlay)]);
 }
 
 export interface ConfirmDialog {
@@ -961,15 +977,10 @@ export interface ConfirmDialog {
 }
 
 export function renderConfirmOverlay(dialog: ConfirmDialog, handlers: ScreenHandlers): HTMLElement {
-  const root = element('div', 'overlay overlay-confirm');
-  root.append(element('h2', 'overlay-title', dialog.headText));
-  root.append(element('p', 'confirm-body', dialog.bodyText));
-  for (const row of dialog.rows) {
-    root.append(element('p', 'confirm-row', row));
-  }
-  const actions = element('div', 'confirm-actions');
-  actions.append(button('primary', dialog.buttonText, dialog.onConfirm));
-  actions.append(button('menu', '取り消し', handlers.onCloseOverlay));
-  root.append(actions);
-  return root;
+  return overlayFrame(
+    'confirm',
+    dialog.headText,
+    [element('p', 'confirm-body', dialog.bodyText), ...dialog.rows.map((row) => element('p', 'confirm-row', row))],
+    [button('menu', 'やめる', handlers.onCloseOverlay), button('primary', dialog.buttonText, dialog.onConfirm)],
+  );
 }

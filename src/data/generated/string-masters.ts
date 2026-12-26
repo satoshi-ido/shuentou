@@ -5,7 +5,7 @@ import type { StringMasterRecord } from '../types.js';
 export const STRING_MASTERS = {
   "STR_CONFIRM_FORFEIT": {
     "string_id": "STR_CONFIRM_FORFEIT",
-    "text": "まだ継承していない従者がいる。このまま進むと、次の継承枠は失われる。",
+    "text": "まだ継承していない従者がいる。このまま進むと、次の従者の継承枠は失われる。",
     "context": []
   },
   "STR_CONFIRM_FORFEIT_BTN": {
@@ -328,6 +328,11 @@ export const STRING_MASTERS = {
   "STR_REWIND_PENDING": {
     "string_id": "STR_REWIND_PENDING",
     "text": "燈火が揺らいでいる。次の操作を確定したとき、この巻き戻しは燈に刻まれる。",
+    "context": []
+  },
+  "STR_ROLLBACK_EMPTY": {
+    "string_id": "STR_ROLLBACK_EMPTY",
+    "text": "戻れる編成がまだ無い。",
     "context": []
   },
   "STR_SACRAMENT_AWAKEN": {

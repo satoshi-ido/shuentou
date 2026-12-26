@@ -13,7 +13,7 @@ export const STRINGS = [
     string_id: 'STR_CONFIRM_FORFEIT',
     context: [],
     confirm: true,
-    text: 'まだ継承していない従者がいる。このまま進むと、次の継承枠は失われる。',
+    text: 'まだ継承していない従者がいる。このまま進むと、次の従者の継承枠は失われる。',
     head: '継承枠の失効',
     button: '失効させて進む',
   },
@@ -97,6 +97,7 @@ export const STRINGS = [
   { string_id: 'STR_CONFIRM_ROLLBACK_IM_ROW', context: [], text: '失われるインターミッション' },
   { string_id: 'STR_REWIND_PENDING', context: [], text: '燈火が揺らいでいる。次の操作を確定したとき、この巻き戻しは燈に刻まれる。' },
   { string_id: 'STR_UNDO_UNAVAILABLE', context: [], text: '取り消せる操作がない。' },
+  { string_id: 'STR_ROLLBACK_EMPTY', context: [], text: '戻れる編成がまだ無い。' },
   // ［バトル・結果］
   { string_id: 'STR_RESULT_WIN', context: ['ENEMY'], text: '{EnemyName}を討った。' },
   { string_id: 'STR_RESULT_LOSE', context: ['ENEMY'], text: '{EnemyName}に敗れた。戦いの始まりか、過去のインターミッションからやり直せる。' },

@@ -1449,11 +1449,13 @@ const screenHandlers: ScreenHandlers = {
     dialog = null;
     render();
   },
-  onConfigChange: (next) => {
+  onConfigChange: (next, redraw = true) => {
     audio.setVolumes(next.bgmVolume, next.seVolume); // [M-UI-CONFIG] 音量設定の適用
     config = next;
     saveConfig(window.localStorage, config);
-    render();
+    if (redraw) {
+      render();
+    }
   },
   onShowHelp: () => {
     // [M-DATA-HELPMASTER]［随時参照］閲覧は既読状態を書き換えない。既読は初出の自動提示で立てる。
@@ -2144,6 +2146,34 @@ function syncTimeStop(): void {
   }
 }
 
+// [M-UI-SCREENS]［重畳する要素］描き終えた画面に重ねる。開いている間は下の画面を幕で覆い、キーでも操作させない。
+function placeOverlay(node: HTMLElement | null, scrollTop: number): void {
+  screenRoot.firstElementChild?.toggleAttribute('inert', node !== null);
+  if (node === null) {
+    return;
+  }
+  const scrim = document.createElement('div');
+  scrim.className = 'overlay-scrim';
+  scrim.addEventListener('mousedown', (event) => {
+    // 「閉じ方」初出の解説は、読む前に誤って既読としない。
+    if (event.button === 0 && overlay !== 'FIRST_SIGHT') {
+      screenHandlers.onCloseOverlay();
+    }
+  });
+  screenRoot.append(scrim, node);
+  const body = node.querySelector('.overlay-body');
+  if (body !== null) {
+    body.scrollTop = scrollTop;
+  }
+}
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && overlay !== 'NONE') {
+    event.preventDefault();
+    screenHandlers.onCloseOverlay();
+  }
+});
+
 function render(): void {
   if (fallenHold !== null) {
     syncGuide();
@@ -2164,6 +2194,9 @@ function render(): void {
     screenNode.style.setProperty('--screen-image', cssUrl(backgroundUrl));
   }
   const overlayNode = renderOverlay(); // 画面を遷移させず重ねて提示する。同時に開くのは1件に限る。
+  // 同じ要素を描き直すときは、中身の位置を保つ。
+  const shownOverlay = screenRoot.querySelector('.overlay');
+  const overlayScroll = shownOverlay?.className === overlayNode?.className ? (shownOverlay?.querySelector('.overlay-body')?.scrollTop ?? 0) : 0;
   // バトル画面は毎フレーム組み直すため、表示中の画面との差分だけを書き換える（dom/morph.ts）。
   // 他の画面と重畳する要素は組み直した要素で置き換える。
   const current = screenRoot.firstElementChild;
@@ -2172,13 +2205,12 @@ function render(): void {
     while (current.nextSibling !== null) {
       current.nextSibling.remove();
     }
-    if (overlayNode !== null) {
-      screenRoot.append(overlayNode);
-    }
+    placeOverlay(overlayNode, overlayScroll);
     syncGuide();
     return;
   }
-  screenRoot.replaceChildren(materialize(screenNode), ...(overlayNode === null ? [] : [overlayNode]));
+  screenRoot.replaceChildren(materialize(screenNode));
+  placeOverlay(overlayNode, overlayScroll);
   ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した画面へ粒の層と呼吸を移す
   // [M-UI-INTERMISSION]「従者の補充の場」「迎え入れ」補充の場の人物を、前の位置から滑らせる（演出の簡略化では置き替える）。
   const onRefill = session !== null && screenOf(session.data.run) === 'REFILL';

@@ -2576,11 +2576,11 @@ button:disabled { opacity: 0.4; cursor: default; }
 .overlay {
   position: absolute;
   z-index: 20; /* 画面の要素（壇・盤面など）より常に上に重ねる */
-  top: 56px;
-  left: 140px;
-  width: 1000px;
+  inset: 0;
+  margin: auto;
+  width: 640px;
+  height: fit-content;
   max-height: 608px;
-  overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--iron);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 138, 43, 0.15);
@@ -2590,9 +2590,16 @@ button:disabled { opacity: 0.4; cursor: default; }
   gap: 10px;
 }
 
-/* 重ねて開いている間は、下のバトル画面の操作を受け付けない（時間も進めない。[M-UI-SCREENS]［重畳する要素］）。 */
-.screen-root:has(> .overlay) .battle,
-.screen-root:has(> .overlay) .battle .why-action { pointer-events: none; }
+/* [M-UI-SCREENS]［重畳する要素］「幅」「枠の構成」。中身だけを縦に動かす。 */
+.overlay-confirm { width: 480px; }
+.overlay-dictionary,
+.overlay-scene-select,
+.overlay-scenario-review { width: 1000px; }
+.overlay-body { position: relative; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.overlay-body > * { flex-shrink: 0; }
+.overlay-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+/* 「下の画面を操作できないこと」 */
+.overlay-scrim { position: absolute; inset: 0; z-index: 19; background: rgba(5, 4, 8, 0.6); }
 
 .overlay-title { margin: 0; font-family: var(--font-serif); font-size: 17px; letter-spacing: 0.08em; }
 .config-row { display: flex; gap: 8px; align-items: center; }
@@ -2617,13 +2624,15 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dict-title { font-size: 12.5px; font-weight: 700; }
 .dict-body { font-size: 12px; color: var(--muted); }
 .confirm-body,
-.confirm-row { margin: 0; font-size: 12.5px; }
+.confirm-row { margin: 0; font-size: 12.5px; line-height: 1.7; }
+.confirm-row { border-left: 2px solid var(--iron); padding-left: 10px; color: var(--muted); }
+.dict-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.dict-nav .config-choice { padding: 3px 12px; font-size: 11.5px; }
 
 /* [M-DATA-HELPMASTER] 解説の初出自動提示。 */
 .overlay-first-sight { border-color: var(--ember-dim); }
 .first-sight-lead { margin: 0; font-size: 11.5px; letter-spacing: 0.1em; color: var(--ember); }
 .help-body { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-.confirm-actions { display: flex; gap: 8px; margin-top: 6px; }
 
 /* [M-UI-SCRIPT] 脚本の提示。暗くした背景の中央に本文を行ごとに積む。 */
 .script-screen {

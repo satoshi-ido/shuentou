@@ -31,6 +31,22 @@ describe('[M-UI-CONFIG] 選択肢の表示名', () => {
     ]);
   });
 
+  it('音量を動かしても描き直しを求めず、続けて選んだ設定が音量を戻さない', () => {
+    const calls: [DisplayConfig, boolean | undefined][] = [];
+    const handlers = new Proxy({} as ScreenHandlers, {
+      get: () => (next: DisplayConfig, redraw?: boolean) => calls.push([next, redraw]),
+    });
+    const root = renderConfigOverlay(defaultConfig(), handlers) as unknown as FakeElement;
+    const slider = root.findAll('config-row')[0]?.children.find((child) => child.tagName.toLowerCase() === 'input');
+    (slider as unknown as { value: string }).value = '20';
+    slider?.dispatch('input', {});
+    root.findAll('config-choice').find((choice) => choice.textContent === '早送り')?.dispatch('click', {});
+    expect(calls.map(([next, redraw]) => [next.bgmVolume, next.defaultPlaybackSpeed, redraw])).toEqual([
+      [20, 'X1', false],
+      [20, 'FAST', undefined],
+    ]);
+  });
+
   it('現在値の選択肢に印を付け、選んだ表示名に対応する値を渡す', () => {
     const changes: DisplayConfig[] = [];
     const root = render(defaultConfig(), changes);
