@@ -952,6 +952,8 @@ export function renderDictionaryOverlay(
 
 // [M-REWIND-ROLLBACK]［過去インターミッションへのロールバック］復帰先の選択。
 // 復帰先より後のインターミッションのスナップショットは破棄される（[M-STATE-IMSNAPSHOT]）。
+export const FIRST_BATTLE_ORDER = 0; // 「最初のバトルへのロールバック」を表す order
+
 export interface RollbackTarget {
   readonly order: number;
   readonly sceneNumber: string;
@@ -963,7 +965,7 @@ export function renderRollbackOverlay(targets: readonly RollbackTarget[], string
     targets.length === 0
       ? [element('p', 'notice', strings('STR_ROLLBACK_EMPTY'))]
       : targets.map((target) =>
-          button('rollback-target', `${target.sceneNumber} ${target.sceneName} の前へ`, () => handlers.onRollbackIntermission(target.order)),
+          button('rollback-target', `${target.sceneNumber} ${target.sceneName} の${target.order === FIRST_BATTLE_ORDER ? '始まり' : '前'}へ`, () => handlers.onRollbackIntermission(target.order)),
         );
   return overlayFrame('rollback', '再走（編成・継承）', rows, [button('menu', '閉じる', handlers.onCloseOverlay)]);
 }

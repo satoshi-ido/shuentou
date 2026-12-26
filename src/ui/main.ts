@@ -37,7 +37,7 @@ import {
   openSacrificeConfirm,
   settleIntermission,
 } from '../engine/game/intermission.js';
-import { canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, undo } from '../engine/game/rewind.js';
+import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, rollbackToFirst, undo } from '../engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
 import { executableActions } from '../engine/decision.js';
@@ -96,6 +96,7 @@ import {
   renderIntermission,
   renderPreBattle,
   renderRefill,
+  FIRST_BATTLE_ORDER,
   renderRollbackOverlay,
   renderSceneSelectOverlay,
   renderScenarioReviewOverlay,
@@ -1666,6 +1667,16 @@ const screenHandlers: ScreenHandlers = {
     const rows = rollbackTargets()
       .filter((candidate) => candidate.order > order)
       .map((candidate) => `${resolveString('STR_CONFIRM_ROLLBACK_IM_ROW')}：${candidate.sceneNumber} ${candidate.sceneName} の前`);
+    if (order === FIRST_BATTLE_ORDER) {
+      openConfirm('STR_CONFIRM_ROLLBACK_FIRST', rows, () => {
+        leaveBattle();
+        rollbackToFirst(requireSession(), ctx);
+        inheritPlanState = null;
+        resetActionListScroll();
+        startScene();
+      });
+      return;
+    }
     openConfirm('STR_CONFIRM_ROLLBACK_IM', rows, () => {
       leaveBattle();
       rollbackIntermission(requireSession(), ctx, order);
@@ -2045,7 +2056,9 @@ function rollbackTargets(): RollbackTarget[] {
     return [];
   }
   // [M-STATE-IMSNAPSHOT] order は直前にクリアしたシーンの進行順である。復帰先は次のシーンの前のインターミッションとして示す。
-  return rollbackOrders(session).map((order) => {
+  // 「最初のバトルへのロールバック」1-01 のバトルの始まりを先頭に置く。
+  const first = canRollbackToFirst(session, ctx) ? [FIRST_BATTLE_ORDER] : [];
+  return [...first, ...rollbackOrders(session)].map((order) => {
     const scene = Object.values(scenes).find((candidate) => candidate.order === order + 1);
     return {
       order,

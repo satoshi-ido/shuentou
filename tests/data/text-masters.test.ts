@@ -41,6 +41,7 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
   ['STR_CONFIRM_IM_COMMIT', []],
   ['STR_CONFIRM_ROLLBACK_BATTLE', []],
   ['STR_CONFIRM_ROLLBACK_IM', []],
+  ['STR_CONFIRM_ROLLBACK_FIRST', []],
   ['STR_REWIND_PENDING', []],
   ['STR_RESULT_WIN', ['ENEMY']],
   ['STR_RESULT_LOSE', ['ENEMY']],

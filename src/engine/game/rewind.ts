@@ -3,7 +3,9 @@
 // 適用の直後に [M-STATE-RUNSTATE]【巻き戻し後の既知】を加える。
 
 import { hasExecutableAction } from '../decision.js';
-import { applyRewindKnowledge } from '../meta/foreknown.js';
+import { applyRewindKnowledge, enterSceneIntro } from '../meta/foreknown.js';
+import { sceneOf } from '../run/masters.js';
+import { createInitialRun } from '../run/newgame.js';
 import { cloneRun, fromHistoryEntry, fromImSnapshot } from '../run/snapshot.js';
 import type { HistoryEntry } from '../run/state.js';
 import { enterBattle, type AdvanceOptions, type BattleResult } from './battle.js';
@@ -72,6 +74,27 @@ export function rollbackBattle(session: GameSession, ctx: GameContext, options: 
   session.pending_step = null;
   markPending(session, 'ROLLBACK_BATTLE');
   return enterBattle(session, ctx, options);
+}
+
+// 「最初のバトルへのロールバック」1-01 のバトル中は、バトル開始時ロールバックと同じため候補としない。
+export function canRollbackToFirst(session: GameSession, ctx: GameContext): boolean {
+  const { run } = session.data;
+  return run.phase !== 'ENDING' && (run.phase === 'INTERMISSION' || sceneOf(ctx.masters, run.current_scene_id).order > 1);
+}
+
+// 最初のバトルへのロールバック：1-01 のバトル開始の直前へ戻す。続けて startBattle を呼ぶ。
+export function rollbackToFirst(session: GameSession, ctx: GameContext): void {
+  if (!canRollbackToFirst(session, ctx)) {
+    throw new Error('最初のバトルへ戻れない');
+  }
+  const run = createInitialRun(ctx.masters);
+  enterSceneIntro(session.data.meta, run, ctx.masters); // 既知の判定（演出は再生しない）
+  applyRewindKnowledge(run, ctx.masters);
+  session.data.run = run;
+  session.pending_step = null;
+  session.battle_start_run = null;
+  session.won_battle = null;
+  markPending(session, 'ROLLBACK_BATTLE');
 }
 
 export function rollbackOrders(session: GameSession): number[] {

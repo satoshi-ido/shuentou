@@ -122,6 +122,21 @@ export const STRING_MASTERS = {
     "text": "戦いの再走",
     "context": []
   },
+  "STR_CONFIRM_ROLLBACK_FIRST": {
+    "string_id": "STR_CONFIRM_ROLLBACK_FIRST",
+    "text": "最初の戦いの始まりまで戻り、そこからやり直す。それより後の記録は失われる。",
+    "context": []
+  },
+  "STR_CONFIRM_ROLLBACK_FIRST_BTN": {
+    "string_id": "STR_CONFIRM_ROLLBACK_FIRST_BTN",
+    "text": "戻る",
+    "context": []
+  },
+  "STR_CONFIRM_ROLLBACK_FIRST_HEAD": {
+    "string_id": "STR_CONFIRM_ROLLBACK_FIRST_HEAD",
+    "text": "最初の戦いへの再走",
+    "context": []
+  },
   "STR_CONFIRM_ROLLBACK_IM": {
     "string_id": "STR_CONFIRM_ROLLBACK_IM",
     "text": "選んだインターミッションまで戻り、継承と編成をやり直す。それより後の記録は失われる。",

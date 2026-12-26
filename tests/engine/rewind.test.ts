@@ -12,7 +12,7 @@ import {
   enterTransition,
   settleIntermission,
 } from '../../src/engine/game/intermission.js';
-import { canUndo, rollbackBattle, rollbackIntermission, undo } from '../../src/engine/game/rewind.js';
+import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackToFirst, undo } from '../../src/engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../../src/engine/game/save.js';
 import { conditionReader } from '../../src/engine/script/condition.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
@@ -281,6 +281,26 @@ describe('[M-REWIND-ROLLBACK] ロールバック', () => {
       jsonWithoutKnowledge({ ...snapshot?.state, history_stack: undefined, im_snapshots: undefined }),
     );
     expect(session.data.pending.rewind_pending_type).toBe('ROLLBACK_INTERMISSION');
+  });
+
+  it('最初のバトルへ戻ると、供犠と継承を無かったことにして 1-01 を始めから戦える', () => {
+    const { session, ctx } = setup();
+    startBattle(session, ctx);
+    const first = jsonWithoutKnowledge(session.data.run);
+    expect(canRollbackToFirst(session, ctx)).toBe(false); // 1-01 のバトル中は「再走：戦闘」と同じ
+    expect(() => rollbackToFirst(session, ctx)).toThrow('最初のバトルへ戻れない');
+    session.data.run = setup().session.data.run;
+    playBattle(session, ctx);
+    expect(canRollbackToFirst(session, ctx)).toBe(true);
+    settleIntermission(session, ctx);
+    startBattle(session, ctx);
+    rollbackToFirst(session, ctx);
+    expect(session.data.run.im_snapshots).toEqual([]);
+    expect(session.data.pending.rewind_pending_type).toBe('ROLLBACK_BATTLE');
+    startBattle(session, ctx);
+    expect(jsonWithoutKnowledge(session.data.run)).toBe(first);
+    expect(session.data.run.foreknown_scenes).toEqual(['SCENE_1_01']);
+    expect(session.data.run.forecleared_scenes).toEqual(['SCENE_1_01']);
   });
 });
 
