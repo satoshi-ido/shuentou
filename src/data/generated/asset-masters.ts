@@ -2625,6 +2625,15 @@ export const ASSET_MASTERS = {
     "elsewhere": true,
     "path": "art/bg/3-01-hut.png"
   },
+  "ASSET_BG_3_01_INTACT": {
+    "asset_id": "ASSET_BG_3_01_INTACT",
+    "owner_kind": "SCENE",
+    "owner_id": "SCENE_3_01",
+    "slot": "BACKGROUND",
+    "cue": null,
+    "variant": "INTACT",
+    "path": "art/bg/3-01-intact.png"
+  },
   "ASSET_BG_3_01_LEDGER": {
     "asset_id": "ASSET_BG_3_01_LEDGER",
     "owner_kind": "SCENE",

@@ -60,11 +60,11 @@ const SCENE_3_01 = [
     say('男', '下りる日に、また会う。'),
   ]),
   record('SCRIPT_SCENE_3_01_INTRO', 'SCENE_INTRO', 'SCENE_3_01', 5, [
-    stage([GATE_QUEUE], at('ASSET_BG_3_01', narrate('エルデン王国の王都カルデン。外郭の門をくぐると、内門がある。'))),
+    stage([GATE_QUEUE], at('ASSET_BG_3_01_INTACT', narrate('エルデン王国の王都カルデン。外郭の門をくぐると、内門がある。'))),
     narrate('内門の前に、避難民の列。脇の詰所で、一人ずつ名を記される。'),
     narrate('列は途切れない。中ほどで、老婆がつぶやく。'),
     say('老婆', 'もう封の順を待つしかあるまいよ。'),
-    stage([], show(['ASSET_TARGA_STANDING'], narrate('大槌が振り下ろされる。詰所と内門の壁が、一撃で砕ける。'))),
+    stage([], show(['ASSET_TARGA_STANDING'], at('ASSET_BG_3_01', narrate('大槌が振り下ろされる。詰所と内門の壁が、一撃で砕ける。')))),
     narrate('槌を握るのは、重装門衛隊長タルガ。胸に、王国軍の紋がある。'),
     show([], at('ASSET_BG_3_01_LEDGER', narrate('床に、入城記録の束が散る。表紙に、聖堂の印。'))),
     show(['ASSET_TARGA_STANDING'], at('ASSET_BG_3_01', narrate('タルガは束を踏み、次の壁へ向かう。'))),

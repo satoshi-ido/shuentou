@@ -3025,7 +3025,7 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
-        "background": "ASSET_BG_3_01",
+        "background": "ASSET_BG_3_01_INTACT",
         "staged": [
           {
             "asset_id": "ASSET_REFUGEE_STANDING_QUEUE",
@@ -3061,6 +3061,7 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ],
+        "background": "ASSET_BG_3_01",
         "figures": [
           "ASSET_TARGA_STANDING"
         ],

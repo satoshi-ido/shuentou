@@ -109,6 +109,7 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_3_01_HUT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'HUT', elsewhere: true, path: 'art/bg/3-01-hut.png' },
   { asset_id: 'ASSET_BG_3_01_FORK', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'FORK', elsewhere: true, path: 'art/bg/3-01-fork.png' },
   { asset_id: 'ASSET_BG_3_01', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-01.png' },
+  { asset_id: 'ASSET_BG_3_01_INTACT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'INTACT', path: 'art/bg/3-01-intact.png' }, // 砕かれる前。列が並ぶ行に用いる
   { asset_id: 'ASSET_BG_3_01_LEDGER', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'LEDGER', path: 'art/bg/3-01-ledger.png' },
   { asset_id: 'ASSET_BG_3_02', owner_kind: 'SCENE', owner_id: 'SCENE_3_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-02.png' },
   { asset_id: 'ASSET_BG_3_03', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-03.png' },
