@@ -3,7 +3,7 @@
 
 import type { WatchDefaultMode } from '../engine/watch.js';
 
-export type PlaybackSpeed = 'PAUSE' | 'X1' | 'X2' | 'X3';
+export type PlaybackSpeed = 'PAUSE' | 'X1' | 'FAST';
 export type TextSpeed = 'SLOW' | 'NORMAL' | 'FAST' | 'INSTANT';
 
 export interface DisplayConfig {
@@ -17,7 +17,8 @@ export interface DisplayConfig {
 
 export const CONFIG_STORAGE_KEY = 'shuentou.config';
 
-const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = ['PAUSE', 'X1', 'X2', 'X3'];
+export const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = ['PAUSE', 'X1', 'FAST'];
+export const PLAYBACK_SPEED_LABELS: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '停止', X1: '等速', FAST: '早送り' };
 const TEXT_SPEEDS: readonly TextSpeed[] = ['SLOW', 'NORMAL', 'FAST', 'INSTANT'];
 export const WATCH_DEFAULT_MODES: readonly WatchDefaultMode[] = ['BY_SYSTEM', 'ALL_OFF', 'ALL_ON'];
 
@@ -40,6 +41,11 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback
   return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
+// 旧版の X2・X3 は早送りとして読む（[M-UI-CONFIG]「選択肢の表示名」）。
+function playbackSpeed(value: unknown, fallback: PlaybackSpeed): PlaybackSpeed {
+  return value === 'X2' || value === 'X3' ? 'FAST' : oneOf(value, PLAYBACK_SPEEDS, fallback);
+}
+
 // 保存値の欠落・型違いは項目単位で既定値に戻す（端末ローカル設定は外部から改変されうるため）。
 export function parseConfig(serialized: string | null): DisplayConfig {
   const fallback = defaultConfig();
@@ -59,7 +65,7 @@ export function parseConfig(serialized: string | null): DisplayConfig {
   return {
     bgmVolume: volume(raw.bgmVolume, fallback.bgmVolume),
     seVolume: volume(raw.seVolume, fallback.seVolume),
-    defaultPlaybackSpeed: oneOf(raw.defaultPlaybackSpeed, PLAYBACK_SPEEDS, fallback.defaultPlaybackSpeed),
+    defaultPlaybackSpeed: playbackSpeed(raw.defaultPlaybackSpeed, fallback.defaultPlaybackSpeed),
     textSpeed: oneOf(raw.textSpeed, TEXT_SPEEDS, fallback.textSpeed),
     simplifyEffects: typeof raw.simplifyEffects === 'boolean' ? raw.simplifyEffects : fallback.simplifyEffects,
     // 旧版（Bool 5要素）の保存値は列挙に該当しないため既定へ戻る。

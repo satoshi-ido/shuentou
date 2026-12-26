@@ -2,7 +2,7 @@
 
 import type { PlaybackSpeed } from './config.js';
 
-const STEPS_PER_FRAME: Readonly<Record<PlaybackSpeed, number>> = { PAUSE: 0, X1: 1, X2: 2, X3: 4 };
+const STEPS_PER_FRAME: Readonly<Record<PlaybackSpeed, number>> = { PAUSE: 0, X1: 1, FAST: 4 };
 
 export function stepsPerFrame(speed: PlaybackSpeed): number {
   return STEPS_PER_FRAME[speed];

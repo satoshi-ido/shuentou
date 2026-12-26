@@ -5,7 +5,7 @@ import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import type { HelpMasterRecord } from '../../data/types.js';
 import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { WatchDefaultMode } from '../../engine/watch.js';
-import { WATCH_DEFAULT_MODES, type DisplayConfig, type PlaybackSpeed, type TextSpeed } from '../config.js';
+import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, WATCH_DEFAULT_MODES, type DisplayConfig, type TextSpeed } from '../config.js';
 import { roundDiv } from '../../num/helpers.js';
 import { PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
 import { ambientSlot, idle } from './ambient.js';
@@ -822,10 +822,8 @@ export function renderEnding(handlers: ScreenHandlers): HTMLElement {
 // ── 重畳する要素 ──
 
 const TEXT_SPEEDS: readonly TextSpeed[] = ['SLOW', 'NORMAL', 'FAST', 'INSTANT'];
-const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = ['PAUSE', 'X1', 'X2', 'X3'];
 
 // [M-UI-CONFIG]［選択肢の表示名］列挙値の識別子を画面に出さない。
-const PLAYBACK_SPEED_LABELS: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '停止', X1: '等速', X2: '2倍速', X3: '3倍速' };
 const TEXT_SPEED_LABELS: Readonly<Record<TextSpeed, string>> = { SLOW: '遅い', NORMAL: '普通', FAST: '速い', INSTANT: '瞬時' };
 const WATCH_DEFAULT_LABELS: Readonly<Record<WatchDefaultMode, string>> = {
   BY_SYSTEM: '既定の条件',

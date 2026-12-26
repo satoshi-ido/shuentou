@@ -24,7 +24,7 @@ describe('[M-UI-CONFIG] 選択肢の表示名', () => {
       .map((row) => row.findAll('config-choice').map((choice) => choice.textContent))
       .filter((choices) => choices.length > 0);
     expect(rows).toEqual([
-      ['停止', '等速', '2倍速', '3倍速'],
+      ['停止', '等速', '早送り'],
       ['遅い', '普通', '速い', '瞬時'],
       ['しない', 'する'],
       ['既定の条件', 'すべて切る', 'すべて入れる'],
@@ -37,11 +37,11 @@ describe('[M-UI-CONFIG] 選択肢の表示名', () => {
     const on = root.findAll('config-on').map((choice) => choice.textContent);
     expect(on).toEqual(['等速', '普通', 'しない', '既定の条件']);
     const pick = (text: string): void => root.findAll('config-choice').find((choice) => choice.textContent === text)?.dispatch('click', {});
-    pick('3倍速');
+    pick('早送り');
     pick('する');
     pick('すべて切る');
     expect(changes.map((next) => [next.defaultPlaybackSpeed, next.simplifyEffects, next.watchDefault])).toEqual([
-      ['X3', false, 'BY_SYSTEM'],
+      ['FAST', false, 'BY_SYSTEM'],
       ['X1', true, 'BY_SYSTEM'],
       ['X1', false, 'ALL_OFF'],
     ]);

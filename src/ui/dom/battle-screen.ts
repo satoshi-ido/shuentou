@@ -14,7 +14,7 @@ let cardKeys: Record<string, string> = {};
 let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
-import type { PlaybackSpeed } from '../config.js';
+import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config.js';
 import { formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
 import type {
   ActionCardView,
@@ -54,8 +54,7 @@ export interface BattleScreenHandlers {
 }
 
 // 再生速度（[M-UI-PLAYBACK]）。
-const SPEED_GLYPH: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '❙❙', X1: '▷', X2: '▷▷', X3: '▷▷▷' };
-const SPEEDS: readonly PlaybackSpeed[] = ['PAUSE', 'X1', 'X2', 'X3'];
+const SPEED_GLYPH: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '❙❙', X1: '▷', FAST: '▷▷' };
 const POS_LABEL: Readonly<Record<number, string>> = { 0: '自後', 1: '自前', 2: '敵前', 3: '敵後' };
 const SYSTEM_CLASS: Readonly<Record<SystemIcon, string>> = {
   MIND: 'mind',
@@ -1191,9 +1190,9 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   undo.title = '直前に技を選べた場面へ戻る';
   onPrimary(undo, () => handlers.onUndo());
   transport.append(undo);
-  for (const speed of SPEEDS) {
+  for (const speed of PLAYBACK_SPEEDS) {
     const node = buttonElement(speed === lit ? 'on' : '', SPEED_GLYPH[speed]);
-    node.title = `再生速度 ${speed}`;
+    node.title = PLAYBACK_SPEED_LABELS[speed];
     onPrimary(node, () => handlers.onSpeed(speed));
     transport.append(node);
   }

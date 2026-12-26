@@ -36,7 +36,7 @@ describe('[M-UI-CONFIG] 表示・音響設定', () => {
   it('セーブデータとは別のキーへ保存し、読み戻す', () => {
     const store: Record<string, string> = {};
     const storage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) };
-    const config = { ...defaultConfig(), bgmVolume: 10, defaultPlaybackSpeed: 'X3' as const, watchDefault: 'ALL_OFF' as const };
+    const config = { ...defaultConfig(), bgmVolume: 10, defaultPlaybackSpeed: 'FAST' as const, watchDefault: 'ALL_OFF' as const };
     saveConfig(storage, config);
     expect(Object.keys(store)).toEqual([CONFIG_STORAGE_KEY]);
     expect(loadConfig(storage)).toEqual(config);
@@ -53,13 +53,19 @@ describe('[M-UI-CONFIG] 表示・音響設定', () => {
 });
 
 describe('[M-UI-PLAYBACK] バトル再生速度', () => {
-  it('1フレームあたりの歩進は PAUSE 0 / X1 1 / X2 2 / X3 4', () => {
-    expect(['PAUSE', 'X1', 'X2', 'X3'].map((s) => stepsPerFrame(s as 'PAUSE'))).toEqual([0, 1, 2, 4]);
+  it('旧版の再生速度 X2・X3 は早送りとして読む', () => {
+    for (const old of ['X2', 'X3']) {
+      expect(parseConfig(JSON.stringify({ defaultPlaybackSpeed: old })).defaultPlaybackSpeed).toBe('FAST');
+    }
+  });
+
+  it('1フレームあたりの歩進は PAUSE 0 / X1 1 / FAST 4', () => {
+    expect(['PAUSE', 'X1', 'FAST'].map((s) => stepsPerFrame(s as 'PAUSE'))).toEqual([0, 1, 4]);
   });
 
   it('停止が成立したステップで歩進を打ち切り、残りを繰り越さない', () => {
     let steps = 0;
-    expect(runFrame('X3', () => (steps += 1) < 2)).toBe(2);
+    expect(runFrame('FAST', () => (steps += 1) < 2)).toBe(2);
     expect(steps).toBe(2);
     expect(runFrame('PAUSE', () => true)).toBe(0);
   });
