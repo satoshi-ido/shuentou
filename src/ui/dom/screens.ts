@@ -996,6 +996,7 @@ export interface ConfirmDialog {
   readonly rows: readonly string[]; // ［複数対象の提示］見出し＋行の反復
   readonly buttonText: string;
   readonly onConfirm: () => void;
+  readonly afterScript: boolean; // 脚本に続けて開いた確認（[M-UI-SCREENS]「脚本に続く確認」）
 }
 
 export function renderConfirmOverlay(dialog: ConfirmDialog, handlers: ScreenHandlers): HTMLElement {

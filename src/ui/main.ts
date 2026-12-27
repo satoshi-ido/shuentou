@@ -62,6 +62,7 @@ import { captureListeners, materialize, morph } from './dom/morph.js';
 import type { RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
+import { ClickGuard } from './click-guard.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
@@ -335,6 +336,7 @@ let review: ReviewStep | null = null;
 let client: AiDecisionClient | null = null;
 let overlay: OverlayKind = 'NONE';
 let dialog: ConfirmDialog | null = null;
+const dialogGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く確認」
 let focusedInstanceId: string | null = null; // 注目中のアクション（判定プレビューの対象）
 let battleResult: BattleResult = 'PAUSED';
 let notice = ''; // 一度だけ提示するシステム文言（履歴が空である旨など）
@@ -1242,7 +1244,11 @@ function openConfirm(
   rows: readonly string[],
   onConfirm: () => void,
   bundles: Readonly<Record<string, BundleValues>> = {},
+  afterScript = false,
 ): void {
+  if (afterScript) {
+    dialogGuard.start(performance.now());
+  }
   dialog = {
     headText: resolveString(`${baseId}_HEAD`),
     bodyText: strings.resolve(baseId, { common: commonKeys(), bundles }),
@@ -1253,6 +1259,7 @@ function openConfirm(
       dialog = null;
       onConfirm();
     },
+    afterScript,
   };
   overlay = 'CONFIRM';
   render();
@@ -1499,7 +1506,7 @@ const screenHandlers: ScreenHandlers = {
       SACRIFICE: { PartyCountAfter: requireSession().data.run.party.length - 1 },
     };
     const sceneId = requireSession().data.run.current_scene_id;
-    const confirm = (): void =>
+    const confirm = (afterScript: boolean): void =>
       openConfirm(
         'STR_CONFIRM_SACRIFICE',
         [],
@@ -1517,13 +1524,14 @@ const screenHandlers: ScreenHandlers = {
           });
         },
         bundles,
+        afterScript,
       );
     const echoId = openSacrificeConfirm(requireSession(), ctx, attendantId);
     if (echoId === null) {
-      confirm();
+      confirm(false);
       return;
     }
-    playScript([echoSegment([echoId])], sceneId, confirm);
+    playScript([echoSegment([echoId])], sceneId, () => confirm(true));
   },
   onSettleIntermission: () => {
     const current = requireSession();
@@ -2199,11 +2207,27 @@ function placeOverlay(node: HTMLElement | null, scrollTop: number): void {
   const scrim = document.createElement('div');
   scrim.className = 'overlay-scrim';
   scrim.addEventListener('mousedown', (event) => {
-    // 「閉じ方」初出の解説は、読む前に誤って既読としない。
-    if (event.button === 0 && overlay !== 'FIRST_SIGHT') {
+    // 「閉じ方」初出の解説は、読む前に誤って既読としない。脚本に続く確認は、脚本を送る押下で閉じない。
+    if (event.button === 0 && overlay !== 'FIRST_SIGHT' && !(overlay === 'CONFIRM' && dialog?.afterScript === true)) {
       screenHandlers.onCloseOverlay();
     }
   });
+  if (overlay === 'CONFIRM' && dialog?.afterScript === true) {
+    for (const target of [scrim, node]) {
+      for (const type of ['mousedown', 'click']) {
+        target.addEventListener(
+          type,
+          (event) => {
+            if (dialogGuard.blocks(performance.now())) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true,
+        );
+      }
+    }
+  }
   screenRoot.append(scrim, node);
   const body = node.querySelector('.overlay-body');
   if (body !== null) {
