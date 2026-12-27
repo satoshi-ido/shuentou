@@ -136,6 +136,19 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     setStartup(findUnit(state, 'FOE'), 'FOE_STUN', 15); // 残り5で着弾し、主人公の発生10より早い
     expect(previewOf(state, hero, hero.acts[0], NO_SUMMON_DEPS)).toEqual({ kind: 'INTERRUPT', steps: 5 });
   });
+
+  it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {
+    const STUN = martialAction('FOE_STUN', { atk: 10, dmg_hp: 100, stun: true, step_startup: 20, step_recovery: 5 });
+    const COSTLY = martialAction('COSTLY', { atk: 10, dmg_hp: 100, cost_pp: 2, step_startup: 10, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [COSTLY], enemyMaxHp: 40, enemyActs: [STUN] });
+    const hero = findUnit(state, 'MINE');
+    hero.pp = 5;
+    hero.elapsed_thought = 5;
+    setStartup(findUnit(state, 'FOE'), 'FOE_STUN', 15);
+    const focus = focusPreview(state, hero.acts[0].instance_id, NO_SUMMON_DEPS, naming);
+    expect(focus.preview).toMatchObject({ kind: 'INTERRUPT' });
+    expect(focus.deltas).toEqual([{ unitId: hero.unit_id, tone: 'SELF', hp: null, vp: null, pp: 3, ap: null }]);
+  });
 });
 
 describe('[M-UI-HUD] ビューモデル', () => {

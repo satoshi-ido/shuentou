@@ -822,9 +822,7 @@ function plateDeltasOf(
   preview: ActionPreview,
   stamps: readonly ForecastStamp[],
 ): PlateDelta[] {
-  if (preview.kind === 'INTERRUPT') {
-    return []; // 中断が見込まれる場合、実行そのものが成立しない
-  }
+  // 中断が見込まれる場合も、コストは指示確定の時点で支払い、戻らないため反映する（[M-UI-HUD]「中断の見込みでのコスト」）。
   const running = unit.state === 'STARTUP' && unit.last_act?.instance_id === action.instance_id;
   const instant = isInstant(action);
   const actor = actorDelta(unit, action, preview, running, instant);

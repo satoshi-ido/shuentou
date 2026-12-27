@@ -1181,6 +1181,17 @@ function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers)
   return why;
 }
 
+// [M-UI-HUD]「勝利の案内」勝利の決着では盤面を描き直さないため、表示中の帯を、敵を討った旨へ差し替える。
+export function showVictoryText(root: ParentNode, text: string): void {
+  const why = root.querySelector<HTMLElement>('.why');
+  if (why === null) {
+    return;
+  }
+  why.className = 'why why-win';
+  why.replaceChildren(element('span', 'dot'), element('span', 't', text));
+  why.parentElement?.classList.add('has-status');
+}
+
 // [M-REWIND-ROLLBACK]「入口」バトル開始時と過去インターミッションへのロールバック。
 function rewindEntries(handlers: BattleScreenHandlers): readonly { readonly className: string; readonly label: string; readonly title: string; readonly onClick: () => void }[] {
   return [

@@ -63,7 +63,7 @@ import type { RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
@@ -1727,14 +1727,17 @@ function runAdvance(advance: () => BattleResult): BattleResult {
   if (result === 'WIN' || result === 'LOSS') {
     const disbandMs = figureMotion.disband(); // [M-UI-HUD]「仮身の結びとほどけ」「決着のとき」
     playSe(result === 'WIN' ? 'VICTORY' : 'DEFEAT'); // [M-DATA-AUDIO-CUE] 決着時
-    const text = strings.resolve(result === 'WIN' ? 'STR_RESULT_WIN' : 'STR_RESULT_LOSE', {
+    // [M-UI-HUD]「敗北の案内」戻れる編成があるときだけ、継承を選び直せることを告げる
+    const lossId = (session?.data.run.im_snapshots.length ?? 0) > 0 ? 'STR_RESULT_LOSE' : 'STR_RESULT_LOSE_FIRST';
+    const text = strings.resolve(result === 'WIN' ? 'STR_RESULT_WIN' : lossId, {
       common: commonKeys(),
       bundles: { ENEMY: { EnemyName: enemy?.display_name ?? '─', EnemyRoleName: enemy?.role_name ?? '─' } },
     });
     // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は盤面に残す。
     if (result === 'WIN') {
       notice = text;
-      showFallenPlates(stageElement, valueChanges); // 決着の直前の盤面を残すため、名札だけを替える
+      showFallenPlates(stageElement, valueChanges); // 決着の直前の盤面を残すため、名札と帯だけを替える
+      showVictoryText(stageElement, text); // [M-UI-HUD]「勝利の案内」
       holdFallenFoe(disbandMs, (skipped) => {
         // [M-UI-SCREENS]［バトルからインターミッションへのつなぎ］決着の盤面の写しを、撃破後の脚本（無ければ継承の場）の上で溶かす。
         const board = skipped ? null : (screenRoot.cloneNode(true) as HTMLElement);

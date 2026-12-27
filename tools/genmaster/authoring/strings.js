@@ -108,7 +108,8 @@ export const STRINGS = [
   { string_id: 'STR_ROLLBACK_EMPTY', context: [], text: '戻れる編成がまだ無い。' },
   // ［バトル・結果］
   { string_id: 'STR_RESULT_WIN', context: ['ENEMY'], text: '{EnemyName}を討った。' },
-  { string_id: 'STR_RESULT_LOSE', context: ['ENEMY'], text: '{EnemyName}に敗れた。戦いの始まりか、過去のインターミッションからやり直せる。' },
+  { string_id: 'STR_RESULT_LOSE', context: ['ENEMY'], text: '{EnemyName}に敗れた。戦いの始まりからやり直せる。再走：編成なら、継承を選び直せる。' },
+  { string_id: 'STR_RESULT_LOSE_FIRST', context: ['ENEMY'], text: '{EnemyName}に敗れた。戦いの始まりからやり直せる。' },
   { string_id: 'STR_RESULT_LOSE_SUICIDE', context: [], text: '自らの消耗に耐えきれず、倒れた。' },
   { string_id: 'STR_LOCK_NO_PARTNER', context: [], text: '入れ替わる相方がいない' },
   { string_id: 'STR_LOCK_PARTNER_STARTUP', context: ['UNIT'], text: '{UnitName}が発生中' },

@@ -2027,6 +2027,7 @@ button:focus-visible {
 /* [M-PIPE-P5-DISCARD] 決着の提示。停止事由より強く示す。 */
 .why-result { border-color: var(--hp); background: rgba(34, 11, 15, 0.92); }
 .why-result .dot { background: var(--hp); box-shadow: 0 0 10px rgba(210, 67, 79, 0.8); }
+.why.why-win .t,
 .why.why-result .t { color: var(--ink); font-weight: 700; }
 
 .why-action {

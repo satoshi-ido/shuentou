@@ -45,6 +45,7 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
   ['STR_REWIND_PENDING', []],
   ['STR_RESULT_WIN', ['ENEMY']],
   ['STR_RESULT_LOSE', ['ENEMY']],
+  ['STR_RESULT_LOSE_FIRST', ['ENEMY']],
   ['STR_OBJECTIVE_KALDEN', []],
   ['STR_OBJECTIVE_VOID_LORD', []],
   ['STR_OBJECTIVE_VEIN', []],

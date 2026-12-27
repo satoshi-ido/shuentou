@@ -323,7 +323,14 @@ export const STRING_MASTERS = {
   },
   "STR_RESULT_LOSE": {
     "string_id": "STR_RESULT_LOSE",
-    "text": "{EnemyName}に敗れた。戦いの始まりか、過去のインターミッションからやり直せる。",
+    "text": "{EnemyName}に敗れた。戦いの始まりからやり直せる。再走：編成なら、継承を選び直せる。",
+    "context": [
+      "ENEMY"
+    ]
+  },
+  "STR_RESULT_LOSE_FIRST": {
+    "string_id": "STR_RESULT_LOSE_FIRST",
+    "text": "{EnemyName}に敗れた。戦いの始まりからやり直せる。",
     "context": [
       "ENEMY"
     ]
