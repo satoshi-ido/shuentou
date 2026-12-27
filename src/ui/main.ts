@@ -2277,7 +2277,14 @@ function render(): void {
     syncGuide();
     return;
   }
+  // [M-UI-SCROLL]「継承の一覧の位置」同じ一覧を描き直すときは、送った位置を保つ。
+  const keptList = screenRoot.querySelector<HTMLElement>('[data-scroll-keep]');
+  const keptTop = keptList?.scrollTop ?? 0;
   screenRoot.replaceChildren(materialize(screenNode));
+  const newList = screenRoot.querySelector<HTMLElement>('[data-scroll-keep]');
+  if (newList !== null && newList.dataset.scrollKeep === keptList?.dataset.scrollKeep) {
+    newList.scrollTop = keptTop;
+  }
   placeOverlay(overlayNode, overlayScroll);
   ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した画面へ粒の層と呼吸を移す
   // [M-UI-INTERMISSION]「従者の補充の場」「迎え入れ」補充の場の人物を、前の位置から滑らせる（演出の簡略化では置き替える）。

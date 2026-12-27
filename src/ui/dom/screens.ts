@@ -555,6 +555,9 @@ export function renderIntermission(
   // [M-INHERIT-POOL] [M-PROG-SACRIFICE] 左欄は継承の段では資質一覧、全員の継承を終えた後は供犠とする。
   const leftColumn = element('div', 'imcol');
   const pool = view.inheritDone ? null : element('div', 'pool');
+  if (pool !== null) {
+    leftColumn.dataset.scrollKeep = `POOL:${view.sceneNumber}`; // [M-UI-SCROLL]「継承の一覧の位置」
+  }
   if (pool === null) {
     leftColumn.append(sacrificeContent(view, selected, handlers));
   } else {
