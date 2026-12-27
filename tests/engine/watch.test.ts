@@ -119,17 +119,19 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     expect(pick(['SWAP', 'CUT'])).toEqual(['SWAP', 'CUT']);
   });
 
-  it('「再生中の特例」敵の武技は、応じられる手があるか、自軍の構えが断たれるか、主人公が倒されるときだけ止める', () => {
+  it('「再生中の特例」敵の武技は、応じられる手があるか、自軍の構えが断たれるか、主人公に命中するか、主人公が倒されるときだけ止める', () => {
     const CUT = martialAction('CUT', { step_thought: 0, step_startup: 5, stun: true });
     const CHARGE = martialAction('CHARGE', { step_thought: 0, step_startup: 30 });
     const WAIT = martialAction('WAIT', { step_thought: 400, step_startup: 5 });
     // hero: 主人公の状態。CHARGE を elapsed まで溜めた発生中、または手の無い思考中（null）。
-    const run = (elapsed: number | null, passIdleFoe: boolean, hp = 60) => {
+    // ap: 主人公のAP。敵の武技は、防御力を下回ると命中しない。
+    const run = (elapsed: number | null, passIdleFoe: boolean, hp = 60, ap = 99) => {
       const state = createDuel({ heroMaxHp: 60, heroActs: [CHARGE, WAIT], enemyMaxHp: 40, enemyActs: [CUT] });
       applyWatchDefault(state, 'ALL_OFF');
       state.step = 10;
       const hero = findUnit(state, 'MINE');
       hero.hp = hp;
+      hero.ap = ap;
       if (elapsed === null) {
         hero.acts = hero.acts.filter((action) => action.master_ref === 'WAIT');
         syncWatchKeys(state);
@@ -143,10 +145,11 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
       return advanceUntilPause(state, { sceneId: 'SCENE_1_01', deferred: false, foeDecision, stepDeps: NO_SUMMON_DEPS }, { pending_step: { preDone: true, loop: newSideLoopState() } }, { maxSteps: 1, passIdleFoe });
     };
     expect(run(null, false)).toBe('PAUSED'); // 1歩進める
-    expect(run(null, true)).toBe('RUNNING'); // 応じられる手が無い
-    expect(run(2, true)).toBe('PAUSED'); // 構えが断たれる
+    expect(run(null, true)).toBe('RUNNING'); // 応じられる手が無く、命中もしない
+    expect(run(null, true, 60, 0)).toBe('PAUSED'); // 応じられる手が無くても、命中する見込みなら止める
+    expect(run(2, true, 60, 0)).toBe('PAUSED'); // 構えが断たれる
     expect(run(28, true)).toBe('RUNNING'); // 敵の武技より先に発動する
-    expect(run(null, true, 1)).toBe('PAUSED'); // 応じられる手が無くても、倒される見込みなら止める
+    expect(run(null, true, 1, 0)).toBe('PAUSED'); // 応じられる手が無くても、倒される見込みなら止める
   });
 
   it('［充足判定］「何も得られない心気」は充足とせず、得るものができた時点で立ち上がる', () => {

@@ -223,6 +223,23 @@ export function runningFate(state: BattleState, unit: Unit, action: ActionInstan
   return { kind: 'GONE' };
 }
 
+// [M-PIPE-PAUSE-TRIGGER]「再生中の特例」構えに入ってから maxElapsed ステップ以内の敵の武技が、現ステートから新しい指示なしで
+// 展開したとき、主人公のマスターへ命中するか。
+export function startedStrikeHitsHero(state: BattleState, maxElapsed: number, deps: StepDeps): boolean {
+  return state.units.some((foe) => {
+    if (foe === null || foe.side !== 'FOE' || foe.state !== 'STARTUP' || foe.elapsed_startup > maxElapsed) {
+      return false;
+    }
+    const action = activeActionOf(foe);
+    if (action === undefined || !hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
+      return false;
+    }
+    const fired = firingState(state, foe, action, deps);
+    const hero = fired?.units.findIndex((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER') ?? -1;
+    return fired !== null && hero >= 0 && martialHitAt(fired, foe.unit_id, action.instance_id, hero)?.hit === true;
+  });
+}
+
 // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」現ステートから新しい指示なしで展開し、発生中の敵の手がすべて発動するまでに
 // 主人公のマスターが倒れて敗北するか。
 export function fallsToRunning(state: BattleState, rawDeps: StepDeps): boolean {

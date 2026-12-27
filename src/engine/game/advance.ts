@@ -9,7 +9,7 @@ import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
 import { runStepEnd } from '../pipeline/stepend.js';
 import { isSearchSuppressed, updateReuse } from '../reuse.js';
 import type { BattleState, PauseReason, Unit } from '../types.js';
-import { detectWatchEdges, fallsToRunning, runningFate, watchMetReason, type WatchEdge } from '../watch.js';
+import { detectWatchEdges, fallsToRunning, runningFate, startedStrikeHitsHero, watchMetReason, type WatchEdge } from '../watch.js';
 
 // [I-ENV-WORKER] 決定待ちで中断した《処理8》の進行状態。応答後に同じ地点から再開する。
 export interface PendingStep {
@@ -127,7 +127,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     }
     if (env.deferred && pending.mineDone !== true) {
       const edges = detectWatchEdges(state, env.stepDeps);
-      const reason = pauseReasonOf(state, env.sceneId, heeded(state, carriedToCurrentStep(pending.carried), env.stepDeps, options), edges, options);
+      const reason = pauseReasonOf(state, env.sceneId, heeded(state, carriedToCurrentStep(pending.carried), 1, env.stepDeps, options), edges, options);
       pending.carried = null;
       if (reason !== null && pauseHolds(state, reason)) {
         holder.pending_step = null;
@@ -156,7 +156,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
       // [M-PIPE-P8-ORDER]#2 敵AI確定後の状態を基準に判定する。
       // #3 の充足判定は停止の成否に関わらず毎ステップ行い、watch_prev_met を更新する（[M-UI-WATCH]）。
       const edges = detectWatchEdges(state, env.stepDeps);
-      const reason = pauseReasonOf(state, env.sceneId, heeded(state, noticed, env.stepDeps, options), edges, options);
+      const reason = pauseReasonOf(state, env.sceneId, heeded(state, noticed, 0, env.stepDeps, options), edges, options);
       if (reason !== null && pauseHolds(state, reason)) {
         state.pause_reason = reason;
         return 'PAUSED';
@@ -174,8 +174,9 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
 }
 
 // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」自軍に手動指示可能なユニットがいるか、自軍の発生中の手が発動前に
-// 断たれる見込みか、主人公が倒される見込みのとき、敵の動き出しを停止の事由とする。
-function heeded(state: BattleState, executed: ExecutedAction | null, deps: StepDeps, options: AdvanceOptions): ExecutedAction | null {
+// 断たれる見込みか、動き出した武技が主人公へ命中する見込みか、主人公が倒される見込みのとき、敵の動き出しを停止の事由とする。
+// startedElapsed: 動き出したばかりの敵の手の経過ステップ数（決定順の反転時は、間の《処理6》の1ステップを含む）。
+function heeded(state: BattleState, executed: ExecutedAction | null, startedElapsed: number, deps: StepDeps, options: AdvanceOptions): ExecutedAction | null {
   if (executed === null || options.passIdleFoe !== true || instructableUnits(state).length > 0) {
     return executed;
   }
@@ -186,7 +187,7 @@ function heeded(state: BattleState, executed: ExecutedAction | null, deps: StepD
     const running = unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id);
     return running !== undefined && runningFate(state, unit, running, deps).kind !== 'FIRES';
   });
-  return threatened || fallsToRunning(state, deps) ? executed : null;
+  return threatened || startedStrikeHitsHero(state, startedElapsed, deps) || fallsToRunning(state, deps) ? executed : null;
 }
 
 // [M-PIPE-PAUSE-TRIGGER] の成否と、[M-DATA-PAUSE-REASON]「同時成立時」の規則による提示事由1件。
