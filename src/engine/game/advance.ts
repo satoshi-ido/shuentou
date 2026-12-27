@@ -9,7 +9,7 @@ import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
 import { runStepEnd } from '../pipeline/stepend.js';
 import { isSearchSuppressed, updateReuse } from '../reuse.js';
 import type { BattleState, PauseReason, Unit } from '../types.js';
-import { detectWatchEdges, runningFate, watchMetReason, type WatchEdge } from '../watch.js';
+import { detectWatchEdges, fallsToRunning, runningFate, watchMetReason, type WatchEdge } from '../watch.js';
 
 // [I-ENV-WORKER] 決定待ちで中断した《処理8》の進行状態。応答後に同じ地点から再開する。
 export interface PendingStep {
@@ -29,7 +29,7 @@ export interface AdvanceOptions {
   // 上限に達した時点で RUNNING を返し、次の呼び出しで続きから進める。省略時は時間停止まで進める。
   readonly maxSteps?: number;
   // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」true のとき、敵の武技・召喚の実行開始のうち、自軍が応じられるか、
-  // 自軍の構えが断たれる見込みのものに限って停止する。
+  // 自軍の構えが断たれるか、主人公が倒される見込みのものに限って停止する。
   readonly passIdleFoe?: boolean;
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
@@ -174,7 +174,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
 }
 
 // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」自軍に手動指示可能なユニットがいるか、自軍の発生中の手が発動前に
-// 断たれる見込みのとき、敵の動き出しを停止の事由とする。
+// 断たれる見込みか、主人公が倒される見込みのとき、敵の動き出しを停止の事由とする。
 function heeded(state: BattleState, executed: ExecutedAction | null, deps: StepDeps, options: AdvanceOptions): ExecutedAction | null {
   if (executed === null || options.passIdleFoe !== true || instructableUnits(state).length > 0) {
     return executed;
@@ -186,7 +186,7 @@ function heeded(state: BattleState, executed: ExecutedAction | null, deps: StepD
     const running = unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id);
     return running !== undefined && runningFate(state, unit, running, deps).kind !== 'FIRES';
   });
-  return threatened ? executed : null;
+  return threatened || fallsToRunning(state, deps) ? executed : null;
 }
 
 // [M-PIPE-PAUSE-TRIGGER] の成否と、[M-DATA-PAUSE-REASON]「同時成立時」の規則による提示事由1件。

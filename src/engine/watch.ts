@@ -223,6 +223,25 @@ export function runningFate(state: BattleState, unit: Unit, action: ActionInstan
   return { kind: 'GONE' };
 }
 
+// [M-PIPE-PAUSE-TRIGGER]「再生中の特例」現ステートから新しい指示なしで展開し、発生中の敵の手がすべて発動するまでに
+// 主人公のマスターが倒れて敗北するか。
+export function fallsToRunning(state: BattleState, rawDeps: StepDeps): boolean {
+  const deps = silentDeps(rawDeps);
+  const clone = structuredClone(state);
+  runStepEnd(clone);
+  const limit = state.units.reduce((max, unit) => {
+    const running = unit !== null && unit.side === 'FOE' && unit.state === 'STARTUP' ? unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id) : undefined;
+    return unit === null || running === undefined ? max : Math.max(max, effectiveStepStartup(unit, running) - unit.elapsed_startup + 1);
+  }, 0);
+  for (let i = 0; i < limit; i += 1) {
+    const { outcome } = advanceStep(clone, alwaysPass, deps);
+    if (outcome !== 'NONE') {
+      return outcome === 'LOSS';
+    }
+  }
+  return false;
+}
+
 // u が a を指示確定した直後の状態（［判定プレビュー］「注目中の仮定を映す札」）。state は変更しない。即時型で決着する場合は Null。
 export function plannedState(state: BattleState, unitId: string, instanceId: string, rawDeps: StepDeps): BattleState | null {
   const clone = structuredClone(state);
