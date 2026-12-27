@@ -1,9 +1,10 @@
 // [M-UI-WATCH] [M-PIPE-PAUSE-TRIGGER] [M-DATA-PAUSE-REASON] [M-STATE-BATTLESTATE]
 
 import { describe, expect, it } from 'vitest';
-import { executableActions } from '../../src/engine/decision.js';
+import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
+import { advanceUntilPause } from '../../src/engine/game/advance.js';
 import { instruct, resumeBattle, resumeTime, setWatch, startBattle } from '../../src/engine/game/battle.js';
-import { runSideDecisionLoop } from '../../src/engine/pipeline/p8-decision.js';
+import { newSideLoopState, runSideDecisionLoop } from '../../src/engine/pipeline/p8-decision.js';
 import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
@@ -72,14 +73,14 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     expect(state.pause_reason?.watch_also).toEqual([mind]);
   });
 
-  it('[M-PIPE-PAUSE-TRIGGER]「早送りの特例」敵の心気では止まらず、監視の条件と敵の武技では止まる', () => {
+  it('[M-PIPE-PAUSE-TRIGGER]「再生中の特例」敵の心気では止まらず、監視の条件と敵の武技では止まる', () => {
     const { session, ctx } = sessionWith();
     startBattle(session, ctx, { maxSteps: 1 });
     const state = battle(session);
     while (state.step < 147) {
       resumeBattle(session, ctx, { maxSteps: 1 });
     }
-    expect(resumeBattle(session, ctx, { passQuietFoe: true })).toBe('PAUSED');
+    expect(resumeBattle(session, ctx, { passIdleFoe: true })).toBe('PAUSED');
     expect(state.step).toBe(147);
     expect(state.pause_reason?.code).toBe('WATCH_MET');
     // 監視を切って流すと、次に止まるのは敵の武技の実行開始
@@ -88,14 +89,14 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
         setWatch(session, action.instance_id, kind, false);
       }
     }
-    expect(resumeTime(session, ctx, { passQuietFoe: true })).toBe('PAUSED');
+    expect(resumeTime(session, ctx, { passIdleFoe: true })).toBe('PAUSED');
     const reason = battle(session).pause_reason!;
     const foe = findUnit(battle(session), 'FOE');
     expect(reason.code).toBe('ENEMY_START');
     expect(foe.acts.find((action) => action.instance_id === reason.instance_id)!.sys_flags).toContain('FLAG_MARTIAL');
   });
 
-  it('「早送りの特例」隊列交代だけでは止めず、続く武技を事由とする', () => {
+  it('「再生中の特例」隊列交代だけでは止めず、続く武技を事由とする', () => {
     const SWAP = makeAction('SWAP', { is_swap: true, step_thought: 0, step_startup: 0, step_recovery: 0 });
     const CUT = martialAction('CUT', { step_thought: 0, step_startup: 5 });
     const pick = (classIds: readonly string[]) => {
@@ -116,6 +117,34 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     };
     expect(pick(['SWAP'])).toEqual(['SWAP', null]);
     expect(pick(['SWAP', 'CUT'])).toEqual(['SWAP', 'CUT']);
+  });
+
+  it('「再生中の特例」敵の武技は、応じられる手があるか自軍の構えが断たれるときだけ止める', () => {
+    const CUT = martialAction('CUT', { step_thought: 0, step_startup: 5, stun: true });
+    const CHARGE = martialAction('CHARGE', { step_thought: 0, step_startup: 30 });
+    const WAIT = martialAction('WAIT', { step_thought: 400, step_startup: 5 });
+    // hero: 主人公の状態。CHARGE を elapsed まで溜めた発生中、または手の無い思考中（null）。
+    const run = (elapsed: number | null, passIdleFoe: boolean) => {
+      const state = createDuel({ heroMaxHp: 60, heroActs: [CHARGE, WAIT], enemyMaxHp: 40, enemyActs: [CUT] });
+      applyWatchDefault(state, 'ALL_OFF');
+      state.step = 10;
+      const hero = findUnit(state, 'MINE');
+      if (elapsed === null) {
+        hero.acts = hero.acts.filter((action) => action.master_ref === 'WAIT');
+        syncWatchKeys(state);
+      } else {
+        setStartup(hero, 'CHARGE', elapsed);
+      }
+      const foeDecision: DecisionProvider = (current, unit) => {
+        const next = current.step === 10 ? executableActions(current, unit)[0] : undefined;
+        return next === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: next.instance_id };
+      };
+      return advanceUntilPause(state, { sceneId: 'SCENE_1_01', deferred: false, foeDecision, stepDeps: NO_SUMMON_DEPS }, { pending_step: { preDone: true, loop: newSideLoopState() } }, { maxSteps: 1, passIdleFoe });
+    };
+    expect(run(null, false)).toBe('PAUSED'); // 1歩進める
+    expect(run(null, true)).toBe('RUNNING'); // 応じられる手が無い
+    expect(run(2, true)).toBe('PAUSED'); // 構えが断たれる
+    expect(run(28, true)).toBe('RUNNING'); // 敵の武技より先に発動する
   });
 
   it('［充足判定］「何も得られない心気」は充足とせず、得るものができた時点で立ち上がる', () => {

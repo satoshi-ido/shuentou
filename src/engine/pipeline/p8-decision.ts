@@ -79,7 +79,7 @@ export function newSideLoopState(): SideLoopState {
   return { passed: [], acted: false, firstExecuted: null, firstLoud: null };
 }
 
-// [M-PIPE-PAUSE-TRIGGER]「早送りの特例」相手へ直接及ばない心気・体勢・隊列交代。
+// [M-PIPE-PAUSE-TRIGGER]「再生中の特例」相手へ直接及ばない心気・体勢・隊列交代。
 function isQuiet(action: ActionInstance): boolean {
   const flags = action.sys_flags;
   return (
@@ -97,7 +97,7 @@ export interface DecisionLoopResult {
   readonly acted: boolean;
   // [M-DATA-PAUSE-REASON]「同時成立時」：最初に実行されたアクション。
   readonly firstExecuted: ExecutedAction | null;
-  // [M-PIPE-PAUSE-TRIGGER]「早送りの特例」：心気・体勢・隊列交代を除いて最初に実行されたアクション。
+  // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」：心気・体勢・隊列交代を除いて最初に実行されたアクション。
   readonly firstLoud: ExecutedAction | null;
 }
 

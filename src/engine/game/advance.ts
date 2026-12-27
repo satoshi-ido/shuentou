@@ -9,7 +9,7 @@ import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
 import { runStepEnd } from '../pipeline/stepend.js';
 import { isSearchSuppressed, updateReuse } from '../reuse.js';
 import type { BattleState, PauseReason, Unit } from '../types.js';
-import { detectWatchEdges, watchMetReason, type WatchEdge } from '../watch.js';
+import { detectWatchEdges, runningFate, watchMetReason, type WatchEdge } from '../watch.js';
 
 // [I-ENV-WORKER] 決定待ちで中断した《処理8》の進行状態。応答後に同じ地点から再開する。
 export interface PendingStep {
@@ -28,8 +28,9 @@ export interface AdvanceOptions {
   // [M-UI-PLAYBACK] 1回の呼び出しで越えるステップ境界の上限（1描画フレームあたりの歩進）。
   // 上限に達した時点で RUNNING を返し、次の呼び出しで続きから進める。省略時は時間停止まで進める。
   readonly maxSteps?: number;
-  // [M-PIPE-PAUSE-TRIGGER]「早送りの特例」true のとき、敵の心気・体勢・隊列交代の実行開始では停止しない。
-  readonly passQuietFoe?: boolean;
+  // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」true のとき、敵の武技・召喚の実行開始のうち、自軍が応じられるか、
+  // 自軍の構えが断たれる見込みのものに限って停止する。
+  readonly passIdleFoe?: boolean;
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
   readonly cueAt?: (state: BattleState) => boolean;
@@ -126,7 +127,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     }
     if (env.deferred && pending.mineDone !== true) {
       const edges = detectWatchEdges(state, env.stepDeps);
-      const reason = pauseReasonOf(state, env.sceneId, carriedToCurrentStep(pending.carried), edges, options);
+      const reason = pauseReasonOf(state, env.sceneId, heeded(state, carriedToCurrentStep(pending.carried), env.stepDeps, options), edges, options);
       pending.carried = null;
       if (reason !== null && pauseHolds(state, reason)) {
         holder.pending_step = null;
@@ -146,7 +147,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     if (foe.outcome !== 'NONE') {
       return foe.outcome;
     }
-    const noticed = options.passQuietFoe === true ? foe.firstLoud : foe.firstExecuted;
+    const noticed = options.passIdleFoe === true ? foe.firstLoud : foe.firstExecuted;
     if (env.deferred) {
       // [A-LATE-5-10] 敵アクションの実行開始による時間停止は次のステップで成立させる。
       runStepEnd(state);
@@ -155,7 +156,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
       // [M-PIPE-P8-ORDER]#2 敵AI確定後の状態を基準に判定する。
       // #3 の充足判定は停止の成否に関わらず毎ステップ行い、watch_prev_met を更新する（[M-UI-WATCH]）。
       const edges = detectWatchEdges(state, env.stepDeps);
-      const reason = pauseReasonOf(state, env.sceneId, noticed, edges, options);
+      const reason = pauseReasonOf(state, env.sceneId, heeded(state, noticed, env.stepDeps, options), edges, options);
       if (reason !== null && pauseHolds(state, reason)) {
         state.pause_reason = reason;
         return 'PAUSED';
@@ -170,6 +171,22 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
       throw new Error(`時間停止にも決着にも到達しないまま ${ADVANCE_GUARD_STEPS} ステップ進行した（ステップ ${state.step}）`);
     }
   }
+}
+
+// [M-PIPE-PAUSE-TRIGGER]「再生中の特例」自軍に手動指示可能なユニットがいるか、自軍の発生中の手が発動前に
+// 断たれる見込みのとき、敵の動き出しを停止の事由とする。
+function heeded(state: BattleState, executed: ExecutedAction | null, deps: StepDeps, options: AdvanceOptions): ExecutedAction | null {
+  if (executed === null || options.passIdleFoe !== true || instructableUnits(state).length > 0) {
+    return executed;
+  }
+  const threatened = state.units.some((unit) => {
+    if (unit === null || unit.side !== 'MINE' || unit.state !== 'STARTUP') {
+      return false;
+    }
+    const running = unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id);
+    return running !== undefined && runningFate(state, unit, running, deps).kind !== 'FIRES';
+  });
+  return threatened ? executed : null;
 }
 
 // [M-PIPE-PAUSE-TRIGGER] の成否と、[M-DATA-PAUSE-REASON]「同時成立時」の規則による提示事由1件。

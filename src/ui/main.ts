@@ -1171,9 +1171,15 @@ const cueAtFor =
     return due.length > 0;
   };
 
+// [M-UI-GUIDE]「取消」被弾した後、誘導を示せる時間停止を待っているか。
+function awaitsUndoGuide(sceneId: string): boolean {
+  return sceneId === GUIDE_SCENE && guideStruck && !guideLearned.has('UNDO');
+}
+
 const advanceOptions = (maxSteps: number, sceneId: string = requireSession().data.run.current_scene_id): AdvanceOptions => ({
   maxSteps: Math.max(maxSteps, 1),
-  passQuietFoe: maxSteps >= stepsPerFrame('FAST'), // [M-UI-PLAYBACK]「早送りで止めない手」
+  // [M-UI-PLAYBACK]「再生中に止めない動き出し」1歩進めるときと、「取消」の誘導を待つ間は、すべての動き出しで止める。
+  passIdleFoe: loop.speed !== 'PAUSE' && !awaitsUndoGuide(sceneId),
   cueAt: cueAtFor(sceneId),
   cuesRemain: () => cueTracker.remains(sceneId, scripts),
 });
