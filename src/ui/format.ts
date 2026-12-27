@@ -22,6 +22,20 @@ export const SYMBOL = {
 
 export const WATCH_SYMBOL = { STUN: '止', HIT_FRONT: '中前', HIT_BACK: '中後', EVADE_FRONT: '避前', EVADE_BACK: '避後' } as const;
 
+// [M-UI-HUD]「監視トグルの説明」各条件が何を待つか。
+const WATCH_WAIT = {
+  STUN: '中断されずに発動できる',
+  HIT_FRONT: '前列の敵に当たる',
+  HIT_BACK: '後列の敵に当たる',
+  EVADE_FRONT: '前列の敵の攻撃を免れる',
+  EVADE_BACK: '後列の敵の攻撃を免れる',
+} as const;
+
+export function watchHint(kind: keyof typeof WATCH_WAIT, on: boolean, applicable: boolean): string {
+  const state = `いま${on ? 'ON' : 'OFF'}。押すと切り替え${applicable ? '' : '。いまは対象外'}`;
+  return `${WATCH_SYMBOL[kind]}：この手をいま出せば${WATCH_WAIT[kind]}ようになったとき、時間を止める（${state}）`;
+}
+
 // [M-STATE-PARAMIDS]「表示名」列。
 export const PARAM_LABEL: Readonly<Record<string, string>> = {
   step_thought: '必要思考',

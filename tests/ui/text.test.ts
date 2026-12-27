@@ -1,5 +1,6 @@
 // [M-DATA-INTERP] 文字列補間と、[M-DATA-PAUSE-REASON] 事由文言の解決。
 
+import { watchHint } from '../../src/ui/format.js';
 import { describe, expect, it } from 'vitest';
 import { HELP_MASTERS } from '../../src/data/generated/help-masters.js';
 import { STRING_MASTERS } from '../../src/data/generated/string-masters.js';
@@ -135,5 +136,12 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
       const text = pauseReasonText(state, { code, unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] }, sources);
       expect(text).toBe(strings.resolve(PAUSE_REASON_STRING_ID[code]));
     }
+  });
+});
+
+describe('[M-UI-HUD]「監視トグルの説明」', () => {
+  it('待つ条件とON/OFFを日本語で示し、対象外を添える', () => {
+    expect(watchHint('HIT_FRONT', true, true)).toBe('中前：この手をいま出せば前列の敵に当たるようになったとき、時間を止める（いまON。押すと切り替え）');
+    expect(watchHint('EVADE_BACK', false, false)).toBe('避後：この手をいま出せば後列の敵の攻撃を免れるようになったとき、時間を止める（いまOFF。押すと切り替え。いまは対象外）');
   });
 });

@@ -15,7 +15,7 @@ let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config.js';
-import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
+import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL, watchHint } from '../format.js';
 import type {
   ActionCardView,
   BattleView,
@@ -684,7 +684,7 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
 
 function renderWatchToggle(card: ActionCardView, toggle: WatchToggleView, handlers: BattleScreenHandlers): HTMLElement {
   const node = buttonElement(`watch-toggle watch-${toggle.status.toLowerCase()}${toggle.on ? ' watching' : ''}`, toggle.symbol);
-  node.title = `${toggle.symbol}：${toggle.on ? '監視ON' : '監視OFF'} / ${toggle.status}`;
+  node.title = watchHint(toggle.kind, toggle.on, toggle.status !== 'NA');
   node.addEventListener('mousedown', (event) => {
     if (event.button !== 0) {
       return;
