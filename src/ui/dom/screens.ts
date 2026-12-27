@@ -7,7 +7,7 @@ import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { WatchDefaultMode } from '../../engine/watch.js';
 import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, WATCH_DEFAULT_MODES, type DisplayConfig, type TextSpeed } from '../config.js';
 import { roundDiv } from '../../num/helpers.js';
-import { PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
+import { formatCost, PARAM_LABEL, STEP_ARROW, SYMBOL } from '../format.js';
 import { ambientSlot, idle } from './ambient.js';
 import { figureNode, figureUrl } from './art.js';
 import { systemIconNode } from './icons.js';
@@ -248,7 +248,7 @@ function heroBodyContent(hero: HeroView, changed: readonly string[], isActTransi
       ),
     );
     for (const cost of act.costs) {
-      metrics.append(element('span', 'cst', `${cost.label} ${cost.value}`));
+      metrics.append(element('span', 'cst', formatCost(cost)));
     }
     if (act.range !== null) {
       const harm = act.harm ? ` → ${act.harm}` : '';
@@ -294,7 +294,7 @@ function inheritOption(
   }
   for (const cost of option.costs) {
     metrics.append(
-      element('span', `cst cst-${cost.label.toLowerCase()}${improved(`cost_${cost.label.toLowerCase()}`)}`, `${cost.label} ${cost.value}`),
+      element('span', `cst cst-${cost.label.toLowerCase()}${improved(`cost_${cost.label.toLowerCase()}`)}`, formatCost(cost)),
     );
   }
   if (option.range !== null) {

@@ -1097,6 +1097,13 @@ button:focus-visible {
   border-bottom: 1px solid var(--line);
 }
 
+/* [M-UI-HUD]「倒れたとき」倒れた者のHP 0 の名札。空いたマスでは文字だけを薄れさせて地を残し、
+   前へ出た者の名札に重ねるとき（.over）は、地を塗って下の文字を隠し、地ごと薄れさせる */
+.plate-fallen.over { z-index: 3; background: var(--bg-deep); }
+.plate-fallen.over.fading,
+.plate-fallen.fading:not(.over) > * { animation: plate-fallen-fade 0.8s linear both; animation-delay: var(--fallen-animation-delay, 0s); }
+@keyframes plate-fallen-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
 /* 立ち絵の足元はプレートの中央（表示名の右・リソースの左の空き）まで下ろす。
    重なりは プレートの地 → 立ち絵と足元の光 → プレートの文字 の順とする（.plate は重なりの文脈を作らない）。 */
 .cell > .figure,
@@ -1751,7 +1758,8 @@ button:focus-visible {
 
 .action-metrics .atk-val { color: #ffb27a; }
 .action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
-.action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」 */
+.action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」「届かない手」 */
+.action-metrics .rng.far { color: #ff8a92; font-weight: 700; } /* 「届かない手」 */
 .action-metrics .seal-val { color: #e2626d; }
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */

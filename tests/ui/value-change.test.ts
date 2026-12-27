@@ -10,6 +10,24 @@ function plate(hp: number, vp = 0, pp = 0, ap = 0, defense = 0, defenseEfficienc
 const tokensOf = (changes: ValueChanges, key: 'HP' | 'VP' | 'PP' | 'AP' | 'DEF') => changes.changeOf('U1', key)?.tokens;
 
 describe('ValueChanges', () => {
+  it('[M-UI-HUD]「倒れたとき」HP 0 の名札と最後の減りを残し、仮身は短く、マスターは戻すまで示す', () => {
+    let now = 0;
+    const changes = new ValueChanges(() => now);
+    const unit = (unitId: string, isMaster: boolean): PlateView => ({ ...plate(12), unitId, isMaster, hp: '12 / 60', thought: 0, running: null }) as unknown as PlateView;
+    changes.observe(5, [unit('U1', true), unit('U2', false)]);
+    changes.noteFallen('U1', 2);
+    changes.noteFallen('U2', 3);
+    changes.observe(6, []);
+    expect(changes.fallenAt(2)).toMatchObject({ plate: { hp: '0 / 60', hpValue: 0 }, fadeMs: null });
+    expect(changes.fallenAt(3)).toMatchObject({ plate: { hp: '0 / 60' }, fadeMs: 0 });
+    expect(tokensOf(changes, 'HP')).toEqual([{ kind: 'ADD', amount: -12 }]);
+    now = 900;
+    expect(changes.fallenAt(2)).not.toBeNull();
+    expect(changes.fallenAt(3)).toBeNull();
+    changes.observe(4, [unit('U1', true)]); // 時間を戻したら消す
+    expect(changes.fallenAt(2)).toBeNull();
+  });
+
   it('[M-UI-HUD]「発生の失われ方」中断の通知で直前の発生の経過を示し、短い溜めでは示さない', () => {
     let now = 0;
     const changes = new ValueChanges(() => now);

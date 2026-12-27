@@ -14,6 +14,15 @@ export const VALUE_CHANGE_MS = 800;
 // [M-UI-HUD]「蓄積の失われ方」「発生の失われ方」これに満たない蓄積・経過を失っても示さない（暫定値）。
 export const THOUGHT_LOSS_MIN = 10;
 
+// [M-UI-HUD]「倒れたとき」仮身の名札を残す長さ（ほどける 0.6 秒＋薄れる 0.2 秒。暫定値）。CSS の .plate-fallen.fading と揃える。
+export const FALLEN_PLATE_MS = 800;
+
+// 倒れて撤去されたユニットの、HPを 0 とした名札。fadeMs はマスターでは null（盤面が残る間は示し続ける）。
+export interface FallenPlate {
+  readonly plate: PlateView;
+  readonly fadeMs: number | null;
+}
+
 // 失った思考の蓄積と、失ってからの経過。
 export interface ThoughtLoss {
   readonly amount: number;
@@ -93,6 +102,9 @@ export class ValueChanges {
   private startups: Record<string, { readonly elapsed: number; readonly required: number }> = {}; // 直前の描画の発生の経過
   private cut: Record<string, { readonly amount: number; readonly required: number; readonly start: number }> = {};
 
+  private plates: Record<string, PlateView> = {}; // 直前の描画の名札
+  private fallen: Record<number, { readonly plate: PlateView; readonly start: number }> = {};
+
   constructor(private readonly now: () => number = () => performance.now()) {}
 
   // [M-UI-HUD]「減衰の示し方」エンジンの減衰の通知（AP_DECAY）を、次の描画の差に含まれる減衰として控える。
@@ -121,6 +133,36 @@ export class ValueChanges {
     if (startup !== undefined && startup.elapsed >= THOUGHT_LOSS_MIN) {
       this.cut[unitId] = { amount: startup.elapsed, required: startup.required, start: this.now() };
     }
+  }
+
+  // [M-UI-HUD]「倒れたとき」消滅猶予への遷移の通知で、直前に描いた名札をHP 0 として残し、最後の減りを浮かべる。
+  noteFallen(unitId: string, posIdx: number): void {
+    const plate = this.plates[unitId];
+    if (plate === undefined) {
+      return;
+    }
+    const start = this.now();
+    this.fallen[posIdx] = { plate: { ...plate, posIdx, hp: plate.hp.replace(/^\d+/, '0'), hpValue: 0, running: null }, start };
+    if (plate.hpValue > 0) {
+      this.active[`${unitId}:HP`] = { tokens: [{ kind: 'ADD', amount: -plate.hpValue }], net: -plate.hpValue, start };
+    }
+  }
+
+  // そのマスに残している、倒れた者の名札。
+  fallenAt(posIdx: number): FallenPlate | null {
+    const entry = this.fallen[posIdx];
+    if (entry === undefined) {
+      return null;
+    }
+    if (entry.plate.isMaster) {
+      return { plate: entry.plate, fadeMs: null };
+    }
+    const fadeMs = this.now() - entry.start;
+    if (fadeMs >= FALLEN_PLATE_MS) {
+      delete this.fallen[posIdx];
+      return null;
+    }
+    return { plate: entry.plate, fadeMs };
   }
 
   // 示している最中の、失った発生の経過。
@@ -158,6 +200,7 @@ export class ValueChanges {
       this.active = {}; // 時間を戻したときは浮かべている増減も捨てる
       this.lost = {};
       this.cut = {};
+      this.fallen = {};
     }
     const pending = forward ? this.pending : {};
     this.pending = {};
@@ -200,6 +243,7 @@ export class ValueChanges {
       }
     }
     this.last = next;
+    this.plates = Object.fromEntries(plates.map((plate) => [plate.unitId, plate]));
     this.lastStep = step;
   }
 
@@ -235,5 +279,7 @@ export class ValueChanges {
     this.lost = {};
     this.startups = {};
     this.cut = {};
+    this.plates = {};
+    this.fallen = {};
   }
 }

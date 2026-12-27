@@ -115,6 +115,11 @@ export function formatPercent(centi: number): string {
   return `${Math.round(centi)}%`;
 }
 
+// [M-UI-HUD]「コストの書き方」払う値は負号を付けて示す。
+export function formatCost(cost: { readonly label: string; readonly value: number }): string {
+  return `${cost.label} −${cost.value}`;
+}
+
 // 3. 無限は ∞ の1文字。4. 使用回数は 残り / 実効初期使用回数 の分数形。
 export function formatUses(usesLeft: number, usesInitial: number): string {
   if (usesLeft === INFINITE_USES || usesInitial === INFINITE_USES) {

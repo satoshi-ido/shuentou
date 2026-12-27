@@ -63,7 +63,7 @@ import type { RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
@@ -311,6 +311,9 @@ const battleDeps = {
         valueChanges.noteStartupLost(cue.unitId); // [M-UI-HUD]「発生の失われ方」
       }
       guideStruck ||= struck?.side === 'MINE' && struck.unit_kind === 'MASTER'; // [M-UI-GUIDE]「取消」
+    }
+    if (cue.kind === 'UNIT_DESTROY') {
+      valueChanges.noteFallen(cue.unitId, cue.posIdx); // [M-UI-HUD]「倒れたとき」
     }
     effects.play(cue);
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
@@ -1731,6 +1734,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
     // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は盤面に残す。
     if (result === 'WIN') {
       notice = text;
+      showFallenPlates(stageElement, valueChanges); // 決着の直前の盤面を残すため、名札だけを替える
       holdFallenFoe(disbandMs, (skipped) => {
         // [M-UI-SCREENS]［バトルからインターミッションへのつなぎ］決着の盤面の写しを、撃破後の脚本（無ければ継承の場）の上で溶かす。
         const board = skipped ? null : (screenRoot.cloneNode(true) as HTMLElement);

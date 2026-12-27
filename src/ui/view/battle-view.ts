@@ -140,6 +140,7 @@ export interface ActionCardView {
   readonly atk: number | null;
   readonly harm: string | null; // [M-UI-HUD]「削る量」命中した対象から削る量（武技でなければ null）
   readonly harmBlocked: boolean; // [M-UI-HUD]「防がれる手」
+  readonly outOfRange: boolean; // [M-UI-HUD]「届かない手」
   readonly idle: boolean; // [M-UI-HUD]「何も得られない心気のカード」
   readonly seal: string | null; // 封印蓄積値（0.00 は描画しない）
   readonly watch: readonly WatchToggleView[];
@@ -479,6 +480,12 @@ function blockedNow(state: BattleState, unit: Unit, action: ActionInstance): boo
   return targets.length > 0 && targets.every((target) => effectiveAtk(unit, action) < currentDefense(target));
 }
 
+// 「届かない手」相手がいて、そのいずれも射程内にいない。
+function outOfRangeNow(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const foes = opposingUnits(state.units, unit.side);
+  return foes.length > 0 && foes.every((target) => distance(unit.pos_idx, target.pos_idx) > effectiveRange(unit, action));
+}
+
 function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {
   const rank = activationRank(state, unit, action);
   const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
@@ -508,6 +515,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     atk: martial ? effectiveAtk(unit, action) : null,
     harm: martial ? harmText(damagePartsOf(state, unit, action), action.base_params) : null,
     harmBlocked: martial && blockedNow(state, unit, action),
+    outOfRange: martial && outOfRangeNow(state, unit, action),
     idle: unit.side === 'MINE' && !running && isIdleMind(unit, action),
     seal: action.seal_accum === 0 ? null : formatCenti(action.seal_accum),
     // [M-UI-WATCH] 監視トグルは自軍アクションに対して設ける。敵軍のカードは提示のみで切り替えを持たない。

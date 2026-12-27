@@ -15,7 +15,7 @@ let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config.js';
-import { formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
+import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL } from '../format.js';
 import type {
   ActionCardView,
   BattleView,
@@ -462,6 +462,35 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   return box;
 }
 
+// [M-UI-HUD]「倒れたとき」倒れて撤去された者の、HPを 0 とした名札。仮身のものは、ほどけ終えてから薄れさせる。
+function fallenPlateNode(posIdx: number): HTMLElement | null {
+  const fallen = valueChanges?.fallenAt(posIdx) ?? null;
+  if (fallen === null) {
+    return null;
+  }
+  const node = renderPlate(fallen.plate, null);
+  delete node.dataset.unitId; // 盤面にいないため、ユニットの目印を付けない
+  node.classList.add('plate-fallen');
+  if (fallen.fadeMs !== null) {
+    node.classList.add('fading');
+    // 名に animation を含め、差分の書き換え（morph.ts）で要素ごと置き換えさせて、続きから動かす
+    node.style.setProperty('--fallen-animation-delay', `${-Math.round(fallen.fadeMs)}ms`);
+  }
+  return node;
+}
+
+// 勝利の決着では盤面を描き直さないため、表示中の名札を、倒れた者のものへ差し替える。
+export function showFallenPlates(root: ParentNode, changes: ValueChanges): void {
+  valueChanges = changes;
+  for (const list of root.querySelectorAll<HTMLElement>('.blist[data-pos]')) {
+    const posIdx = Number(list.dataset.pos);
+    const node = fallenPlateNode(posIdx);
+    if (node !== null) {
+      list.closest('.bcol')?.querySelector('.cell > .plate')?.replaceWith(node);
+    }
+  }
+}
+
 function plateNodeOf(plate: PlateView | null, deltas: readonly PlateDelta[]): HTMLElement {
   return plate === null ? element('div', 'plate plate-empty') : renderPlate(plate, deltas.find((delta) => delta.unitId === plate.unitId) ?? null);
 }
@@ -701,17 +730,17 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
   for (const cost of card.costs) {
     // 払えないリソースは取り消し線と淡色で示す（[M-UI-HUD]［記号語彙］の表記はそのまま）。
     metrics.append(
-      element('span', `cst cst-${cost.label.toLowerCase()}${cost.short ? ' cst-short' : ''}`, `${cost.label} ${cost.value}`),
+      element('span', `cst cst-${cost.label.toLowerCase()}${cost.short ? ' cst-short' : ''}`, formatCost(cost)),
     );
   }
   if (card.range !== null) {
-    metrics.append(element('span', 'rng', `${SYMBOL.range} ${card.range}`));
+    metrics.append(element('span', `rng${card.outOfRange ? ' far' : ''}`, `${SYMBOL.range} ${card.range}`));
   }
   if (card.atk !== null) {
     metrics.append(element('span', 'atk-val', `${SYMBOL.atk} ${card.atk}`));
   }
   if (card.harm !== null) {
-    metrics.append(element('span', `harm-val${card.harmBlocked ? ' blocked' : ''}`, `→ ${card.harm}`));
+    metrics.append(element('span', `harm-val${card.harmBlocked || card.outOfRange ? ' blocked' : ''}`, `→ ${card.harm}`));
   }
   if (card.seal !== null) {
     metrics.append(element('span', 'seal-val', `封 ${card.seal}`));
@@ -922,8 +951,14 @@ function renderColumn(
     }
   }
   cell.append(ground);
-  const plateNode = plateNodeOf(plate, []);
+  // 「倒れたとき」「重なり」空いたマスでは空の名札の代わりに置き、前へ出たマスターの名札には重ね、仮身の名札には重ねない
+  const fallenNode = plate?.isCreature === true ? null : fallenPlateNode(column.posIdx);
+  const plateNode = plate === null && fallenNode !== null ? fallenNode : plateNodeOf(plate, []);
   cell.append(plateNode);
+  if (fallenNode !== null && fallenNode !== plateNode) {
+    fallenNode.classList.add('over');
+    cell.append(fallenNode);
+  }
   box.append(cell);
 
   const dock = element('div', 'dock-slot');
@@ -1083,7 +1118,7 @@ function detailGroup(card: ActionCardView): PreviewGroup {
     { key: '', value: `${SYMBOL.stepThought}${card.stepThought} ${STEP_ARROW} ${SYMBOL.stepStartup}${card.stepStartup} ${STEP_ARROW} ${SYMBOL.stepRecovery}${card.stepRecovery}` },
   ];
   if (card.costs.length > 0) {
-    rows.push({ key: '', value: card.costs.map((cost) => `${cost.label} ${cost.value}`).join(' ') });
+    rows.push({ key: '', value: card.costs.map(formatCost).join(' ') });
   }
   if (card.range !== null) {
     rows.push({ key: SYMBOL.range, value: String(card.range) }, { key: SYMBOL.atk, value: String(card.atk ?? 0) });
@@ -1365,7 +1400,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       if (current === undefined || current === null) {
         continue;
       }
-      const next = arrival?.posIdx === column.posIdx ? arrivalPlate(arrival) : plateNodeOf(plate, deltas);
+      const next = arrival?.posIdx === column.posIdx ? arrivalPlate(arrival) : ((plate === null ? fallenPlateNode(column.posIdx) : null) ?? plateNodeOf(plate, deltas));
       live(current).replaceWith(next);
       plateNodes[column.posIdx] = next;
     }

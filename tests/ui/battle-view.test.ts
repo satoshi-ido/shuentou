@@ -11,6 +11,7 @@ import { allWatchFlags, syncWatchKeys } from '../../src/engine/watch.js';
 import {
   correctionSign,
   formatCenti,
+  formatCost,
   formatHp,
   formatPercent,
   formatSteps,
@@ -49,6 +50,7 @@ describe('[M-UI-HUD]［数値書式］', () => {
   it('無限は ∞ の1文字、使用回数は分数形', () => {
     expect(formatUses(INFINITE_USES, INFINITE_USES)).toBe(INFINITY_MARK);
     expect(formatUses(3, 10)).toBe('3 / 10');
+    expect(formatCost({ label: 'HP', value: 7 })).toBe('HP −7');
   });
 
   it('ステップ数は 経過 / 基準 の分数形とし、残数を併記する', () => {
@@ -231,6 +233,19 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(blocked()).toBe(false); // 攻撃力と同じ防御力は破れる
     enemy.ap = 13;
     expect(blocked()).toBe(true);
+  });
+
+  it('届かない手：相手がいて、いずれも射程内にいないときだけ印を持つ', () => {
+    const CUT = martialAction('CUT', { atk: 12, dmg_hp: 100, range: 1 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const far = () => buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).cards.find((card) => card.name === 'CUT')!.outOfRange;
+    expect(far()).toBe(false);
+    const hero = findUnit(state, 'MINE');
+    state.units[0] = hero;
+    state.units[1] = null;
+    hero.pos_idx = 0;
+    expect(far()).toBe(true);
   });
 
   it('何も得られない心気のカード：VPが0の無想だけに印を付け、VPを得たら外す', () => {
