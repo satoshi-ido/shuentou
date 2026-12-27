@@ -2,12 +2,12 @@
 // 文体は [S-LANG-STYLE]。素材は各シーン項。レコードの組・order・condition は各シーン項の［版と脚本レコード］に従う。
 // 生成AIによる執筆を含む（[I-PLAN-SUBMISSION]【AIの使用の開示】）。
 
-import { at, narrate, record, say, show, stage } from './scripts-acts-1-2.js';
+import { at, DARK_COAT, narrate, record, say, show, stage } from './scripts-acts-1-2.js';
 
 const SEIN_ACT3 = 'ASSET_HERO_STANDING_COAT_ACT3';
 
 // [S-BG-SCENE-3-01]「人物の画」。位置は背景の画の座標（画の下端の中央）。
-const HUT_VEIN = { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', x: 480, y: 356 };
+const HUT_VEIN = { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', x: 480, y: 356, brightness: DARK_COAT };
 const HUT_JARS = { asset_id: 'ASSET_JAR_STANDING_ROW', x: 380, y: 360 };
 const HUT_REFUGEES = { asset_id: 'ASSET_REFUGEE_STANDING_SEATED', x: 730, y: 398 };
 const HUT_THIEVES = { asset_id: 'ASSET_REFUGEE_STANDING_THIEVES', x: 1010, y: 393 };

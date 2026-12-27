@@ -1538,7 +1538,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
             "x": 490,
-            "y": 415
+            "y": 415,
+            "brightness": 45
           }
         ]
       },
@@ -1627,7 +1628,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
             "x": 490,
-            "y": 415
+            "y": 415,
+            "brightness": 45
           }
         ]
       },
@@ -2119,7 +2121,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED",
             "x": 950,
-            "y": 393
+            "y": 393,
+            "brightness": 45
           }
         ]
       },
@@ -3145,7 +3148,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
             "x": 480,
-            "y": 356
+            "y": 356,
+            "brightness": 45
           },
           {
             "asset_id": "ASSET_JAR_STANDING_ROW",
@@ -3204,7 +3208,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
             "x": 480,
-            "y": 356
+            "y": 356,
+            "brightness": 45
           },
           {
             "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
@@ -3242,7 +3247,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
             "x": 480,
-            "y": 356
+            "y": 356,
+            "brightness": 45
           },
           {
             "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
@@ -3292,7 +3298,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
             "x": 480,
-            "y": 356
+            "y": 356,
+            "brightness": 45
           },
           {
             "asset_id": "ASSET_REFUGEE_STANDING_SEATED",
@@ -3349,7 +3356,8 @@ export const SCRIPT_MASTERS = {
           {
             "asset_id": "ASSET_VEIN_STANDING_HOODED_SEATED_BARE",
             "x": 480,
-            "y": 356
+            "y": 356,
+            "brightness": 45
           },
           {
             "asset_id": "ASSET_REFUGEE_STANDING_SEATED",

@@ -32,7 +32,7 @@ export interface ScriptBackdrop {
   // 描く立ち絵（figures に挙げた順）。side は所有種別から定めた陣。実体の無い画は除いて渡す。
   readonly figures?: readonly ScriptFigure[];
   // 「場面の人物」立ち絵より奥に、画の下端の中央を (x, y)（背景の画の座標）に置く。
-  readonly staged?: readonly { readonly url: string; readonly x: number; readonly y: number }[];
+  readonly staged?: readonly { readonly url: string; readonly x: number; readonly y: number; readonly brightness?: number }[];
 }
 
 export interface ScriptFigure {
@@ -52,6 +52,9 @@ function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<Scr
     const slot = element('div', 'script-figure staged');
     slot.style.left = `${figure.x}px`;
     slot.style.setProperty('--ground', `${figure.y}px`);
+    if (figure.brightness !== undefined) {
+      slot.style.setProperty('--figure-bright', `${figure.brightness}%`);
+    }
     slot.append(figureNode('figure', figure.url)); // 立ち姿の呼吸（腰から上の動き）は当てはまらないため、動かさない
     layer.append(slot);
   }

@@ -274,6 +274,7 @@ export interface StagedFigure {
   readonly asset_id: string;
   readonly x: number;
   readonly y: number;
+  readonly brightness?: number; // 画の明るさ（％）。省略時は立ち絵と同じ（[M-UI-SCRIPT]「黒い外套の見え方」）
 }
 
 // [S-SCRIPT-SCHEMA] 脚本マスタのレコード。

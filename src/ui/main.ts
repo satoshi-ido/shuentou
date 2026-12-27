@@ -820,10 +820,10 @@ function scriptFiguresOf(assetIds: readonly string[]): ScriptFigure[] {
 }
 
 // 同「場面の人物」人物の画を、行が定める位置に描く。
-function stagedFiguresOf(staged: readonly StagedFigure[]): { url: string; x: number; y: number }[] {
-  return staged.flatMap(({ asset_id, x, y }) => {
+function stagedFiguresOf(staged: readonly StagedFigure[]): { url: string; x: number; y: number; brightness?: number }[] {
+  return staged.flatMap(({ asset_id, ...placing }) => {
     const url = assetUrlById(ASSET_MASTERS, asset_id);
-    return url === null ? [] : [{ url, x, y }];
+    return url === null ? [] : [{ url, ...placing }];
   });
 }
 

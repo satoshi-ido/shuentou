@@ -2983,7 +2983,7 @@ button:disabled { opacity: 0.4; cursor: default; }
    （背景の画の上端を画面の上端から 68px 上へはみ出させて置き、足元は画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
 .script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
 .script-figure { position: absolute; top: 0; height: calc(var(--ground, 393px) + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
-.script-figure .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; filter: brightness(0.85); }
+.script-figure .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; filter: brightness(var(--figure-bright, 0.85)); }
 .script-screen.lantern .script-figure .figure-img { filter: brightness(0.6); } /* 「残響の画」記憶の中の人物は、他の提示の人物より暗くする */
 
 /* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 325）より下に積み、

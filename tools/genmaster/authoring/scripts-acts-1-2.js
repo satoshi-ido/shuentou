@@ -14,7 +14,8 @@ export const at = (background, line) => ({ ...line, background });
 export const show = (figures, line) => ({ ...line, figures });
 // 「場面の人物」この行から、立ち姿でない人物を背景の画の座標 (x, y) に置く（同「場面の人物」）。省略した行は直前を保つ。
 export const stage = (staged, line) => ({ ...line, staged });
-const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x, y }];
+export const DARK_COAT = 45; // [M-UI-SCRIPT]「黒い外套の見え方」
+const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x, y, brightness: DARK_COAT }];
 const CHILDREN = { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', x: 478, y: 352 };
 const SEIN = 'ASSET_HERO_STANDING';
 const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
