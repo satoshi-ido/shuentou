@@ -58,6 +58,8 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
   ['STR_SACRAMENT_AWAKEN', []],
   ['STR_SACRIFICE_DONE', ['ATTENDANT']],
   ['STR_IM_COMMIT_DONE', []],
+  ['STR_CONFIRM_LIFE', ['UNIT']],
+  ['STR_CONFIRM_LIFE_EFFECT', ['UNIT']],
   ['STR_CONFIRM_QUIT_BATTLE', []],
   ['STR_CONFIRM_ROLLBACK_IM_ROW', []],
   ['STR_TITLE_RUN_CLOSED', []],

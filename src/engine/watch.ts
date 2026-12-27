@@ -2,6 +2,7 @@
 // 判定は [M-PIPE-P8-ORDER]#2（敵軍AI確定後）に1ステップ1回行う。呼び出しは game/battle.ts が担う。
 
 import { executableActions, isInstant } from './decision.js';
+import { isIdleMind } from './idle-mind.js';
 import { currentDefense } from './defense.js';
 import { effectiveAtk, effectiveRange, effectiveStepStartup } from './effective.js';
 import { hasFlag } from './flags.js';
@@ -432,7 +433,8 @@ function evadeStatus(
 
 export function evaluateActionWatch(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): ActionWatchEvaluation {
   const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
-  const executable = executableActions(state, unit).includes(action);
+  // ［充足判定］「何も得られない心気」は、実行できても充足としない。
+  const executable = executableActions(state, unit).includes(action) && !isIdleMind(unit, action);
   // 『前列命中』『後列命中』は同じ展開を共有する（展開は要るときに1回だけ行う）。
   let fired: BattleState | null | undefined;
   const firing = (): BattleState | null => {

@@ -1757,6 +1757,7 @@ button:focus-visible {
 }
 
 .action-metrics .atk-val { color: #ffb27a; }
+.gain-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「得る気」 */
 .action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
 .action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」「届かない手」 */
 .action-metrics .rng.far { color: #ff8a92; font-weight: 700; } /* 「届かない手」 */

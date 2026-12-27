@@ -40,7 +40,7 @@ import {
 import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, rollbackToFirst, undo } from '../engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
-import { executableActions } from '../engine/decision.js';
+import { executableActions, isLifePayable, lifePayTakesEffect } from '../engine/decision.js';
 import { inheritPool, previewInherit, type InheritPick, type InheritTarget } from '../engine/progress/inherit.js';
 import { canEnterTransition, canSettleIntermission, forfeitingSlots } from '../engine/progress/refill.js';
 import { canSacrifice } from '../engine/progress/sacrifice.js';
@@ -1173,6 +1173,7 @@ const cueAtFor =
 
 const advanceOptions = (maxSteps: number, sceneId: string = requireSession().data.run.current_scene_id): AdvanceOptions => ({
   maxSteps: Math.max(maxSteps, 1),
+  passQuietFoe: maxSteps >= stepsPerFrame('FAST'), // [M-UI-PLAYBACK]「早送りで止めない手」
   cueAt: cueAtFor(sceneId),
   cuesRemain: () => cueTracker.remains(sceneId, scripts),
 });
@@ -1841,6 +1842,33 @@ const battleHandlers: BattleScreenHandlers = {
       instruct(requireSession(), ctx, unit.unit_id, instanceId, advanceOptions(stepsPerFrame(loop.speed))),
     );
     render();
+  },
+  // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」確認を経て、HPの足りない手を実行する。
+  onPayLife: (instanceId) => {
+    const find = (): { state: BattleState; unit: Unit; action: Unit['acts'][number] } | null => {
+      const state = session?.data.run.battle_state ?? null;
+      const unit = state?.units.find((candidate) => candidate?.side === 'MINE' && candidate.unit_kind === 'MASTER') ?? null;
+      const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
+      return state !== null && unit !== null && action !== undefined && isLifePayable(state, unit, action) ? { state, unit, action } : null;
+    };
+    const target = find();
+    if (target === null) {
+      return;
+    }
+    const { state, unit, action } = target;
+    openConfirm(
+      lifePayTakesEffect(state, unit, action) ? 'STR_CONFIRM_LIFE_EFFECT' : 'STR_CONFIRM_LIFE',
+      [],
+      () => {
+        if (find() !== null) {
+          focusedInstanceId = null;
+          noteOperation(instanceId);
+          runAdvance(() => instruct(requireSession(), ctx, unit.unit_id, instanceId, advanceOptions(stepsPerFrame(loop.speed)), true));
+        }
+        render();
+      },
+      { UNIT: { UnitName: HERO_INIT_UNIT.display_name, UnitHp: unit.hp } },
+    );
   },
   onCancel: () => {
     focusedInstanceId = null; // 右クリックは注目も解く

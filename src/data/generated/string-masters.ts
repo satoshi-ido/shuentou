@@ -55,6 +55,40 @@ export const STRING_MASTERS = {
     "text": "継承の予定",
     "context": []
   },
+  "STR_CONFIRM_LIFE": {
+    "string_id": "STR_CONFIRM_LIFE",
+    "text": "HPが足りない。実行すると残りのHP {UnitHp}をすべて払い、{HeroName}は倒れる。技は出ない。",
+    "context": [
+      "UNIT"
+    ]
+  },
+  "STR_CONFIRM_LIFE_BTN": {
+    "string_id": "STR_CONFIRM_LIFE_BTN",
+    "text": "命を払う",
+    "context": []
+  },
+  "STR_CONFIRM_LIFE_EFFECT": {
+    "string_id": "STR_CONFIRM_LIFE_EFFECT",
+    "text": "HPが足りない。実行すると残りのHP {UnitHp}をすべて払い、{HeroName}は倒れる。技の効果は出る。",
+    "context": [
+      "UNIT"
+    ]
+  },
+  "STR_CONFIRM_LIFE_EFFECT_BTN": {
+    "string_id": "STR_CONFIRM_LIFE_EFFECT_BTN",
+    "text": "命を払う",
+    "context": []
+  },
+  "STR_CONFIRM_LIFE_EFFECT_HEAD": {
+    "string_id": "STR_CONFIRM_LIFE_EFFECT_HEAD",
+    "text": "命を払う",
+    "context": []
+  },
+  "STR_CONFIRM_LIFE_HEAD": {
+    "string_id": "STR_CONFIRM_LIFE_HEAD",
+    "text": "命を払う",
+    "context": []
+  },
   "STR_CONFIRM_NEWGAME": {
     "string_id": "STR_CONFIRM_NEWGAME",
     "text": "いまの記録を消して、最初から始める。",

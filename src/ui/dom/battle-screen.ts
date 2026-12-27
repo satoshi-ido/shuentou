@@ -36,6 +36,7 @@ import { type ThoughtLoss, type ValueChange, type ValueChanges, type ValueKey } 
 
 export interface BattleScreenHandlers {
   readonly onInstruct: (instanceId: string) => void;
+  readonly onPayLife: (instanceId: string) => void; // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」
   readonly onCancel: () => void;
   readonly onToggleWatch: (instanceId: string, kind: WatchKind) => void;
   readonly onResume: () => void;
@@ -742,6 +743,9 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
   if (card.harm !== null) {
     metrics.append(element('span', `harm-val${card.harmBlocked || card.outOfRange ? ' blocked' : ''}`, `→ ${card.harm}`));
   }
+  if (card.gain !== null) {
+    metrics.append(element('span', 'gain-val', `→ ${card.gain}`)); // [M-UI-HUD]「得る気」
+  }
   if (card.seal !== null) {
     metrics.append(element('span', 'seal-val', `封 ${card.seal}`));
   }
@@ -823,7 +827,11 @@ function renderCard(
   // ［判定プレビュー］実行できないアクション（コスト不足・思考蓄積待ち・封印・敵軍の手札）は
   // 発生中のカードは、押しても何も起きない。
   if (!card.executable) {
-    box.classList.add('inert');
+    if (card.lifePay) {
+      onPrimary(box, () => handlers.onPayLife(card.instanceId)); // HPだけが足りない手は、確認ダイアログを開く
+    } else {
+      box.classList.add('inert');
+    }
     return box;
   }
   // [M-UI-VIEWPORT] ホバーが判定プレビューを担い、左クリックが選択および確定を担う。

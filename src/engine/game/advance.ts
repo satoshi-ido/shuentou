@@ -28,6 +28,8 @@ export interface AdvanceOptions {
   // [M-UI-PLAYBACK] 1回の呼び出しで越えるステップ境界の上限（1描画フレームあたりの歩進）。
   // 上限に達した時点で RUNNING を返し、次の呼び出しで続きから進める。省略時は時間停止まで進める。
   readonly maxSteps?: number;
+  // [M-PIPE-PAUSE-TRIGGER]「早送りの特例」true のとき、敵の心気と体勢の実行開始では停止しない。
+  readonly passQuietFoe?: boolean;
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
   readonly cueAt?: (state: BattleState) => boolean;
@@ -144,15 +146,16 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     if (foe.outcome !== 'NONE') {
       return foe.outcome;
     }
+    const noticed = options.passQuietFoe === true ? foe.firstLoud : foe.firstExecuted;
     if (env.deferred) {
       // [A-LATE-5-10] 敵アクションの実行開始による時間停止は次のステップで成立させる。
       runStepEnd(state);
-      holder.pending_step = { preDone: false, loop: newSideLoopState(), carried: foe.firstExecuted };
+      holder.pending_step = { preDone: false, loop: newSideLoopState(), carried: noticed };
     } else {
       // [M-PIPE-P8-ORDER]#2 敵AI確定後の状態を基準に判定する。
       // #3 の充足判定は停止の成否に関わらず毎ステップ行い、watch_prev_met を更新する（[M-UI-WATCH]）。
       const edges = detectWatchEdges(state, env.stepDeps);
-      const reason = pauseReasonOf(state, env.sceneId, foe.firstExecuted, edges, options);
+      const reason = pauseReasonOf(state, env.sceneId, noticed, edges, options);
       if (reason !== null && pauseHolds(state, reason)) {
         state.pause_reason = reason;
         return 'PAUSED';

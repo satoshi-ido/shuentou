@@ -6,7 +6,7 @@ import { instruct, resumeBattle, resumeTime, setWatch, startBattle } from '../..
 import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
-import type { BattleState, Unit } from '../../src/engine/types.js';
+import { WATCH_KINDS, type BattleState, type Unit } from '../../src/engine/types.js';
 import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, syncWatchKeys } from '../../src/engine/watch.js';
 import {
   actionOf,
@@ -69,6 +69,42 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     expect(state.step).toBe(147);
     expect(state.pause_reason?.code).toBe('ENEMY_START');
     expect(state.pause_reason?.watch_also).toEqual([mind]);
+  });
+
+  it('[M-PIPE-PAUSE-TRIGGER]「早送りの特例」敵の心気では止まらず、監視の条件と敵の武技では止まる', () => {
+    const { session, ctx } = sessionWith();
+    startBattle(session, ctx, { maxSteps: 1 });
+    const state = battle(session);
+    while (state.step < 147) {
+      resumeBattle(session, ctx, { maxSteps: 1 });
+    }
+    expect(resumeBattle(session, ctx, { passQuietFoe: true })).toBe('PAUSED');
+    expect(state.step).toBe(147);
+    expect(state.pause_reason?.code).toBe('WATCH_MET');
+    // 監視を切って流すと、次に止まるのは敵の武技の実行開始
+    for (const action of findUnit(state, 'MINE').acts) {
+      for (const kind of WATCH_KINDS) {
+        setWatch(session, action.instance_id, kind, false);
+      }
+    }
+    expect(resumeTime(session, ctx, { passQuietFoe: true })).toBe('PAUSED');
+    const reason = battle(session).pause_reason!;
+    const foe = findUnit(battle(session), 'FOE');
+    expect(reason.code).toBe('ENEMY_START');
+    expect(foe.acts.find((action) => action.instance_id === reason.instance_id)!.sys_flags).toContain('FLAG_MARTIAL');
+  });
+
+  it('［充足判定］「何も得られない心気」は充足とせず、得るものができた時点で立ち上がる', () => {
+    const MUSE = makeAction('MUSE', { charge_pp: 150, cost_hp: 2, step_thought: 0, step_startup: 5, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MUSE], enemyMaxHp: 40, enemyActs: [] });
+    applyWatchDefault(state, 'BY_SYSTEM');
+    const hero = findUnit(state, 'MINE');
+    hero.vp = 0;
+    expect(executableActions(state, hero)).toHaveLength(1);
+    expect(evaluateActionWatch(state, hero, hero.acts[0], NO_SUMMON_DEPS).STUN.status).toBe('UNMET');
+    expect(detectWatchEdges(state, NO_SUMMON_DEPS)).toEqual([]);
+    hero.vp = 4;
+    expect(detectWatchEdges(state, NO_SUMMON_DEPS).map((edge) => edge.kind)).toEqual(['STUN']);
   });
 
   it('既に充足している条件は次ステップ以降で停止を起こさず、ONへ切り替えても停止しない', () => {

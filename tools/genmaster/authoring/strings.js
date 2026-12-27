@@ -115,6 +115,23 @@ export const STRINGS = [
   { string_id: 'STR_LOCK_PARTNER_STARTUP', context: ['UNIT'], text: '{UnitName}が発生中' },
   { string_id: 'STR_LOCK_PARTNER_RECOVERY', context: ['UNIT'], text: '{UnitName}が硬直中' },
   { string_id: 'STR_SACRAMENT_AWAKEN', context: [], text: '燈の底で、〈復輪の秘蹟〉が目を覚ました。' },
+  // ［命を払い切る指示］
+  {
+    string_id: 'STR_CONFIRM_LIFE',
+    context: ['UNIT'],
+    confirm: true,
+    text: 'HPが足りない。実行すると残りのHP {UnitHp}をすべて払い、{HeroName}は倒れる。技は出ない。',
+    head: '命を払う',
+    button: '命を払う',
+  },
+  {
+    string_id: 'STR_CONFIRM_LIFE_EFFECT',
+    context: ['UNIT'],
+    confirm: true,
+    text: 'HPが足りない。実行すると残りのHP {UnitHp}をすべて払い、{HeroName}は倒れる。技の効果は出る。',
+    head: '命を払う',
+    button: '命を払う',
+  },
   // ［セーブ・タイトル］
   {
     string_id: 'STR_CONFIRM_QUIT_BATTLE',

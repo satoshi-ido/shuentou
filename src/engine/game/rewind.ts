@@ -27,9 +27,21 @@ function wonBattleTarget(session: GameSession): number {
   return won.last_instruct ?? won.history.findLastIndex(isUndoTarget);
 }
 
+// 進行中の履歴での、戻る先の位置。戻れないときは -1。
+function historyTarget(session: GameSession): number {
+  const { history_stack: history, battle_state: state } = session.data.run;
+  const last = history.length - 1;
+  // 「命を払い切った後」主人公が指示そのもので倒れたときは、手の有無を問わず、その指示の直前へ戻す。
+  const fallen = state !== null && !state.units.some((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER');
+  if (fallen && last >= 0 && session.instruct_depths?.at(-1) === last) {
+    return last;
+  }
+  return history.findLastIndex(isUndoTarget);
+}
+
 export function canUndo(session: GameSession): boolean {
   const { run } = session.data;
-  return run.phase !== 'ENDING' && (run.history_stack.some(isUndoTarget) || wonBattleTarget(session) >= 0);
+  return run.phase !== 'ENDING' && (historyTarget(session) >= 0 || wonBattleTarget(session) >= 0);
 }
 
 // 主人公3項目とインターミッションスナップショットは、バトル開始時のラン進行ステートから戻す。
@@ -52,7 +64,7 @@ export function undo(session: GameSession, ctx: GameContext): void {
   if (target >= 0) {
     undoIntoWonBattle(session, target);
   } else {
-    const index = canUndo(session) ? run.history_stack.findLastIndex(isUndoTarget) : -1;
+    const index = canUndo(session) ? historyTarget(session) : -1;
     const entry = run.history_stack[index];
     if (entry === undefined) {
       throw new Error('アンドゥできる履歴がない');

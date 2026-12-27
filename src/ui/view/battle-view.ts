@@ -2,7 +2,7 @@
 // 描画に必要な文字列・数値を組み立てる。HUD は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である。
 
 import { currentDefense, currentDefenseEfficiencyCenti } from '../../engine/defense.js';
-import { isInstant } from '../../engine/decision.js';
+import { isInstant, isLifePayable } from '../../engine/decision.js';
 import { distance, opposingUnits } from '../../engine/resolve/martial.js';
 import { partnerOf, partnerSlotOf } from '../../engine/resolve/partner.js';
 import {
@@ -26,6 +26,7 @@ import {
 } from '../../engine/effective.js';
 import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
 import { effectsOfParams, type HitEffect } from '../../engine/cue.js';
+import { roundDiv } from '../../num/helpers.js';
 import { hasFlag } from '../../engine/flags.js';
 import { isIdleMind } from '../../engine/idle-mind.js';
 import { PARAM_IDS, type ParamId } from '../../engine/params.js';
@@ -126,6 +127,7 @@ export interface ActionCardView {
   readonly icon: SystemIcon | null;
   readonly rank: 0 | 1 | 2 | 3;
   readonly executable: boolean;
+  readonly lifePay: boolean; // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」
   readonly running: boolean; // 実行中（発生中・硬直中の実行対象）
   readonly sealed: boolean; // 封印蓄積値が 1.00 に達している
   readonly isCopy: boolean; // ［写し］コピーで得たインスタンス
@@ -139,6 +141,7 @@ export interface ActionCardView {
   readonly range: number | null;
   readonly atk: number | null;
   readonly harm: string | null; // [M-UI-HUD]「削る量」命中した対象から削る量（武技でなければ null）
+  readonly gain: string | null; // [M-UI-HUD]「得る気」使った後のPP（PPを充填する心気でなければ null）
   readonly harmBlocked: boolean; // [M-UI-HUD]「防がれる手」
   readonly outOfRange: boolean; // [M-UI-HUD]「届かない手」
   readonly idle: boolean; // [M-UI-HUD]「何も得られない心気のカード」
@@ -486,6 +489,26 @@ function outOfRangeNow(state: BattleState, unit: Unit, action: ActionInstance): 
   return foes.length > 0 && foes.every((target) => distance(unit.pos_idx, target.pos_idx) > effectiveRange(unit, action));
 }
 
+// [M-UI-HUD]「得る気」いま使ったときの、コストを払って発動した後のPP（[M-RESOLVE-MIND]#2〜#4）。
+function gainTextOf(unit: Unit, action: ActionInstance): string | null {
+  const chargeCenti = effectiveChargePpCenti(unit, action);
+  if (!hasFlag(action.sys_flags, 'FLAG_MIND') || chargeCenti === 0) {
+    return null;
+  }
+  const vp = Math.max(unit.vp - effectiveCostVp(unit, action), 0) + effectiveGainVp(unit, action);
+  const pp = Math.max(unit.pp - effectiveCostPp(unit, action), 0);
+  return `${SYMBOL.pp} ${Math.max(pp, roundDiv(vp * chargeCenti, 100))}`;
+}
+
+// バトルの外ではVPが定まらないため、式で示す。
+export function baseGainOf(params: ActionInstance['base_params']): string | null {
+  if (params.charge_pp === 0 || params.range > 0) {
+    return null;
+  }
+  const gain = params.gain_vp === 0 ? '' : `${SYMBOL.vp} +${params.gain_vp} `;
+  return `${gain}${SYMBOL.pp}=${SYMBOL.vp}×${formatFactor(params.charge_pp / 100)}`;
+}
+
 function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {
   const rank = activationRank(state, unit, action);
   const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
@@ -501,6 +524,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     icon: iconOf(action),
     rank,
     executable: rank === 0 && unit.side === 'MINE',
+    lifePay: isLifePayable(state, unit, action),
     running,
     sealed: action.seal_accum >= SEAL_LIMIT_CENTI,
     isCopy: action.is_copy,
@@ -514,6 +538,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     range: martial ? effectiveRange(unit, action) : null,
     atk: martial ? effectiveAtk(unit, action) : null,
     harm: martial ? harmText(damagePartsOf(state, unit, action), action.base_params) : null,
+    gain: gainTextOf(unit, action),
     harmBlocked: martial && blockedNow(state, unit, action),
     outOfRange: martial && outOfRangeNow(state, unit, action),
     idle: unit.side === 'MINE' && !running && isIdleMind(unit, action),

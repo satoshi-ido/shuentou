@@ -254,6 +254,9 @@ function heroBodyContent(hero: HeroView, changed: readonly string[], isActTransi
       const harm = act.harm ? ` → ${act.harm}` : '';
       metrics.append(element('span', 'rng', `${SYMBOL.range} ${act.range} / ${SYMBOL.atk} ${act.atk ?? 0}${harm}`));
     }
+    if (act.gain) {
+      metrics.append(element('span', 'gain-val', `→ ${act.gain}`));
+    }
     card.append(metrics);
     acts.append(card);
   }
@@ -306,6 +309,9 @@ function inheritOption(
       range.append(document.createTextNode(` → ${option.harm}`));
     }
     metrics.append(range);
+  }
+  if (option.gain) {
+    metrics.append(element('span', 'gain-val', `→ ${option.gain}`)); // [M-UI-HUD]「得る気」
   }
   if (option.hpAdd !== null) {
     metrics.append(element('span', `hp-add${improved('hp_add')}`, `最大HP +${option.hpAdd}`));

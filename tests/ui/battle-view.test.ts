@@ -137,6 +137,20 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(previewOf(state, hero, hero.acts[0], NO_SUMMON_DEPS)).toEqual({ kind: 'INTERRUPT', steps: 5 });
   });
 
+  it('[M-UI-HUD]「得る気」心気のカードは、使った後のPPを示す', () => {
+    const MUSE = makeAction('MUSE', { gain_vp: 0, charge_pp: 150, cost_hp: 4, step_thought: 0, step_startup: 5, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MUSE, HIT], enemyMaxHp: 40, enemyActs: [HIT] });
+    const hero = findUnit(state, 'MINE');
+    const gain = (name: string) => buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).cards.find((card) => card.unitId === hero.unit_id && card.name === name)!.gain;
+    hero.vp = 0;
+    expect(gain('MUSE')).toBe('PP 0');
+    hero.vp = 4;
+    expect(gain('MUSE')).toBe('PP 6');
+    hero.pp = 9; // 目標PPが下回るときは変わらない
+    expect(gain('MUSE')).toBe('PP 9');
+    expect(gain('HIT')).toBeNull();
+  });
+
   it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {
     const STUN = martialAction('FOE_STUN', { atk: 10, dmg_hp: 100, stun: true, step_startup: 20, step_recovery: 5 });
     const COSTLY = martialAction('COSTLY', { atk: 10, dmg_hp: 100, cost_pp: 2, step_startup: 10, step_recovery: 5 });

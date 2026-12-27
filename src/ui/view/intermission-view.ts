@@ -11,7 +11,7 @@ import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
 import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { baseEffectsOf, baseHarmOf, iconOfFlags } from './battle-view.js';
+import { baseEffectsOf, baseGainOf, baseHarmOf, iconOfFlags } from './battle-view.js';
 import {
   HERO_MAX_HP_CHANGE,
   NEW_SLOT_INSTANCE_ID,
@@ -67,6 +67,7 @@ export function heroView(run: RunState, heroName: string, actionName: ActionNami
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
         harm: params.range > 0 ? baseHarmOf(params) : null,
+        gain: baseGainOf(params),
         uses: formatUses(action.uses_left, action.uses_initial),
         ...actionDetailOf(masters, action.master_ref, params),
       };
@@ -96,6 +97,7 @@ export function heroAfterOf(
     range: params.range > 0 ? params.range : null,
     atk: params.range > 0 ? params.atk : null,
     harm: params.range > 0 ? baseHarmOf(params) : null,
+    gain: baseGainOf(params),
     // 統合後も残り回数は初期値まで戻らないが、見込みでは実効初期使用回数を示す。
     uses: `${preview.usesInitial} / ${preview.usesInitial}`,
     ...detail,
@@ -181,6 +183,7 @@ export function inheritOptions(
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
         harm: params.range > 0 ? baseHarmOf(params) : null,
+        gain: baseGainOf(params),
         uses: preview.usesInitial,
         hpAdd: null,
         // 係数による改善は当該の値を強調し、統合による改善は別に示す。値はパラメータIDのまま渡す。

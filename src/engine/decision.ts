@@ -39,6 +39,33 @@ function passesSameStepInstantLimit(state: BattleState, unit: Unit, action: Acti
 }
 
 export function isActionExecutable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  return passesSuicidePolicy(unit, action, effectiveCostHp(unit, action)) && passesExceptHp(state, unit, action);
+}
+
+// [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」HPだけが足りない主人公のアクション。確認を経た指示に限り受け付ける。
+// 実行可能なアクションには数えない（時間停止・監視・敵軍AI・参照プレイヤーAIの対象としない）。
+export function isLifePayable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  return (
+    unit.side === 'MINE' &&
+    unit.unit_kind === 'MASTER' &&
+    !passesSuicidePolicy(unit, action, effectiveCostHp(unit, action)) &&
+    passesExceptHp(state, unit, action)
+  );
+}
+
+// 同「了承したとき」：主人公の撤去の前に、主人公のほかへ及ぶ効果が出るか。発生が1以上の手は発動に至らない。
+export function lifePayTakesEffect(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const flags = action.sys_flags;
+  return (
+    isInstant(action) &&
+    (hasFlag(flags, 'FLAG_MARTIAL') ||
+      hasFlag(flags, 'FLAG_SUMMON') ||
+      hasFlag(flags, 'FLAG_SWAP') ||
+      (action.base_params.target_scope === 'PARTY' && partnerOf(state.units, unit) !== null))
+  );
+}
+
+function passesExceptHp(state: BattleState, unit: Unit, action: ActionInstance): boolean {
   if (unit.state !== 'THOUGHT') {
     return false;
   }
@@ -58,9 +85,6 @@ export function isActionExecutable(state: BattleState, unit: Unit, action: Actio
     return false;
   }
   if (unit.ap < effectiveCostAp(unit, action)) {
-    return false;
-  }
-  if (!passesSuicidePolicy(unit, action, effectiveCostHp(unit, action))) {
     return false;
   }
   if (!passesSameStepInstantLimit(state, unit, action)) {

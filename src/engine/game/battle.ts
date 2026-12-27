@@ -9,7 +9,7 @@
 // 時間停止トリガーの #3（UI監視トグル）は [M-UI-WATCH] の判定を用い、#4（手動停止）は stopAtStep で与える。
 // 停止事由は BattleState の pause_reason に記録する（[M-DATA-PAUSE-REASON]）。
 
-import { executableActions, type DecisionProvider } from '../decision.js';
+import { isActionExecutable, isLifePayable, type DecisionProvider } from '../decision.js';
 import { createBattleState } from '../battle.js';
 import { instantiateActionList } from '../instantiate.js';
 import { fireSceneClearEchoes } from '../meta/echo.js';
@@ -161,19 +161,24 @@ function assertPaused(state: BattleState): void {
   }
 }
 
-// 確定操作1：指示確定。
+// 確定操作1：指示確定。payLife は、命を払い切る確認を経た指示（[M-PIPE-SUICIDE]）。
 export function instruct(
   session: GameSession,
   ctx: GameContext,
   unitId: string,
   instanceId: string,
   options: AdvanceOptions = {},
+  payLife = false,
 ): BattleResult {
   const state = battleOf(session);
   assertPaused(state);
-  const unit = instructableUnits(state).find((candidate) => candidate.unit_id === unitId);
+  const unit = state.units.find((candidate): candidate is Unit => candidate !== null && candidate.side === 'MINE' && candidate.unit_id === unitId);
   const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
-  if (unit === undefined || action === undefined || !executableActions(state, unit).includes(action)) {
+  if (
+    unit === undefined ||
+    action === undefined ||
+    !(isActionExecutable(state, unit, action) || (payLife && isLifePayable(state, unit, action)))
+  ) {
     throw new Error(`実行できない指示: ${unitId} ${instanceId}`);
   }
   beginConfirmOperation(session, 1, ctx);
