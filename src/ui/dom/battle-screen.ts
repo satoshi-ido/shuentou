@@ -54,6 +54,11 @@ export interface BattleScreenHandlers {
 }
 
 // 再生速度（[M-UI-PLAYBACK]）。
+// [M-UI-PLAYBACK]「早送りで止めない手」止まり方の違いを、ボタンの説明に書く。
+const SPEED_TITLE: Readonly<Record<PlaybackSpeed, string>> = {
+  ...PLAYBACK_SPEED_LABELS,
+  FAST: '早送り（敵の武技・召喚と、監視の条件でだけ止まる）',
+};
 const SPEED_GLYPH: Readonly<Record<PlaybackSpeed, string>> = { PAUSE: '❙❙', X1: '▷', FAST: '▷▷' };
 const SYSTEM_CLASS: Readonly<Record<SystemIcon, string>> = {
   MIND: 'mind',
@@ -1289,7 +1294,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   transport.append(undo);
   for (const speed of PLAYBACK_SPEEDS) {
     const node = buttonElement(speed === lit ? 'on' : '', SPEED_GLYPH[speed]);
-    node.title = PLAYBACK_SPEED_LABELS[speed];
+    node.title = SPEED_TITLE[speed];
     onPrimary(node, () => handlers.onSpeed(speed));
     transport.append(node);
   }

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { executableActions } from '../../src/engine/decision.js';
 import { instruct, resumeBattle, resumeTime, setWatch, startBattle } from '../../src/engine/game/battle.js';
+import { runSideDecisionLoop } from '../../src/engine/pipeline/p8-decision.js';
 import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
@@ -92,6 +93,29 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     const foe = findUnit(battle(session), 'FOE');
     expect(reason.code).toBe('ENEMY_START');
     expect(foe.acts.find((action) => action.instance_id === reason.instance_id)!.sys_flags).toContain('FLAG_MARTIAL');
+  });
+
+  it('「早送りの特例」隊列交代だけでは止めず、続く武技を事由とする', () => {
+    const SWAP = makeAction('SWAP', { is_swap: true, step_thought: 0, step_startup: 0, step_recovery: 0 });
+    const CUT = martialAction('CUT', { step_thought: 0, step_startup: 5 });
+    const pick = (classIds: readonly string[]) => {
+      const state = createDuel({ heroMaxHp: 60, heroActs: [], enemyMaxHp: 40, enemyActs: [SWAP, CUT] });
+      placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 3, maxHp: 10, acts: [], counter: { instance_id_seq: 50 } });
+      const master = findUnit(state, 'FOE');
+      const loop = runSideDecisionLoop(
+        state,
+        'FOE',
+        (current, unit) => {
+          const next = executableActions(current, unit).find((action) => classIds.includes(action.master_ref));
+          return next === undefined ? { kind: 'PASS' } : { kind: 'ACT', instanceId: next.instance_id };
+        },
+        NO_SUMMON_DEPS,
+      );
+      const nameOf = (id: string | undefined) => master.acts.find((action) => action.instance_id === id)?.master_ref ?? null;
+      return [nameOf(loop.firstExecuted?.instanceId), nameOf(loop.firstLoud?.instanceId)];
+    };
+    expect(pick(['SWAP'])).toEqual(['SWAP', null]);
+    expect(pick(['SWAP', 'CUT'])).toEqual(['SWAP', 'CUT']);
   });
 
   it('［充足判定］「何も得られない心気」は充足とせず、得るものができた時点で立ち上がる', () => {

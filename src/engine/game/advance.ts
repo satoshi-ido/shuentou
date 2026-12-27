@@ -28,7 +28,7 @@ export interface AdvanceOptions {
   // [M-UI-PLAYBACK] 1回の呼び出しで越えるステップ境界の上限（1描画フレームあたりの歩進）。
   // 上限に達した時点で RUNNING を返し、次の呼び出しで続きから進める。省略時は時間停止まで進める。
   readonly maxSteps?: number;
-  // [M-PIPE-PAUSE-TRIGGER]「早送りの特例」true のとき、敵の心気と体勢の実行開始では停止しない。
+  // [M-PIPE-PAUSE-TRIGGER]「早送りの特例」true のとき、敵の心気・体勢・隊列交代の実行開始では停止しない。
   readonly passQuietFoe?: boolean;
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
