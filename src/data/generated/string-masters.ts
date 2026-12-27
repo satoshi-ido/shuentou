@@ -163,7 +163,7 @@ export const STRING_MASTERS = {
   },
   "STR_CONFIRM_ROLLBACK_FIRST_BTN": {
     "string_id": "STR_CONFIRM_ROLLBACK_FIRST_BTN",
-    "text": "戻る",
+    "text": "やり直す",
     "context": []
   },
   "STR_CONFIRM_ROLLBACK_FIRST_HEAD": {
@@ -178,7 +178,7 @@ export const STRING_MASTERS = {
   },
   "STR_CONFIRM_ROLLBACK_IM_BTN": {
     "string_id": "STR_CONFIRM_ROLLBACK_IM_BTN",
-    "text": "戻る",
+    "text": "やり直す",
     "context": []
   },
   "STR_CONFIRM_ROLLBACK_IM_HEAD": {

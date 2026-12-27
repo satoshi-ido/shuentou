@@ -92,7 +92,7 @@ export const STRINGS = [
     confirm: true,
     text: '選んだインターミッションまで戻り、継承と編成をやり直す。それより後の記録は失われる。',
     head: '編成の再走',
-    button: '戻る',
+    button: 'やり直す',
   },
   {
     string_id: 'STR_CONFIRM_ROLLBACK_FIRST',
@@ -100,7 +100,7 @@ export const STRINGS = [
     confirm: true,
     text: '最初の戦いの始まりまで戻り、そこからやり直す。それより後の記録は失われる。',
     head: '最初の戦いへの再走',
-    button: '戻る',
+    button: 'やり直す',
   },
   { string_id: 'STR_CONFIRM_ROLLBACK_IM_ROW', context: [], text: '失われるインターミッション' },
   { string_id: 'STR_REWIND_PENDING', context: [], text: '燈火が揺らいでいる。次の操作を確定したとき、この巻き戻しは燈に刻まれる。' },
