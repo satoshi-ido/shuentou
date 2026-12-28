@@ -1,8 +1,8 @@
 // [M-UI-WATCH] [M-PIPE-PAUSE-TRIGGER] [M-DATA-PAUSE-REASON] [M-STATE-BATTLESTATE]
 
 import { describe, expect, it } from 'vitest';
-import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
-import { advanceUntilPause } from '../../src/engine/game/advance.js';
+import { executableActions, isAwaitable, type DecisionProvider } from '../../src/engine/decision.js';
+import { advanceUntilPause, type AdvanceOptions } from '../../src/engine/game/advance.js';
 import { instruct, resumeBattle, resumeTime, setWatch, startBattle } from '../../src/engine/game/battle.js';
 import { newSideLoopState, runSideDecisionLoop } from '../../src/engine/pipeline/p8-decision.js';
 import { undo } from '../../src/engine/game/rewind.js';
@@ -187,6 +187,85 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     expect(state.step).toBe(150);
     expect(state.pause_reason?.code).toBe('MANUAL_PAUSE');
     expect(state.watch_prev_met[actionOf(hero, 'ACT_MIND_AR3').instance_id].STUN).toBe(true);
+  });
+});
+
+describe('[M-PIPE-PAUSE-TRIGGER]［待つ手がある間］', () => {
+  const FAST = martialAction('HERO_FAST', { atk: 99, dmg_hp: 100, step_thought: 3, step_startup: 5, step_recovery: 5 });
+  const SLOW = martialAction('HERO_SLOW', { atk: 99, dmg_hp: 100, step_thought: 20, step_startup: 5, step_recovery: 5 });
+  const STRIKE = martialAction('FOE_STRIKE', { atk: 99, dmg_hp: 100, step_startup: 6, step_recovery: 50, stun: true });
+
+  // 敵は strikeAt のステップで武技に入る（Null は動かない）。
+  function setup(strikeAt: number | null, heroAp = 0) {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [FAST, SLOW], enemyMaxHp: 40, enemyActs: [STRIKE] });
+    syncWatchKeys(state);
+    applyWatchDefault(state, 'ALL_ON');
+    state.step = 1;
+    const hero = findUnit(state, 'MINE');
+    hero.ap = heroAp;
+    hero.elapsed_thought = 0;
+    const foe = findUnit(state, 'FOE');
+    foe.elapsed_thought = 100;
+    const foeDecision: DecisionProvider = (current) =>
+      strikeAt !== null && current.step === strikeAt ? { kind: 'ACT', instanceId: actionOf(foe, 'FOE_STRIKE').instance_id } : { kind: 'PASS' };
+    const env = { sceneId: 'SCENE_1_01', deferred: false, foeDecision, stepDeps: NO_SUMMON_DEPS };
+    const holder = { pending_step: { preDone: true, loop: newSideLoopState() } };
+    const awaited = { unitId: hero.unit_id, instanceId: actionOf(hero, 'HERO_SLOW').instance_id, thought: 0 };
+    return { state, hero, awaited, go: (options: AdvanceOptions) => advanceUntilPause(state, env, holder, { passIdleFoe: true, ...options }) };
+  }
+
+  it('ほかの手が使えるようになっても止まらず、待つ手が使えるようになったら止まる', () => {
+    const plain = setup(null);
+    expect(plain.go({})).toBe('PAUSED');
+    expect(plain.hero.elapsed_thought).toBe(3);
+    const { hero, state, awaited, go } = setup(null);
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(hero.elapsed_thought).toBe(20);
+    expect(state.pause_reason).toMatchObject({ code: 'WATCH_MET', instance_id: awaited.instanceId, watch_also: [] });
+  });
+
+  it('待つ手の監視が立ち上がらなければ、使えるようになったことを事由とする', () => {
+    const { state, awaited, go } = setup(null);
+    applyWatchDefault(state, 'ALL_OFF');
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(state.pause_reason).toMatchObject({ code: 'AWAIT_READY', instance_id: awaited.instanceId });
+  });
+
+  it('主人公に当たる武技の動き出しで止まり、そのまま待てば思考の喪失で止まる', () => {
+    const { hero, state, awaited, go } = setup(8);
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(state.step).toBe(8);
+    expect(state.pause_reason?.code).toBe('ENEMY_START');
+    expect(go({ awaited, maxSteps: 1 })).toBe('RUNNING');
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(state.pause_reason?.code).toBe('AWAIT_LOST');
+    expect(hero.elapsed_thought).toBeLessThan(3);
+  });
+
+  it('防げる武技の動き出しでは、応じられる手があっても止まらない', () => {
+    const plain = setup(8, 100000);
+    applyWatchDefault(plain.state, 'ALL_OFF');
+    expect(plain.go({})).toBe('PAUSED');
+    expect(plain.state.pause_reason?.code).toBe('ENEMY_START');
+    const { hero, awaited, go } = setup(8, 100000);
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(hero.elapsed_thought).toBe(20);
+  });
+
+  it('待っても使えなくなったら止まる', () => {
+    const { hero, state, awaited, go } = setup(null);
+    actionOf(hero, 'HERO_SLOW').uses_left = 0;
+    expect(go({ awaited })).toBe('PAUSED');
+    expect(state.pause_reason?.code).toBe('AWAIT_BARRED');
+  });
+
+  it('待てるのは、思考の蓄積だけが足りない手に限る', () => {
+    const { hero, state } = setup(null);
+    const slow = actionOf(hero, 'HERO_SLOW');
+    expect(isAwaitable(state, hero, slow)).toBe(true);
+    expect(isAwaitable(state, { ...hero, elapsed_thought: 20 }, slow)).toBe(false);
+    expect(isAwaitable(state, { ...hero, state: 'RECOVERY' }, slow)).toBe(false);
+    expect(isAwaitable(state, hero, { ...slow, uses_left: 0 })).toBe(false);
   });
 });
 

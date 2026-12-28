@@ -2,7 +2,7 @@
 // セッション（セーブデータ・保存契機）に依存せず BattleState と中断状態だけを扱う。メインスレッドの進行
 // （game/battle.ts）と、ワーカーの先読み（[I-ENV-WORKER]「先読み」）が同じ手順で進めるために共有する。
 
-import { hasExecutableAction, type DecisionProvider } from '../decision.js';
+import { hasExecutableAction, isActionExecutable, isAwaitable, type DecisionProvider } from '../decision.js';
 import type { BattleOutcome } from '../pipeline/p5-discard.js';
 import { newSideLoopState, runSideDecisionLoop, type ExecutedAction, type SideLoopState } from '../pipeline/p8-decision.js';
 import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
@@ -30,6 +30,13 @@ export function turnPending(): PendingStep {
   return { preDone: true, loop: newSideLoopState(), atTurn: true };
 }
 
+// [M-UI-PLAYBACK]「使えるまで進める」の待つ手。表示側が持ち、停止するまで同じものを渡し続ける。
+export interface AwaitedAction {
+  readonly unitId: string;
+  readonly instanceId: string;
+  thought: number; // 直前の停止判定の時点の経過思考。減ったら思考の喪失とする（本モジュールが書き換える）
+}
+
 export interface AdvanceOptions {
   // [M-PIPE-PAUSE-TRIGGER]#4 手動停止を要求する最初のステップ数。
   readonly stopAtStep?: number;
@@ -39,6 +46,8 @@ export interface AdvanceOptions {
   // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」true のとき、敵の武技・召喚の実行開始のうち、自軍が応じられるか、
   // 自軍の構えが断たれるか、主人公が倒される見込みのものに限って停止する。
   readonly passIdleFoe?: boolean;
+  // [M-PIPE-PAUSE-TRIGGER]［待つ手がある間］あるときは、停止の条件をこの手のものに替える。
+  readonly awaited?: AwaitedAction;
   // [S-SCRIPT-TRIGGER]【バトル中の契機】表示側の契機判定。《処理8》の先頭で呼び、true のとき時間を止めて CUE を返す。
   // 再生済みの管理は表示側が行い、BattleState に含めない。
   readonly cueAt?: (state: BattleState) => boolean;
@@ -95,8 +104,15 @@ export function instructableUnits(state: BattleState): Unit[] {
 // ［停止の継続と解除］トリガー2（敵軍のアクション実行開始）による停止は、手動指示可能な自軍ユニットの有無に
 // かかわらず成立する。それ以外のトリガーによる停止は、手動指示可能な自軍ユニットがいる場合に限り成立する。
 // #4 の手動停止要求は、指示可能な自軍ユニットが現れるまで維持する。
+// ［待つ手がある間］の停止も、手動指示可能な自軍ユニットの有無にかかわらず成立する。
 function pauseHolds(state: BattleState, reason: PauseReason): boolean {
-  return reason.code === 'ENEMY_START' || reason.code === 'ENEMY_IMMEDIATE' || instructableUnits(state).length > 0;
+  return (
+    reason.code === 'ENEMY_START' ||
+    reason.code === 'ENEMY_IMMEDIATE' ||
+    reason.code === 'AWAIT_LOST' ||
+    reason.code === 'AWAIT_BARRED' ||
+    instructableUnits(state).length > 0
+  );
 }
 
 // [A-LATE-5-10]「時間停止トリガー2」前のステップの敵アクションを次のステップで提示する。
@@ -173,7 +189,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     if (foe.outcome !== 'NONE') {
       return foe.outcome;
     }
-    const noticed = options.passIdleFoe === true ? foe.firstLoud : foe.firstExecuted;
+    const noticed = options.passIdleFoe === true || options.awaited !== undefined ? foe.firstLoud : foe.firstExecuted;
     if (env.deferred) {
       // [A-LATE-5-10] 敵アクションの実行開始による時間停止は次のステップで成立させる。
       runStepEnd(state);
@@ -199,7 +215,11 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
 // 断たれる見込みか、動き出した武技が主人公へ命中する見込みか、主人公が倒される見込みのとき、敵の動き出しを停止の事由とする。
 // startedElapsed: 動き出したばかりの敵の手の経過ステップ数（決定順の反転時は、間の《処理6》の1ステップを含む）。
 function heeded(state: BattleState, executed: ExecutedAction | null, startedElapsed: number, deps: StepDeps, options: AdvanceOptions): ExecutedAction | null {
-  if (executed === null || options.passIdleFoe !== true || instructableUnits(state).length > 0) {
+  if (executed === null) {
+    return null;
+  }
+  // ［待つ手がある間］応じられる手があるだけでは停止しない。
+  if (options.awaited === undefined && (options.passIdleFoe !== true || instructableUnits(state).length > 0)) {
     return executed;
   }
   const threatened = state.units.some((unit) => {
@@ -218,9 +238,12 @@ function pauseReasonOf(
   state: BattleState,
   sceneId: string,
   firstExecuted: ExecutedAction | null,
-  edges: readonly WatchEdge[],
+  allEdges: readonly WatchEdge[],
   options: AdvanceOptions,
 ): PauseReason | null {
+  // ［待つ手がある間］ほかの手の監視では停止せず、事由にも添えない。
+  const awaited = options.awaited;
+  const edges = awaited === undefined ? allEdges : allEdges.filter((edge) => edge.instanceId === awaited.instanceId);
   const reason = presentedReasonOf(state, sceneId, firstExecuted, edges, options);
   if (reason === null) {
     return null;
@@ -230,6 +253,24 @@ function pauseReasonOf(
     .map((edge) => edge.instanceId)
     .filter((id, index, ids) => id !== reason.instance_id && ids.indexOf(id) === index); // 重複を除く（[I-STATE-JSON] Set を用いない）
   return { ...reason, watch_also: also };
+}
+
+// ［待つ手がある間］待つ手の行方。なお待つ間は null を返す。経過思考の控えを更新する。
+function awaitedCodeOf(state: BattleState, awaited: AwaitedAction): 'AWAIT_LOST' | 'AWAIT_BARRED' | 'AWAIT_READY' | null {
+  const unit = state.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === awaited.unitId);
+  const action = unit?.acts.find((candidate) => candidate.instance_id === awaited.instanceId);
+  if (unit === undefined || action === undefined) {
+    return 'AWAIT_BARRED';
+  }
+  const lost = unit.elapsed_thought < awaited.thought;
+  awaited.thought = unit.elapsed_thought;
+  if (lost) {
+    return 'AWAIT_LOST';
+  }
+  if (isActionExecutable(state, unit, action)) {
+    return 'AWAIT_READY';
+  }
+  return isAwaitable(state, unit, action) ? null : 'AWAIT_BARRED';
 }
 
 function presentedReasonOf(
@@ -256,9 +297,21 @@ function presentedReasonOf(
           watch_also: [],
         };
   }
+  const awaited = options.awaited;
+  const code = awaited === undefined ? null : awaitedCodeOf(state, awaited);
+  const awaitedReason = (): PauseReason | null =>
+    awaited === undefined || code === null
+      ? null
+      : { code, unit_id: awaited.unitId, instance_id: awaited.instanceId, watch_kind: null, remaining_steps: null, watch_also: [] };
+  if (code === 'AWAIT_LOST' || code === 'AWAIT_BARRED') {
+    return awaitedReason();
+  }
   const edge = edges[0];
   if (edge !== undefined) {
     return watchMetReason(edge);
+  }
+  if (code !== null) {
+    return awaitedReason();
   }
   if (options.stopAtStep !== undefined && state.step >= options.stopAtStep) {
     return { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };

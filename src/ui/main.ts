@@ -40,7 +40,7 @@ import {
 import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, instructPoints, rollbackToFirst, undo, undoTo } from '../engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
-import { executableActions, isLifePayable, lifePayTakesEffect } from '../engine/decision.js';
+import { executableActions, isAwaitable, isLifePayable, lifePayTakesEffect } from '../engine/decision.js';
 import { inheritPool, previewInherit, type InheritPick, type InheritTarget } from '../engine/progress/inherit.js';
 import { canEnterTransition, canSettleIntermission, forfeitingSlots } from '../engine/progress/refill.js';
 import { canSacrifice } from '../engine/progress/sacrifice.js';
@@ -50,6 +50,7 @@ import { conditionReader, evaluateCondition } from '../engine/script/condition.j
 import { scriptById, scriptsAt } from '../engine/script/select.js';
 import type { ActionInstance, BattleState, SysFlags, Unit, WatchKind } from '../engine/types.js';
 import type { RunState } from '../engine/run/state.js';
+import type { AwaitedAction } from '../engine/game/advance.js';
 import { interrupterOf } from '../engine/watch.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
@@ -65,7 +66,7 @@ import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { ClickGuard } from './click-guard.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isAwaitableCard, isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
@@ -241,8 +242,9 @@ let undoneInstanceId: string | null = null; // 戻った場面で前に選んだ
 const resumeMark = resumeMarkNode();
 stageElement.addEventListener('mousemove', (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  const blank = target !== null && target.closest(`.${BATTLE_HOST}`) !== null && isBlank(target);
+  const blank = target !== null && target.closest(`.${BATTLE_HOST}`) !== null && (isBlank(target) || isAwaitableCard(target));
   resumeMark.classList.toggle('on', blank);
+  resumeMark.classList.toggle('on-card', blank && !isBlank(target));
   if (blank) {
     const base = stageElement.getBoundingClientRect();
     const scale = base.width / stageElement.offsetWidth || 1;
@@ -388,6 +390,10 @@ let silencedLayer: string | null = null; // SILENCE で止めた層。状況が�
 let pulseState = ''; // 重低音の資産と間隔（変わったときだけ伝える）
 let ensembleScene: string | null = null; // 戦闘の合奏を鳴らしているシーン
 let timeStopped = false; // [M-UI-PLAYBACK]【静止中の演出】を掛けているか
+// [M-UI-PLAYBACK]「使えるまで進める」待つ手と、始めた時刻（続けざまの押下でやめないため）。
+let awaited: AwaitedAction | null = null;
+let awaitedSince = 0;
+const AWAIT_CANCEL_GUARD_MS = 400; // 暫定値
 let lastPlaySpeed: PlaybackSpeed | null = null; // [M-UI-PLAYBACK]「余白のクリックによる再開」直前に選んでいた PAUSE 以外の再生速度
 
 // SE を1件鳴らす。対応する資産がなければ何もしない。
@@ -651,6 +657,7 @@ function applyUndo(rewind: () => void): void {
   restoreInheritPlan();
   guideUndone = true;
   const intoBattle = requireSession().data.run.phase === 'BATTLE';
+  awaited = null;
   undoneInstanceId = intoBattle ? instructedLog.at(requireSession().data.run.history_stack.length) : null;
   // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
   figureMotion.clear();
@@ -1245,6 +1252,7 @@ const advanceOptions = (maxSteps: number, sceneId: string = requireSession().dat
   maxSteps: Math.max(maxSteps, 1),
   // [M-UI-PLAYBACK]「再生中に止めない動き出し」1歩進めるときと、「取消」の誘導を待つ間は、すべての動き出しで止める。
   passIdleFoe: loop.speed !== 'PAUSE' && !awaitsUndoGuide(sceneId),
+  ...(awaited === null ? {} : { awaited }),
   cueAt: cueAtFor(sceneId),
   cuesRemain: () => cueTracker.remains(sceneId, scripts),
 });
@@ -1765,12 +1773,16 @@ function runAdvance(advance: () => BattleResult): BattleResult {
   const enemy = session === null ? undefined : enemies[scenes[sceneId]?.enemy_id ?? ''];
   const result = advance();
   battleResult = result;
+  if (result !== 'RUNNING' && result !== 'AWAIT_FOE' && result !== 'CUE') {
+    awaited = null; // 止まったら、事由によらず待つ手を解く
+  }
   if (result === 'CUE') {
     playDueCues();
     return result;
   }
   // [M-DATA-AUDIO-CUE] WATCH_PAUSE：監視条件の立ち上がりエッジによる自動時間停止時。
-  if (session?.data.run.battle_state?.pause_reason?.code === 'WATCH_MET') {
+  const pauseCode = session?.data.run.battle_state?.pause_reason?.code;
+  if (pauseCode === 'WATCH_MET' || pauseCode === 'AWAIT_READY') {
     playSe('WATCH_PAUSE');
   }
   if (result === 'WIN' || result === 'LOSS') {
@@ -1863,6 +1875,12 @@ function leaveBattle(): void {
 }
 
 
+// 時間を進めるときの速さ。PAUSE のときは直前に選んでいた再生速度へ戻す（[M-UI-PLAYBACK]「余白のクリックによる再開」）。
+function playSpeed(): PlaybackSpeed {
+  const fallback: PlaybackSpeed = config.defaultPlaybackSpeed === 'PAUSE' ? 'X1' : config.defaultPlaybackSpeed;
+  return loop.speed === 'PAUSE' ? (lastPlaySpeed ?? fallback) : loop.speed;
+}
+
 const battleHandlers: BattleScreenHandlers = {
   onInstruct: (instanceId) => {
     const state = requireSession().data.run.battle_state;
@@ -1877,6 +1895,7 @@ const battleHandlers: BattleScreenHandlers = {
       return;
     }
     focusedInstanceId = null;
+    awaited = null;
     learnGuide('CARD');
     guideStruck = false;
     noteOperation(instanceId);
@@ -1910,6 +1929,7 @@ const battleHandlers: BattleScreenHandlers = {
       () => {
         if (find() !== null) {
           focusedInstanceId = null;
+          awaited = null;
           noteOperation(instanceId);
           runAdvance(() => instruct(requireSession(), ctx, unit.unit_id, instanceId, advanceOptions(stepsPerFrame(loop.speed)), true));
         }
@@ -1927,8 +1947,36 @@ const battleHandlers: BattleScreenHandlers = {
     setWatch(requireSession(), instanceId, kind, !(state?.watching[instanceId]?.[kind] ?? false));
     render();
   },
+  // [M-UI-PLAYBACK]「使えるまで進める」思考を待つカードを待つ手とし、実行できるようになるまで進める。
+  onAwait: (instanceId) => {
+    if (awaited?.instanceId === instanceId) {
+      if (performance.now() - awaitedSince >= AWAIT_CANCEL_GUARD_MS) {
+        battleHandlers.onSpeed('PAUSE');
+      }
+      return;
+    }
+    const state = requireSession().data.run.battle_state;
+    const unit = state?.units.find((candidate) => candidate?.side === 'MINE' && candidate.acts.some((action) => action.instance_id === instanceId)) ?? null;
+    const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
+    if (state === null || unit === null || action === undefined || !isAwaitable(state, unit, action)) {
+      return;
+    }
+    awaited = { unitId: unit.unit_id, instanceId, thought: unit.elapsed_thought };
+    awaitedSince = performance.now();
+    if (isTimeStopped()) {
+      guideStruck = false;
+      noteOperation(null);
+      loop.speed = playSpeed();
+      lastPlaySpeed = loop.speed;
+      if (battleResult === 'PAUSED') {
+        stepForward(stepsPerFrame(loop.speed));
+      }
+    }
+    render();
+  },
   // 1歩進める：時間停止を解いて1ステップだけ進め、再び静止させる。
   onResume: () => {
+    awaited = null;
     learnGuide('RESUME');
     guideStruck = false;
     noteOperation(null);
@@ -1941,11 +1989,13 @@ const battleHandlers: BattleScreenHandlers = {
     if (!isTimeStopped()) {
       return;
     }
-    const fallback: PlaybackSpeed = config.defaultPlaybackSpeed === 'PAUSE' ? 'X1' : config.defaultPlaybackSpeed;
-    battleHandlers.onSpeed(loop.speed === 'PAUSE' ? (lastPlaySpeed ?? fallback) : loop.speed);
+    battleHandlers.onSpeed(playSpeed());
   },
   // 再生速度の選択。時間停止中に再生を選んだ場合は、ステップ進行確定として停止を解く。
   onSpeed: (speed) => {
+    if (speed === 'PAUSE') {
+      awaited = null;
+    }
     if (speed !== 'PAUSE' && isTimeStopped()) {
       learnGuide('RESUME');
       guideStruck = false;
@@ -2026,6 +2076,7 @@ function renderBattle(): HTMLElement | null {
       speed: loop.speed,
       stopped: battleResult === 'PAUSED',
       worldStopped: isTimeStopped(),
+      awaitedInstanceId: awaited?.instanceId ?? null,
       rewind: rewindIndicator(),
       canPickUndo: undoPoints().length >= 2,
       focusFor: (id) => focusPreview(state, id, stepDeps, naming),
@@ -2380,6 +2431,7 @@ function noteOperation(instanceId: string | null): void {
 function resetUndoMarks(): void {
   guideUndone = false;
   instructedLog.clear();
+  awaited = null;
   undoneInstanceId = null;
   undoFx.clear();
   heldOrder.reset();

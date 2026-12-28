@@ -106,6 +106,12 @@ function passesSwapCondition(state: BattleState, unit: Unit, action: ActionInsta
   return partner !== null && partner.state === 'THOUGHT';
 }
 
+// [M-UI-PLAYBACK]「使えるまで進める」思考の蓄積だけが足りず、待てば実行できる見込みのアクションか。
+export function isAwaitable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const thought = effectiveStepThought(unit, action);
+  return unit.state === 'THOUGHT' && unit.elapsed_thought < thought && isActionExecutable(state, { ...unit, elapsed_thought: thought }, action);
+}
+
 export function executableActions(state: BattleState, unit: Unit): ActionInstance[] {
   return unit.acts.filter((action) => isActionExecutable(state, unit, action));
 }

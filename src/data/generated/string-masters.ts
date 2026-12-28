@@ -299,6 +299,30 @@ export const STRING_MASTERS = {
     "text": "天疵の底に棲む主を討つ",
     "context": []
   },
+  "STR_PAUSE_AWAIT_BARRED": {
+    "string_id": "STR_PAUSE_AWAIT_BARRED",
+    "text": "{UnitName}は{ActionName}を使えなくなった。",
+    "context": [
+      "ACTION",
+      "UNIT"
+    ]
+  },
+  "STR_PAUSE_AWAIT_LOST": {
+    "string_id": "STR_PAUSE_AWAIT_LOST",
+    "text": "{UnitName}の思考が途切れ、{ActionName}は待ち直しとなった。",
+    "context": [
+      "ACTION",
+      "UNIT"
+    ]
+  },
+  "STR_PAUSE_AWAIT_READY": {
+    "string_id": "STR_PAUSE_AWAIT_READY",
+    "text": "{UnitName}は{ActionName}を使えるようになった。",
+    "context": [
+      "ACTION",
+      "UNIT"
+    ]
+  },
   "STR_PAUSE_ENEMY_IMMEDIATE": {
     "string_id": "STR_PAUSE_ENEMY_IMMEDIATE",
     "text": "{UnitName}が{ActionName}を即座に放った。",

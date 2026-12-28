@@ -172,6 +172,10 @@ export const STRINGS = [
   { string_id: 'STR_PAUSE_RISK_BY_MANY', context: ['UNIT', 'ACTION'], text: 'ただし、{UnitName}の{ActionName}などに割り込まれうる。' },
   // [M-DATA-PAUSE-REASON]『スタン』の事由はユニットを主語に、中断されずに放てるようになったことを示す。
   { string_id: 'STR_PAUSE_WATCH_STUN', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を中断されずに放てる。' },
+  // [M-DATA-PAUSE-REASON]「待つ手の事由」
+  { string_id: 'STR_PAUSE_AWAIT_LOST', context: ['UNIT', 'ACTION'], text: '{UnitName}の思考が途切れ、{ActionName}は待ち直しとなった。' },
+  { string_id: 'STR_PAUSE_AWAIT_BARRED', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を使えなくなった。' },
+  { string_id: 'STR_PAUSE_AWAIT_READY', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を使えるようになった。' },
   { string_id: 'STR_PAUSE_MANUAL', context: [], text: '時を止めた。' },
   // ［監視条件ラベル］[M-DATA-PAUSE-REASON]。いずれも context は空配列である。
   // [M-DATA-PAUSE-REASON]「STR_WATCH_STUN の本文は『中断なし』とする」。

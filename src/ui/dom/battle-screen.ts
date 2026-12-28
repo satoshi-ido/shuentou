@@ -36,6 +36,7 @@ import { type ThoughtLoss, type ValueChange, type ValueChanges, type ValueKey } 
 
 export interface BattleScreenHandlers {
   readonly onInstruct: (instanceId: string) => void;
+  readonly onAwait: (instanceId: string) => void; // [M-UI-PLAYBACK]「使えるまで進める」
   readonly onPayLife: (instanceId: string) => void; // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」
   readonly onCancel: () => void;
   readonly onToggleWatch: (instanceId: string, kind: WatchKind) => void;
@@ -833,6 +834,9 @@ function renderCard(
   if (!card.executable) {
     if (card.lifePay) {
       onPrimary(box, () => handlers.onPayLife(card.instanceId)); // HPだけが足りない手は、確認ダイアログを開く
+    } else if (card.awaitable) {
+      box.classList.add('awaitable'); // [M-UI-PLAYBACK]「使えるまで進める」
+      onPrimary(box, () => handlers.onAwait(card.instanceId));
     } else {
       box.classList.add('inert');
     }
@@ -881,6 +885,7 @@ function renderColumn(
   handlers: BattleScreenHandlers,
   figureMotion: FigureMotion | undefined,
   undoneInstanceId: string | null,
+  awaitedInstanceId: string | null,
 ): ColumnNodes {
   const plate = column.plate;
   const side = plate === null ? 'empty' : plate.side.toLowerCase();
@@ -995,12 +1000,16 @@ function renderColumn(
     const focused = pauseFocus.includes(card.instanceId);
     // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
     const undone = card.instanceId === undoneInstanceId;
-    const key = `${focused ? 1 : 0}${undone ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
+    const awaited = card.instanceId === awaitedInstanceId;
+    const key = `${focused ? 1 : 0}${undone ? 1 : 0}${awaited ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
     list.append(
       reuseOrBuild(key, cardKeys[card.instanceId], () => {
         const node = renderCard(card, pauseFocus, handlers, plate?.side === 'MINE', loss);
         if (undone) {
           node.classList.add('undone'); // [M-REWIND-UNDO]「前に選んだ手」
+        }
+        if (awaited) {
+          node.classList.add('awaited'); // [M-UI-PLAYBACK]「使えるまで進める」
         }
         return node;
       }),
@@ -1283,6 +1292,11 @@ export function isBlank(target: Element): boolean {
   return target.closest(PRESSABLE) === null;
 }
 
+// 「使えるまで進める」押すと時間が進むカードの上か（カードの中のボタンを除く）。
+export function isAwaitableCard(target: Element): boolean {
+  return target.closest(PRESSABLE)?.classList.contains('awaitable') === true;
+}
+
 // 押した時点の経路で判定する。カードへの指示は画面を描き直し、押した要素が木から外れるため、後から祖先をたどると余白に見える。
 export function pressedBlank(path: readonly EventTarget[]): boolean {
   return !path.some((node) => node instanceof Element && node.matches(PRESSABLE));
@@ -1358,6 +1372,7 @@ export interface BattleScreenState {
   readonly stopped: boolean;
   // バトルの時間が進んでいないか（自動時間停止中、および再生速度 PAUSE で静止している間・[M-UI-PLAYBACK]）。
   readonly worldStopped: boolean;
+  readonly awaitedInstanceId: string | null; // [M-UI-PLAYBACK]「使えるまで進める」の待つ手
   readonly rewind: RewindIndicator;
   readonly canPickUndo: boolean; // 戻る時点を選ぶ一覧を開けるか
   // 注目中のアクションに対する提示（判定プレビューと着弾予測）の問い合わせ。
@@ -1546,7 +1561,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   boardWrap.append(background);
   const board = element('div', 'board');
   for (const column of view.columns) {
-    const nodes = renderColumn(column, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null);
+    const nodes = renderColumn(column, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null, screen.awaitedInstanceId);
     docks[column.posIdx] = nodes.dock;
     stampBoxes[column.posIdx] = nodes.stamps;
     plateNodes[column.posIdx] = nodes.plate;

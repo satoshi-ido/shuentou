@@ -1643,10 +1643,13 @@ button:focus-visible {
 .bcol-foe .action-card:hover { border-color: var(--miasma-dim); }
 .action-card.in-use { border-color: var(--ember-dim); background: #1b1309; }
 .action-card.dim { opacity: 0.62; }
-.action-card.waiting-thought:not(:hover, .pause-focus, .undone),
+.action-card.waiting-thought:not(:hover, .pause-focus, .undone, .awaited),
 .action-card.idle-mind:not(:hover, .undone) { opacity: 0.8; }
 .action-card.inert { cursor: default; }
 .action-card.inert:hover { border-color: var(--line); }
+/* [M-UI-PLAYBACK]「使えるまで進める」待つ手。止まっている間の縁の明滅と見分けるため、光らせ続ける。 */
+.action-card.awaited,
+.action-card.awaited:hover { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember) inset, 0 0 12px -2px var(--ember); }
 .action-card.sealed { border-color: #5b2b35; background: #170e12; cursor: not-allowed; }
 /* [M-DATA-PAUSE-REASON] 時間停止の事由が指すアクション。停止の原因を一覧の中で見分ける。
    事由は停止中にのみ記録されるため（解除時に Null へ戻す）、明滅は静止している間だけ続く。
@@ -3246,6 +3249,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* [M-UI-PLAYBACK]「余白の印」 */
 .resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .screen-root.time-stopped ~ .resume-mark.on { display: block; }
+/* カードの数値と重なっても読めるよう、暗い下地を敷く */
+.resume-mark.on-card { padding: 3px 5px; border: 1px solid var(--ember-dim); border-radius: 3px; background: rgba(8, 7, 11, 0.94); }
 
 /* [M-INHERIT-POOL]［継承の予定とまとめての確定］ */
 .plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; min-height: 30px; }

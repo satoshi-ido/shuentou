@@ -78,7 +78,7 @@ export type WatchKind = (typeof WATCH_KINDS)[number];
 export type WatchFlags = Record<WatchKind, boolean>;
 
 // [M-DATA-PAUSE-REASON]［停止事由レコード］
-export type PauseReasonCode = 'STEP0_READY' | 'ENEMY_START' | 'ENEMY_IMMEDIATE' | 'WATCH_MET' | 'MANUAL_PAUSE';
+export type PauseReasonCode = 'STEP0_READY' | 'ENEMY_START' | 'ENEMY_IMMEDIATE' | 'AWAIT_LOST' | 'AWAIT_BARRED' | 'WATCH_MET' | 'AWAIT_READY' | 'MANUAL_PAUSE';
 
 export interface PauseReason {
   readonly code: PauseReasonCode;

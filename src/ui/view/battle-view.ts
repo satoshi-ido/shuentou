@@ -2,7 +2,7 @@
 // 描画に必要な文字列・数値を組み立てる。HUD は BattleState に含まれず、[M-CORE-DETERMINISM] の対象外である。
 
 import { currentDefense, currentDefenseEfficiencyCenti } from '../../engine/defense.js';
-import { isInstant, isLifePayable } from '../../engine/decision.js';
+import { isAwaitable, isInstant, isLifePayable } from '../../engine/decision.js';
 import { distance, opposingUnits } from '../../engine/resolve/martial.js';
 import { partnerOf, partnerSlotOf } from '../../engine/resolve/partner.js';
 import {
@@ -127,6 +127,7 @@ export interface ActionCardView {
   readonly icon: SystemIcon | null;
   readonly rank: 0 | 1 | 2 | 3;
   readonly executable: boolean;
+  readonly awaitable: boolean; // [M-UI-PLAYBACK]「使えるまで進める」思考の蓄積だけが足りない自軍の手
   readonly lifePay: boolean; // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」
   readonly running: boolean; // 実行中（発生中・硬直中の実行対象）
   readonly sealed: boolean; // 封印蓄積値が 1.00 に達している
@@ -538,6 +539,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     icon: iconOf(action),
     rank,
     executable: rank === 0 && unit.side === 'MINE',
+    awaitable: unit.side === 'MINE' && isAwaitable(state, unit, action),
     lifePay: isLifePayable(state, unit, action),
     running,
     sealed: action.seal_accum >= SEAL_LIMIT_CENTI,
