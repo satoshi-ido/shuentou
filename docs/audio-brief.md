@@ -74,7 +74,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
-## 4. SE（18件）
+## 4. SE（20件）
 
 - **長さ**：0.2〜1.5秒。頭に無音を入れない。
 - **用途**：バトル中に頻繁に重なって鳴るため、耳に刺さる高音を避け、短く切る。
@@ -85,6 +85,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_SE_MISS` | 武技が防壁の殻に止められた | 薄く張った膜を軽く叩いたような、中空で軽く明るい一打に、紙がはためくような短い震えを添えた音。低音・響き・うなりを持たない（低音は命中の音の領域）。一打の後の震えが0.3秒いっぱい続いて消える。戦いの太鼓に埋もれない、はっきり聞こえる大きさとする（音の高さで命中の音と分け、大きさでは分けない）。 |
 | `ASSET_SE_HIT_ROOT_COUNTER` | 拍止めが命中した（相手の溜めを断った） | こもった低い太鼓の一打に、張った弦が切れる乾いた音を重ねた、短い音。打撃の重さは控えめにし、「断たれた」ことが耳で分かるようにする。0.4秒程度。 |
 | `ASSET_SE_HIT_ROOT_MARTIAL` | 終の一拍が命中した（決着の一撃） | 重い刃が一息に振り抜かれ、深く響く鐘のような低い余韻が残る音。命中の音よりはっきり重く、戦いの終わりを告げるように。1.2秒程度。 |
+| `ASSET_SE_HIT_UNSTRUCK` | 歌や術など、体を打ち据えない手が命中した（柔らかな輪や波紋の印とともに） | 念が水面の波紋のように広がって届く、息の混じる柔らかな音。金属・打撃・低い衝撃を持たず、中ほどの高さで太鼓に埋もれない。0.4秒程度。 |
+| `ASSET_SE_STUN_BREAK` | 命中で相手の技が中断された、または溜めた思考が失われた（帯が割れて落ちる動きとともに。命中の音に重なる） | 薄い焼き物がぱきりと割れ、乾いた欠片がいくつか落ちる音。低音ときらめく高音を持たない。0.5秒程度。 |
 | `ASSET_SE_UNIT_DESTROY` | ユニットが倒れた | 人が崩れ落ち、灰が舞うような、低く短い音。1秒程度。 |
 | `ASSET_SE_WATCH_PAUSE` | 監視の条件が成り立ち、時間が止まった | 時間が止まったことを知らせる、澄んだ小さな鈴の一打と、残響。0.8秒程度。 |
 | `ASSET_SE_UI_CONFIRM` | 指示を確定した | 小さな鉄の留め金が掛かるような、乾いた短い決定音。0.2秒程度。 |
@@ -164,6 +166,8 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_SE_HIT_ROOT_COUNTER` | Loud bright metallic twang of a tight guitar string breaking, sharp and clear, with a soft low drum thump underneath, the string twang is the main sound, about 0.4 seconds, the sound begins at the very first instant with no silence or lead-in, game sound effect, no music |
 | `ASSET_SE_HIT_ROOT_MARTIAL` | One heavy blade swept through in a single stroke, followed by a deep resonant bell-like low tail, clearly heavier than a normal hit, about 1.2 seconds, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_MISS` | Clear hollow tap on a thin taut drumhead, light and bright, mid and high frequencies only, no bass, no boom, no rumble, followed by a papery flutter that rings on and fades out over the whole 0.3 seconds, loud and clearly audible over battle drums, starts immediately with no silence, game sound effect, no music |
+| `ASSET_SE_HIT_UNSTRUCK` | Soft airy pulse spreading outward like a ripple on water, breathy hollow tone in the middle range, eerie and gentle, no metal, no impact, no bass, clearly audible over battle drums, about 0.4 seconds, starts immediately with no silence, game sound effect, no music |
+| `ASSET_SE_STUN_BREAK` | Thin clay plate cracking with one dry snap, then a few small brittle pieces falling, middle frequencies, no bass, no glass, no sparkle, about 0.5 seconds, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_UNIT_DESTROY` | Low short thud of heavy armor hitting a stone floor right at the start, then a soft whoosh of dust and ash, starts immediately with no silence, game sound effect, no music |
 | `ASSET_SE_WATCH_PAUSE` | Single clear small bell chime with soft reverb, time stops, game UI sound effect, no music |
 | `ASSET_SE_UI_CONFIRM` | Small iron latch clicking shut, short dry click, game UI sound effect, no music |
