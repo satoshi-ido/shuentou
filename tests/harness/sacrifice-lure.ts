@@ -102,7 +102,7 @@ function reselector(standIn: DecisionProvider, session: GameSession, ctx: GameCo
     if (target.thought >= 0) {
       reselected.add(key);
     }
-    exclude = { instance: target.instance, until: state.step };
+    exclude = { instance: target.instance, until: state.step + 1 }; // 断たれたステップまで
     do {
       undo(session, ctx);
     } while (canUndo(session) && (session.data.run.battle_state?.step ?? 0) > target.step);

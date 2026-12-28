@@ -264,7 +264,7 @@ export function novicePlay(standIn: DecisionProvider, session: GameSession, ctx:
       return undefined;
     }
     const action = hero.acts.find((act) => act.instance_id === before.instance);
-    const fired = before.elapsed >= before.startup;
+    const fired = before.elapsed + 1 >= before.startup; // 観測は各ステップを終える前（[M-UI-PLAYBACK]「描画する時点」）に行う
     const cut = !fired;
     const missed = fired && action !== undefined && isOrdinaryStrike(hero, action) && foeHpSum(state) >= before.foeHp;
     if (!cut && !missed) {
@@ -281,7 +281,7 @@ export function novicePlay(standIn: DecisionProvider, session: GameSession, ctx:
     const target = move;
     failSteps.add(state.step);
     reselected.add(target.instance);
-    exclude = { instance: target.instance, until: state.step };
+    exclude = { instance: target.instance, until: state.step + 1 }; // 断たれた（外れた）ステップまで
     if (cut) {
       counts.cut += 1;
     } else {
