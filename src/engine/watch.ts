@@ -41,13 +41,14 @@ export function allWatchFlags(value: boolean): WatchFlags {
 }
 
 // [M-UI-WATCH]［既定の監視条件］『前列回避』『後列回避』は系統を問わず ON。これに加えて武技は『前列命中』
-// 『後列命中』を、それ以外は『スタン』を ON とする。
+// 『後列命中』を、それ以外は『スタン』を ON とする。即時型の隊列交代は、中断が起こり得ず『スタン』が使えるたびに
+// 充足するため、回避だけを ON とする。
 export function defaultWatchFlags(action: ActionInstance): WatchFlags {
   const base = { ...allWatchFlags(false), EVADE_FRONT: true, EVADE_BACK: true };
   if (hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
     return { ...base, HIT_FRONT: true, HIT_BACK: true };
   }
-  return { ...base, STUN: true };
+  return { ...base, STUN: !(hasFlag(action.sys_flags, 'FLAG_SWAP') && isInstant(action)) };
 }
 
 // [M-UI-CONFIG]「監視トグルの既定」の指定。BY_SYSTEM は［既定の監視条件］に従う。

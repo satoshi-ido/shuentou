@@ -352,6 +352,20 @@ describe('[M-UI-WATCH] 充足判定', () => {
     expect(state.watching[actionOf(hero, 'ACT_MIND').instance_id]).toEqual({ ...allWatchFlags(false), STUN: true, EVADE_FRONT: true, EVADE_BACK: true });
   });
 
+  it('［既定の監視条件］即時型の隊列交代は『スタン』を ON にせず、使えるようになるだけでは止めない', () => {
+    const SWAP = makeAction('SWAP', { is_swap: true, step_thought: 0, step_startup: 0, step_recovery: 0 });
+    const { state } = duel([MIND], [MIND]);
+    const creature = placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 10, acts: [SWAP], counter: { instance_id_seq: 70 } });
+    const edgesOf = () => detectWatchEdges(state, NO_SUMMON_DEPS).filter((edge) => edge.unitId === creature.unit_id);
+    expect(edgesOf()).toEqual([]);
+    const id = actionOf(creature, 'SWAP').instance_id;
+    expect(state.watching[id]).toEqual({ ...allWatchFlags(false), EVADE_FRONT: true, EVADE_BACK: true });
+    // プレイヤーが『スタン』を入れ直せば、使えるようになったときに止まる。
+    state.watching[id].STUN = true;
+    state.watch_prev_met[id] = allWatchFlags(false);
+    expect(edgesOf().map((edge) => edge.kind)).toEqual(['STUN']);
+  });
+
   it('[M-UI-CONFIG]「監視トグルの既定」BY_SYSTEM は系統別、ALL_OFF / ALL_ON は5条件へ一律に適用する', () => {
     const HIT = martialAction('HERO_HIT', { atk: 10, dmg_hp: 100, step_startup: 5 });
     const { state, hero } = duel([HIT, MIND], [MIND]);
