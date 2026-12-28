@@ -203,7 +203,9 @@ const DETAIL_HINT = '資質や所持アクションに乗せると、その手�
 const LOW_HP_RATIO = 0.25;
 
 // [M-UI-INTERMISSION]「HPの持ち越し」今のHPが最大HPのどれだけかを帯で示し、次の戦いでの扱いを添える。
-function hpCarry(hero: HeroView, isActTransition: boolean): HTMLElement {
+// 「供犠の予告」供犠は継承を終えるまで現れないため、HPを戻す手があることを継承の段で先に示す。
+function hpCarry(hero: HeroView, view: IntermissionView): HTMLElement {
+  const { isActTransition } = view;
   const ratio = hero.maxHp > 0 ? hero.hp / hero.maxHp : 0;
   const carry = element('div', `hp-carry${ratio <= LOW_HP_RATIO && !isActTransition ? ' low' : ''}`);
   const bar = element('div', 'hp-carry-bar');
@@ -211,15 +213,18 @@ function hpCarry(hero: HeroView, isActTransition: boolean): HTMLElement {
   fill.style.width = `${ratio * 100}%`;
   bar.append(fill);
   carry.append(bar, element('span', '', isActTransition ? '幕が移るとき、全回復する' : `HP ${hero.hp} のまま、次の戦いへ進む`));
+  if (!isActTransition && !view.inheritDone && !view.noAttendant && hero.hp < hero.maxHp) {
+    carry.append(element('span', 'hp-carry-sac', '継承の後、従者を一人捧げれば、全回復できる'));
+  }
   return carry;
 }
 
-function heroBodyContent(hero: HeroView, changed: readonly string[], isActTransition: boolean): HTMLElement[] {
+function heroBodyContent(hero: HeroView, changed: readonly string[], view: IntermissionView): HTMLElement[] {
   const rows = element('div', 'imrows');
   const hp = element('div', `imrow${changed.includes(HERO_MAX_HP_CHANGE) ? ' changed' : ''}`);
   hp.append(element('span', 'k', SYMBOL.hp));
   hp.append(element('span', 'v num', `${hero.hp} / ${hero.maxHp}`));
-  rows.append(hp, hpCarry(hero, isActTransition));
+  rows.append(hp, hpCarry(hero, view));
   const count = element('div', 'imrow');
   count.append(element('span', 'k', '所持アクション'));
   count.append(element('span', 'v num', String(hero.acts.length)));
@@ -609,7 +614,7 @@ export function renderIntermission(
   heroColumn.append(heroHead);
   const heroBody = element('div', 'hero-body');
   heroColumn.append(heroBody);
-  heroBody.append(...heroBodyContent(view.hero, view.heroChanged, view.isActTransition));
+  heroBody.append(...heroBodyContent(view.hero, view.heroChanged, view));
 
   if (view.noticeText !== '') {
     heroColumn.append(element('p', 'notice', view.noticeText));
@@ -629,8 +634,8 @@ export function renderIntermission(
     heroHead.textContent = option === null ? heroTitle : `${view.hero.name} ─ ${option.label}を受け継いだ後`;
     heroBody.replaceChildren(
       ...(option === null
-        ? heroBodyContent(view.hero, view.heroChanged, view.isActTransition)
-        : heroBodyContent(option.heroAfter, option.changedInstanceId === null ? [] : [option.changedInstanceId], view.isActTransition)),
+        ? heroBodyContent(view.hero, view.heroChanged, view)
+        : heroBodyContent(option.heroAfter, option.changedInstanceId === null ? [] : [option.changedInstanceId], view)),
     );
   };
   pool?.addEventListener('mousemove', (event) => {

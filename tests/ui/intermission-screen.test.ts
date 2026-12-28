@@ -115,6 +115,20 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
     expect(carry(15, true)?.className).toBe('hp-carry');
     expect(carry(15, true)?.text()).toContain('幕が移るとき、全回復する');
   });
+
+  it('「供犠の予告」継承の段でHPが減っているときだけ、捧げれば全回復できることを示す', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const base = intermission();
+    const notice = (hp: number, change: Partial<IntermissionView>): FakeElement | null =>
+      (
+        renderIntermission({ ...base, ...change, hero: { ...base.hero, hp, maxHp: 60 } }, (id) => id, actionName, handlers) as unknown as FakeElement
+      ).find('hp-carry-sac');
+    expect(notice(2, {})?.text()).toBe('継承の後、従者を一人捧げれば、全回復できる');
+    expect(notice(60, {})).toBeNull();
+    expect(notice(2, { isActTransition: true })).toBeNull();
+    expect(notice(2, { inheritDone: true })).toBeNull();
+    expect(notice(2, { noAttendant: true })).toBeNull();
+  });
 });
 
 describe('[M-PROG-SACRIFICE] 供犠の提示', () => {

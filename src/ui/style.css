@@ -2399,6 +2399,7 @@ button:focus-visible {
 .hp-carry-bar i { display: block; height: 100%; background: #c2566b; }
 .hp-carry.low { color: #ff7a88; }
 .hp-carry.low .hp-carry-bar { border-color: #8e3a44; }
+.hp-carry-sac { color: #e8c98a; }
 
 /* [M-PROG-SACRIFICE] 供犠。取り返しのつかない決済であることを配色で示す。 */
 /* [M-PROG-SACRIFICE] 継承を終えた後、資質一覧に代えて左欄へ置く。欄の幅いっぱいには広げない。 */
