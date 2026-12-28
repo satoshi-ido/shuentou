@@ -1750,17 +1750,17 @@ button:focus-visible {
 .action-metrics .cst-vp { color: var(--vp); }
 .action-metrics .cst-pp { color: var(--pp); }
 .action-metrics .cst-ap { color: var(--ap); }
-.action-metrics .cst.cst-short {
+.action-metrics .cst.cst-short,
+.action-metrics .cause {
   color: #ff8e99;
   background: #200d12;
   outline: 1px solid #7a353d;
 }
 
-.action-metrics .atk-val { color: #ffb27a; }
+.action-metrics .atk-val:not(.cause) { color: #ffb27a; }
 .gain-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「得る気」 */
 .action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
 .action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」「届かない手」 */
-.action-metrics .rng.far { color: #ff8a92; font-weight: 700; } /* 「届かない手」 */
 .action-metrics .seal-val { color: #e2626d; }
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */

@@ -736,10 +736,10 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
     );
   }
   if (card.range !== null) {
-    metrics.append(element('span', `rng${card.outOfRange ? ' far' : ''}`, `${SYMBOL.range} ${card.range}`));
+    metrics.append(element('span', `rng${card.outOfRange ? ' cause' : ''}`, `${SYMBOL.range} ${card.range}`));
   }
   if (card.atk !== null) {
-    metrics.append(element('span', 'atk-val', `${SYMBOL.atk} ${card.atk}`));
+    metrics.append(element('span', `atk-val${card.harmBlocked ? ' cause' : ''}`, `${SYMBOL.atk} ${card.atk}`));
   }
   if (card.harm !== null) {
     metrics.append(element('span', `harm-val${card.harmBlocked || card.outOfRange ? ' blocked' : ''}`, `→ ${card.harm}`));
