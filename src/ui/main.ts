@@ -37,7 +37,7 @@ import {
   openSacrificeConfirm,
   settleIntermission,
 } from '../engine/game/intermission.js';
-import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, rollbackToFirst, undo } from '../engine/game/rewind.js';
+import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackOrders, instructPoints, rollbackToFirst, undo, undoTo } from '../engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../engine/game/save.js';
 import { autosave, type GameContext, type GameSession } from '../engine/game/session.js';
 import { executableActions, isLifePayable, lifePayTakesEffect } from '../engine/decision.js';
@@ -70,7 +70,7 @@ import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
 import { UndoFx } from './dom/undo-fx.js';
-import { changedValues, InstructedLog, intermissionUndoOf } from './view/undo-view.js';
+import { changedValues, InstructedLog, intermissionUndoOf, undoPointsOf, type UndoPointView } from './view/undo-view.js';
 import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, PASS_SHOWS, type Guide, type GuideSkill } from './view/guide.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { ValueChanges } from './dom/value-change.js';
@@ -100,6 +100,7 @@ import {
   renderRefill,
   FIRST_BATTLE_ORDER,
   renderRollbackOverlay,
+  renderUndoPointsOverlay,
   renderSceneSelectOverlay,
   renderScenarioReviewOverlay,
   renderTitle,
@@ -619,6 +620,54 @@ function rewindIndicator(): RewindIndicator {
     pending: pending.rewind_pending,
     pendingText: pending.rewind_pending ? resolveString('STR_REWIND_PENDING') : '',
   };
+}
+
+function undoPoints(): UndoPointView[] {
+  return undoPointsOf(requireSession().data.run.history_stack, instructPoints(requireSession()), instructedLog, {
+    unit: naming.displayName,
+    action: (action) => actionName(action.master_ref),
+  });
+}
+
+// [M-REWIND-UNDO] アンドゥを適用し、復元後の姿と「巻き戻しの示し方」を描く。
+function applyUndo(rewind: () => void): void {
+  notice = '';
+  playSe('UI_CANCEL'); // [M-DATA-AUDIO-CUE] UI_CANCEL：アンドゥ実行時
+  const before = requireSession().data.run.phase === 'BATTLE' ? guideView : null;
+  const ghost = before === null ? null : undoFx.capture();
+  const runBefore = requireSession().data.run;
+  rewind();
+  restoreInheritPlan();
+  guideUndone = true;
+  const intoBattle = requireSession().data.run.phase === 'BATTLE';
+  undoneInstanceId = intoBattle ? instructedLog.at(requireSession().data.run.history_stack.length) : null;
+  // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
+  figureMotion.clear();
+  valueChanges.clear();
+  const restored = requireSession().data.run.battle_state;
+  if (restored !== null) {
+    cueTracker.rewindTo(restored.step); // 巻き戻した先より後に再生した契機は、再び通過すれば再生する
+  }
+  client?.invalidate();
+  resultText = ''; // 決着の前へ戻った場合、決着の提示を残さない
+  focusedInstanceId = null;
+  // 復元先は確定操作の直前、すなわち《処理8》の時間停止中である。巻き戻した局面を
+  // 見直せるよう、再生を続けずその場で静止させる（[M-REWIND-UNDO]・[M-UI-PLAYBACK]）。
+  loop.speed = 'PAUSE';
+  battleResult = 'PAUSED';
+  restartLoopInBattle();
+  render();
+  if (ghost !== null && before !== null && guideView !== null) {
+    undoFx.play(ghost, changedValues(before, guideView));
+  } else if (intoBattle) {
+    undoFx.play(null, []); // 「直前のバトルへ戻ったとき」
+  }
+  const runAfter = requireSession().data.run;
+  if (runBefore.phase === 'INTERMISSION' && runAfter.phase === 'INTERMISSION' && runAfter.intermission_stage === 'INHERIT') {
+    const undone = intermissionUndoOf(runBefore, runAfter);
+    undoFx.playIntermission(undone);
+    playReturn(undone.returned);
+  }
 }
 
 function restoreInheritPlan(): void {
@@ -1624,43 +1673,14 @@ const screenHandlers: ScreenHandlers = {
       render();
       return;
     }
-    notice = '';
-    playSe('UI_CANCEL'); // [M-DATA-AUDIO-CUE] UI_CANCEL：アンドゥ実行時
-    const before = requireSession().data.run.phase === 'BATTLE' ? guideView : null;
-    const ghost = before === null ? null : undoFx.capture();
-    const runBefore = requireSession().data.run;
-    undo(requireSession(), ctx);
-    restoreInheritPlan();
-    guideUndone = true;
-    const intoBattle = requireSession().data.run.phase === 'BATTLE';
-    undoneInstanceId = intoBattle ? instructedLog.at(requireSession().data.run.history_stack.length) : null;
-    // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
-    figureMotion.clear();
-    valueChanges.clear();
-    const restored = requireSession().data.run.battle_state;
-    if (restored !== null) {
-      cueTracker.rewindTo(restored.step); // 巻き戻した先より後に再生した契機は、再び通過すれば再生する
-    }
-    client?.invalidate();
-    resultText = ''; // 決着の前へ戻った場合、決着の提示を残さない
-    focusedInstanceId = null;
-    // 復元先は確定操作の直前、すなわち《処理8》の時間停止中である。巻き戻した局面を
-    // 見直せるよう、再生を続けずその場で静止させる（[M-REWIND-UNDO]・[M-UI-PLAYBACK]）。
-    loop.speed = 'PAUSE';
-    battleResult = 'PAUSED';
-    restartLoopInBattle();
-    render();
-    if (ghost !== null && before !== null && guideView !== null) {
-      undoFx.play(ghost, changedValues(before, guideView));
-    } else if (intoBattle) {
-      undoFx.play(null, []); // 「直前のバトルへ戻ったとき」
-    }
-    const runAfter = requireSession().data.run;
-    if (runBefore.phase === 'INTERMISSION' && runAfter.phase === 'INTERMISSION' && runAfter.intermission_stage === 'INHERIT') {
-      const undone = intermissionUndoOf(runBefore, runAfter);
-      undoFx.playIntermission(undone);
-      playReturn(undone.returned);
-    }
+    applyUndo(() => undo(requireSession(), ctx));
+  },
+  // [M-REWIND-UNDO]「戻る時点を選ぶ」
+  onUndoTo: (index) => {
+    overlay = 'NONE';
+    deferredFoeResume = false; // 一覧を開いている間に届いた応答は、巻き戻す前のもの
+    learnGuide('UNDO');
+    applyUndo(() => undoTo(requireSession(), ctx, index));
   },
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択。バトル画面・インターミッション画面・従者補充画面から開く。
   onOpenRollback: () => {
@@ -1938,6 +1958,10 @@ const battleHandlers: BattleScreenHandlers = {
   onUndo: () => screenHandlers.onUndo(),
   onRollbackBattle: () => screenHandlers.onRollbackBattle(),
   onOpenRollback: () => screenHandlers.onOpenRollback(),
+  onOpenUndoPoints: () => {
+    overlay = 'UNDO_POINTS';
+    render();
+  },
   // [M-META-SAVEDATA]［バトル中の保存を行わない］中断はタイトルへ戻るのみ。再開は直近の
   // バトル開始時セーブからのロードとなる。
   onQuitBattle: () => {
@@ -1992,6 +2016,7 @@ function renderBattle(): HTMLElement | null {
       stopped: battleResult === 'PAUSED',
       worldStopped: isTimeStopped(),
       rewind: rewindIndicator(),
+      canPickUndo: undoPoints().length >= 2,
       focusFor: (id) => focusPreview(state, id, stepDeps, naming),
       // [M-UI-HUD]［判定語彙］相方に関する理由は文言マスタの完結した文。対象ユニットの束を供給する。
       lockText: (stringId, unitId) => {
@@ -2161,6 +2186,8 @@ function renderOverlay(): HTMLElement | null {
         (category) => CATEGORY_LABEL[category],
         screenHandlers,
       );
+    case 'UNDO_POINTS':
+      return renderUndoPointsOverlay(undoPoints(), screenHandlers);
     case 'ROLLBACK':
       return renderRollbackOverlay(rollbackTargets(), resolveString, screenHandlers);
     case 'CONFIRM':

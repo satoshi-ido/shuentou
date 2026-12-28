@@ -12,7 +12,7 @@ import {
   enterTransition,
   settleIntermission,
 } from '../../src/engine/game/intermission.js';
-import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackToFirst, undo } from '../../src/engine/game/rewind.js';
+import { canRollbackToFirst, canUndo, rollbackBattle, rollbackIntermission, rollbackToFirst, instructPoints, undo, undoTo } from '../../src/engine/game/rewind.js';
 import { loadGame, newGameSession, peekSave } from '../../src/engine/game/save.js';
 import { conditionReader } from '../../src/engine/script/condition.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
@@ -48,6 +48,36 @@ describe('[M-REWIND-UNDO] アンドゥ', () => {
       expect(playOneOperation(session, ctx)).toBe('PAUSED');
     }
     expect(session.data.run.history_stack).toHaveLength(2);
+  });
+
+  it('「戻る時点を選ぶ」選んだ指示確定の直前へ一度に戻り、回数は1回分だけ保留する', () => {
+    const { session, ctx } = setup();
+    startBattle(session, ctx);
+    const before: { readonly index: number; readonly json: string }[] = [];
+    let turns = 0;
+    while (before.length < 3) {
+      const state = session.data.run.battle_state!;
+      const hero = state.units.find((unit): unit is Unit => unit !== null && unit.side === 'MINE')!;
+      const action = executableActions(state, hero)[0];
+      turns += 1;
+      if (action === undefined || turns === 2) {
+        resumeTime(session, ctx); // 待って進めただけの場面は載せない
+        continue;
+      }
+      before.push({ index: session.data.run.history_stack.length, json: runJson(session) });
+      instruct(session, ctx, hero.unit_id, action.instance_id);
+    }
+    expect(instructPoints(session)).toEqual(before.map((point) => point.index));
+    const count = session.data.meta.total_rewind_count;
+    const waited = session.data.run.history_stack.findIndex((_, index) => !instructPoints(session).includes(index));
+    expect(waited).toBeGreaterThanOrEqual(0);
+    expect(() => undoTo(session, ctx, waited)).toThrow();
+    undoTo(session, ctx, before[1].index);
+    expect(runJson(session)).toBe(before[1].json);
+    expect(instructPoints(session)).toEqual([before[0].index]);
+    expect(session.data.meta.total_rewind_count).toBe(count);
+    playOneOperation(session, ctx);
+    expect(session.data.meta.total_rewind_count).toBe(count + 1);
   });
 
   it('手を選べなかった時間停止を飛ばし、直前に手を選べた場面へ戻る', () => {

@@ -1,6 +1,7 @@
 // [M-REWIND-UNDO]「巻き戻しの示し方」戻った値と、前に選んだ手。表示側だけの記録で、BattleState にもセーブデータにも含めない。
 
-import type { RunState } from '../../engine/run/state.js';
+import type { HistoryEntry, RunState } from '../../engine/run/state.js';
+import type { ActionInstance, Unit } from '../../engine/types.js';
 import type { BattleView, PlateView } from './battle-view.js';
 
 export type PlateValue = 'hp' | 'vp' | 'pp' | 'ap';
@@ -42,6 +43,44 @@ export class InstructedLog {
   clear(): void {
     this.byDepth.clear();
   }
+}
+
+// [M-REWIND-UNDO]「戻る時点を選ぶ」一覧の1行。値は、指示する直前のもの。
+export interface UndoPointView {
+  readonly index: number; // HistoryStack での位置
+  readonly step: number;
+  readonly unitName: string;
+  readonly actionName: string;
+  readonly hp: readonly { readonly name: string; readonly value: number; readonly max: number }[]; // 主人公・敵マスター
+}
+
+// 指示した手を新しい順に並べる。
+export function undoPointsOf(
+  history: readonly HistoryEntry[],
+  points: readonly number[],
+  log: InstructedLog,
+  naming: { readonly unit: (unit: Unit) => string; readonly action: (action: ActionInstance) => string },
+): UndoPointView[] {
+  return [...points].reverse().flatMap((index) => {
+    const state = history[index]?.battle_state ?? null;
+    const instanceId = log.at(index);
+    const units = (state?.units ?? []).filter((unit): unit is Unit => unit !== null);
+    const owner = units.find((unit) => unit.acts.some((action) => action.instance_id === instanceId));
+    const action = owner?.acts.find((candidate) => candidate.instance_id === instanceId);
+    if (state === null || owner === undefined || action === undefined) {
+      return [];
+    }
+    const masters = (['MINE', 'FOE'] as const).flatMap((side) => units.filter((unit) => unit.side === side && unit.unit_kind === 'MASTER'));
+    return [
+      {
+        index,
+        step: state.step,
+        unitName: naming.unit(owner),
+        actionName: naming.action(action),
+        hp: masters.map((unit) => ({ name: naming.unit(unit), value: Math.max(0, unit.hp), max: unit.max_hp })),
+      },
+    ];
+  });
 }
 
 // [M-REWIND-UNDO]「継承の場での示し方」取り消した継承・供犠によって戻ったもの。

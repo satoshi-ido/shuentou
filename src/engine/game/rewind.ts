@@ -57,6 +57,30 @@ function undoIntoWonBattle(session: GameSession, target: number): void {
   session.won_battle = null;
 }
 
+// 「戻る時点を選ぶ」これまでの指示確定の、進行中の履歴での位置（昇順）。取り消した道筋の記録は、履歴の件数で除く。
+export function instructPoints(session: GameSession): number[] {
+  const { run } = session.data;
+  return run.phase === 'BATTLE' ? (session.instruct_depths ?? []).filter((index) => index < run.history_stack.length) : [];
+}
+
+// 「戻る時点を選ぶ」選んだ指示確定の直前へ、一度に巻き戻す。
+export function undoTo(session: GameSession, ctx: GameContext, index: number): void {
+  const { run } = session.data;
+  const entry = run.history_stack[index];
+  if (entry === undefined || !instructPoints(session).includes(index)) {
+    throw new Error('選んだ時点へは戻れない');
+  }
+  session.data.run = fromHistoryEntry(entry, run, run.history_stack.slice(0, index));
+  settleUndo(session, ctx);
+}
+
+function settleUndo(session: GameSession, ctx: GameContext): void {
+  applyRewindKnowledge(session.data.run, ctx.masters);
+  // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する。バトル中の復元先は、指示できる時点である。
+  session.pending_step = session.data.run.phase === 'BATTLE' ? turnPending() : null;
+  markPending(session, 'UNDO');
+}
+
 // 直前に手を選べた場面へ巻き戻す（インターミッションでは確定操作1単位）。敵軍AIの行動決定状態は記録時点のまま復元され、
 // 再計算しない。
 export function undo(session: GameSession, ctx: GameContext): void {
@@ -72,10 +96,7 @@ export function undo(session: GameSession, ctx: GameContext): void {
     }
     session.data.run = fromHistoryEntry(entry, run, run.history_stack.slice(0, index));
   }
-  applyRewindKnowledge(session.data.run, ctx.masters);
-  // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する。バトル中の復元先は、指示できる時点である。
-  session.pending_step = session.data.run.phase === 'BATTLE' ? turnPending() : null;
-  markPending(session, 'UNDO');
+  settleUndo(session, ctx);
 }
 
 // バトル開始時ロールバック：ステップ0へ巻き戻し、最初の時間停止まで進める。

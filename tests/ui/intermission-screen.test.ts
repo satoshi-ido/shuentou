@@ -37,6 +37,7 @@ const handlers = {
   onRollbackBattle: () => undefined,
   onRollbackIntermission: () => undefined,
   onOpenRollback: () => undefined,
+  onUndoTo: () => undefined,
 };
 
 // 第1バトルを制した直後の継承の段（実データ）。

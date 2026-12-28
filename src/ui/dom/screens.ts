@@ -1,6 +1,7 @@
 // [M-UI-SCREENS] タイトル・バトル開始前演出・インターミッション・従者補充・エンディングの描画と、
 // 重畳する要素（設定・辞典・確認ダイアログ）。同時に開く重畳は1件に限る。
 
+import type { UndoPointView } from '../view/undo-view.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import type { HelpMasterRecord } from '../../data/types.js';
 import type { InheritTarget } from '../../engine/progress/inherit.js';
@@ -48,6 +49,7 @@ export interface ScreenHandlers {
   readonly onRollbackIntermission: (order: number) => void;
   // [M-REWIND-ROLLBACK]「入口」過去インターミッションへのロールバックの選択を開く。
   readonly onOpenRollback: () => void;
+  readonly onUndoTo: (index: number) => void;
   readonly onOpenSceneSelect?: () => void; // 開発用のシーン選択（[M-UI-SCREENS]［開発用のシーン選択］）
   readonly onOpenScenarioReview?: () => void; // 同［開発用のシナリオ確認］
 }
@@ -994,6 +996,20 @@ export function renderRollbackOverlay(targets: readonly RollbackTarget[], string
           button('rollback-target', `${target.sceneNumber} ${target.sceneName} の${target.order === FIRST_BATTLE_ORDER ? '始まり' : '前'}へ`, () => handlers.onRollbackIntermission(target.order)),
         );
   return overlayFrame('rollback', '再走（編成・継承）', rows, [button('menu', '閉じる', handlers.onCloseOverlay)]);
+}
+
+// [M-REWIND-UNDO]「戻る時点を選ぶ」指示した手を新しい順に並べ、選んだ手の直前へ戻す。
+export function renderUndoPointsOverlay(points: readonly UndoPointView[], handlers: ScreenHandlers): HTMLElement {
+  const rows = points.map((point) => {
+    const row = button('rollback-target undo-point', '', () => handlers.onUndoTo(point.index));
+    row.append(
+      element('span', 'up-step num', `歩 ${point.step}`),
+      element('span', 'up-act', `${point.unitName}「${point.actionName}」の前`),
+      element('span', 'up-hp num', point.hp.map((entry) => `${entry.name} HP ${entry.value} / ${entry.max}`).join('　')),
+    );
+    return row;
+  });
+  return overlayFrame('undo-points', '戻る時点を選ぶ', rows, [button('menu', '閉じる', handlers.onCloseOverlay)]);
 }
 
 export interface ConfirmDialog {

@@ -37,6 +37,7 @@ const handlers = {
   onRollbackBattle: () => undefined,
   onRollbackIntermission: () => undefined,
   onOpenRollback: () => undefined,
+  onUndoTo: () => undefined,
 };
 
 // アクト1最終シーンを制し、アクト移行の段へ進んだ局面。

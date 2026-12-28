@@ -46,6 +46,7 @@ export interface BattleScreenHandlers {
   // 注目したアクション（ホバー）。再描画をまたいで提示を保つために記録する。
   readonly onFocus: (instanceId: string | null) => void;
   readonly onUndo: () => void;
+  readonly onOpenUndoPoints: () => void;
   readonly onRollbackBattle: () => void;
   readonly onOpenRollback: () => void;
   readonly onQuitBattle: () => void;
@@ -1296,7 +1297,12 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   const undo = buttonElement('btn-undo', '⟲ 取消');
   undo.title = '直前に技を選べた場面へ戻る';
   onPrimary(undo, () => handlers.onUndo());
-  transport.append(undo);
+  // [M-REWIND-UNDO]「戻る時点を選ぶ」示さない間も場所を空け、隣の再生のボタンを動かさない。
+  const points = buttonElement(screen.canPickUndo ? 'btn-undo-points' : 'btn-undo-points off', '▾');
+  points.title = '戻る時点を選ぶ';
+  points.disabled = !screen.canPickUndo;
+  onPrimary(points, () => handlers.onOpenUndoPoints());
+  transport.append(undo, points);
   for (const speed of PLAYBACK_SPEEDS) {
     const node = buttonElement(speed === lit ? 'on' : '', SPEED_GLYPH[speed]);
     node.title = PLAYBACK_SPEED_LABELS[speed];
@@ -1347,6 +1353,7 @@ export interface BattleScreenState {
   // バトルの時間が進んでいないか（自動時間停止中、および再生速度 PAUSE で静止している間・[M-UI-PLAYBACK]）。
   readonly worldStopped: boolean;
   readonly rewind: RewindIndicator;
+  readonly canPickUndo: boolean; // 戻る時点を選ぶ一覧を開けるか
   // 注目中のアクションに対する提示（判定プレビューと着弾予測）の問い合わせ。
   // ホバーのたびに画面全体を組み直さない。
   readonly focusFor: (instanceId: string) => FocusPreview;

@@ -2089,7 +2089,9 @@ button:focus-visible {
 
 .rbtn:hover { border-color: var(--ember); color: #fff; }
 .rbtn.util { color: var(--muted); }
-.transport .btn-undo { border-color: var(--ember-dim); color: var(--ember); margin-right: 8px; }
+.transport .btn-undo { border-color: var(--ember-dim); color: var(--ember); }
+.transport .btn-undo-points { border-color: var(--ember-dim); color: var(--ember); margin-right: 8px; padding-inline: 5px; }
+.transport .btn-undo-points.off { visibility: hidden; }
 
 .rollback-target {
   font-size: 12.5px;
@@ -2101,6 +2103,10 @@ button:focus-visible {
   text-align: left;
   cursor: pointer;
 }
+
+.undo-point { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: baseline; }
+.undo-point .up-step { color: var(--muted); }
+.undo-point .up-hp { font-size: 11.5px; color: var(--muted); }
 
 .rollback-target:hover { border-color: var(--ember); border-left-color: var(--ember); color: #fff; }
 
