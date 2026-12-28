@@ -64,7 +64,7 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     const state = battle(session);
     const hero = findUnit(state, 'MINE');
     const mind = actionOf(hero, 'ACT_MIND_AR3').instance_id;
-    while (state.step < 147) {
+    while (state.step < 146) {
       resumeBattle(session, ctx, { maxSteps: 1 });
     }
     expect(resumeBattle(session, ctx)).toBe('PAUSED');
@@ -77,7 +77,7 @@ describe('[M-UI-WATCH] 立ち上がりエッジによる自動時間停止（1-0
     const { session, ctx } = sessionWith();
     startBattle(session, ctx, { maxSteps: 1 });
     const state = battle(session);
-    while (state.step < 147) {
+    while (state.step < 146) {
       resumeBattle(session, ctx, { maxSteps: 1 });
     }
     expect(resumeBattle(session, ctx, { passIdleFoe: true })).toBe('PAUSED');

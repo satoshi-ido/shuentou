@@ -328,17 +328,16 @@ export function driveBattle(
       continue;
     }
     steps = state?.step ?? steps;
-    // [V-TEST-NONFUNC]［決着上限の打ち切り］上限のステップでの時間停止からは、操作が次のステップへ進むため打ち切る。
-    if (steps > abortStep || (result === 'PAUSED' && steps >= abortStep)) {
+    // [V-TEST-NONFUNC]［決着上限の打ち切り］上限のステップを終えた時点からは、次のステップへ進むため打ち切る。
+    if (steps >= abortStep) {
       return { scene_id: sceneId, result, steps, limit, within: false, measured: true };
     }
     if (evalCallCount() > evalLimit) {
       // 測定不能。勝敗を確定させずに打ち切る（[V-TEST-NONFUNC]［測定の打ち切り］）。
       return { scene_id: sceneId, result, steps, limit, within: false, measured: false };
     }
-    // 上限のステップの処理を終えた時点で必ず戻り、上限を超えた決着を通さない。時間停止からの操作は、現在のステップを
-    // 終える分を maxSteps に数えない。
-    const remaining = abortStep - steps + (result === 'RUNNING' ? 1 : 0);
+    // 上限のステップの処理を終えた時点で必ず戻り、上限を超えた決着を通さない。
+    const remaining = abortStep - steps;
     const bounded: AdvanceOptions = { ...options, maxSteps: Math.min(options.maxSteps ?? Number.MAX_SAFE_INTEGER, remaining) };
     result =
       result === 'RUNNING'

@@ -20,12 +20,20 @@ export interface PendingStep {
   // [A-LATE-5-10]「時間停止トリガー2」直前のステップで最初に実行された敵アクション。次のステップの
   // 時間停止判定で消費する。判定は時間停止に先立つため、時間停止中に非Nullで残ることはない。
   carried?: ExecutedAction | null;
+  // [M-UI-PLAYBACK]「描画する時点」当該ステップの処理をプレイヤーが指示できる時点まで終えて、時間停止なしに歩進を
+  // 終えたとき true。次の進行は、ステップ境界（決定順の反転時は敵軍AI決定）への移行から始める。
+  atTurn?: boolean;
+}
+
+// プレイヤーが指示できる時点で歩進を終えたことを表す中断状態。アンドゥの復元先（《処理8》の指示の直前）でも用いる。
+export function turnPending(): PendingStep {
+  return { preDone: true, loop: newSideLoopState(), atTurn: true };
 }
 
 export interface AdvanceOptions {
   // [M-PIPE-PAUSE-TRIGGER]#4 手動停止を要求する最初のステップ数。
   readonly stopAtStep?: number;
-  // [M-UI-PLAYBACK] 1回の呼び出しで越えるステップ境界の上限（1描画フレームあたりの歩進）。
+  // [M-UI-PLAYBACK] 1回の呼び出しで処理するステップ数の上限（1描画フレームあたりの歩進）。
   // 上限に達した時点で RUNNING を返し、次の呼び出しで続きから進める。省略時は時間停止まで進める。
   readonly maxSteps?: number;
   // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」true のとき、敵の武技・召喚の実行開始のうち、自軍が応じられるか、
@@ -105,6 +113,21 @@ function carriedToCurrentStep(executed: ExecutedAction | null | undefined): Exec
 // 決着したときは決着の種別を返す。決着に伴う決済は呼び出し側が行う。
 export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: PendingHolder, options: AdvanceOptions): AdvanceResult {
   let advanced = 0;
+  // [M-UI-PLAYBACK]「描画する時点」上限に達したら、指示できる時点で歩進を終える。
+  const reachedLimit = (): boolean => {
+    advanced += 1;
+    if (options.maxSteps !== undefined && advanced >= options.maxSteps) {
+      holder.pending_step = turnPending();
+      return true;
+    }
+    if (advanced >= ADVANCE_GUARD_STEPS) {
+      throw new Error(`時間停止にも決着にも到達しないまま ${ADVANCE_GUARD_STEPS} ステップ進行した（ステップ ${state.step}）`);
+    }
+    return false;
+  };
+  if (holder.pending_step?.atTurn === true) {
+    leavePauseState(state, env.deferred, holder);
+  }
   for (;;) {
     const pending = holder.pending_step ?? { preDone: false, loop: newSideLoopState() };
     if (!pending.preDone) {
@@ -134,6 +157,9 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
         state.pause_reason = reason;
         return 'PAUSED';
       }
+      if (reachedLimit()) {
+        return 'RUNNING';
+      }
       pending.mineDone = true;
     }
     // 決定主体の呼び出し中も中断状態を参照できるよう、先に持ち主へ渡す（[I-ENV-WORKER]「先読み」の要求に添える）。
@@ -161,14 +187,10 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
         state.pause_reason = reason;
         return 'PAUSED';
       }
+      if (reachedLimit()) {
+        return 'RUNNING';
+      }
       runStepEnd(state);
-    }
-    advanced += 1;
-    if (options.maxSteps !== undefined && advanced >= options.maxSteps) {
-      return 'RUNNING';
-    }
-    if (advanced >= ADVANCE_GUARD_STEPS) {
-      throw new Error(`時間停止にも決着にも到達しないまま ${ADVANCE_GUARD_STEPS} ステップ進行した（ステップ ${state.step}）`);
     }
   }
 }
@@ -253,5 +275,6 @@ export function leavePauseState(state: BattleState, deferred: boolean, holder: P
     holder.pending_step = { preDone: true, loop: newSideLoopState(), mineDone: true };
     return;
   }
+  holder.pending_step = null;
   runStepEnd(state);
 }

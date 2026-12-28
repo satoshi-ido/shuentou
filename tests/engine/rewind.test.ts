@@ -362,10 +362,15 @@ describe('進行の防護', () => {
   });
 });
 
+function effectiveStartupOf(unit: Unit): number {
+  return unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id)!.base_params.step_startup;
+}
+
 describe('[M-PIPE-P8-DECISION] 指示の受け付け', () => {
-  it('時間停止していないステップ境界でも、実行可能な自軍アクションを確定できる', () => {
-    const { session, ctx } = setup();
-    let result = startBattle(session, ctx, { maxSteps: 1 });
+  it('時間停止せずに歩進を終えた時点でも、実行可能な自軍アクションを確定できる', () => {
+    const { session, ctx: base } = setup();
+    const ctx: GameContext = { ...base, foeDecision: () => ({ kind: 'PASS' }) };
+    let result = startBattle(session, ctx, { watchDefault: 'ALL_OFF', maxSteps: 1 });
     const state = session.data.run.battle_state;
     if (state === null) {
       throw new Error('バトル中ではない');
@@ -380,6 +385,69 @@ describe('[M-PIPE-P8-DECISION] 指示の受け付け', () => {
     expect(state.pause_reason).toBeNull();
     instruct(session, ctx, hero.unit_id, action.instance_id, { maxSteps: 1 });
     expect(hero.last_act?.instance_id).toBe(action.instance_id);
+  });
+
+  // 敵は 150 で最初の通常アクションを始め、以後はパスする。
+  function strikeOnce(ctx: GameContext): GameContext {
+    let begun = -1;
+    return {
+      ...ctx,
+      foeDecision: (state, unit) => {
+        const action = executableActions(state, unit).find((candidate) => candidate.base_params.step_startup > 0);
+        if (state.step < 150 || action === undefined || (begun >= 0 && begun !== state.step)) {
+          return { kind: 'PASS' };
+        }
+        begun = state.step;
+        return { kind: 'ACT', instanceId: action.instance_id };
+      },
+    };
+  }
+
+  // 1歩ずつ target まで進めた周回。instructAt の歩では、時間停止せずに歩進を終えた時点で最初の手を指示する。
+  function walk(target: number, instructAt: number | null) {
+    const { session, ctx: base } = setup();
+    const ctx = strikeOnce(base);
+    const unit = (side: 'MINE' | 'FOE') => session.data.run.battle_state!.units.find((entry): entry is Unit => entry !== null && entry.side === side)!;
+    let result = startBattle(session, ctx, { watchDefault: 'ALL_OFF', maxSteps: 1 });
+    while (session.data.run.battle_state!.step < target) {
+      const state = session.data.run.battle_state!;
+      if (state.step === instructAt && result === 'RUNNING') {
+        result = instruct(session, ctx, unit('MINE').unit_id, executableActions(state, unit('MINE'))[0].instance_id, { maxSteps: 1 });
+      } else {
+        result = result === 'PAUSED' ? resumeTime(session, ctx, { maxSteps: 1 }) : resumeBattle(session, ctx, { maxSteps: 1 });
+      }
+    }
+    return { session, ctx, unit, result };
+  }
+
+  it('[M-UI-PLAYBACK]「描画する時点」時間停止せずに指示しても、そのステップの処理を飛ばさない', () => {
+    const startup = effectiveStartupOf(walk(150, null).unit('FOE'));
+    const due = 150 + startup;
+    expect(walk(due - 1, null).unit('FOE').state).toBe('STARTUP');
+    expect(walk(due, null).unit('FOE').state).not.toBe('STARTUP');
+    for (const at of [due - 2, due - 1]) {
+      expect(walk(due - 1, at === due - 1 ? null : at).unit('FOE').state).toBe('STARTUP');
+      expect(walk(due, at).unit('FOE').state).not.toBe('STARTUP'); // 指示しても、敵は同じ歩に発動する
+    }
+  });
+
+  it('「描画する時点」1歩ずつ進めても、続けて進めても、同じ盤面に至る', () => {
+    const { session, ctx: base } = setup();
+    const ctx = strikeOnce(base);
+    startBattle(session, ctx, { watchDefault: 'ALL_OFF', maxSteps: 1 });
+    resumeBattle(session, ctx, { maxSteps: 140 });
+    const stepped = walk(140, null);
+    expect(session.data.run.battle_state).toEqual(stepped.session.data.run.battle_state);
+  });
+
+  it('「描画する時点」時間停止せずに出した指示を取り消し、続きを進めると、指示しなかったときと同じ盤面に至る', () => {
+    const { session, ctx, unit } = walk(152, 151);
+    expect(unit('MINE').state).not.toBe('THOUGHT');
+    undo(session, ctx);
+    expect(session.data.run.battle_state!.step).toBe(151);
+    expect(unit('MINE').state).toBe('THOUGHT');
+    resumeBattle(session, { ...ctx, foeDecision: () => ({ kind: 'PASS' }) }, { maxSteps: 1 });
+    expect(session.data.run.battle_state!.units).toEqual(walk(152, null).session.data.run.battle_state!.units);
   });
 });
 

@@ -90,7 +90,7 @@ describe('[I-ENV-WORKER] 探索ワーカーとの往復', () => {
     instruct(session, ctx, hero.unit_id, mind.instance_id);
     undo(session, ctx);
     client.invalidate();
-    expect(session.pending_step ?? null).toBeNull();
+    expect(session.pending_step?.atTurn).toBe(true); // 要求の中断状態は残らず、指示できる時点へ戻る
     expect(resumeBattle(session, ctx)).not.toBe('WIN');
   });
 });

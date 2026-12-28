@@ -6,7 +6,7 @@ import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
 import { executableActions, isInstant, type DecisionProvider } from '../../src/engine/decision.js';
-import { instruct, resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
+import { instruct, resumeBattle, resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
 import { undo } from '../../src/engine/game/rewind.js';
 import { instantiateAction } from '../../src/engine/instantiate.js';
 import { newGameSession } from '../../src/engine/game/save.js';
@@ -147,5 +147,38 @@ describe('[A-LATE-5-10] アンドゥ後の再開', () => {
     undo(replay.session, replay.ctx);
     operate(replay.session, replay.ctx);
     expect(replay.session.data.run.battle_state).toEqual(straight.session.data.run.battle_state);
+  });
+});
+
+describe('[M-UI-PLAYBACK]「描画する時点」決定順を反転するシーン', () => {
+  // step まで進める。perCall は1回の呼び出しで進める歩数。
+  function advanceTo(target: number, perCall: number, foeActs = true) {
+    const { session, ctx, events } = setup('SCENE_5_10', foeActs);
+    let result = startBattle(session, ctx, { watchDefault: 'ALL_OFF', maxSteps: 1 });
+    while (session.data.run.battle_state!.step < target) {
+      const options = { maxSteps: Math.min(perCall, target - session.data.run.battle_state!.step) };
+      result = result === 'PAUSED' ? resumeTime(session, ctx, options) : resumeBattle(session, ctx, options);
+    }
+    return { session, ctx, events, result };
+  }
+
+  it('1歩ずつ進めても、続けて進めても、敵軍の決定と盤面が一致する', () => {
+    const single = advanceTo(200, 1);
+    const long = advanceTo(200, 50);
+    expect(single.events.some((event) => event.kind === 'FOE' && event.acted !== null)).toBe(true);
+    expect(single.events).toEqual(long.events);
+    expect(single.session.data.run.battle_state).toEqual(long.session.data.run.battle_state);
+  });
+
+  it('歩進を終えた時点では敵軍はまだ決定しておらず、指示の後に同じステップで決定する', () => {
+    const { session, ctx, events, result } = advanceTo(200, 1, false); // 敵軍を常に思考中に保つ
+    expect(result).toBe('RUNNING');
+    expect(events.some((event) => event.step === 200)).toBe(false);
+    const state = session.data.run.battle_state!;
+    const action = executableActions(state, heroOf(state)).find((a) => !isInstant(a))!;
+    instruct(session, ctx, heroOf(state).unit_id, action.instance_id, { maxSteps: 1 });
+    const foe = events.filter((event) => event.kind === 'FOE' && event.step === 200);
+    expect(foe.length).toBeGreaterThan(0);
+    expect(foe.every((event) => event.kind === 'FOE' && event.heroState !== 'THOUGHT')).toBe(true);
   });
 });

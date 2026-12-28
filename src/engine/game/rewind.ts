@@ -9,6 +9,7 @@ import { createInitialRun } from '../run/newgame.js';
 import { cloneRun, fromHistoryEntry, fromImSnapshot } from '../run/snapshot.js';
 import type { HistoryEntry } from '../run/state.js';
 import { enterBattle, type AdvanceOptions, type BattleResult } from './battle.js';
+import { turnPending } from './advance.js';
 import { markPending, type GameContext, type GameSession } from './session.js';
 
 // 「バトル中に戻る先」手を選べた場面か。インターミッションの確定操作は常に戻る先とする。
@@ -72,7 +73,8 @@ export function undo(session: GameSession, ctx: GameContext): void {
     session.data.run = fromHistoryEntry(entry, run, run.history_stack.slice(0, index));
   }
   applyRewindKnowledge(session.data.run, ctx.masters);
-  session.pending_step = null; // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する
+  // [I-ENV-WORKER] 局面が変わるため進行中の要求の応答は破棄する。バトル中の復元先は、指示できる時点である。
+  session.pending_step = session.data.run.phase === 'BATTLE' ? turnPending() : null;
   markPending(session, 'UNDO');
 }
 
