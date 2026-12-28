@@ -11,7 +11,7 @@ import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
 import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { baseEffectsOf, baseGainOf, baseHarmOf, iconOfFlags } from './battle-view.js';
+import { baseDamagesOf, baseEffectsOf, baseGainOf, baseHarmOf, iconOfFlags } from './battle-view.js';
 import {
   HERO_MAX_HP_CHANGE,
   NEW_SLOT_INSTANCE_ID,
@@ -34,18 +34,31 @@ function costsOf(params: ActionParams): { readonly label: string; readonly value
   })).filter((entry) => entry.value !== 0); // ［数値書式］8 既定値の非描画
 }
 
+// [M-UI-HUD]「削る量」次に挑むシーンのレベルで求める。武技でない手と、マスタを渡さない呼び出しでは示さない。
+function nextLevelOf(run: RunState, masters: GameMasters | undefined): number | null {
+  return masters === undefined ? null : sceneOf(masters, run.current_scene_id).level;
+}
+
+function harmOf(params: ActionParams, level: number | null): string | null {
+  return params.range > 0 && level !== null ? baseHarmOf(params, level) : null;
+}
+
 // [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明。効き目は行を改めて添える。
 export function actionDetailOf(
   masters: GameMasters | undefined,
   classId: string,
   params: ActionParams,
+  level: number | null,
 ): { readonly icon: SystemIcon | null; readonly detail: string | null } {
   const flags = deriveSysFlags(params);
   const description = masters?.actions[classId]?.description ?? null;
   const effects = baseEffectsOf(params, hasFlag(flags, 'FLAG_MARTIAL'), (id) => masters?.creatures[id]?.display_name ?? '─')
     .map((effect) => `${effect.cap}：${effect.parts.join('・')}`)
     .join('　');
-  const text = [description, effects].filter((part) => part !== null && part !== '').join('\n');
+  const damages = params.range > 0 && level !== null ? baseDamagesOf(params, level) : [];
+  const damage = damages.length === 0 ? null : `次の戦いで削る量：${damages.join(' ')}`;
+  const values = [damage, effects].filter((part) => part !== null && part !== '').join('　');
+  const text = [description, values].filter((part) => part !== null && part !== '').join('\n');
   return { icon: iconOfFlags(flags), detail: text === '' ? null : text };
 }
 
@@ -53,6 +66,7 @@ const MAX_HP_DETAIL = '主人公の最大HPに加算する。今のHPは増え�
 
 // インターミッションでは補正が存在しないため、所持アクションは基礎値をそのまま示す。
 export function heroView(run: RunState, heroName: string, actionName: ActionNaming, masters?: GameMasters): HeroView {
+  const level = nextLevelOf(run, masters);
   return {
     name: heroName,
     hp: run.hero_hp,
@@ -66,10 +80,10 @@ export function heroView(run: RunState, heroName: string, actionName: ActionNami
         costs: costsOf(params),
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
-        harm: params.range > 0 ? baseHarmOf(params) : null,
+        harm: harmOf(params, level),
         gain: baseGainOf(params),
         uses: formatUses(action.uses_left, action.uses_initial),
-        ...actionDetailOf(masters, action.master_ref, params),
+        ...actionDetailOf(masters, action.master_ref, params, level),
       };
     }),
   };
@@ -80,6 +94,7 @@ export function heroAfterOf(
   base: HeroView,
   preview: InheritPreview,
   label: string,
+  level: number | null,
   detail: { readonly icon: SystemIcon | null; readonly detail: string | null } = { icon: null, detail: null },
 ): { readonly hero: HeroView; readonly changedInstanceId: string | null } {
   if (preview.kind === 'MAX_HP') {
@@ -96,7 +111,7 @@ export function heroAfterOf(
     costs: costsOf(params),
     range: params.range > 0 ? params.range : null,
     atk: params.range > 0 ? params.atk : null,
-    harm: params.range > 0 ? baseHarmOf(params) : null,
+    harm: harmOf(params, level),
     gain: baseGainOf(params),
     // 統合後も残り回数は初期値まで戻らないが、見込みでは実効初期使用回数を示す。
     uses: `${preview.usesInitial} / ${preview.usesInitial}`,
@@ -126,6 +141,7 @@ export function inheritOptions(
     return [];
   }
   const base = heroView(run, heroName, actionName, masters);
+  const level = nextLevelOf(run, masters);
   return inheritPool(run, masters)
     .filter((target) => canInherit(run, masters, attendantId, target))
     .map((target) => {
@@ -134,8 +150,8 @@ export function inheritOptions(
       const detail =
         target.kind === 'MAX_HP' || preview.kind === 'MAX_HP' || preview.kind === 'VANISH'
           ? { icon: null, detail: target.kind === 'MAX_HP' ? MAX_HP_DETAIL : null }
-          : actionDetailOf(masters, target.class_id, preview.params);
-      const after = heroAfterOf(base, preview, label, detail);
+          : actionDetailOf(masters, target.class_id, preview.params, level);
+      const after = heroAfterOf(base, preview, label, level, detail);
       const common = {
         target,
         label,
@@ -182,7 +198,7 @@ export function inheritOptions(
         costs: costsOf(params),
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
-        harm: params.range > 0 ? baseHarmOf(params) : null,
+        harm: harmOf(params, level),
         gain: baseGainOf(params),
         uses: preview.usesInitial,
         hpAdd: null,

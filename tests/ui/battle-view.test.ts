@@ -302,7 +302,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(idle()).toEqual([]);
   });
 
-  it('削る量：何も削らない武技は中断と示し、バトルの外では削るリソースの名だけを示す', () => {
+  it('削る量：何も削らない武技は中断と示し、バトルの外では渡されたレベルで求めた量を示す', () => {
     const CUT = martialAction('CUT', { atk: 999, dmg_hp: 0, stun: true });
     const DRAIN = martialAction('DRAIN', { atk: 55, dmg_hp: 0, dmg_pp: 268 });
     const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT, DRAIN], enemyMaxHp: 40, enemyActs: [MIND] });
@@ -311,8 +311,11 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(cards.find((card) => card.name === 'CUT')!.harm).toBe('中断');
     expect(cards.find((card) => card.name === 'DRAIN')!.harm).toMatch(/^PP −\d+$/);
     const params = (name: string) => state.units.flatMap((unit) => unit?.acts ?? []).find((act) => act.master_ref.includes(name))!.base_params;
-    expect(baseHarmOf(params('CUT'))).toBe('中断');
-    expect(baseHarmOf(params('DRAIN'))).toBe('PP');
+    expect(baseHarmOf(params('CUT'), 3)).toBe('中断');
+    // 同じレベルなら、バトルのカードと同じ量になる。
+    expect(baseHarmOf(params('DRAIN'), state.scene_level)).toBe(cards.find((card) => card.name === 'DRAIN')!.harm);
+    expect(baseHarmOf({ ...params('CUT'), dmg_hp: 200 }, 3)).toBe('HP −6');
+    expect(baseHarmOf({ ...params('CUT'), dmg_hp: 200 }, 8)).toBe('HP −16');
   });
 
   it('タイムラインと停止事由を含み、指示可能かどうかを示す', () => {

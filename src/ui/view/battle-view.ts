@@ -340,12 +340,25 @@ function hitEffectsOf(state: BattleState, unit: Unit, action: ActionInstance): s
 
 // 命中した対象から削る量。HP・VP・PP・AP の順に、0 でないものだけを並べる。
 function damagePartsOf(state: BattleState, unit: Unit, action: ActionInstance): string[] {
-  const level = state.scene_level;
+  return damageTexts(
+    {
+      dmg_hp: effectiveDmgHpCenti(unit, action),
+      dmg_vp: effectiveDmgVpCenti(unit, action),
+      dmg_pp: effectiveDmgPpCenti(unit, action),
+      dmg_ap: effectiveDmgApCenti(unit, action),
+    },
+    state.scene_level,
+  );
+}
+
+type DamageCoefficients = Pick<ActionInstance['base_params'], 'dmg_hp' | 'dmg_vp' | 'dmg_pp' | 'dmg_ap'>;
+
+function damageTexts(centi: DamageCoefficients, level: number): string[] {
   const damages: readonly [string, number][] = [
-    ['HP', levelHpDamage(effectiveDmgHpCenti(unit, action), level)],
-    ['VP', levelVpDamage(effectiveDmgVpCenti(unit, action))],
-    ['PP', levelPpDamage(effectiveDmgPpCenti(unit, action), level)],
-    ['AP', levelApDamage(effectiveDmgApCenti(unit, action))],
+    ['HP', levelHpDamage(centi.dmg_hp, level)],
+    ['VP', levelVpDamage(centi.dmg_vp)],
+    ['PP', levelPpDamage(centi.dmg_pp, level)],
+    ['AP', levelApDamage(centi.dmg_ap)],
   ];
   return damages.filter(([, value]) => value !== 0).map(([label, value]) => `${label} −${value}`);
 }
@@ -355,18 +368,13 @@ function harmText(damages: readonly string[], params: ActionInstance['base_param
   return damages.length > 0 ? damages.join(' ') : (hitExtrasOf(params)[0] ?? null);
 }
 
-// [M-UI-HUD]「削る量」バトルの外では、量がシーンのレベルで変わるため、削るリソースの名だけを示す。
-export function baseHarmOf(params: ActionInstance['base_params']): string | null {
-  const damages: readonly [string, number][] = [
-    ['HP', params.dmg_hp],
-    ['VP', params.dmg_vp],
-    ['PP', params.dmg_pp],
-    ['AP', params.dmg_ap],
-  ];
-  return harmText(
-    damages.filter(([, value]) => value !== 0).map(([label]) => label),
-    params,
-  );
+// [M-UI-HUD]「削る量」バトルの外では、補正の無い基礎値から、次に挑むシーンのレベルで求める。
+export function baseDamagesOf(params: ActionInstance['base_params'], level: number): string[] {
+  return damageTexts(params, level);
+}
+
+export function baseHarmOf(params: ActionInstance['base_params'], level: number): string | null {
+  return harmText(baseDamagesOf(params, level), params);
 }
 
 // 命中時の効果のうち、ダメージを除く部分（中断・封印・灼け・デバフ・剥奪・写し・位置干渉）。

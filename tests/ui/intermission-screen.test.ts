@@ -5,6 +5,8 @@ import { installFakeDom, type FakeElement } from './fake-dom.js';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import type { ActionMasterRecord } from '../../src/data/types.js';
 import { HERO_INIT_UNIT } from '../../src/data/generated/hero-init.js';
+import { levelHpDamage } from '../../src/engine/calc.js';
+import { sceneOf } from '../../src/engine/run/masters.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import { createContext, MASTERS, playBattle } from '../engine/game-fixtures.js';
 import { heroView, inheritOptions } from '../../src/ui/view/intermission-view.js';
@@ -205,5 +207,34 @@ describe('[M-INHERIT-MERGE]［UI要件］継承の段の提示', () => {
     root.find('pool')?.dispatch('mouseleave', {});
     expect(heroCard()?.text()).toContain('20 / 20');
     expect(root.find('im-detail')?.text()).not.toContain('息吹・一');
+  });
+});
+
+describe('[M-UI-HUD]「削る量」バトルの外', () => {
+  it('継承の場では、次に挑むシーンのレベルで求めた量を、カードと説明の帯に示す', () => {
+    const ctx = createContext({ saves: [] });
+    const session = newGameSession(ctx);
+    expect(playBattle(session, ctx)).toBe('WIN');
+    const { run } = session.data;
+    const level = sceneOf(MASTERS, run.current_scene_id).level;
+    expect(level).not.toBe(sceneOf(MASTERS, 'SCENE_1_01').level);
+    const strikes = heroView(run, '', actionName, MASTERS).acts.filter((act) => {
+      const params = run.hero_acts.find((action) => action.instance_id === act.instanceId)!.base_params;
+      return params.range > 0 && params.dmg_hp > 0;
+    });
+    expect(strikes.length).toBeGreaterThan(0);
+    for (const act of strikes) {
+      const params = run.hero_acts.find((action) => action.instance_id === act.instanceId)!.base_params;
+      expect(act.harm).toContain(`HP −${levelHpDamage(params.dmg_hp, level)}`);
+      expect(act.detail).toContain('次の戦いで削る量：HP −');
+    }
+    const pool = inheritOptions(run, MASTERS, run.party[0]!.attendant_id, '', actionName, () => '');
+    const martial = pool.filter((option) => option.range !== null);
+    expect(martial.length).toBeGreaterThan(0);
+    for (const option of martial) {
+      expect(option.harm).toMatch(/−\d|中断/);
+      const after = option.heroAfter.acts.find((act) => act.instanceId === option.changedInstanceId);
+      expect(after?.harm).toBe(option.harm);
+    }
   });
 });
