@@ -262,6 +262,19 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(blocked()).toBe(true);
   });
 
+  it('いま出せば当たる手：発動の前に守りが切れるなら、今は防がれていても打ち消し線の印を持たない', () => {
+    const CUT = martialAction('CUT', { atk: 12, dmg_hp: 100 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT], enemyMaxHp: 40, enemyActs: [MIND] });
+    syncWatchKeys(state);
+    const enemy = state.units.find((unit) => unit?.side === 'FOE')!;
+    enemy.ap = 13;
+    const card = () => buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).cards.find((entry) => entry.name === 'CUT')!;
+    expect(card().harmBlocked).toBe(true);
+    const id = state.units.find((unit) => unit?.side === 'MINE')!.acts.find((action) => action.master_ref === 'CUT')!.instance_id;
+    state.watch_prev_met[id] = { ...state.watch_prev_met[id]!, HIT_FRONT: true };
+    expect(card().harmBlocked).toBe(false);
+  });
+
   it('届かない手：相手がいて、いずれも射程内にいないときだけ印を持つ', () => {
     const CUT = martialAction('CUT', { atk: 12, dmg_hp: 100, range: 1 });
     const state = createDuel({ heroMaxHp: 60, heroActs: [MIND, CUT], enemyMaxHp: 40, enemyActs: [MIND] });

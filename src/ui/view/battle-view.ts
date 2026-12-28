@@ -489,6 +489,12 @@ function outOfRangeNow(state: BattleState, unit: Unit, action: ActionInstance): 
   return foes.length > 0 && foes.every((target) => distance(unit.pos_idx, target.pos_idx) > effectiveRange(unit, action));
 }
 
+// 「いま出せば当たる手」発動の時点で命中すると監視が判定した手は、今は防がれていても、防がれる手・届かない手として示さない。
+function hitsIfUsedNow(state: BattleState, action: ActionInstance): boolean {
+  const met = state.watch_prev_met[action.instance_id];
+  return met !== undefined && (met.HIT_FRONT || met.HIT_BACK);
+}
+
 // [M-UI-HUD]「得る気」いま使ったときの、コストを払って発動した後のPP（[M-RESOLVE-MIND]#2〜#4）。
 function gainTextOf(unit: Unit, action: ActionInstance): string | null {
   const chargeCenti = effectiveChargePpCenti(unit, action);
@@ -539,8 +545,8 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     atk: martial ? effectiveAtk(unit, action) : null,
     harm: martial ? harmText(damagePartsOf(state, unit, action), action.base_params) : null,
     gain: gainTextOf(unit, action),
-    harmBlocked: martial && blockedNow(state, unit, action),
-    outOfRange: martial && outOfRangeNow(state, unit, action),
+    harmBlocked: martial && !hitsIfUsedNow(state, action) && blockedNow(state, unit, action),
+    outOfRange: martial && !hitsIfUsedNow(state, action) && outOfRangeNow(state, unit, action),
     idle: unit.side === 'MINE' && !running && isIdleMind(unit, action),
     seal: action.seal_accum === 0 ? null : formatCenti(action.seal_accum),
     // [M-UI-WATCH] 監視トグルは自軍アクションに対して設ける。敵軍のカードは提示のみで切り替えを持たない。
