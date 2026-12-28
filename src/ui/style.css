@@ -1769,6 +1769,16 @@ button:focus-visible {
   gap: 3px;
 }
 
+/* [M-UI-HUD]「監視トグルの見出しの印」 */
+.watch-mark {
+  font-size: 12px;
+  line-height: 1;
+  align-self: center;
+  color: var(--muted);
+  margin-right: 2px;
+  cursor: default;
+}
+
 .watch-toggle {
   font-size: 9.5px;
   line-height: 1.4;

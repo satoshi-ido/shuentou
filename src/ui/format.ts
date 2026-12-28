@@ -22,6 +22,9 @@ export const SYMBOL = {
 
 export const WATCH_SYMBOL = { STUN: '止', HIT_FRONT: '中前', HIT_BACK: '中後', EVADE_FRONT: '避前', EVADE_BACK: '避後' } as const;
 
+// [M-UI-HUD]「監視トグルの見出しの印」
+export const WATCH_MARK_HINT = '時間を止める条件：枠の灯った条件が成り立つと、時間が止まる';
+
 // [M-UI-HUD]「監視トグルの説明」各条件が何を待つか。
 const WATCH_WAIT = {
   STUN: '中断されずに発動できる',

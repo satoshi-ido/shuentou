@@ -354,12 +354,15 @@ function inheritOption(
 }
 
 // [M-PROG-SACRIFICE] 供犠の提示。全員の継承を終えた後、資質一覧に代えて左欄へ置く。
-// 1回のインターミッションにつき1回までであるため、実行済みならその旨を示して押せなくする。
 function sacrificeContent(
   view: IntermissionView,
   selected: PartySlotView | undefined,
   handlers: ScreenHandlers,
 ): HTMLElement {
+  // [M-UI-INTERMISSION]「供犠を行えないとき」供犠は1回のインターミッションにつき1回まで。
+  if (view.slots.every((slot) => !slot.canSacrifice)) {
+    return element('p', 'notice sac-closed', 'この場で行えることは終わった。右上の「確定して進む」で先へ進む。');
+  }
   const sac = element('div', 'sac');
   sac.append(element('h3', '', '⚠ 供犠（くぎ）'));
   sac.append(
@@ -368,7 +371,7 @@ function sacrificeContent(
   if (view.isActTransition) {
     // [M-UI-INTERMISSION]「幕の変わり目の供犠」アクトの移行の全回復ボーナス（[M-PROG-REFILL]）を先に知らせる。
     sac.append(element('p', 'sac-free', `幕が移るとき、${view.hero.name}のHPは供犠をしなくても全回復する。`));
-  } else if (view.slots.length > 0) {
+  } else {
     // [M-UI-INTERMISSION]「供犠で失う継承」
     const rest = view.slots.length - 1;
     const text = rest > 0 ? `戦いの後に継承できる者は、あと${rest}人になる。` : '戦いの後の継承ができなくなる。';
@@ -392,11 +395,6 @@ function sacrificeContent(
       selected === undefined || !selected.canSacrifice,
     ),
   );
-  if (view.slots.length === 0) {
-    sac.append(element('p', 'notice', '同行従者がいないため供犠を行えない'));
-  } else if (selected !== undefined && !selected.canSacrifice) {
-    sac.append(element('p', 'notice', 'このインターミッションでは供犠を済ませている'));
-  }
   return sac;
 }
 

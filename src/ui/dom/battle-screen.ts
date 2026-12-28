@@ -15,7 +15,7 @@ let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config.js';
-import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL, watchHint } from '../format.js';
+import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL, WATCH_MARK_HINT, watchHint } from '../format.js';
 import type {
   ActionCardView,
   BattleView,
@@ -818,6 +818,9 @@ function renderCard(
 
   if (card.watch.length > 0) {
     const watch = element('div', 'watch');
+    const mark = element('span', 'watch-mark', SPEED_GLYPH.PAUSE); // [M-UI-HUD]「監視トグルの見出しの印」
+    mark.title = WATCH_MARK_HINT;
+    watch.append(mark);
     for (const toggle of card.watch) {
       watch.append(renderWatchToggle(card, toggle, handlers));
     }

@@ -143,7 +143,8 @@ describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
 
   it('全従者の継承を終えると左欄が供犠に変わり、資質一覧は消える', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');
-    const view = { ...intermission(), inheritDone: true };
+    const base = intermission();
+    const view = { ...base, inheritDone: true, slots: base.slots.map((slot) => ({ ...slot, canSacrifice: true })) };
     const root = renderIntermission(view, (id) => id, actionName, handlers) as unknown as FakeElement;
     expect(root.find('pool')).toBeNull();
     const sac = root.find('sac');
@@ -153,6 +154,18 @@ describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
     expect(root.find('hero-body')).not.toBeNull();
     expect(sac?.text()).toContain(`${view.hero.hp} → ${view.hero.maxHp}`);
     expect(sac?.text()).toContain(`${view.slots.length} → ${view.slots.length - 1}`);
+  });
+
+  it('「供犠を行えないとき」供犠を済ませた後と、同行従者がいないときは、供犠の欄を示さない', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const base = { ...intermission(), inheritDone: true }; // slots は canSacrifice: false
+    expect(base.slots.length).toBeGreaterThan(0);
+    for (const view of [base, { ...base, slots: [], selectedAttendantId: null }]) {
+      const root = renderIntermission(view, (id) => id, actionName, handlers) as unknown as FakeElement;
+      expect(root.find('sac')).toBeNull();
+      expect(root.find('sacbtn')).toBeNull();
+      expect(root.find('sac-closed')?.text()).toContain('確定して進む');
+    }
   });
 });
 
