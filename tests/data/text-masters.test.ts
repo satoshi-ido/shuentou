@@ -80,6 +80,7 @@ const REQUIRED_STRINGS: readonly (readonly [string, readonly ContextBundle[]])[]
   ['STR_PAUSE_WATCH_MET', ['UNIT', 'ACTION', 'PAUSE']],
   ['STR_PAUSE_WATCH_RISK', ['UNIT', 'ACTION', 'PAUSE']],
   ['STR_PAUSE_RISK_BY', ['UNIT', 'ACTION']],
+  ['STR_PAUSE_RISK_BY_MANY', ['UNIT', 'ACTION']],
   ['STR_PAUSE_WATCH_STUN', ['UNIT', 'ACTION']],
   ['STR_PAUSE_MANUAL', []],
   // [M-DATA-PAUSE-REASON]［監視条件ラベル］

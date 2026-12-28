@@ -329,6 +329,14 @@ export const STRING_MASTERS = {
       "UNIT"
     ]
   },
+  "STR_PAUSE_RISK_BY_MANY": {
+    "string_id": "STR_PAUSE_RISK_BY_MANY",
+    "text": "ただし、{UnitName}の{ActionName}などに割り込まれうる。",
+    "context": [
+      "ACTION",
+      "UNIT"
+    ]
+  },
   "STR_PAUSE_STEP0_READY": {
     "string_id": "STR_PAUSE_STEP0_READY",
     "text": "戦いが始まった。最初の指示を選ぶ。",

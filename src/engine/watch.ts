@@ -228,6 +228,7 @@ export function runningFate(state: BattleState, unit: Unit, action: ActionInstan
 export interface Interrupter {
   readonly unit: Unit;
   readonly action: ActionInstance;
+  readonly others: boolean; // 「複数あるとき」ほかにも割り込まれうる手があるか（同じユニットの同じアクションは数えない）
 }
 
 // [M-DATA-PAUSE-REASON]「割り込まれうる手」いま a を指示した場合に、その発動の前に中断しうる敵の手のうち、最も早いもの。
@@ -237,8 +238,10 @@ export function interrupterOf(state: BattleState, unit: Unit, action: ActionInst
     return null;
   }
   const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
-  let found: Interrupter | null = null;
-  let limit = effectiveStepStartup(unit, action) + 1;
+  let first: Omit<Interrupter, 'others'> | null = null;
+  let others = false;
+  const whole = effectiveStepStartup(unit, action) + 1;
+  let earliest = whole;
   for (const foe of state.units) {
     if (foe === null || foe.side !== 'FOE') {
       continue;
@@ -247,14 +250,19 @@ export function interrupterOf(state: BattleState, unit: Unit, action: ActionInst
       if (!threat.base_params.stun || !hasFlag(threat.sys_flags, 'FLAG_MARTIAL')) {
         continue;
       }
-      const steps = stepsUntilInterrupted(state, unit, action, foe.unit_id, threat.instance_id, limit, deps);
-      if (steps !== null) {
-        found = { unit: foe, action: threat };
-        limit = steps; // これより早く中断するものだけを、続けて探す
+      // ほかの手もあると分かった後は、これまでより早く中断するものだけを探す
+      const steps = stepsUntilInterrupted(state, unit, action, foe.unit_id, threat.instance_id, others ? earliest : whole, deps);
+      if (steps === null) {
+        continue;
+      }
+      others ||= first !== null && (first.unit !== foe || first.action.master_ref !== threat.master_ref);
+      if (steps < earliest) {
+        first = { unit: foe, action: threat };
+        earliest = steps;
       }
     }
   }
-  return found;
+  return first === null ? null : { unit: first.unit, action: first.action, others };
 }
 
 // 敵 foeId が threatId だけを出すと仮定したとき、a が limit ステップ未満で中断されるまでのステップ数。中断されなければ Null。

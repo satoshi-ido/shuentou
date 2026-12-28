@@ -112,14 +112,15 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
 
   it('命中の事由は、割り込まれうるときに限り、敵の手の名を添える', () => {
     const { state, hero, enemy } = duel();
-    const textOf = (watch_kind: 'HIT_FRONT' | 'EVADE_FRONT', by: typeof sources.interrupterOf | (() => { unit: typeof enemy; action: (typeof enemy.acts)[number] })) =>
+    const textOf = (watch_kind: 'HIT_FRONT' | 'EVADE_FRONT', by: typeof sources.interrupterOf | (() => { unit: typeof enemy; action: (typeof enemy.acts)[number]; others: boolean })) =>
       pauseReasonText(
         state,
         { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind, remaining_steps: 0, watch_also: [] },
         { ...sources, interrupterOf: by },
       );
-    const by = () => ({ unit: enemy, action: enemy.acts[0] });
+    const by = () => ({ unit: enemy, action: enemy.acts[0], others: false });
     expect(textOf('HIT_FRONT', by)).toMatch(/をいま出せば、前列の敵に当たる。ただし、レフのFOE_STUNに割り込まれうる。$/);
+    expect(textOf('HIT_FRONT', () => ({ ...by(), others: true }))).toMatch(/ただし、レフのFOE_STUNなどに割り込まれうる。$/);
     expect(textOf('HIT_FRONT', by)).not.toContain('敵が次の手を出さない限り');
     expect(textOf('HIT_FRONT', () => null)).toContain('敵が次の手を出さない限り');
     expect(textOf('EVADE_FRONT', by)).not.toContain('ただし');

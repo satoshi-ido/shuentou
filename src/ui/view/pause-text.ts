@@ -94,7 +94,7 @@ export function pauseReasonText(state: BattleState, reason: PauseReason, sources
       const foe = { UNIT: unitBundleOf(by.unit, sources), ACTION: { ActionName: sources.actionName(by.action.master_ref) } };
       return (
         sources.strings.resolve('STR_PAUSE_WATCH_RISK', { common: sources.common, bundles }) +
-        sources.strings.resolve('STR_PAUSE_RISK_BY', { common: sources.common, bundles: foe })
+        sources.strings.resolve(by.others ? 'STR_PAUSE_RISK_BY_MANY' : 'STR_PAUSE_RISK_BY', { common: sources.common, bundles: foe })
       );
     }
   }

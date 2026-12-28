@@ -168,6 +168,8 @@ export const STRINGS = [
   // [M-DATA-PAUSE-REASON]「割り込まれうる手」命中の事由に、発動の前に中断しうる敵の手の名を添える。
   { string_id: 'STR_PAUSE_WATCH_RISK', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}をいま出せば、{WatchLabel}。' },
   { string_id: 'STR_PAUSE_RISK_BY', context: ['UNIT', 'ACTION'], text: 'ただし、{UnitName}の{ActionName}に割り込まれうる。' },
+  // 同「複数あるとき」ほかの手でも割り込まれうるときは、名を1つに言い切らない。
+  { string_id: 'STR_PAUSE_RISK_BY_MANY', context: ['UNIT', 'ACTION'], text: 'ただし、{UnitName}の{ActionName}などに割り込まれうる。' },
   // [M-DATA-PAUSE-REASON]『スタン』の事由はユニットを主語に、中断されずに放てるようになったことを示す。
   { string_id: 'STR_PAUSE_WATCH_STUN', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を中断されずに放てる。' },
   { string_id: 'STR_PAUSE_MANUAL', context: [], text: '時を止めた。' },

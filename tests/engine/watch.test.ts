@@ -403,19 +403,31 @@ describe('[M-DATA-PAUSE-REASON]「割り込まれうる手」', () => {
   const SLOW = martialAction('HERO_SLOW', { atk: 5, dmg_hp: 100, step_startup: 60, step_thought: 0 });
   const strike = (id: string, params: Parameters<typeof martialAction>[1] = {}) =>
     martialAction(id, { atk: 5, dmg_hp: 100, stun: true, step_startup: 20, step_thought: 0, ...params });
-  const nameOf = (enemyActs: ReturnType<typeof strike>[], arrange: (enemy: Unit) => void = () => undefined) => {
+  const foundOf = (enemyActs: ReturnType<typeof strike>[], arrange: (enemy: Unit) => void = () => undefined) => {
     const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW], enemyMaxHp: 40, enemyActs });
     const hero = findUnit(state, 'MINE');
     arrange(findUnit(state, 'FOE'));
     const before = structuredClone(state);
     const found = interrupterOf(state, hero, actionOf(hero, 'HERO_SLOW'), NO_SUMMON_DEPS);
     expect(state).toEqual(before); // 現ステートを変えない
-    return found?.action.master_ref ?? null;
+    return found;
   };
+  const nameOf = (...args: Parameters<typeof foundOf>) => foundOf(...args)?.action.master_ref ?? null;
 
   it('発動の前に中断しうる敵の手のうち、最も早いものを返す', () => {
     expect(nameOf([strike('MID', { step_startup: 30 }), strike('FAST'), strike('LATE', { step_startup: 40 })])).toBe('FAST');
     expect(nameOf([strike('SAME_A'), strike('SAME_B')])).toBe('SAME_A');
+  });
+
+  it('ほかにも割り込まれうる手があるかを添える。早さは問わず、間に合わない手と同じアクションの重なりは数えない', () => {
+    const late = strike('LATE', { step_startup: 40 });
+    const never = strike('NEVER', { step_startup: 80 });
+    expect(foundOf([strike('FAST')])?.others).toBe(false);
+    expect(foundOf([strike('FAST'), strike('SAME')])?.others).toBe(true);
+    expect(foundOf([strike('FAST'), late])).toMatchObject({ action: { master_ref: 'FAST' }, others: true });
+    expect(foundOf([late, strike('FAST')])).toMatchObject({ action: { master_ref: 'FAST' }, others: true });
+    expect(foundOf([strike('FAST'), never])?.others).toBe(false);
+    expect(foundOf([strike('FAST'), strike('FAST')])?.others).toBe(false);
   });
 
   it('必要思考がたまるのを待って出す手も数える', () => {
