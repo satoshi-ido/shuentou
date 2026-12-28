@@ -25,6 +25,7 @@ export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
 export const LAPSE_MS = 500; // 「思考を失ったときのやられ」やられの画・起き上がりのコマを流す長さ（暫定値）
 export const BLOCK_FLASH_MS = 450; // [M-UI-HUD]「防壁の殻」「受け止めの光」を示す長さ
+export const WALL_RAISE_MS = 600; // 同「張る動き」伸びる 0.25 秒と、縁を灯して戻すまでを合わせた長さ（style.css の wall-raise と揃える）
 export const RISE_FROM = 0.5; // 「被弾のやられ」の起き上がりのコマと「戻りのコマ」を始める硬直の進捗（暫定値）
 export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 // [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」（いずれも暫定値）

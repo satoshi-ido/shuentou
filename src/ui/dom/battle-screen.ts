@@ -930,7 +930,13 @@ function renderColumn(
     // 高さと上下の中心は人物の大きさによらず一定とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
     const shells: SVGSVGElement[] = [];
     if (plate.wall !== null) {
-      shells.push(renderWallShell(plate.wall.height));
+      // 「張る動き」体勢でAPを得た直後は、中心から伸ばして縁を灯す。描き直しでは続きから流す。
+      const raise = figureMotion?.wallRaiseOf(plate.unitId) ?? null;
+      const shell = renderWallShell(plate.wall.height, raise === null ? 'wall-shell' : `wall-shell wall-raise${raise.simplify ? ' simple' : ''}`);
+      if (raise !== null) {
+        shell.style.setProperty('--raise-at', `${-Math.round(raise.elapsedMs)}ms`);
+      }
+      shells.push(shell);
     }
     if (flash !== null) {
       const glow = renderWallShell(1, `wall-shell wall-flash${flash.simplify ? ' simple' : ''}`);

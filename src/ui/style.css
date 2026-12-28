@@ -1181,6 +1181,31 @@ button:focus-visible {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
+/* 「張る動き」体勢でAPを得た殻を、上下の中心から 0.25 秒で伸ばし、伸び切った時点（42%）で縁を灯して普段の濃さへ戻す
+   （合わせて 0.6 秒。WALL_RAISE_MS）。描き直した殻では負の遅れ（--raise-at）で続きから流す。簡略化（.simple）では伸ばさない。 */
+.wall-raise { animation: wall-raise 600ms linear var(--raise-at, 0ms) both; }
+.bcol-foe .wall-raise { animation-name: wall-raise-foe; }
+.wall-raise.simple,
+.bcol-foe .wall-raise.simple { animation: none; }
+.wall-raise .wall-shell-body { animation: wall-raise-body 600ms linear var(--raise-at, 0ms) both; }
+.wall-raise .wall-shell-rim { animation: wall-raise-rim 600ms linear var(--raise-at, 0ms) both; }
+@keyframes wall-raise {
+  0% { transform: scaleY(0.04); animation-timing-function: ease-out; }
+  42%, 100% { transform: scaleY(1); }
+}
+@keyframes wall-raise-foe {
+  0% { transform: scale(-1, 0.04); animation-timing-function: ease-out; }
+  42%, 100% { transform: scale(-1, 1); }
+}
+@keyframes wall-raise-body {
+  0%, 60% { fill: rgba(var(--wall-rgb), 0.45); }
+  100% { fill: rgba(var(--wall-rgb), 0.14); }
+}
+@keyframes wall-raise-rim {
+  0% { stroke: rgba(var(--wall-rgb), 0.8); stroke-width: 2px; }
+  42%, 60% { stroke: #fffaf0; stroke-width: 4px; }
+  100% { stroke: rgba(var(--wall-rgb), 0.5); stroke-width: 2px; }
+}
 
 /* [M-UI-HUD]［立ち絵の動き］発生中・硬直中の進捗を写した姿勢（左右の位置・明るさ・輪郭の光）。値は入口が画素に揃えて与える。
    足元を地面から離さないため、上下には動かさない。一回の動き（.shot）は Web Animations で掛け、ここでは器の並びだけを定める。 */

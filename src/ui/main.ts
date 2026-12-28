@@ -313,6 +313,7 @@ const battleDeps = {
     }
     if (cue.kind === 'VALUE_SET') {
       valueChanges.noteSet(cue); // [M-UI-HUD]「上書きの示し方」
+      figureMotion.cue(cue); // [M-UI-HUD]「防壁の殻」「張る動き」
       return;
     }
     if (cue.kind === 'HIT') {

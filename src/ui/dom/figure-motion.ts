@@ -55,6 +55,7 @@ import {
   facingOf,
   heldPoseOf,
   BLOCK_FLASH_MS,
+  WALL_RAISE_MS,
   HIT_MS,
   holdEndOf,
   isStartupPose,
@@ -257,6 +258,7 @@ function shotKeyframes(kind: ShotKind, side: Side, simplify: boolean): Keyframe[
 
 export class FigureMotion {
   private shots: Record<string, Shot[]> = {};
+  private raises: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「張る動き」を始めた時刻（ユニットごと）
   private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
   private holds: Record<string, PoseHold> = {};
   private lapses: Record<string, { readonly start: number; readonly rise: number }> = {}; // 「思考を失ったときのやられ」の始まりと起き上がりのコマの数
@@ -441,6 +443,9 @@ export class FigureMotion {
   // スタン中断は発動の契機を伴わないため、踏み込みを行わない（「スタン中断」）。
   // 倒れの画を持つマスターは、薄れさせずに倒れの画へ替える（「倒れの画」。演出の簡略化でも行う）。
   cue(cue: BattleCue): void {
+    if (cue.kind === 'VALUE_SET' && cue.key === 'AP' && cue.after > 0) {
+      this.raises[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「張る動き」体勢の展開
+    }
     if (cue.kind === 'AP_DECAY' || cue.kind === 'VALUE_SET') {
       return; // 減衰・上書きは名札の値の変化で示す（[M-UI-HUD]「値の変化の示し方」）
     }
@@ -933,13 +938,22 @@ export class FigureMotion {
   // バトルを離れるとき、およびアンドゥ・ロールバックで、残った動きと倒れの画を捨てる。
   // [M-UI-HUD]「防壁の殻」「受け止めの光」示している最中なら、始めてからの経過（ミリ秒）と簡略化の有無。描き直した殻で続きから光らせる。
   blockFlashOf(unitId: string): { readonly elapsedMs: number; readonly simplify: boolean } | null {
-    const start = this.blocks[unitId];
+    return this.shellLightOf(this.blocks, unitId, BLOCK_FLASH_MS);
+  }
+
+  // [M-UI-HUD]「防壁の殻」「張る動き」体勢でAPを得てからの経過（ミリ秒）と簡略化の有無。描き直した殻で続きから伸ばす。
+  wallRaiseOf(unitId: string): { readonly elapsedMs: number; readonly simplify: boolean } | null {
+    return this.shellLightOf(this.raises, unitId, WALL_RAISE_MS);
+  }
+
+  private shellLightOf(starts: Record<string, number>, unitId: string, lengthMs: number): { readonly elapsedMs: number; readonly simplify: boolean } | null {
+    const start = starts[unitId];
     if (start === undefined) {
       return null;
     }
     const elapsedMs = this.now() - start;
-    if (elapsedMs >= BLOCK_FLASH_MS) {
-      delete this.blocks[unitId];
+    if (elapsedMs >= lengthMs) {
+      delete starts[unitId];
       return null;
     }
     return { elapsedMs, simplify: this.simplify() };
@@ -947,6 +961,7 @@ export class FigureMotion {
 
   clear(): void {
     this.blocks = {};
+    this.raises = {};
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
     Object.values(this.standIns).forEach((standIn) => standIn.remove());

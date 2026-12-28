@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { BLOCK_FLASH_MS } from '../../src/ui/view/figure-motion.js';
+import { BLOCK_FLASH_MS, WALL_RAISE_MS } from '../../src/ui/view/figure-motion.js';
 
 // [M-UI-HUD]「防壁の殻」「受け止めの光」武技の回避を受けたユニットの殻を、0.3秒ほど光らせる。
 describe('防壁の殻の受け止めの光', () => {
@@ -30,5 +30,25 @@ describe('防壁の殻の受け止めの光', () => {
     expect(figures.blockFlashOf('U1')).toEqual({ elapsedMs: 0, simplify: true });
     figures.clear();
     expect(figures.blockFlashOf('U1')).toBeNull();
+  });
+
+  // 「張る動き」体勢の展開の通知（VALUE_SET の AP）を受けたユニットだけ、殻を伸ばす。
+  it('体勢でAPを得たユニットごとに WALL_RAISE_MS の間だけ張る動きを返し、PPの充填では返さない', () => {
+    const clock = { now: 1000 };
+    const figures = motion(clock);
+    const deploy = { kind: 'VALUE_SET', posIdx: 1, key: 'AP', before: 0, after: 20, base: null, rateCenti: null } as const;
+    figures.cue({ ...deploy, unitId: 'U1' });
+    figures.cue({ ...deploy, unitId: 'U2' }); // 自陣全体の体勢は、守られた全員に通知される
+    figures.cue({ ...deploy, unitId: 'U3', key: 'PP' });
+    figures.cue({ ...deploy, unitId: 'U4', before: 5, after: 0 });
+    clock.now = 1100;
+    expect(figures.wallRaiseOf('U1')).toEqual({ elapsedMs: 100, simplify: false });
+    expect(figures.wallRaiseOf('U2')).toEqual({ elapsedMs: 100, simplify: false });
+    expect(figures.wallRaiseOf('U3')).toBeNull();
+    expect(figures.wallRaiseOf('U4')).toBeNull();
+    clock.now = 1000 + WALL_RAISE_MS;
+    expect(figures.wallRaiseOf('U1')).toBeNull();
+    figures.clear();
+    expect(figures.wallRaiseOf('U2')).toBeNull();
   });
 });
