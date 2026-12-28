@@ -1,7 +1,8 @@
 // [M-UI-WATCH] アクション監視フォーカス：監視条件5種の充足判定と立ち上がりエッジ検出。
 // 判定は [M-PIPE-P8-ORDER]#2（敵軍AI確定後）に1ステップ1回行う。呼び出しは game/battle.ts が担う。
 
-import { executableActions, isInstant } from './decision.js';
+import { executableActions, isActionExecutable, isInstant } from './decision.js';
+import type { DecisionProvider } from './decision.js';
 import { isIdleMind } from './idle-mind.js';
 import { currentDefense } from './defense.js';
 import { effectiveAtk, effectiveRange, effectiveStepStartup } from './effective.js';
@@ -222,6 +223,73 @@ export function runningFate(state: BattleState, unit: Unit, action: ActionInstan
     }
   }
   return { kind: 'GONE' };
+}
+
+export interface Interrupter {
+  readonly unit: Unit;
+  readonly action: ActionInstance;
+}
+
+// [M-DATA-PAUSE-REASON]「割り込まれうる手」いま a を指示した場合に、その発動の前に中断しうる敵の手のうち、最も早いもの。
+// 『スタン』を持つ敵の武技ごとに、実行できるようになり次第その手だけを出すと仮定して展開する。
+export function interrupterOf(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): Interrupter | null {
+  if (isInstant(action) || !isActionExecutable(state, unit, action)) {
+    return null;
+  }
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
+  let found: Interrupter | null = null;
+  let limit = effectiveStepStartup(unit, action) + 1;
+  for (const foe of state.units) {
+    if (foe === null || foe.side !== 'FOE') {
+      continue;
+    }
+    for (const threat of foe.acts) {
+      if (!threat.base_params.stun || !hasFlag(threat.sys_flags, 'FLAG_MARTIAL')) {
+        continue;
+      }
+      const steps = stepsUntilInterrupted(state, unit, action, foe.unit_id, threat.instance_id, limit, deps);
+      if (steps !== null) {
+        found = { unit: foe, action: threat };
+        limit = steps; // これより早く中断するものだけを、続けて探す
+      }
+    }
+  }
+  return found;
+}
+
+// 敵 foeId が threatId だけを出すと仮定したとき、a が limit ステップ未満で中断されるまでのステップ数。中断されなければ Null。
+function stepsUntilInterrupted(
+  state: BattleState,
+  unit: Unit,
+  action: ActionInstance,
+  foeId: string,
+  threatId: string,
+  limit: number,
+  deps: StepDeps,
+): number | null {
+  const clone = confirmedClone(state, unit.unit_id, action.instance_id, deps);
+  if (clone === null) {
+    return null;
+  }
+  const decide: DecisionProvider = (current, actor) => {
+    const threat = actor.unit_id === foeId ? actor.acts.find((candidate) => candidate.instance_id === threatId) : undefined;
+    return threat !== undefined && isActionExecutable(current, actor, threat) ? { kind: 'ACT', instanceId: threatId } : { kind: 'PASS' };
+  };
+  for (let i = 0; i < limit; i += 1) {
+    const before = findUnitById(clone, unit.unit_id);
+    if (before === undefined || before.elapsed_startup >= effectiveStepStartup(before, action)) {
+      return null; // このステップで発動する
+    }
+    const { outcome } = advanceStep(clone, decide, deps);
+    const after = findUnitById(clone, unit.unit_id);
+    if (outcome !== 'NONE' || after === undefined || after.state === 'PENDING_DISCARD') {
+      return null;
+    }
+    if (after.state !== 'STARTUP' || after.last_act?.instance_id !== action.instance_id) {
+      return i;
+    }
+  }
+  return null;
 }
 
 // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」構えに入ってから maxElapsed ステップ以内の敵の武技が、現ステートから新しい指示なしで

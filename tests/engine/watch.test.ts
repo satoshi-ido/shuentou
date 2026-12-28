@@ -9,7 +9,7 @@ import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
 import { WATCH_KINDS, type BattleState, type Unit } from '../../src/engine/types.js';
-import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, syncWatchKeys } from '../../src/engine/watch.js';
+import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, interrupterOf, syncWatchKeys } from '../../src/engine/watch.js';
 import {
   actionOf,
   createDuel,
@@ -396,5 +396,38 @@ describe('[M-UI-WATCH] 充足判定', () => {
       ['U0000', 'IID0001', 'STUN'],
     ]);
     expect(detectWatchEdges(state, NO_SUMMON_DEPS)).toEqual([]);
+  });
+});
+
+describe('[M-DATA-PAUSE-REASON]「割り込まれうる手」', () => {
+  const SLOW = martialAction('HERO_SLOW', { atk: 5, dmg_hp: 100, step_startup: 60, step_thought: 0 });
+  const strike = (id: string, params: Parameters<typeof martialAction>[1] = {}) =>
+    martialAction(id, { atk: 5, dmg_hp: 100, stun: true, step_startup: 20, step_thought: 0, ...params });
+  const nameOf = (enemyActs: ReturnType<typeof strike>[], arrange: (enemy: Unit) => void = () => undefined) => {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW], enemyMaxHp: 40, enemyActs });
+    const hero = findUnit(state, 'MINE');
+    arrange(findUnit(state, 'FOE'));
+    const before = structuredClone(state);
+    const found = interrupterOf(state, hero, actionOf(hero, 'HERO_SLOW'), NO_SUMMON_DEPS);
+    expect(state).toEqual(before); // 現ステートを変えない
+    return found?.action.master_ref ?? null;
+  };
+
+  it('発動の前に中断しうる敵の手のうち、最も早いものを返す', () => {
+    expect(nameOf([strike('MID', { step_startup: 30 }), strike('FAST'), strike('LATE', { step_startup: 40 })])).toBe('FAST');
+    expect(nameOf([strike('SAME_A'), strike('SAME_B')])).toBe('SAME_A');
+  });
+
+  it('必要思考がたまるのを待って出す手も数える', () => {
+    expect(nameOf([strike('WAIT', { step_thought: 30 })])).toBe('WAIT');
+    expect(nameOf([strike('WAIT', { step_thought: 50 })])).toBeNull();
+  });
+
+  it('発動に間に合わない手・中断しない手・気力の足りない手・使い切った手は数えない', () => {
+    expect(nameOf([strike('LATE', { step_startup: 80 })])).toBeNull();
+    expect(nameOf([strike('NO_STUN', { stun: false })])).toBeNull();
+    expect(nameOf([strike('COSTLY', { cost_pp: 3 })])).toBeNull();
+    expect(nameOf([strike('COSTLY', { cost_pp: 3 })], (enemy) => (enemy.pp = 3))).toBe('COSTLY');
+    expect(nameOf([strike('SPENT')], (enemy) => (enemy.acts[0].uses_left = 0))).toBeNull();
   });
 });

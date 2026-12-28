@@ -71,6 +71,7 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     unitName: () => 'レフ',
     unitRoleName: () => '祠守',
     actionName: (classId: string) => classId,
+    interrupterOf: () => null,
   };
 
   it('ENEMY_START は UNIT / ACTION / PAUSE の束を供給して解決する', () => {
@@ -107,6 +108,21 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     expect(textOf('HIT_FRONT')).toContain('、前列と後列の敵に当たる。');
     expect(textOf('HIT_BACK')).toContain('、前列と後列の敵に当たる。');
     expect(textOf('EVADE_FRONT')).toContain('前列からの攻撃をしのげる');
+  });
+
+  it('命中の事由は、割り込まれうるときに限り、敵の手の名を添える', () => {
+    const { state, hero, enemy } = duel();
+    const textOf = (watch_kind: 'HIT_FRONT' | 'EVADE_FRONT', by: typeof sources.interrupterOf | (() => { unit: typeof enemy; action: (typeof enemy.acts)[number] })) =>
+      pauseReasonText(
+        state,
+        { code: 'WATCH_MET', unit_id: hero.unit_id, instance_id: hero.acts[0].instance_id, watch_kind, remaining_steps: 0, watch_also: [] },
+        { ...sources, interrupterOf: by },
+      );
+    const by = () => ({ unit: enemy, action: enemy.acts[0] });
+    expect(textOf('HIT_FRONT', by)).toMatch(/をいま出せば、前列の敵に当たる。ただし、レフのFOE_STUNに割り込まれうる。$/);
+    expect(textOf('HIT_FRONT', by)).not.toContain('敵が次の手を出さない限り');
+    expect(textOf('HIT_FRONT', () => null)).toContain('敵が次の手を出さない限り');
+    expect(textOf('EVADE_FRONT', by)).not.toContain('ただし');
   });
 
   it('『スタン』の事由はユニットを主語に、中断されずに放てることを示す', () => {

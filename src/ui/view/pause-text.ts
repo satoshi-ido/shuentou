@@ -1,7 +1,8 @@
 // [M-DATA-PAUSE-REASON] 自動時間停止の事由文言。事由コードに対応する文言マスタのレコードへ、
 // 当該事由が供給する束（UNIT / ACTION / PAUSE）を渡して解決する。
 
-import type { BattleState, PauseReason, PauseReasonCode, Unit, WatchKind } from '../../engine/types.js';
+import type { Interrupter } from '../../engine/watch.js';
+import type { ActionInstance, BattleState, PauseReason, PauseReasonCode, Unit, WatchKind } from '../../engine/types.js';
 import type { BundleValues, StringTable, TextContext } from '../text.js';
 
 // [M-DATA-PAUSE-REASON] 事由コードと文言IDの対応（コード名から機械的に合成しない）。
@@ -34,6 +35,8 @@ export interface PauseTextSources extends UnitTextSources {
   readonly strings: StringTable;
   readonly common: BundleValues;
   readonly actionName: (classId: string) => string;
+  // 「割り込まれうる手」いま指示した手を、その発動の前に中断しうる敵の手（なければ Null）。
+  readonly interrupterOf: (unit: Unit, action: ActionInstance) => Interrupter | null;
 }
 
 function unitOf(state: BattleState, unitId: string | null): Unit | undefined {
@@ -82,6 +85,18 @@ export function pauseReasonText(state: BattleState, reason: PauseReason, sources
       WatchLabel: reason.watch_kind === null ? '' : sources.strings.resolve(WATCH_LABEL_STRING_ID[watchLabelOf(state, reason.watch_kind, reason.instance_id)]),
       RemainingSteps: reason.remaining_steps ?? 0,
     };
+  }
+  // 「割り込まれうる手」命中の事由に、発動の前に中断しうる敵の手の名を添える。
+  if (reason.watch_kind === 'HIT_FRONT' || reason.watch_kind === 'HIT_BACK') {
+    const action = unit?.acts.find((candidate) => candidate.instance_id === reason.instance_id);
+    const by = unit === undefined || action === undefined ? null : sources.interrupterOf(unit, action);
+    if (by !== null) {
+      const foe = { UNIT: unitBundleOf(by.unit, sources), ACTION: { ActionName: sources.actionName(by.action.master_ref) } };
+      return (
+        sources.strings.resolve('STR_PAUSE_WATCH_RISK', { common: sources.common, bundles }) +
+        sources.strings.resolve('STR_PAUSE_RISK_BY', { common: sources.common, bundles: foe })
+      );
+    }
   }
   // 『スタン』の事由は、中断を受けたように読めないよう、ユニットを主語とする専用の文言で示す。
   const stringId = reason.code === 'WATCH_MET' && reason.watch_kind === 'STUN' ? 'STR_PAUSE_WATCH_STUN' : PAUSE_REASON_STRING_ID[reason.code];

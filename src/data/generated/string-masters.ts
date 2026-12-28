@@ -321,6 +321,14 @@ export const STRING_MASTERS = {
     "text": "時を止めた。",
     "context": []
   },
+  "STR_PAUSE_RISK_BY": {
+    "string_id": "STR_PAUSE_RISK_BY",
+    "text": "ただし、{UnitName}の{ActionName}に割り込まれうる。",
+    "context": [
+      "ACTION",
+      "UNIT"
+    ]
+  },
   "STR_PAUSE_STEP0_READY": {
     "string_id": "STR_PAUSE_STEP0_READY",
     "text": "戦いが始まった。最初の指示を選ぶ。",
@@ -329,6 +337,15 @@ export const STRING_MASTERS = {
   "STR_PAUSE_WATCH_MET": {
     "string_id": "STR_PAUSE_WATCH_MET",
     "text": "{UnitName}の{ActionName}をいま出せば、敵が次の手を出さない限り、{WatchLabel}。",
+    "context": [
+      "ACTION",
+      "PAUSE",
+      "UNIT"
+    ]
+  },
+  "STR_PAUSE_WATCH_RISK": {
+    "string_id": "STR_PAUSE_WATCH_RISK",
+    "text": "{UnitName}の{ActionName}をいま出せば、{WatchLabel}。",
     "context": [
       "ACTION",
       "PAUSE",

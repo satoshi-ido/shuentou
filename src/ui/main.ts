@@ -50,6 +50,7 @@ import { conditionReader, evaluateCondition } from '../engine/script/condition.j
 import { scriptById, scriptsAt } from '../engine/script/select.js';
 import type { ActionInstance, BattleState, SysFlags, Unit, WatchKind } from '../engine/types.js';
 import type { RunState } from '../engine/run/state.js';
+import { interrupterOf } from '../engine/watch.js';
 import { placeholderHue } from './assets/placeholder.js';
 import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
 import { AmbientLayer } from './dom/ambient.js';
@@ -1965,6 +1966,7 @@ function renderBattle(): HTMLElement | null {
           unitName: naming.displayName,
           unitRoleName: naming.roleName,
           actionName,
+          interrupterOf: (unit, action) => interrupterOf(state, unit, action, stepDeps),
         });
   const host = document.createElement('div');
   host.className = BATTLE_HOST; // 論理解像度の高さを画面まで伝える器（[M-UI-VIEWPORT]）
