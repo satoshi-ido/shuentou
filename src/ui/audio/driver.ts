@@ -21,6 +21,7 @@ export type AudioCue =
   | 'INHERIT'
   | 'SACRIFICE'
   | 'RECRUIT'
+  | 'STUN_BREAK'
   | 'VICTORY'
   | 'DEFEAT';
 
@@ -136,7 +137,14 @@ const MISS_DIP_RECOVER_SEC = 0.07; // 戻す時定数（約 0.2 秒で戻る）
 const PULSE_HARMONICS_GAIN = 0.6; // 重低音に加える倍音（100〜300Hz）の大きさ
 
 // [M-DATA-AUDIO-CUE]「効果音の補正」頭の静かな部分を読み飛ばす長さ（秒）と、他の効果音に揃える音量の倍率。
-const SE_LEAD_SEC: Readonly<Record<string, number>> = { ASSET_SE_HIT: 0.1, ASSET_SE_HIT_ROOT_COUNTER: 0.12 };
+const SE_LEAD_SEC: Readonly<Record<string, number>> = {
+  ASSET_SE_HIT: 0.1,
+  ASSET_SE_HIT_ROOT_COUNTER: 0.12,
+  ASSET_SE_ACTION_MIND: 0.12,
+  ASSET_SE_ACTION_SWAP: 0.12,
+  ASSET_SE_HIT_UNSTRUCK: 0.2,
+  ASSET_SE_STUN_BREAK: 0.22,
+};
 const SE_LEVEL: Readonly<Record<string, number>> = { ASSET_SE_WATCH_PAUSE: 0.6 };
 
 // [M-DATA-AUDIO-CUE]「音割れを防ぐ」BGM と効果音を合わせた最後の段の圧縮。

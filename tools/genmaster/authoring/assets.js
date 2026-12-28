@@ -156,6 +156,9 @@ const BASE_ASSETS = [
   // [M-DATA-AUDIO-CUE] 根源の手の専用の命中の音（[M-UI-HUD]「根源の手の示し方」）。実体の無い間は ASSET_SE_HIT を鳴らす。
   { asset_id: 'ASSET_SE_HIT_ROOT_COUNTER', owner_kind: 'ACTION', owner_id: 'ACT_ROOT_COUNTER', slot: 'SE', cue: 'HIT', path: 'art/audio/se-hit-root-counter.mp3' },
   { asset_id: 'ASSET_SE_HIT_ROOT_MARTIAL', owner_kind: 'ACTION', owner_id: 'ACT_ROOT_MARTIAL', slot: 'SE', cue: 'HIT', path: 'art/audio/se-hit-root-martial.mp3' },
+  // [M-DATA-AUDIO-CUE]「打ち据えない手の音」「砕ける音」。
+  { asset_id: 'ASSET_SE_HIT_UNSTRUCK', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'HIT', variant: 'UNSTRUCK', path: 'art/audio/se-hit-unstruck.mp3' },
+  { asset_id: 'ASSET_SE_STUN_BREAK', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'STUN_BREAK', path: 'art/audio/se-stun-break.mp3' },
   { asset_id: 'ASSET_SE_MISS', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'MISS', path: 'art/audio/se-miss.mp3' },
   { asset_id: 'ASSET_SE_UNIT_DESTROY', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'UNIT_DESTROY', path: 'art/audio/se-unit-destroy.mp3' },
   { asset_id: 'ASSET_SE_WATCH_PAUSE', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'WATCH_PAUSE', path: 'art/audio/se-watch-pause.mp3' },

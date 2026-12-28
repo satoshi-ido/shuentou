@@ -88,7 +88,7 @@ import {
 } from './view/figure-motion.js';
 import { WebAudioDriver, type AudioCue, type AudioDriver, type BgmHush, type EnsembleOptions, type MonoPart } from './audio/driver.js';
 import { CHORDAL, CHORD_RELEASE_SEC, CORRECTION, MONOPHONIC, rateOfCents, readGains, readScore, scaleOfScene, SCENE_SCORES, STAND_IN, VOICE_LEVEL, VOICES, type Score } from './audio/ensemble.js';
-import { bgmAssetOf, globalAssetOf, seAssetOf } from './audio/cues.js';
+import { bgmAssetOf, globalAssetOf, seAssetOf, type UnstruckSound } from './audio/cues.js';
 import {
   renderConfigOverlay,
   renderConfirmOverlay,
@@ -180,6 +180,13 @@ const masters: GameMasters = {
 const stepDeps = {
   createCreature: createCreatureFactory({ creatures: CREATURE_MASTERS, actions: ACTION_MASTERS }),
 };
+
+// [M-DATA-AUDIO-CUE]「打ち据えない手の音」大振りを基とするものの命中は、共通の命中の音のままとする。
+function unstruckSoundOf(cue: { readonly classId: string; readonly sysFlags: SysFlags }): UnstruckSound {
+  const action = actions[cue.classId];
+  const soft = action !== undefined && isUnstruck(cue.sysFlags, action.params);
+  return { trigger: soft, hit: soft && !isHeavy(cue.sysFlags, action.params) };
+}
 
 // 画面の再描画で消えない演出層。ステージ直下に常置し、画面本体とは別に差し替える。
 const screenRoot = document.createElement('div');
@@ -310,10 +317,13 @@ const battleDeps = {
     }
     if (cue.kind === 'HIT') {
       const struck = session?.data.run.battle_state?.units.find((unit) => unit?.unit_id === cue.unitId);
-      if (cue.stunnedState === 'THOUGHT') {
-        valueChanges.noteThoughtLost(cue.unitId); // [M-UI-HUD]「蓄積の失われ方」
-      } else if (cue.stunnedState === 'STARTUP') {
-        valueChanges.noteStartupLost(cue.unitId); // [M-UI-HUD]「発生の失われ方」
+      // [M-UI-HUD]「蓄積の失われ方」「発生の失われ方」
+      const broken =
+        cue.stunnedState === 'THOUGHT'
+          ? valueChanges.noteThoughtLost(cue.unitId)
+          : cue.stunnedState === 'STARTUP' && valueChanges.noteStartupLost(cue.unitId);
+      if (broken && cue.classId !== ROOT_COUNTER_ID) {
+        playSe('STUN_BREAK'); // [M-DATA-AUDIO-CUE]「砕ける音」
       }
       guideStruck ||= struck?.side === 'MINE' && struck.unit_kind === 'MASTER'; // [M-UI-GUIDE]「取消」
     }
@@ -322,7 +332,7 @@ const battleDeps = {
     }
     effects.play(cue);
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
-    const assetId = seAssetOf(cue, ASSET_MASTERS, (id) => assetUrlById(ASSET_MASTERS, id) !== null);
+    const assetId = seAssetOf(cue, ASSET_MASTERS, (id) => assetUrlById(ASSET_MASTERS, id) !== null, unstruckSoundOf);
     if (assetId !== null) {
       audio.playSe(cue.kind, assetId);
     }

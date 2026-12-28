@@ -215,6 +215,7 @@ export type AudioCueKey =
   | 'INHERIT'
   | 'SACRIFICE'
   | 'RECRUIT'
+  | 'STUN_BREAK'
   | 'VICTORY'
   | 'DEFEAT';
 

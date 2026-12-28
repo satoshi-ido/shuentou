@@ -24413,6 +24413,15 @@ export const ASSET_MASTERS = {
     "cue": "HIT",
     "path": "art/audio/se-hit-root-martial.mp3"
   },
+  "ASSET_SE_HIT_UNSTRUCK": {
+    "asset_id": "ASSET_SE_HIT_UNSTRUCK",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "HIT",
+    "variant": "UNSTRUCK",
+    "path": "art/audio/se-hit-unstruck.mp3"
+  },
   "ASSET_SE_INHERIT": {
     "asset_id": "ASSET_SE_INHERIT",
     "owner_kind": "GLOBAL",
@@ -24444,6 +24453,14 @@ export const ASSET_MASTERS = {
     "slot": "SE",
     "cue": "SACRIFICE",
     "path": "art/audio/se-sacrifice.mp3"
+  },
+  "ASSET_SE_STUN_BREAK": {
+    "asset_id": "ASSET_SE_STUN_BREAK",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "STUN_BREAK",
+    "path": "art/audio/se-stun-break.mp3"
   },
   "ASSET_SE_UI_CANCEL": {
     "asset_id": "ASSET_SE_UI_CANCEL",

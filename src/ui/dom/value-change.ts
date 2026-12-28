@@ -120,19 +120,24 @@ export class ValueChanges {
   }
 
   // [M-UI-HUD]「蓄積の失われ方」思考中のユニットがスタンを受けた通知で、直前に描いた蓄積を失った量として控える。
-  noteThoughtLost(unitId: string): void {
+  // 示すとき（失った量が下限以上）に真を返す（[M-DATA-AUDIO-CUE]「砕ける音」を重ねる）。
+  noteThoughtLost(unitId: string): boolean {
     const amount = this.thoughts[unitId] ?? 0;
-    if (amount >= THOUGHT_LOSS_MIN) {
-      this.lost[unitId] = { amount, start: this.now() };
+    if (amount < THOUGHT_LOSS_MIN) {
+      return false;
     }
+    this.lost[unitId] = { amount, start: this.now() };
+    return true;
   }
 
   // [M-UI-HUD]「発生の失われ方」発生中のユニットが中断された通知で、直前に描いた経過を失った量として控える。
-  noteStartupLost(unitId: string): void {
+  noteStartupLost(unitId: string): boolean {
     const startup = this.startups[unitId];
-    if (startup !== undefined && startup.elapsed >= THOUGHT_LOSS_MIN) {
-      this.cut[unitId] = { amount: startup.elapsed, required: startup.required, start: this.now() };
+    if (startup === undefined || startup.elapsed < THOUGHT_LOSS_MIN) {
+      return false;
     }
+    this.cut[unitId] = { amount: startup.elapsed, required: startup.required, start: this.now() };
+    return true;
   }
 
   // [M-UI-HUD]「倒れたとき」消滅猶予への遷移の通知で、直前に描いた名札をHP 0 として残し、最後の減りを浮かべる。

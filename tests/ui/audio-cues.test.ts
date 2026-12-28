@@ -37,6 +37,21 @@ describe('[M-DATA-AUDIO-CUE] 契機と資産の対応', () => {
     expect(seAssetOf({ kind: 'ACTION_TRIGGER', unitId: 'U1', posIdx: 1, classId: 'ACT_ROOT_MARTIAL', sysFlags: ['FLAG_MARTIAL'] }, ASSET_MASTERS)).toBe('ASSET_SE_ACTION_MARTIAL');
   });
 
+  it('「打ち据えない手の音」発動は心気の音、命中は専用の音を引き、実体が無ければ共通の音に戻す', () => {
+    const cue = (kind: 'ACTION_TRIGGER' | 'HIT'): BattleCue => ({ kind, unitId: 'U1', posIdx: 1, classId: 'A', sysFlags: ['FLAG_MARTIAL'] });
+    const soft = () => ({ trigger: true, hit: true });
+    const heavy = () => ({ trigger: true, hit: false });
+    const has = (): boolean => true;
+    expect(seAssetOf(cue('ACTION_TRIGGER'), ASSET_MASTERS, has, soft)).toBe('ASSET_SE_ACTION_MIND');
+    expect(seAssetOf(cue('HIT'), ASSET_MASTERS, has, soft)).toBe('ASSET_SE_HIT_UNSTRUCK');
+    expect(seAssetOf(cue('HIT'), ASSET_MASTERS, () => false, soft)).toBe('ASSET_SE_HIT');
+    expect(seAssetOf(cue('HIT'), ASSET_MASTERS, has, heavy)).toBe('ASSET_SE_HIT');
+    // 自陣全体を対象とする体勢は、体勢の音のまま
+    expect(seAssetOf(trigger(['FLAG_STANCE']), ASSET_MASTERS, has, soft)).toBe('ASSET_SE_ACTION_STANCE');
+    expect(globalAssetOf('HIT', ASSET_MASTERS)).toBe('ASSET_SE_HIT');
+    expect(globalAssetOf('STUN_BREAK', ASSET_MASTERS)).toBe('ASSET_SE_STUN_BREAK');
+  });
+
   it('操作と自動時間停止の契機も資産を持つ', () => {
     expect(globalAssetOf('UI_CONFIRM', ASSET_MASTERS)).toBe('ASSET_SE_UI_CONFIRM');
     expect(globalAssetOf('UI_CANCEL', ASSET_MASTERS)).toBe('ASSET_SE_UI_CANCEL');
