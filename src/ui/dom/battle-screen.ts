@@ -1269,9 +1269,16 @@ function fillPreview(
   fillGroups(prev, [...(fireStep === null || preview.kind === 'CANCEL' ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
 }
 
+const PRESSABLE = 'button, .action-card, a, input, select, textarea';
+
 // [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。
 export function isBlank(target: Element): boolean {
-  return target.closest('button, .action-card, a, input, select, textarea') === null;
+  return target.closest(PRESSABLE) === null;
+}
+
+// 押した時点の経路で判定する。カードへの指示は画面を描き直し、押した要素が木から外れるため、後から祖先をたどると余白に見える。
+export function pressedBlank(path: readonly EventTarget[]): boolean {
+  return !path.some((node) => node instanceof Element && node.matches(PRESSABLE));
 }
 
 // 「余白の印」カーソルのそばに添える、再生速度 X1 のボタンと同じ記号。
@@ -1582,11 +1589,10 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     handlers.onCancel(); // 右クリックは取り消し・1階層の遡行
   });
   // [M-UI-PLAYBACK]「余白のクリックによる再開」ボタンとアクションカード（実行できないものを含む）は除く。
-  // ボタン・カードは各自の mousedown で応じるため、ここでは押された要素で見分ける。
+  // ボタン・カードは各自の mousedown で応じるため、ここでは押された時点の経路で見分ける。
   if (screen.worldStopped) {
     root.addEventListener('mousedown', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (event.button !== 0 || target === null || !isBlank(target)) {
+      if (event.button !== 0 || !pressedBlank(event.composedPath())) {
         return;
       }
       event.preventDefault();

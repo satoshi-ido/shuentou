@@ -65,6 +65,14 @@ export class FakeElement {
     return this.parent?.closest(selector) ?? null;
   }
 
+  // 「タグ名」と「.クラス名」をコンマで並べた選択子に限る。
+  matches(selector: string): boolean {
+    return selector.split(',').some((part) => {
+      const name = part.trim();
+      return name.startsWith('.') ? this.className.split(' ').includes(name.slice(1)) : this.tagName.toLowerCase() === name;
+    });
+  }
+
   querySelector(): null {
     return null;
   }

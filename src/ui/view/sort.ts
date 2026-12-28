@@ -36,3 +36,33 @@ export function sortedActions(state: BattleState, unit: Unit): ActionInstance[] 
     })
     .map((entry) => entry.action);
 }
+
+// 「止まっている間の並び」時間が進んでいない間は、同じステップにいるかぎり、止まった時点の並びを保つ。
+// 止まっている間に加わったアクションは末尾に置く。
+export class HeldActionOrder {
+  private step: number | null = null;
+  private order: Record<string, readonly string[]> = {};
+
+  reset(): void {
+    this.step = null;
+    this.order = {};
+  }
+
+  actionsOf(state: BattleState, unit: Unit, stopped: boolean): ActionInstance[] {
+    const sorted = sortedActions(state, unit);
+    if (!stopped) {
+      this.reset();
+      return sorted;
+    }
+    if (this.step !== state.step) {
+      this.reset();
+      this.step = state.step;
+    }
+    const held = this.order[unit.unit_id] ?? [];
+    const kept = held.flatMap((id) => sorted.filter((action) => action.instance_id === id));
+    const actions = [...kept, ...sorted.filter((action) => !held.includes(action.instance_id))];
+    // 一度並べた手は、いったん一覧から外れても（アンドゥで戻るため）元の位置を覚えておく。
+    this.order[unit.unit_id] = [...held, ...actions.filter((action) => !held.includes(action.instance_id)).map((action) => action.instance_id)];
+    return actions;
+  }
+}

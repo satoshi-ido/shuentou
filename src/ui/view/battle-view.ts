@@ -1021,6 +1021,8 @@ export interface BattleViewOptions {
   readonly naming: UnitNaming;
   // アクション一覧を表示する自軍ユニット（既定は前列側の自軍ユニット）。
   readonly cardsUnitId?: string | null;
+  // [M-UI-SORT] カードの並び（既定は表示順序の安定ソート）。
+  readonly actionsOf?: (state: BattleState, unit: Unit) => ActionInstance[];
 }
 
 function mineUnits(state: BattleState): Unit[] {
@@ -1029,13 +1031,14 @@ function mineUnits(state: BattleState): Unit[] {
 
 export function buildBattleView(options: BattleViewOptions): BattleView {
   const { state, deps, naming } = options;
+  const actionsOf = options.actionsOf ?? sortedActions;
   const units = state.units.filter((unit): unit is Unit => unit !== null);
   const columns: BoardColumnView[] = [0, 1, 2, 3].map((posIdx) => {
     const unit = units.find((candidate) => candidate.pos_idx === posIdx);
     return {
       posIdx,
       plate: unit === undefined ? null : plateOf(unit, naming),
-      cards: unit === undefined ? [] : sortedActions(state, unit).map((action) => cardOf(state, unit, action, deps, naming)),
+      cards: unit === undefined ? [] : actionsOf(state, unit).map((action) => cardOf(state, unit, action, deps, naming)),
     };
   });
   const plates = columns.flatMap((column) => (column.plate === null ? [] : [column.plate]));

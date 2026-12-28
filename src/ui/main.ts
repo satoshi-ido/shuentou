@@ -115,6 +115,7 @@ import { ScriptPlayer, type ScriptSegment } from './script-player.js';
 import { changedRows, nextUnplanned, plannedPicks, projectPicks, sameTarget } from './view/inherit-plan.js';
 import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
 import { createStringTable, resolveHelp, type BundleValues } from './text.js';
+import { HeldActionOrder } from './view/sort.js';
 import { buildBattleView, focusPreview, type BattleView, type UnitNaming } from './view/battle-view.js';
 import { pauseReasonText, unitBundleOf } from './view/pause-text.js';
 import {
@@ -226,6 +227,7 @@ let guideView: BattleView | null = null; // 描いているバトル画面
 // [M-REWIND-UNDO]「巻き戻しの示し方」
 const undoFx = new UndoFx(stageElement, screenRoot);
 const instructedLog = new InstructedLog();
+const heldOrder = new HeldActionOrder(); // [M-UI-SORT]「止まっている間の並び」
 let undoneInstanceId: string | null = null; // 戻った場面で前に選んだ手。次の確定操作まで示す
 // [M-UI-PLAYBACK]「余白の印」静止中かどうかは screenRoot の time-stopped で切り替える（style.css）。
 const resumeMark = resumeMarkNode();
@@ -1955,7 +1957,12 @@ function renderBattle(): HTMLElement | null {
   if (state === null) {
     return null;
   }
-  const view = buildBattleView({ state, deps: stepDeps, naming });
+  const view = buildBattleView({
+    state,
+    deps: stepDeps,
+    naming,
+    actionsOf: (current, unit) => heldOrder.actionsOf(current, unit, isTimeStopped()),
+  });
   guideView = view;
   const pauseText =
     state.pause_reason === null
@@ -2337,6 +2344,7 @@ function resetUndoMarks(): void {
   instructedLog.clear();
   undoneInstanceId = null;
   undoFx.clear();
+  heldOrder.reset();
 }
 
 function learnGuide(skill: GuideSkill): void {

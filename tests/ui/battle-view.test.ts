@@ -20,7 +20,7 @@ import {
 } from '../../src/ui/format.js';
 import { baseHarmOf, buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
 import { previewOf } from '../../src/ui/view/preview.js';
-import { activationRank, sortedActions } from '../../src/ui/view/sort.js';
+import { activationRank, HeldActionOrder, sortedActions } from '../../src/ui/view/sort.js';
 import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, placeUnit, setRecovery, setStartup } from '../ai/fixtures.js';
 
 const naming: UnitNaming = {
@@ -84,6 +84,24 @@ describe('[M-UI-SORT] アクション一覧の表示順序', () => {
   it('コスト充足だが思考蓄積待ちはランク1', () => {
     const { state, hero } = duel();
     expect(activationRank(state, hero, hero.acts[0])).toBe(1);
+  });
+
+  it('止まっている間は、発動可能性が変わっても並びを保ち、加わった手は末尾に置く。次のステップでは並べ直す', () => {
+    const { state, hero } = duel();
+    hero.elapsed_thought = 20;
+    const order = new HeldActionOrder();
+    const names = (stopped: boolean): string[] => order.actionsOf(state, hero, stopped).map((action) => action.master_ref);
+    const before = names(true);
+    const first = sortedActions(state, hero)[0];
+    first.seal_accum = 100; // 先頭の手が行えなくなる
+    expect(sortedActions(state, hero)[0]).not.toBe(first);
+    expect(names(true)).toEqual(before);
+    hero.acts.unshift({ ...structuredClone(hero.acts[1]), instance_id: 'ADDED' });
+    expect(order.actionsOf(state, hero, true).at(-1)?.instance_id).toBe('ADDED');
+    state.step += 1;
+    expect(names(true)).toEqual(sortedActions(state, hero).map((action) => action.master_ref));
+    first.seal_accum = 0;
+    expect(names(false)).toEqual(sortedActions(state, hero).map((action) => action.master_ref));
   });
 });
 
