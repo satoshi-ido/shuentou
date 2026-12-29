@@ -21,6 +21,7 @@ import type {
   HeroView,
   InheritOptionView,
   IntermissionView,
+  LineupPlaceView,
   PartySlotView,
   PreBattleView,
   RefillCandidateView,
@@ -494,6 +495,17 @@ export function spreadXs(count: number, from: number, to: number, blockedCenters
   });
 }
 
+// [M-UI-INTERMISSION]「供犠した従者の場所」名と二つ名だけを沈めた字で残す。選べる対象にしない。
+function lostPlate(place: LineupPlaceView): HTMLElement {
+  const node = element('div', 'pm-lost');
+  const name = element('div', 'pmn', place.name);
+  if (place.epithet !== '') {
+    name.append(element('span', 'pmt', `〈${place.epithet}〉`));
+  }
+  node.append(name);
+  return node;
+}
+
 // [S-BG-INTERMISSION]「名札」場の下の帯に、立ち絵の真下へ置く名札。クリックで同じ従者を選ぶ。
 function partyPlate(slot: PartySlotView, selected: boolean, handlers: ScreenHandlers): HTMLElement {
   const plate = element('div', `pmp${selected ? ' sel' : ''}`);
@@ -549,10 +561,18 @@ export function renderIntermission(
   fieldKey(hero, 'HERO', view.heroX);
   hero.append(idle(figureNode('figure figure-im-hero', view.heroFigure), 'HERO'));
   // 立ち絵と名札は同じ x に置き、名札を立ち絵の真下に揃える。
-  const xs = attendantXs(view.slots.length, view.heroX);
+  // 供犠した従者の場所も数え、残る従者を寄せない（「供犠した従者の場所」）。
+  const xs = attendantXs(view.lineup.length, view.heroX);
   const party = element('div', 'party');
-  const plates = element('div', `implates-party${view.slots.length >= TIGHT_PLATES_FROM ? ' tight' : ''}`);
-  view.slots.forEach((slot, index) => {
+  const plates = element('div', `implates-party${view.lineup.length >= TIGHT_PLATES_FROM ? ' tight' : ''}`);
+  view.lineup.forEach((place, index) => {
+    const slot = view.slots.find((entry) => entry.attendantId === place.attendantId);
+    if (slot === undefined) {
+      const lost = lostPlate(place);
+      lost.style.left = `${xs[index] ?? 0}px`;
+      plates.append(lost);
+      return;
+    }
     const selected = slot.attendantId === view.selectedAttendantId;
     const member = partyMember(slot, selected, handlers);
     const plate = partyPlate(slot, selected, handlers);

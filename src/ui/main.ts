@@ -118,7 +118,7 @@ import { BattleCueTracker } from './script-cues.js';
 import { DRAW_SOUND, drawFigureAt, FRAME_CAP_MS, SHEATHE_SOUND, sheatheFigureAt, type SwordSound } from './sword-motion.js';
 import { ScriptPlayer, type ScriptSegment } from './script-player.js';
 import { changedRows, nextUnplanned, plannedPicks, projectPicks, sameTarget } from './view/inherit-plan.js';
-import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
+import { actLineup, heroView, inheritOptions, refillView } from './view/intermission-view.js';
 import { createStringTable, resolveHelp, type BundleValues } from './text.js';
 import { HeldActionOrder } from './view/sort.js';
 import { buildBattleView, focusPreview, type BattleView, type UnitNaming } from './view/battle-view.js';
@@ -2288,6 +2288,11 @@ function renderScreen(): HTMLElement {
             inheritState: slot.inherit_state,
             canSacrifice: canSacrifice(run, slot.attendant_id),
             plannedLabel: plannedLabel(slot.attendant_id),
+          })),
+          lineup: actLineup(run, masters).map((attendantId) => ({
+            attendantId,
+            name: attendantName(ATTENDANT_MASTERS, attendantId),
+            epithet: attendantEpithet(ATTENDANT_MASTERS, attendantId),
           })),
           fallenFoe: fallenFoeOf(scene.order),
           heroFigure: sheathedHero(),

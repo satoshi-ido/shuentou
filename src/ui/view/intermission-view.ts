@@ -210,6 +210,17 @@ export function inheritOptions(
     });
 }
 
+// [M-UI-INTERMISSION]「供犠した従者の場所」「導き方」その幕の並び（従者ID）。同行中の者と、その幕で供犠した者だけを含む。
+export function actLineup(run: RunState, masters: GameMasters): string[] {
+  const act = sceneByOrder(masters, sceneOf(masters, run.current_scene_id).order - 1).act;
+  const parties = run.im_snapshots
+    .filter((snapshot) => sceneByOrder(masters, snapshot.order).act === act)
+    .map((snapshot) => snapshot.state.party);
+  const present = run.party.map((slot) => slot.attendant_id);
+  const ids = [...parties, run.party].flatMap((party) => party.map((slot) => slot.attendant_id));
+  return [...new Set(ids)].filter((id) => present.includes(id) || run.sacrificed.includes(id));
+}
+
 // [M-PROG-REFILL] アクト移行の段（intermission_stage == TRANSITION）の提示内容。
 // 補充は確定操作であるため、迎え入れた従者は候補から外れる。移行の決済に示す前後の値は、
 // インターミッション開始時のスナップショット（[M-STATE-IMSNAPSHOT]）を「前」とする。

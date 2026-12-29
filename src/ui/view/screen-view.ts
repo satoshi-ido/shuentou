@@ -152,6 +152,12 @@ export function unpayableHpOf(hero: Pick<HeroView, 'hp'>, act: Pick<HeroActionVi
   return cost >= hero.hp ? cost : 0;
 }
 
+export interface LineupPlaceView {
+  readonly attendantId: string;
+  readonly name: string;
+  readonly epithet: string;
+}
+
 export interface IntermissionView {
   // [M-UI-HUD]「回帰の数を示す画面」
   readonly rewind: { readonly count: number; readonly pending: boolean; readonly pendingText: string };
@@ -159,6 +165,8 @@ export interface IntermissionView {
   readonly sceneName: string; // 次に遷移するシーン
   readonly sceneNumber: string;
   readonly slots: readonly PartySlotView[];
+  // [M-UI-INTERMISSION]「供犠した従者の場所」その幕の並び。slots に居ない者は供犠した従者であり、場所を空けて名だけを残す。
+  readonly lineup: readonly LineupPlaceView[];
   // [S-BG-INTERMISSION]「倒れた敵」直前にクリアしたシーンの敵マスターの倒れの画。実体が無ければ Null（置かない）。
   // 供犠した従者は場に描かない（同「供犠した従者」）。
   readonly fallenFoe: string | null;

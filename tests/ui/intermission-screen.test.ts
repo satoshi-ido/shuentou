@@ -60,6 +60,7 @@ function intermission(): IntermissionView {
       canSacrifice: false,
       plannedLabel: null,
     })),
+    lineup: run.party.map((slot) => ({ attendantId: slot.attendant_id, name: slot.attendant_id, epithet: '' })),
     fallenFoe: null,
     heroFigure: null,
     heroX: 480,

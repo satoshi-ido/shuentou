@@ -2342,7 +2342,23 @@ button:focus-visible {
 .implates .pms { font-family: var(--font-mono); font-size: 10.5px; color: var(--ember); }
 
 
+/* [M-UI-INTERMISSION]「供犠した従者の場所」 */
+.pm-lost {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.5;
+}
+.pm-lost .pmn,
+.pm-lost .pmt { color: var(--muted); }
+
 .pm-empty {
+  position: absolute;
+  left: 720px;
+  right: 0;
   text-align: center;
   line-height: 43px;
   font-size: 12px;
