@@ -2458,6 +2458,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "IGNITE",
+    "text_below": true,
     "path": "art/bg/1-01-ignite.png"
   },
   "ASSET_BG_1_01_OPENING": {
@@ -2595,6 +2596,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "SKETCH",
+    "text_below": true,
     "path": "art/bg/2-04-sketch.png"
   },
   "ASSET_BG_3_01": {
@@ -2641,6 +2643,7 @@ export const ASSET_MASTERS = {
     "slot": "BACKGROUND",
     "cue": null,
     "variant": "LEDGER",
+    "text_below": true,
     "path": "art/bg/3-01-ledger.png"
   },
   "ASSET_BG_3_02": {

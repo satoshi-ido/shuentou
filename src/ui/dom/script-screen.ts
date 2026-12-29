@@ -28,6 +28,7 @@ function element(tag: string, className: string, text?: string): HTMLElement {
 export interface ScriptBackdrop {
   readonly hue: number;
   readonly url: string | null;
+  readonly showsObject?: boolean; // 「物を見せる背景」足元の線より上を明るく敷く
   readonly lantern?: LanternView | null;
   // 描く立ち絵（figures に挙げた順）。side は所有種別から定めた陣。実体の無い画は除いて渡す。
   readonly figures?: readonly ScriptFigure[];
@@ -78,7 +79,7 @@ function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<Scr
 }
 
 export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, handlers: ScriptHandlers): HTMLElement {
-  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}${view.lowered ? ' lowered' : ''}${view.overBattle ? ' over-battle' : ''}`);
+  const root = element('div', `script-screen${view.lantern ? ' lantern' : ''}${view.fadeIn ? ' fade-in' : ''}${view.lowered ? ' lowered' : ''}${view.overBattle ? ' over-battle' : ''}${backdrop.showsObject === true ? ' shows-object' : ''}`);
   const background = element('div', 'script-bg');
   background.style.setProperty('--script-hue', String(backdrop.hue));
   if (backdrop.url !== null) {

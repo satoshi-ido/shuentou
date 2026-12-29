@@ -89,12 +89,12 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_SAINT_IMAGE_2_STANDING', owner_kind: 'CREATURE', owner_id: 'CREATURE_SAINT_IMAGE_2', slot: 'STANDING', cue: null, path: 'art/standing/saint-image-2.png' },
   // 背景（[S-BG-PRINCIPLE] 以下）。シーンの戦闘背景は variant を Null とし、演出の画は variant で区別する。
   // elsewhere は、戦闘背景と別の場所を描く画（[M-UI-SCRIPT]「勝利の後の二人」）。
-  // text_below は、足元の線より上に見せるべき物を描き、本文を下に積む画（同「物を見せる背景」）。
+  // text_below は、足元の線より上に見せるべき物を描き、本文を下に積んで上を明るく敷く画（同「物を見せる背景」）。
   { asset_id: 'ASSET_BG_TITLE', owner_kind: 'GLOBAL', owner_id: null, slot: 'BACKGROUND', cue: null, variant: 'TITLE', path: 'art/bg/title.png' },
   { asset_id: 'ASSET_BG_1_01', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/1-01.png' },
   { asset_id: 'ASSET_BG_1_01_OPENING', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'OPENING', path: 'art/bg/1-01-opening.png' },
   { asset_id: 'ASSET_BG_1_01_ECHO', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'ECHO', elsewhere: true, path: 'art/bg/1-01-echo.png' },
-  { asset_id: 'ASSET_BG_1_01_IGNITE', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'IGNITE', path: 'art/bg/1-01-ignite.png' },
+  { asset_id: 'ASSET_BG_1_01_IGNITE', owner_kind: 'SCENE', owner_id: 'SCENE_1_01', slot: 'BACKGROUND', cue: null, variant: 'IGNITE', text_below: true, path: 'art/bg/1-01-ignite.png' },
   { asset_id: 'ASSET_BG_1_02', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/1-02.png' },
   { asset_id: 'ASSET_BG_1_02_HEARTH', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'HEARTH', elsewhere: true, path: 'art/bg/1-02-hearth.png' },
   { asset_id: 'ASSET_BG_1_02_GATE', owner_kind: 'SCENE', owner_id: 'SCENE_1_02', slot: 'BACKGROUND', cue: null, variant: 'GATE', elsewhere: true, path: 'art/bg/1-02-gate.png' },
@@ -106,14 +106,14 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_BG_2_03', owner_kind: 'SCENE', owner_id: 'SCENE_2_03', slot: 'BACKGROUND', cue: null, path: 'art/bg/2-03.png' },
   { asset_id: 'ASSET_BG_2_04', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, path: 'art/bg/2-04.png' },
   { asset_id: 'ASSET_BG_2_04_ARCHIVE', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'ARCHIVE', elsewhere: true, path: 'art/bg/2-04-archive.png' },
-  { asset_id: 'ASSET_BG_2_04_SKETCH', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'SKETCH', path: 'art/bg/2-04-sketch.png' },
+  { asset_id: 'ASSET_BG_2_04_SKETCH', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'SKETCH', text_below: true, path: 'art/bg/2-04-sketch.png' },
   { asset_id: 'ASSET_BG_2_04_AFTER', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER', path: 'art/bg/2-04-after.png' },
   { asset_id: 'ASSET_BG_2_04_AFTER_UNKNOWN', owner_kind: 'SCENE', owner_id: 'SCENE_2_04', slot: 'BACKGROUND', cue: null, variant: 'AFTER_UNKNOWN', elsewhere: true, path: 'art/bg/2-04-after-unknown.png' },
   { asset_id: 'ASSET_BG_3_01_HUT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'HUT', elsewhere: true, path: 'art/bg/3-01-hut.png' },
   { asset_id: 'ASSET_BG_3_01_FORK', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'FORK', elsewhere: true, path: 'art/bg/3-01-fork.png' },
   { asset_id: 'ASSET_BG_3_01', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-01.png' },
   { asset_id: 'ASSET_BG_3_01_INTACT', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'INTACT', path: 'art/bg/3-01-intact.png' }, // 砕かれる前。列が並ぶ行に用いる
-  { asset_id: 'ASSET_BG_3_01_LEDGER', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'LEDGER', path: 'art/bg/3-01-ledger.png' },
+  { asset_id: 'ASSET_BG_3_01_LEDGER', owner_kind: 'SCENE', owner_id: 'SCENE_3_01', slot: 'BACKGROUND', cue: null, variant: 'LEDGER', text_below: true, path: 'art/bg/3-01-ledger.png' },
   { asset_id: 'ASSET_BG_3_02', owner_kind: 'SCENE', owner_id: 'SCENE_3_02', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-02.png' },
   { asset_id: 'ASSET_BG_3_03', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, path: 'art/bg/3-03.png' },
   { asset_id: 'ASSET_BG_3_03_ECHO', owner_kind: 'SCENE', owner_id: 'SCENE_3_03', slot: 'BACKGROUND', cue: null, variant: 'ECHO', elsewhere: true, text_below: true, path: 'art/bg/3-03-echo.png' },

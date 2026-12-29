@@ -120,7 +120,10 @@ describe('[M-UI-SCRIPT]「勝利の後の二人」', () => {
     player.click(); // 行の全体を示す
     player.click(); // 次の行へ
     expect(player.view().lowered).toBe(true);
-    expect((ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>).ASSET_BG_3_03_ECHO?.text_below).toBe(true);
+    const below = Object.values(ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)
+      .filter((record) => record.text_below === true)
+      .map((record) => record.asset_id);
+    expect(below.sort()).toEqual(['ASSET_BG_1_01_IGNITE', 'ASSET_BG_2_04_SKETCH', 'ASSET_BG_3_01_LEDGER', 'ASSET_BG_3_03_ECHO']);
   });
 
   it('撃破後の別の場所の画は elsewhere を持ち、同じ広場の画は持たない', () => {

@@ -1066,6 +1066,7 @@ function drawScript(): void {
       {
         hue: script.hue,
         url: backgroundUrl,
+        showsObject: textBelowAt(background),
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && lanternData !== undefined ? lanternView(lanternData.run, masters, lanternData.meta.total_rewind_count) : null,
         figures,

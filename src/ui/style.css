@@ -3020,6 +3020,21 @@ button:disabled { opacity: 0.4; cursor: default; }
     linear-gradient(transparent calc(100% + var(--script-shift)), #050406 0), /* はみ出した分の下端は暗い地とする */
     radial-gradient(ellipse at 50% 70%, hsl(var(--script-hue) 30% 26%), hsl(var(--script-hue) 24% 9%) 70%);
 }
+/* [M-UI-SCRIPT]「物を見せる背景」背景と一枚に描いた物が沈まないよう、足元の線より上を明るく敷き、下は本文を読める濃さまで暗くする。 */
+.script-screen.shows-object .script-bg {
+  --object-shade: 0.2;
+  --object-shade-low: 0.25;
+  background:
+    linear-gradient(
+      rgba(0, 0, 0, var(--object-shade)),
+      rgba(0, 0, 0, var(--object-shade-low)) calc(378px + var(--script-shift)),
+      rgba(0, 0, 0, 0.72) calc(438px + var(--script-shift)),
+      rgba(0, 0, 0, 0.8)
+    ),
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat,
+    #050406;
+}
+.script-screen.shows-object.lantern .script-bg { --object-shade: 0.45; --object-shade-low: 0.45; } /* 「残響の画」の暗さに寄せる */
 
 /* [I-PLAN-ASSETS] 系統アイコン（art/icons.svg のシンボル）。色は系統の色（currentColor）を受ける。 */
 .sys-icon { width: 100%; height: 100%; display: block; }
