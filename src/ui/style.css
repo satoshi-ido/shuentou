@@ -1936,6 +1936,9 @@ button:focus-visible {
   color: var(--muted);
 }
 
+/* [M-UI-PLAYBACK]「待てるカードの見出し」 */
+.pg .cap.inviting { font-size: 11px; letter-spacing: 0; color: var(--ember); }
+
 /* 1件の行は「見出し 値」を横に並べる（縦積みをやめて高さを節約する）。 */
 .row {
   display: flex;

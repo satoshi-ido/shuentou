@@ -1033,6 +1033,7 @@ interface PreviewRow {
 interface PreviewGroup {
   readonly cap: string;
   readonly rows: readonly PreviewRow[];
+  readonly inviting?: boolean; // 見出しが操作を誘う（［待てるカードの見出し］）
 }
 
 // [M-UI-HUD]［判定プレビュー］「提示の順序」先頭に発動（中断は成立）のステップと残りを示す。
@@ -1186,6 +1187,16 @@ function lockRow(reason: LockReason, lockText: (stringId: string, unitId: string
   }
 }
 
+// [M-UI-PLAYBACK]「待てるカードの見出し」待てば使える手は「実行不可」とせず、押すと進むことを示す。
+// 待つ手は、押すと待つのをやめるため、見出しを置かない。
+function lockGroup(reasons: readonly LockReason[], card: ActionCardView, screen: BattleScreenState): PreviewGroup {
+  const rows = reasons.map((reason) => lockRow(reason, screen.lockText));
+  if (!card.awaitable) {
+    return { cap: '実行不可', rows };
+  }
+  return card.instanceId === screen.awaitedInstanceId ? { cap: '', rows } : { cap: `${SPEED_GLYPH.X1} 押すと、使えるまで進む`, rows, inviting: true };
+}
+
 // [M-DATA-PAUSE-REASON] 自動時間停止の事由。盤面の上端の中央に帯として重ね、効果説明と行を分ける（[M-UI-VIEWPORT]［画面の区画］）。
 // 決着の提示は停止事由より優先する（[M-PIPE-P5-DISCARD]）。提示が無い間は隠すが、重ねて置くため盤面の表示枠は動かない。
 function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers): HTMLElement {
@@ -1254,7 +1265,7 @@ function fillGroups(prev: HTMLElement, groups: readonly PreviewGroup[]): void {
   prev.replaceChildren();
   for (const group of groups) {
     const pg = element('div', 'pg');
-    pg.append(element('div', 'cap', group.cap));
+    pg.append(element('div', group.inviting === true ? 'cap inviting' : 'cap', group.cap));
     for (const row of group.rows) {
       const line = element('div', `row num${row.tone === undefined ? '' : ` ${row.tone}`}`);
       if (row.key !== '') {
@@ -1494,7 +1505,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         // 自軍では理由を並べる。ステップ・コスト・射程・使用回数は、注目しているカード自身が同じ値を示している。
         ...(focus.lock === null
           ? [detailGroup(card)]
-          : [{ cap: '実行不可', rows: focus.lock.reasons.map((reason) => lockRow(reason, screen.lockText)) }]),
+          : [lockGroup(focus.lock.reasons, card, screen)]),
       ]);
       restoreBoard(); // 盤面の提示（実行中の着弾予測など）は素のまま保つ
       return;
