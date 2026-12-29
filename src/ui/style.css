@@ -2982,9 +2982,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .rfig.dead.hl .figure-img { filter: grayscale(0.35); opacity: 0.78; }
 .rfig.alive.hl .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
 
-/* [M-UI-PLAYBACK]【静止中の演出】バトルの時間が進んでいない間、UI を除く世界（戦闘背景と立ち絵）の彩度と明るさを落とす。
-   切り替えは一瞬で行う。画面は描画のたびに作り直すため、度合いを常設の器（.screen-root）のカスタムプロパティに持たせる。
-   立ち絵の画像は陣営や選択の filter を持つため、その外側の器に掛ける。 */
+/* [M-UI-PLAYBACK]【静止中の演出】バトルの時間が進んでいない間、戦闘背景の彩度と明るさを落とす。立ち絵の色は残す。
+   切り替えは一瞬で行う。画面は描画のたびに作り直すため、度合いを常設の器（.screen-root）のカスタムプロパティに持たせる。 */
 @property --time-stop {
   syntax: '<number>';
   inherits: true;
@@ -2992,10 +2991,15 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .screen-root.time-stopped { --time-stop: 1; }
 .battle .field-bg,
-.battle .column-bg,
+.battle .column-bg {
+  filter: grayscale(calc(var(--time-stop) * 0.6)) brightness(calc(1 - var(--time-stop) * 0.2));
+}
+/* 盤面の立ち絵には陣営の色の縁の光を付けない（縁の光は「身を満たす気」と溜めの光に使う）。
+   足元の光や殻の輪郭と同じ段で重ね、置いた順のとおりに描く。 */
 .battle .bcol:not(.bcol-empty) .shot > .figure,
 .battle .shot > .figure-wrap {
-  filter: grayscale(calc(var(--time-stop) * 0.6)) brightness(calc(1 - var(--time-stop) * 0.2));
+  filter: none;
+  isolation: isolate;
 }
 
 /* 戦闘背景は 1280×720 の画を、地面の帯（[S-BG-PRINCIPLE]、y 336〜456）が立ち絵の足元に来る位置に置く。
