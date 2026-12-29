@@ -1010,6 +1010,11 @@ button:focus-visible {
 .stamp-foe .n { color: #d9c4f2; text-shadow: 0 0 16px rgba(144, 112, 200, 0.5); }
 .stamp-foe .sub { color: #9f92b8; }
 
+/* 「終の一拍に間に合わない手」敵が出すとは限らないため、瘴気の色の破線で囲む */
+.stamp-late { padding: 3px 6px 4px; border: 2px dashed #c4a6e4; background: rgba(18, 12, 26, 0.88); box-shadow: 0 0 14px rgba(144, 96, 224, 0.6); }
+.stamp-late .s { border: none; padding: 0; background: none; color: #e2ccff; font-size: 12px; }
+.stamp-late .n { color: #ff8a92; }
+
 /* 「注目中の仮定を映す札」素の見込みから変わった札は縁を明るくする */
 .stamp-changed .s { box-shadow: 0 0 0 1px currentColor, 0 0 8px currentColor; }
 

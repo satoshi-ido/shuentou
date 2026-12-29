@@ -9,7 +9,7 @@ import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
 import { WATCH_KINDS, type BattleState, type Unit } from '../../src/engine/types.js';
-import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, interrupterOf, syncWatchKeys } from '../../src/engine/watch.js';
+import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, interrupterOf, lateFor, syncWatchKeys } from '../../src/engine/watch.js';
 import {
   actionOf,
   createDuel,
@@ -475,6 +475,68 @@ describe('[M-UI-WATCH] 充足判定', () => {
       ['U0000', 'IID0001', 'STUN'],
     ]);
     expect(detectWatchEdges(state, NO_SUMMON_DEPS)).toEqual([]);
+  });
+});
+
+describe('[M-UI-HUD]「終の一拍に間に合わない手」', () => {
+  const SLOW = martialAction('HERO_SLOW', { atk: 5, dmg_hp: 100, range: 1, step_startup: 60, step_recovery: 10, step_thought: 0 });
+  const FATAL = martialAction('FATAL', { atk: 999, dmg_hp: 99900, range: 2, step_startup: 1, step_thought: 100 });
+  const lateOf = (thought: number, { hero: act = SLOW, foe = [FATAL], arrange = () => undefined }: { hero?: typeof SLOW; foe?: (typeof SLOW)[]; arrange?: (hero: Unit, enemy: Unit) => void } = {}) => {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [act], enemyMaxHp: 40, enemyActs: foe });
+    const [hero, enemy] = [findUnit(state, 'MINE'), findUnit(state, 'FOE')];
+    enemy.elapsed_thought = thought;
+    arrange(hero, enemy);
+    const before = structuredClone(state);
+    const late = lateFor(state, hero, hero.acts[0], 'FATAL', NO_SUMMON_DEPS);
+    expect(state).toEqual(before); // 現ステートを変えない
+    return late;
+  };
+
+  it('次に動ける前に撃たれて倒れる手で、発動しうる歩と直前のHPを返す', () => {
+    expect(lateOf(60)).toMatchObject({ action: { master_ref: 'FATAL' }, steps: 41, hp: 60 }); // 40歩で満ち、1歩で発動
+  });
+
+  it('動けるようになった時点で満ちていなければ示さない。同じ歩に満ちる場合は示す', () => {
+    const edges = Array.from({ length: 60 }, (_, i) => lateOf(i) !== null);
+    const first = edges.indexOf(true);
+    expect(first).toBeGreaterThan(20); // 発生60＋硬直10より後に満ちる間は示さない
+    expect(edges.slice(first).every(Boolean)).toBe(true);
+    expect(100 - first).toBeGreaterThanOrEqual(70);
+  });
+
+  it('当たれば敵の思考を断てる手でも、発生中の敵の手に中断されて間に合わなくなるなら示す', () => {
+    const slow = martialAction('LONG_REST', { atk: 5, dmg_hp: 100, range: 1, stun: true, step_startup: 60, step_recovery: 40, step_thought: 0 });
+    const cut = martialAction('CUT', { atk: 50, dmg_hp: 100, range: 2, stun: true, step_startup: 20 });
+    const interrupted = (arm: boolean) => {
+      const state = createDuel({ heroMaxHp: 60, heroActs: [slow], enemyMaxHp: 40, enemyActs: [FATAL] });
+      findUnit(state, 'FOE').elapsed_thought = 35; // 60歩後に当たれば、満ちる前に断てる
+      const mate = placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 3, maxHp: 10, acts: [cut], counter: { instance_id_seq: 50 } });
+      if (arm) {
+        setStartup(mate, 'CUT', 0);
+      }
+      const hero = findUnit(state, 'MINE');
+      return lateFor(state, hero, hero.acts[0], 'FATAL', NO_SUMMON_DEPS);
+    };
+    expect(interrupted(false)).toBeNull();
+    const late = interrupted(true);
+    expect(late?.action.master_ref).toBe('FATAL');
+    expect(late?.hp).toBeGreaterThan(0);
+    expect(late?.hp).toBeLessThan(60); // 中断の一撃で減った後のHP
+  });
+
+  it('敵の思考を断つ手、敵を倒す手は、展開に従い示さない', () => {
+    const quick = (stun: boolean) => martialAction('QUICK', { atk: 5, dmg_hp: 100, range: 1, stun, step_startup: 10, step_recovery: 60, step_thought: 0 });
+    expect(lateOf(60, { hero: quick(false) })).not.toBeNull();
+    expect(lateOf(60, { hero: quick(true) })).toBeNull();
+    expect(lateOf(60, { hero: quick(false), arrange: (_hero, enemy) => (enemy.hp = 1) })).toBeNull();
+  });
+
+  it('使い切った・持たない・射程外・既に発生中の終の一拍、即時型の手では示さない', () => {
+    expect(lateOf(60, { arrange: (_hero, enemy) => (enemy.acts[0].uses_left = 0) })).toBeNull();
+    expect(lateOf(60, { foe: [martialAction('OTHER', { atk: 999, dmg_hp: 99900, step_startup: 1, step_thought: 100 })] })).toBeNull();
+    expect(lateOf(60, { foe: [martialAction('FATAL', { atk: 999, dmg_hp: 99900, range: 0, step_startup: 1, step_thought: 100 })] })).toBeNull();
+    expect(lateOf(0, { arrange: (_hero, enemy) => setStartup(enemy, 'FATAL', 0) })).toBeNull();
+    expect(lateOf(60, { hero: makeAction('INSTANT', { step_startup: 0, step_recovery: 0, step_thought: 0 }) })).toBeNull();
   });
 });
 

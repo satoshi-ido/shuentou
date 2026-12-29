@@ -169,6 +169,18 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(gain('HIT')).toBeNull();
   });
 
+  it('[M-UI-HUD]「終の一拍に間に合わない手」主人公のマスへ札を重ねる。間に合う手には出さない', () => {
+    const FATAL = martialAction('ACT_ROOT_MARTIAL', { atk: 999, dmg_hp: 99900, range: 2, step_startup: 1, step_thought: 100 });
+    const SLOW = martialAction('SLOW', { atk: 5, dmg_hp: 100, range: 1, step_startup: 60, step_thought: 0 });
+    const QUICK = martialAction('QUICK', { atk: 5, dmg_hp: 100, range: 1, step_startup: 5, step_recovery: 0, step_thought: 0 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW, QUICK], enemyMaxHp: 40, enemyActs: [FATAL] });
+    const hero = findUnit(state, 'MINE');
+    findUnit(state, 'FOE').elapsed_thought = 60;
+    const lateOf = (index: number) => focusPreview(state, hero.acts[index].instance_id, NO_SUMMON_DEPS, naming).stamps.filter((stamp) => stamp.kind === 'LATE');
+    expect(lateOf(0)).toMatchObject([{ posIdx: hero.pos_idx, side: 'FOE', actionName: 'ACT_ROOT_MARTIAL', hpBefore: 60, hpAfter: 0, fireStep: state.step + 41 }]);
+    expect(lateOf(1)).toEqual([]);
+  });
+
   it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {
     const STUN = martialAction('FOE_STUN', { atk: 10, dmg_hp: 100, stun: true, step_startup: 20, step_recovery: 5 });
     const COSTLY = martialAction('COSTLY', { atk: 10, dmg_hp: 100, cost_pp: 2, step_startup: 10, step_recovery: 5 });

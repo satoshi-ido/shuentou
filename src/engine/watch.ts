@@ -300,6 +300,51 @@ function stepsUntilInterrupted(
   return null;
 }
 
+// [M-UI-HUD]［判定プレビュー］「終の一拍に間に合わない手」
+export interface LateFor {
+  readonly foe: Unit; // 現ステートでの、撃つ敵のマスター
+  readonly action: ActionInstance;
+  readonly steps: number; // 発動しうるまでのステップ数
+  readonly hp: number; // 発動の直前の主人公のHP
+}
+
+// 主人公 u が a を指示確定し、敵のマスターが strikeRef の武技だけを実行できるようになり次第出すと仮定したとき、
+// u が次に動ける前にその武技で倒れるか。倒れなければ Null。
+export function lateFor(state: BattleState, unit: Unit, action: ActionInstance, strikeRef: string, rawDeps: StepDeps): LateFor | null {
+  if (unit.unit_kind !== 'MASTER' || unit.side !== 'MINE' || isInstant(action) || !isActionExecutable(state, unit, action)) {
+    return null;
+  }
+  const foe = state.units.find((candidate) => candidate !== null && candidate.side === 'FOE' && candidate.unit_kind === 'MASTER') ?? null;
+  const strike = foe?.acts.find((candidate) => candidate.master_ref === strikeRef);
+  const inStrike = (candidate: Unit | undefined): boolean => candidate?.state === 'STARTUP' && candidate.last_act?.instance_id === strike?.instance_id;
+  if (foe === null || strike === undefined || strike.uses_left === 0 || inStrike(foe)) {
+    return null;
+  }
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
+  const clone = confirmedClone(state, unit.unit_id, action.instance_id, deps);
+  if (clone === null) {
+    return null;
+  }
+  const decide: DecisionProvider = (current, actor) => {
+    const ready = actor.unit_id === foe.unit_id ? actor.acts.find((candidate) => candidate.instance_id === strike.instance_id) : undefined;
+    return ready !== undefined && isActionExecutable(current, actor, ready) ? { kind: 'ACT', instanceId: ready.instance_id } : { kind: 'PASS' };
+  };
+  for (;;) {
+    const hero = findUnitById(clone, unit.unit_id);
+    const striker = findUnitById(clone, foe.unit_id);
+    if (hero === undefined || striker === undefined || (hero.state !== 'STARTUP' && hero.state !== 'RECOVERY' && !inStrike(striker))) {
+      return null; // 動けるようになった
+    }
+    const firing = inStrike(striker) && striker.elapsed_startup >= effectiveStepStartup(striker, strike);
+    const { hp } = hero;
+    const at = clone.step;
+    const { outcome } = advanceStep(clone, decide, deps);
+    if (outcome !== 'NONE') {
+      return outcome === 'LOSS' && firing ? { foe, action: strike, steps: at - state.step, hp } : null;
+    }
+  }
+}
+
 // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」構えに入ってから maxElapsed ステップ以内の敵の武技が、現ステートから新しい指示なしで
 // 展開したとき、主人公のマスターへ命中するか。
 export function startedStrikeHitsHero(state: BattleState, maxElapsed: number, deps: StepDeps): boolean {

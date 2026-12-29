@@ -34,7 +34,7 @@ import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
-import { evaluateActionWatch, plannedState, runningFate, type WatchStatus } from '../../engine/watch.js';
+import { evaluateActionWatch, lateFor, plannedState, runningFate, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
@@ -596,8 +596,8 @@ export interface ForecastStamp {
   readonly unitId: string; // 攻撃側
   readonly side: Side; // 攻撃側の陣営
   readonly posIdx: number; // 提示するマス
-  // OUT・CANCEL は、仮定のもとで着弾しなくなる札（「着弾しなくなる札」）。
-  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'SWAP' | 'SUMMON' | 'VANISH' | 'THOUGHT_LOST' | 'OUT' | 'CANCEL';
+  // OUT・CANCEL は、仮定のもとで着弾しなくなる札（「着弾しなくなる札」）。LATE は「終の一拍に間に合わない手」。
+  readonly kind: 'HIT' | 'MISS' | 'INTERRUPT' | 'STANCE' | 'MIND' | 'SWAP' | 'SUMMON' | 'VANISH' | 'THOUGHT_LOST' | 'OUT' | 'CANCEL' | 'LATE';
   readonly running: boolean; // 発生中の実行アクション（仮定ではない）
   readonly actionName: string;
   readonly atk: number;
@@ -988,6 +988,30 @@ function instantOutcome(
   return { arrival: arrived === null ? null : plateOf(arrived, naming), thoughtLosses };
 }
 
+// 「終の一拍に間に合わない手」主人公のマスへ重ねる札。
+function lateStampsOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
+  const late = lateFor(state, unit, action, ROOT_MARTIAL_ID, deps);
+  if (late === null) {
+    return [];
+  }
+  return [
+    {
+      unitId: late.foe.unit_id,
+      side: 'FOE',
+      posIdx: unit.pos_idx,
+      kind: 'LATE',
+      running: false,
+      actionName: naming.actionName(late.action),
+      atk: 0,
+      defense: 0,
+      damage: late.hp,
+      hpBefore: late.hp,
+      hpAfter: 0,
+      fireStep: state.step + late.steps,
+    },
+  ];
+}
+
 export function focusPreview(state: BattleState, instanceId: string, deps: StepDeps, naming: UnitNaming): FocusPreview {
   const owner = ownerOf(state, instanceId);
   if (owner === null) {
@@ -1008,7 +1032,7 @@ export function focusPreview(state: BattleState, instanceId: string, deps: StepD
   return {
     preview: doomed ? { kind: 'CANCEL' } : preview,
     fireStep: fireStepOf(state, owner.unit, owner.action, preview),
-    stamps,
+    stamps: plan === null ? stamps : [...stamps, ...lateStampsOf(state, owner.unit, owner.action, deps, naming)],
     runningStamps: plan === null ? null : plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming),
     deltas: plateDeltasOf(state, owner.unit, owner.action, preview, stamps),
     ...(plan === null || doomed ? { arrival: null, thoughtLosses: [] } : instantOutcome(state, owner.unit, owner.action, preview, deps, naming)),

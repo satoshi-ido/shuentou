@@ -609,12 +609,20 @@ function rowLabel(posIdx: number): string {
 
 function stampNode(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
-  const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON'].includes(stamp.kind);
+  const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON', 'LATE'].includes(stamp.kind);
   const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${stamp.kind === 'VANISH' || stamp.kind === 'THOUGHT_LOST' ? ' stamp-vanish' : effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
   // 「変化の示し方」種類が変わる札は見出しを、ダメージが変わる札は数値を、素の見込みからの変化として示す
   const from = stamp.change?.from ?? null;
-  const labelOf = (kind: ForecastStamp['kind']): string => (kind === 'HIT' ? (incoming ? '被弾' : '命中') : STAMP_LABEL[kind]);
+  const labelOf = (kind: ForecastStamp['kind']): string => (kind === 'LATE' ? stamp.actionName : kind === 'HIT' ? (incoming ? '被弾' : '命中') : STAMP_LABEL[kind]);
   const heading = (label: string): string => (from === null || from.kind === stamp.kind ? label : `${labelOf(from.kind)} → ${label}`);
+  if (stamp.kind === 'LATE') {
+    // 「終の一拍に間に合わない手」敵が出すとは限らないため、破線の縁で見分ける
+    box.classList.add('stamp-late');
+    box.append(element('div', 's', stamp.actionName));
+    box.append(element('div', 'n num', `${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}`));
+    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} に撃たれうる`));
+    return box;
+  }
   if (stamp.kind === 'STANCE' || stamp.kind === 'MIND') {
     // 「戦域への提示」体勢・心気は実行するユニット自身のマスに、発動後の値を示す。
     const effects = stamp.effects ?? [];
