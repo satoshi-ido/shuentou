@@ -24,3 +24,17 @@ describe('[S-LOOK-LANTERN] 燈', () => {
     expect(sootOf(300)).toEqual({ soot: 'BURIED', rings: 0 });
   });
 });
+
+describe('[S-LOOK-LANTERN] 燈のドット絵', () => {
+  it('枠・燈火・受け口を、火の揺らぐ層と揺らがない層に分けて描く', () => {
+    const root = renderLantern({ closed: 4, empty: 1, souls: 0, ash: 0, soot: 'NONE', rings: 0 }) as unknown as FakeElement;
+    expect(root.findAll('lantern-flame')).toHaveLength(1);
+    expect(root.findAll('lantern-halo')).toHaveLength(1);
+    expect(root.findAll('lantern-socket')).toHaveLength(5);
+  });
+
+  it('受け口を五つより多く描かない', () => {
+    const root = renderLantern({ closed: 0, empty: 0, souls: 4, ash: 3, soot: 'BURIED', rings: 0 }) as unknown as FakeElement;
+    expect(root.findAll('lantern-socket')).toHaveLength(5);
+  });
+});

@@ -2825,10 +2825,11 @@ button:disabled { opacity: 0.4; cursor: default; }
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 420px;
-  width: auto;
+  width: 300px; /* 1ドットを 5px で描く（60×76 ドット） */
+  height: 380px;
+  overflow: visible; /* 光の滲みは画の外へ広がる */
   transform: translate(-50%, -50%);
-  opacity: 0.3;
+  opacity: 0.34;
   pointer-events: none;
 }
 .script-screen.lantern .script-line { color: var(--ember); }
@@ -3020,11 +3021,11 @@ button:disabled { opacity: 0.4; cursor: default; }
   position: absolute;
   left: 640px; /* 左右の並びの間（[M-UI-INTERMISSION]「従者の補充の場」「寄りの燈」） */
   top: 50%;
-  height: 188px;
-  width: auto;
+  width: calc(60 * var(--master-dot)); /* 人物と同じ大きさのドットで描く */
+  height: calc(76 * var(--master-dot));
+  overflow: visible; /* 光の滲みは画の外へ広がる */
   transform: translate(-50%, -50%);
   pointer-events: none;
-  opacity: 0.92;
 }
 /* 壇は燈より後に置くため、重なりの順位を与えずに燈の上へ描かれる。順位を与えると、画面の上に重ねる
    確認ダイアログより上に出て、ダイアログのボタンを覆う。 */
