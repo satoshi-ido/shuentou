@@ -951,25 +951,29 @@ button:focus-visible {
 .cell:has(img.figure-img[src*="-down"]) { z-index: 2; }
 .cell:has(.figure-swing) { z-index: 3; }
 
-/* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。 */
+/* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。
+   「札の置き方」人物を隠さないよう、マスの端のうち人物の背中の側へ寄せる。 */
 .stamps {
   position: absolute;
   top: 6px;
-  left: 4px;
-  right: 4px;
+  left: 6px;
+  right: 6px;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 8px;
   pointer-events: none;
 }
 
 /* 停止事由の帯（.why）を示す間は、帯の下へずらす。 */
 .battle-board-wrap.has-status .stamps { top: 36px; }
 
+.stamps.at-right { align-items: flex-end; }
+.stamps.at-right .stamp { text-align: right; }
+
 .stamp {
-  text-align: center;
+  text-align: left;
   white-space: nowrap;
   max-width: 100%;
 }
@@ -995,7 +999,7 @@ button:focus-visible {
 }
 
 .stamp .sub {
-  display: inline-block;
+  width: fit-content;
   max-width: 100%;
   /* [M-UI-HUD]［判定プレビュー］札の小さな行は暗い地に載せ、立ち絵に重なっても読めるようにする。 */
   padding: 0 5px;
@@ -1005,6 +1009,15 @@ button:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.stamps.at-right :is(.sub, .stamp-vanish .n) { margin-left: auto; }
+
+/* 召喚される者の名は長いため、人物に届かない大きさにする */
+.stamp .n.name { font-size: 13px; }
+
+/* 3枚以上重なるときは、名札に届かないよう小さな行を横に並べて低くする */
+.stamps:has(.stamp:nth-child(3)) { gap: 3px; }
+.stamps:has(.stamp:nth-child(3)) .sub { display: inline-block; margin-left: 0; vertical-align: top; }
 
 .stamp-foe .s { border-color: var(--miasma); color: #c4a6e4; background: rgba(18, 12, 26, 0.95); }
 .stamp-foe .n { color: #d9c4f2; text-shadow: 0 0 16px rgba(144, 112, 200, 0.5); }
@@ -1025,7 +1038,7 @@ button:focus-visible {
 /* 「召喚と隊列交代の札」消える仮身と失う思考。失うことを示すため、減りと同じ赤とする */
 .stamp .sub.lost { color: #ff8a92; font-size: 12px; }
 .stamp-vanish .s { border-color: #e0525f; color: #ff8a92; background: rgba(28, 8, 12, 0.95); }
-.stamp-vanish .n { width: fit-content; margin: 0 auto; padding: 0 5px; background: rgba(10, 8, 13, 0.78); color: #ff8a92; font-size: 13px; text-shadow: none; }
+.stamp-vanish .n { width: fit-content; padding: 0 5px; background: rgba(10, 8, 13, 0.78); color: #ff8a92; font-size: 13px; text-shadow: none; }
 
 .figure {
   position: relative;

@@ -608,7 +608,14 @@ function rowLabel(posIdx: number): string {
   return posIdx === 1 || posIdx === 2 ? '前列' : '後列';
 }
 
-function stampNode(stamp: ForecastStamp): HTMLElement {
+// 「札の置き方」小さな行は1項目ずつ行を分け、札の幅を狭める。
+function appendSubLines(box: HTMLElement, lines: readonly string[]): void {
+  for (const line of lines) {
+    box.append(element('div', 'sub num', line));
+  }
+}
+
+export function stampNode(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
   const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON', 'LATE'].includes(stamp.kind);
   const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${stamp.kind === 'VANISH' || stamp.kind === 'THOUGHT_LOST' ? ' stamp-vanish' : effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
@@ -630,8 +637,8 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     const lead = effects[effects.length - 1]; // 体勢は防御力、心気は充填後のPP
     box.append(element('div', 's', heading(stamp.kind === 'STANCE' ? '体勢' : '心気')));
     box.append(element('div', 'n num', lead === undefined ? '' : `${EFFECT_SYMBOL[lead.key]} ${lead.after}`));
-    const changes = effects.map((effect) => `${EFFECT_SYMBOL[effect.key]} ${effect.before} → ${effect.after}`).join(' / ');
-    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${changes}）`));
+    const changes = effects.map((effect) => `${EFFECT_SYMBOL[effect.key]} ${effect.before} → ${effect.after}`);
+    appendSubLines(box, [...changes, `歩 ${stamp.fireStep} 発動`]);
     return box;
   }
   if (stamp.kind === 'SWAP') {
@@ -652,7 +659,7 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
   }
   if (stamp.kind === 'SUMMON' || stamp.kind === 'VANISH') {
     box.append(element('div', 's', heading(STAMP_LABEL[stamp.kind])));
-    box.append(element('div', 'n', stamp.creatureName ?? ''));
+    box.append(element('div', 'n name', stamp.creatureName ?? ''));
     if (stamp.kind === 'SUMMON') {
       box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
     }
@@ -661,7 +668,7 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
   if (stamp.kind === 'INTERRUPT') {
     box.append(element('div', 's', heading('中断')));
     box.append(element('div', 'n', '不発'));
-    box.append(element('div', 'sub num', `歩 ${stamp.fireStep} に中断（〈${stamp.actionName}〉）`));
+    appendSubLines(box, [`〈${stamp.actionName}〉`, `歩 ${stamp.fireStep} に中断`]);
     return box;
   }
   if (stamp.kind === 'OUT' || stamp.kind === 'CANCEL') {
@@ -685,9 +692,7 @@ function stampNode(stamp: ForecastStamp): HTMLElement {
     return box;
   }
   box.append(element('div', 'n num', from?.kind === 'HIT' && from.damage !== stamp.damage ? `${from.damage} → ${stamp.damage}` : String(stamp.damage)));
-  box.append(
-    element('div', 'sub num', `歩 ${stamp.fireStep} 発動（${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}）`),
-  );
+  appendSubLines(box, [`${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}`, `歩 ${stamp.fireStep} 発動`]);
   return box;
 }
 
@@ -921,7 +926,7 @@ function renderColumn(
 
   // [M-UI-HUD]［立ち絵の動き］「マスの縁で切らない」発生中・硬直中のユニットの立ち絵を、思考中の隣の立ち絵より手前に重ねる。
   const cell = element('div', plate?.running != null ? 'cell acting' : 'cell');
-  const stamps = element('div', 'stamps');
+  const stamps = element('div', `stamps ${column.posIdx <= 1 ? 'at-left' : 'at-right'}`); // 「札の置き方」人物の背中の側へ寄せる
   cell.append(stamps);
   const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);
   let body: HTMLElement = figure;
