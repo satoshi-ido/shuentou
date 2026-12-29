@@ -173,7 +173,7 @@ export const STRINGS = [
   // [M-DATA-PAUSE-REASON]『スタン』の事由はユニットを主語に、中断されずに放てるようになったことを示す。
   { string_id: 'STR_PAUSE_WATCH_STUN', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を中断されずに放てる。' },
   // [M-DATA-PAUSE-REASON]「待つ手の事由」
-  { string_id: 'STR_PAUSE_AWAIT_LOST', context: ['UNIT', 'ACTION'], text: '{UnitName}の思考が途切れ、{ActionName}は待ち直しとなった。' },
+  { string_id: 'STR_PAUSE_AWAIT_LOST', context: ['UNIT', 'ACTION'], text: '{UnitName}は攻撃を受けて思考が途切れ、{ActionName}は待ち直しとなった。' },
   { string_id: 'STR_PAUSE_AWAIT_BARRED', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を使えなくなった。' },
   { string_id: 'STR_PAUSE_AWAIT_READY', context: ['UNIT', 'ACTION'], text: '{UnitName}は{ActionName}を使えるようになった。' },
   { string_id: 'STR_PAUSE_MANUAL', context: [], text: '時を止めた。' },

@@ -309,7 +309,7 @@ export const STRING_MASTERS = {
   },
   "STR_PAUSE_AWAIT_LOST": {
     "string_id": "STR_PAUSE_AWAIT_LOST",
-    "text": "{UnitName}の思考が途切れ、{ActionName}は待ち直しとなった。",
+    "text": "{UnitName}は攻撃を受けて思考が途切れ、{ActionName}は待ち直しとなった。",
     "context": [
       "ACTION",
       "UNIT"
