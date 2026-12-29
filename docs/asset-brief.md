@@ -1437,6 +1437,8 @@ ChatGPT の新しい会話で頼む。添付：1枚目 `art-src\ASSET_HERO_STAND
 
 Gemini で、1本ごとに新しい会話で頼む。納刀は、この GIF を逆に再生して示すため、別に頼まない。届いたら、盤面の大きさに縮めて動きが読めるかを確かめてから取り込む。
 
+**200 は取り込み済み（2026-12-29）**。`art-src\swings.json` の `ASSET_HERO_STANDING_DRAW` に、GIF の 7〜12・14〜23 番の16コマを挙げた。盤面の大きさでも、柄を引き、刃が抜け、右下へ下ろす流れが読める。13番は刃が消えているため用いない。残りは 201。
+
 | # | 保存する名前 | 1枚目 | 2枚目 |
 | --: | :---- | :---- | :---- |
 | 200 | `ASSET_HERO_STANDING_DRAW.gif` | `art-src\sheathed\keys\ASSET_HERO_STANDING_STAGE.png` | `art-src\keys\ASSET_HERO_STANDING_STAGE.png` |
