@@ -349,8 +349,21 @@ function poseRecords(base) {
   ];
 }
 
+// [S-LOOK-SEIN]「差分 SHEATHED」「抜刀と納刀」抜刀のコマを持つ外套の版と、そのコマの数。任意であり、画面が asset_id の _DRAW_<順> で引く
+// （art/import.js が取り込み元の <立ち絵のID>_DRAW.gif から作る）。盤面の画の選択に現れないよう、condition は持たせない。
+const DRAW_MOTIONS = { ASSET_HERO_STANDING: 16 };
+
+function drawRecords(base) {
+  return Array.from({ length: DRAW_MOTIONS[base.asset_id] ?? 0 }, (_, i) => {
+    const record = poseRecord(base, null, null, `DRAW_${i + 1}`);
+    delete record.condition;
+    return record;
+  });
+}
+
 export const ASSETS = [
   ...BASE_ASSETS,
+  ...BASE_ASSETS.flatMap(drawRecords),
   ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && POSED_OWNER_KINDS.includes(record.owner_kind) && !SCRIPT_ONLY.includes(record.asset_id)).flatMap(poseRecords),
   // [M-DATA-ASSETMASTER]【構えの選択】「目覚めの画」従者の立ち絵ごとに1枚。実体の無い従者は元の立ち絵を用いる。
   ...BASE_ASSETS.filter((record) => record.slot === 'STANDING' && record.owner_kind === 'ATTENDANT' && !SCRIPT_ONLY.includes(record.asset_id)).map((base) => poseRecord(base, 'AWAKE', null, 'AWAKE')),

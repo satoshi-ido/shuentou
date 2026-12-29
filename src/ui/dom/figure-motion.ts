@@ -816,14 +816,19 @@ export class FigureMotion {
     return remaining;
   }
 
-  // 「決着の一打」描かれている立ち絵に、発動の時点に定めた画と系統の向きの動きを、いまの時点から終わりまで掛ける。
-  private replay(unitId: string, reel: readonly ReelFrame[], now: number): void {
+  // [S-LOOK-SEIN]「抜刀と納刀」勝利の決着で止めた盤面の立ち絵の動きを解き、画を替えられる立ち絵を返す（描かれていなければ空）。
+  frozenFigures(unitId: string): readonly HTMLImageElement[] {
     const pose = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
     const shot = pose?.querySelector<HTMLElement>('.shot') ?? null;
     if (pose === null || shot === null) {
-      return;
+      return [];
     }
-    // 呼吸の写しを除き、溜めの光と明るさを解いて、一枚の立ち絵を替えていく
+    this.settle(pose, shot);
+    return [...shot.querySelectorAll<HTMLImageElement>('img.figure-img')];
+  }
+
+  // 呼吸の写しを除き、溜めの光と明るさを解いて、一枚の立ち絵に戻す。
+  private settle(pose: HTMLElement, shot: HTMLElement): void {
     for (const node of [pose, shot, ...shot.querySelectorAll<HTMLElement>('*')]) {
       if (typeof node.getAnimations === 'function') {
         node.getAnimations().forEach((animation) => animation.cancel());
@@ -835,6 +840,16 @@ export class FigureMotion {
     applyStill(pose);
     shot.style.removeProperty('--seam');
     delete shot.dataset.seam;
+  }
+
+  // 「決着の一打」描かれている立ち絵に、発動の時点に定めた画と系統の向きの動きを、いまの時点から終わりまで掛ける。
+  private replay(unitId: string, reel: readonly ReelFrame[], now: number): void {
+    const pose = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
+    const shot = pose?.querySelector<HTMLElement>('.shot') ?? null;
+    if (pose === null || shot === null) {
+      return;
+    }
+    this.settle(pose, shot);
     // 体勢・心気の動きで上下に分けた写しも同じ画へ替えるため、替える時点の画をすべて替える
     const swap = (url: string): void =>
       shot.querySelectorAll<HTMLImageElement>('img.figure-img').forEach((image) => setFigureSource(image, url));

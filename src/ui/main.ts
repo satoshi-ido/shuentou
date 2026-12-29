@@ -53,9 +53,9 @@ import type { RunState } from '../engine/run/state.js';
 import type { AwaitedAction } from '../engine/game/advance.js';
 import { interrupterOf } from '../engine/watch.js';
 import { placeholderHue } from './assets/placeholder.js';
-import { assetUrl, assetUrlById, frameCount, pickAsset, type AssetCondition, type StancePose } from './assets/resolve.js';
-import { AmbientLayer } from './dom/ambient.js';
-import { preloadFigures, setFigureLookup } from './dom/art.js';
+import { assetUrl, assetUrlById, frameCount, pickAsset, swordArts, type AssetCondition, type StancePose } from './assets/resolve.js';
+import { AmbientLayer, stopIdle } from './dom/ambient.js';
+import { preloadFigures, setFigureLookup, setFigureSource } from './dom/art.js';
 import { reviewRows, type ReviewStep } from './dev/scenario-review.js';
 import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-select.js';
 import { lanternView } from './view/lantern-view.js';
@@ -113,6 +113,7 @@ import { AWAKE_HOLD_MS, playInherit, playReturn, playSacrifice } from './dom/int
 import { PARAM_LABEL } from './format.js';
 import { PlaybackLoop, stepsPerFrame } from './playback.js';
 import { BattleCueTracker } from './script-cues.js';
+import { drawFigureAt, FRAME_CAP_MS, sheatheFigureAt } from './sword-motion.js';
 import { ScriptPlayer, type ScriptSegment } from './script-player.js';
 import { changedRows, nextUnplanned, plannedPicks, projectPicks, sameTarget } from './view/inherit-plan.js';
 import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
@@ -885,6 +886,29 @@ function sheathedHero(): string | null {
 }
 preloadFigures();
 
+// 同「抜刀と納刀」抜刀・納刀のコマを順に立ち絵に示す。alive が偽になれば（別の画面へ移った・飛ばした）やめ、終えたら done を呼ぶ。
+const SWORD_ARTS = swordArts(ASSET_MASTERS);
+function playSword(figures: readonly HTMLImageElement[], figureAt: (elapsed: number) => string, last: string, alive: () => boolean, done: () => void): void {
+  let before = performance.now();
+  let elapsed = 0;
+  const step = (): void => {
+    if (!alive()) {
+      return;
+    }
+    const now = performance.now();
+    elapsed += Math.min(now - before, FRAME_CAP_MS);
+    before = now;
+    const url = figureAt(elapsed);
+    figures.forEach((figure) => setFigureSource(figure, url));
+    if (url === last) {
+      done();
+    } else {
+      window.requestAnimationFrame(step);
+    }
+  };
+  window.requestAnimationFrame(step);
+}
+
 // [M-UI-SCRIPT]【画面の構成】「立ち絵」行の立ち絵の asset_id を、描く画と陣へ直す。HERO・ATTENDANT は自陣（左）、
 // ENEMY・CREATURE は敵陣（右）。実体の無い画は描かない。
 function scriptFiguresOf(assetIds: readonly string[]): ScriptFigure[] {
@@ -1025,6 +1049,7 @@ function drawScript(): void {
   // 「残響の画」燈の中の声では、行が背景を指すときだけ画を敷き、戦闘背景で代えない。
   const { background, lantern: voice } = script.player.view();
   const backgroundUrl = absoluteUrl(assetUrlById(ASSET_MASTERS, background) ?? (voice ? null : sceneBackgroundUrl(script.sceneId)));
+  const figures = script.victory ? victoryFigures(script.player.view().figures, script.player.view().background) : scriptFiguresOf(script.player.view().figures);
   scriptRoot.append(
     renderScriptScreen(
       script.player.view(),
@@ -1033,7 +1058,7 @@ function drawScript(): void {
         url: backgroundUrl,
         // [M-UI-SCRIPT]【燈の中の声】〈目覚め〉では、供犠を適用した後のステートの燈を本文の背後に淡く置く。
         lantern: script.awakening && lanternData !== undefined ? lanternView(lanternData.run, masters, lanternData.meta.total_rewind_count) : null,
-        figures: script.victory ? victoryFigures(script.player.view().figures, script.player.view().background) : scriptFiguresOf(script.player.view().figures),
+        figures,
         staged: stagedFiguresOf(script.player.view().staged),
       },
       {
@@ -1214,7 +1239,29 @@ function bridgeScriptOut(node: HTMLElement, toBattle: boolean): void {
   node.classList.add('to-battle');
   node.classList.toggle('to-scene', !toBattle);
   node.classList.toggle('to-running', toBattle && !isTimeStopped());
+  if (toBattle && !config.simplifyEffects) {
+    drawSword(node);
+  }
   fadeAway(node);
+}
+
+// [S-LOOK-SEIN]「剣を抜く所」「抜刀と納刀」溶かす前の脚本の提示で、本文が消えてから剣を抜く。
+function drawSword(node: HTMLElement): void {
+  for (const figure of node.querySelectorAll<HTMLImageElement>('.script-figure.mine .figure-img:not(.breath-upper)')) {
+    const art = SWORD_ARTS.find((entry) => entry.sheathed === figure.getAttribute('src') && entry.frames.length > 0);
+    if (art === undefined) {
+      continue;
+    }
+    node.classList.add('draws-sword'); // 抜き終えてから溶かす（style.css）
+    stopIdle(figure);
+    playSword(
+      [figure],
+      (elapsed) => drawFigureAt(art, elapsed),
+      art.drawn,
+      () => figure.isConnected,
+      () => node.classList.add('drew-sword'),
+    );
+  }
 }
 
 // ［バトルからインターミッションへのつなぎ］決着の盤面の写しを、描き替えた画面の上に残して溶かす。
@@ -1834,7 +1881,8 @@ function runAdvance(advance: () => BattleResult): BattleResult {
 }
 
 // [M-UI-HUD]【立ち絵の動き】「倒れの画」勝利の決着では、撃破後の脚本へ移る前に、盤面を止めたまま敵マスターの倒れた姿を示し、
-// 決着のステップの発動の動きを再生する（「決着の一打」）。倒れた姿の間・動きの終わり・残りの仮身がほどけ終わる時点の最も遅いものまで待つ。
+// 決着のステップの発動の動きを再生する（「決着の一打」）。倒れた姿の間・動きの終わり・残りの仮身がほどけ終わる時点の最も遅いものまで待ち、
+// セインが剣を納めてから移る（[S-LOOK-SEIN]「抜刀と納刀」）。
 // 決着の後のセッションは既にインターミッションにあるため、この間は画面を組み直さず、決着の直前の盤面を残す。
 // 盤面の操作は受け付けず、クリックで待たずに移れる。倒れの画も発動の動きも残りの仮身も無ければ直ちに移る。
 const FALLEN_HOLD_MS = 1200; // 暫定値
@@ -1858,10 +1906,22 @@ function holdFallenFoe(disbandMs: number, next: (skipped: boolean) => void): voi
     catcher.remove();
     next(skipped);
   };
-  const timer = window.setTimeout(() => finish(false), waitMs);
+  const timer = window.setTimeout(() => sheatheOnBoard(() => fallenHold === finish, () => finish(false)), waitMs);
   catcher.addEventListener('mousedown', () => finish(true));
   fallenHold = finish;
   stageElement.append(catcher);
+}
+
+// [S-LOOK-SEIN]「抜刀と納刀」決着の盤面で、溶かす前にセインが剣を納める。コマの無い外套の版と演出の簡略化では直ちに終える。
+function sheatheOnBoard(alive: () => boolean, done: () => void): void {
+  const hero = session?.won_battle_state?.units.find((unit) => unit?.side === 'MINE' && unit.unit_kind === 'MASTER') ?? null;
+  const art = SWORD_ARTS.find((entry) => entry.drawn === figureOf('HERO', null) && entry.frames.length > 0);
+  const figures = hero === null || art === undefined || config.simplifyEffects ? [] : figureMotion.frozenFigures(hero.unit_id);
+  if (art === undefined || figures.length === 0) {
+    done();
+    return;
+  }
+  playSword(figures, (elapsed) => sheatheFigureAt(art, elapsed), art.sheathed, alive, done);
 }
 
 // [M-UI-INTERMISSION]「並び」決着の時点のセインと敵マスターのマス。倒れの画を示しているマスを敵マスターの位置とする。

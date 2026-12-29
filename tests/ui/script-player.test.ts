@@ -80,17 +80,13 @@ describe('[S-SCENE-1-02] 撃破後（縁の話を聞いた道行き）', () => {
 describe('[S-LOOK-SEIN]「差分 SHEATHED」', () => {
   const heroOf = (entry: ScriptLineRecord): string | undefined => entry.figures?.find((id) => /^ASSET_HERO_STANDING/.test(id));
 
-  it('アクト1・2の開幕では、最後に立ち絵を替える行でだけ剣を抜き、ほかの行では納める', () => {
+  it('アクト1・2の開幕では、どの行でも剣を納めている（読み終えた後に抜く）', () => {
     for (const sceneId of ['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']) {
       const records = Object.values(scripts).filter((entry) => entry.trigger === 'SCENE_INTRO' && entry.anchor === sceneId);
-      const last = Math.max(...records.map((entry) => entry.order));
-      const drawn = records.flatMap((entry) => {
-        const lines = entry.lines.filter((row) => heroOf(row) !== undefined);
-        return lines.map((row, index) => ({ hero: heroOf(row) ?? '', final: entry.order === last && index === lines.length - 1 }));
-      });
-      expect(drawn.some(({ final }) => final), sceneId).toBe(true);
-      for (const { hero, final } of drawn) {
-        expect(hero.endsWith('_SHEATHED'), `${sceneId} ${hero}`).toBe(!final);
+      const heroes = records.flatMap((entry) => entry.lines.flatMap((row) => heroOf(row) ?? []));
+      expect(heroes.length, sceneId).toBeGreaterThan(0);
+      for (const hero of heroes) {
+        expect(hero.endsWith('_SHEATHED'), `${sceneId} ${hero}`).toBe(true);
       }
     }
   });

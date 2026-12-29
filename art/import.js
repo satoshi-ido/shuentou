@@ -25,6 +25,8 @@
 // { "<立ち絵のID>_HEAVY": { "source": "<…>_HEAVY_WINDUP.gif", "stance": 溜めの GIF の最後のコマ, "charge": [溜めのコマ…],
 //   "swing": { "source": "<…>_HEAVY_SWING.gif", "frames": [中割りのコマ…], "follow": コマの番号 } } } で作る。振りの GIF は溜めの GIF の
 // 最後のコマ（stance）を添付して描いたものとし、0番のコマの範囲の高さと足元をそのコマに揃えて、溜めの GIF と同じ倍率と置き方にする。
+// 抜刀のコマ（<元の立ち絵のID>_DRAW_<順>。[S-LOOK-SEIN]「差分 SHEATHED」「抜刀と納刀」）は、取り込み元の <元の立ち絵のID>_DRAW.gif から、
+// swings.json の { "<元の立ち絵のID>_DRAW": { "frames": [コマ…], "fixed": true } } で作る。最後のコマを元の立ち絵（抜いた姿）に重ねる。
 // 背景を描いた画（GIF のコマを含む）は、鮮やかな無地の背景なら画面全体で、それ以外は縁から背景を除く。
 
 import { app, nativeImage } from 'electron';
@@ -211,16 +213,17 @@ function importSwing(sourceDir, stanceId, spec, scales) {
   // 振りの GIF は <構えの画のID>_SWING.gif
   const isReturn = stanceId.endsWith('_RETURN');
   const isFall = stanceId.endsWith('_DOWN_FALL');
+  const isDraw = stanceId.endsWith('_DRAW');
   // spec.source を挙げた GIF は、取り込み元からその相対パスで読む。描かれた GIF の小さな欠けを直した複製（keys/ に置く）を使うためであり、
   // 置かれた GIF そのものは書き換えない。
-  const gifName = spec.source ?? (stanceId.endsWith('_STAGGER') || isReturn || isFall ? `${stanceId}.gif` : `${stanceId}_SWING.gif`);
+  const gifName = spec.source ?? (stanceId.endsWith('_STAGGER') || isReturn || isFall || isDraw ? `${stanceId}.gif` : `${stanceId}_SWING.gif`);
   const gif = decodeGif(readFileSync(path.join(sourceDir, gifName)));
-  const fromStanding = spec.stance !== undefined || isReturn || isFall;
+  const fromStanding = spec.stance !== undefined || isReturn || isFall || isDraw;
   // 元の立ち絵や構えの画に重ねるコマ。戻りとやられの GIF は最後のコマ（元の姿）、崩れ落ちの GIF は最後のコマ（倒れの姿）、それ以外は
   // 0番のコマ。やられの GIF は最初のコマからよろめいた姿で始まる（asset-brief 5.8「やられの GIF」）ため、0番では大きさを揃えられない。
   // spec.key を挙げた GIF は、そのコマを重ねるコマとする。最後のコマに元の立ち絵より高く昇る煙が描かれると（カルヴァのやられ）、
   // 煙まで範囲の高さに含まれて人物が小さくなるためである。
-  const keyIndex = spec.key ?? (isReturn || isFall || stanceId.endsWith('_STAGGER') ? gif.frames.length - 1 : 0);
+  const keyIndex = spec.key ?? (isReturn || isFall || isDraw || stanceId.endsWith('_STAGGER') ? gif.frames.length - 1 : 0);
   const cleared = new Set();
   // 背景を描いたコマ（Gemini などは透明にしない）は、使うときに背景を除く。
   const frameOf = (index) => {
@@ -245,7 +248,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     return bounds;
   };
   // 崩れ落ちの GIF は、最後のコマから倒れの画（<立ち絵のID>_DOWN）も作る（asset-brief 5.9「崩れ落ちのコマ」）
-  const outputs = isReturn || isFall
+  const outputs = isReturn || isFall || isDraw
     ? [
         ...spec.frames.map((index, order) => [`${stanceId}_${order + 1}`, index]),
         ...(isFall ? [[stanceId.replace(/_FALL$/, ''), keyIndex]] : []),
@@ -267,7 +270,7 @@ function importSwing(sourceDir, stanceId, spec, scales) {
     keyCenter = keyBounds.x + keyBounds.width / 2;
   } else {
     // 重ねる画。元の立ち絵から描いた GIF（やられ・戻りを含む）は元の立ち絵、構えから描いた GIF は構えの画。
-    const keyId = isReturn ? poseBaseOf(stanceId.replace(/_RETURN$/, '')) : fromStanding ? poseBaseOf(stanceId) : stanceId;
+    const keyId = isDraw ? stanceId.replace(/_DRAW$/, '') : isReturn ? poseBaseOf(stanceId.replace(/_RETURN$/, '')) : fromStanding ? poseBaseOf(stanceId) : stanceId;
     const source = nativeImage.createFromPath(path.join(sourceDir, `${keyId}.png`));
     if (source.isEmpty()) {
       throw new Error(`中割りの0番のコマを重ねる画が取り込み元に無い：${keyId}`);

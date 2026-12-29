@@ -1238,7 +1238,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_LEF_STANDING"
         ]
       }
@@ -1887,7 +1887,7 @@ export const SCRIPT_MASTERS = {
         ],
         "background": "ASSET_BG_1_02",
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_DORN_STANDING"
         ]
       }
@@ -2270,7 +2270,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_VOLG_STANDING"
         ]
       }
@@ -2481,7 +2481,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_ISH_STANDING"
         ]
       }
@@ -2556,7 +2556,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_CALVA_STANDING"
         ]
       },
@@ -2747,7 +2747,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_ASHAL_STANDING"
         ]
       },

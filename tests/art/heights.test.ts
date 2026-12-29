@@ -23,7 +23,11 @@ describe('[S-LOOK-PRINCIPLE]【盤面の大きさ】', () => {
 
   it('実体のある元の立ち絵は、どれも表に載り（同じ画を共有するものは代表が載り）、目録に背丈が書き出される', () => {
     const bases = Object.values(assets).filter(
-      (record) => record.slot === 'STANDING' && (record.pose ?? null) === null && ART_FILES.includes(record.path),
+      (record) =>
+        record.slot === 'STANDING' &&
+        (record.pose ?? null) === null &&
+        !/_DRAW_\d+$/.test(record.asset_id) && // 抜刀のコマは元の立ち絵と同じ倍率で縮める（[S-LOOK-SEIN]「抜刀と納刀」）
+        ART_FILES.includes(record.path),
     );
     expect(bases.length).toBeGreaterThan(0);
     const tabled = new Set(entries.map(([id]) => `art/${targetOf(id)?.file}`));

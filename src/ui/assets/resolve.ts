@@ -1,6 +1,7 @@
 // [M-DATA-ASSETMASTER]【差分の選択】表示する画の選択と、実体の参照先。
 // 実体の無い asset_id（path が art/ で始まらないもの、または実体の目録に無いもの）は Null を返し、呼び出し側がプレースホルダを描く（[I-PLAN-ASSETS]）。
 
+import type { SwordArt } from '../sword-motion.js';
 import type { AssetMasterRecord, AssetOwnerKind, AssetPose, AssetPosePhase, AssetSlot } from '../../data/types.js';
 import { ART_FILES } from './art-manifest.js';
 
@@ -97,6 +98,26 @@ export function assetUrl(record: AssetMasterRecord | null): string | null {
     return null;
   }
   return ART_FILE_SET.has(record.path.split('#')[0] ?? '') ? record.path : null;
+}
+
+// [S-LOOK-SEIN]「抜刀と納刀」納めた姿の画を持つ外套の版ごとの、抜いた姿・納めた姿・抜刀のコマの画。
+export function swordArts(records: Readonly<Record<string, AssetMasterRecord>>): SwordArt[] {
+  return Object.keys(records).flatMap((assetId) => {
+    const drawn = assetUrlById(records, assetId);
+    const sheathed = assetUrlById(records, `${assetId}_SHEATHED`);
+    if (drawn === null || sheathed === null) {
+      return [];
+    }
+    const frames: string[] = [];
+    for (let order = 1; records[`${assetId}_DRAW_${order}`] !== undefined; order += 1) {
+      const frame = assetUrlById(records, `${assetId}_DRAW_${order}`);
+      if (frame === null) {
+        return [{ drawn, sheathed, frames: [] }]; // 欠けたコマを飛ばさない
+      }
+      frames.push(frame);
+    }
+    return [{ drawn, sheathed, frames }];
+  });
 }
 
 // asset_id で引く（脚本の行の background など）。

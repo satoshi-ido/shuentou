@@ -87,6 +87,7 @@ describe('[M-DATA-ASSETMASTER]［構えの選択］', () => {
         record.slot === 'STANDING' &&
         (record.pose ?? null) === null &&
         ['HERO', 'ENEMY', 'CREATURE'].includes(record.owner_kind) &&
+        !/(^|_)DRAW_\d+$/.test(record.variant ?? '') && // 抜刀のコマ（[S-LOOK-SEIN]「抜刀と納刀」）
         !['HOODED_LANTERN', 'HOODED_SEATED', 'HOODED_SEATED_BARE', 'HOODED_JAR', 'EMBRACE', 'HUMAN', 'SHEATHED', 'COAT_ACT2_SHEATHED'].includes(record.variant ?? ''), // 脚本の提示だけに描く姿（[M-UI-SCRIPT]【画面の構成】「立ち絵」）は盤面に立たない
     );
     expect(bases.length).toBeGreaterThan(0);

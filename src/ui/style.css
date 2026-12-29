@@ -2913,6 +2913,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .script-screen.to-battle .script-skip,
 .script-screen.to-battle .script-ground-shade { animation: script-bridge-text 0.15s linear forwards; }
 .script-screen.to-battle .script-bg { animation: script-bridge-light 0.4s ease-in-out forwards; }
+/* [S-LOOK-SEIN]「抜刀と納刀」剣を抜くときは、抜き終える（main.ts drawSword）まで溶かさない。 */
+.bridge-root > .script-screen.to-battle.draws-sword { animation: none; }
+.bridge-root > .script-screen.to-battle.draws-sword.drew-sword { animation: bridge-board-out 0.24s linear forwards; }
 @keyframes script-bridge-out { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes script-bridge-text { to { opacity: 0; } }
 @keyframes script-bridge-light { to { filter: grayscale(0.6) brightness(1.9); } }
