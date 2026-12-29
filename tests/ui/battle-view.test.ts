@@ -18,7 +18,7 @@ import {
   formatUses,
   INFINITY_MARK,
 } from '../../src/ui/format.js';
-import { baseHarmOf, buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
+import { baseGainOf, baseHarmOf, buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
 import { previewOf } from '../../src/ui/view/preview.js';
 import { activationRank, HeldActionOrder, sortedActions } from '../../src/ui/view/sort.js';
 import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, placeUnit, setRecovery, setStartup } from '../ai/fixtures.js';
@@ -167,6 +167,21 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     hero.pp = 9; // 目標PPが下回るときは変わらない
     expect(gain('MUSE')).toBe('PP 9');
     expect(gain('HIT')).toBeNull();
+  });
+
+  it('[M-UI-HUD]「得る守り」APを張る手のカードは、張った後の防御力を示す。武技を兼ねる手には添えない', () => {
+    const GUARD = makeAction('GUARD', { deploy_ap: 16, def_efficiency: 200, cost_pp: 1, step_startup: 5, step_recovery: 5 });
+    const SHOVE = martialAction('SHOVE', { atk: 5, dmg_hp: 100, range: 1, deploy_ap: 16, def_efficiency: 200 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [GUARD, SHOVE], enemyMaxHp: 40, enemyActs: [GUARD] });
+    const cards = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).columns.flatMap((column) => column.cards);
+    expect(cards.filter((card) => card.name === 'GUARD').map((card) => [card.side, card.gain])).toEqual([['MINE', '防 32'], ['FOE', '防 32']]);
+    expect(cards.find((card) => card.name === 'SHOVE')!.gain).toBeNull();
+    // 判定プレビューと同じ値
+    const hero = findUnit(state, 'MINE');
+    expect(previewOf(state, hero, hero.acts[0], NO_SUMMON_DEPS)).toMatchObject({ kind: 'STANCE', defenseAfter: 32 });
+    // バトルの外
+    expect(baseGainOf(GUARD.params)).toBe('防 32');
+    expect(baseGainOf(SHOVE.params)).toBeNull();
   });
 
   it('[M-UI-HUD]「終の一拍に間に合わない手」主人公のマスへ札を重ねる。間に合う手には出さない', () => {

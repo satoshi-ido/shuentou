@@ -24,7 +24,7 @@ import {
   effectiveStepStartup,
   effectiveStepThought,
 } from '../../engine/effective.js';
-import { levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
+import { defenseFromApAndEfficiency, levelApDamage, levelHpDamage, levelPpDamage, levelVpDamage } from '../../engine/calc.js';
 import { effectsOfParams, type HitEffect } from '../../engine/cue.js';
 import { roundDiv } from '../../num/helpers.js';
 import { hasFlag } from '../../engine/flags.js';
@@ -143,7 +143,7 @@ export interface ActionCardView {
   readonly range: number | null;
   readonly atk: number | null;
   readonly harm: string | null; // [M-UI-HUD]「削る量」命中した対象から削る量（武技でなければ null）
-  readonly gain: string | null; // [M-UI-HUD]「得る気」使った後のPP（PPを充填する心気でなければ null）
+  readonly gain: string | null; // [M-UI-HUD]「得る気」「得る守り」使った後のPPと防御力（どちらも得なければ null）
   readonly harmBlocked: boolean; // [M-UI-HUD]「防がれる手」
   readonly outOfRange: boolean; // [M-UI-HUD]「届かない手」
   readonly idle: boolean; // [M-UI-HUD]「何も得られない心気のカード」
@@ -515,8 +515,23 @@ function hitsIfUsedNow(state: BattleState, action: ActionInstance): boolean {
   return met !== undefined && (met.HIT_FRONT || met.HIT_BACK);
 }
 
-// [M-UI-HUD]「得る気」いま使ったときの、コストを払って発動した後のPP（[M-RESOLVE-MIND]#2〜#4）。
+// [M-UI-HUD]「得る守り」発動後の防御力。武技を兼ねる手は削る量を示すため、添えない。
+function wallText(deployAp: number, efficiencyCenti: number, martial: boolean): string | null {
+  return martial || deployAp === 0 ? null : `${SYMBOL.defense} ${defenseFromApAndEfficiency(deployAp, efficiencyCenti)}`;
+}
+
+function joinGains(...parts: readonly (string | null)[]): string | null {
+  const shown = parts.filter((part) => part !== null);
+  return shown.length === 0 ? null : shown.join(' ');
+}
+
 function gainTextOf(unit: Unit, action: ActionInstance): string | null {
+  const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
+  return joinGains(chargeTextOf(unit, action), wallText(effectiveDeployAp(unit, action), action.base_params.def_efficiency, martial));
+}
+
+// [M-UI-HUD]「得る気」いま使ったときの、コストを払って発動した後のPP（[M-RESOLVE-MIND]#2〜#4）。
+function chargeTextOf(unit: Unit, action: ActionInstance): string | null {
   const chargeCenti = effectiveChargePpCenti(unit, action);
   if (!hasFlag(action.sys_flags, 'FLAG_MIND') || chargeCenti === 0) {
     return null;
@@ -526,8 +541,12 @@ function gainTextOf(unit: Unit, action: ActionInstance): string | null {
   return `${SYMBOL.pp} ${Math.max(pp, roundDiv(vp * chargeCenti, 100))}`;
 }
 
-// バトルの外ではVPが定まらないため、式で示す。
 export function baseGainOf(params: ActionInstance['base_params']): string | null {
+  return joinGains(baseChargeOf(params), wallText(params.deploy_ap, params.def_efficiency, params.range > 0));
+}
+
+// バトルの外ではVPが定まらないため、式で示す。
+function baseChargeOf(params: ActionInstance['base_params']): string | null {
   if (params.charge_pp === 0 || params.range > 0) {
     return null;
   }

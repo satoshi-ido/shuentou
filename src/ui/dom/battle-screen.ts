@@ -772,7 +772,7 @@ function renderCardMetrics(card: ActionCardView): HTMLElement {
     metrics.append(element('span', `harm-val${card.harmBlocked || card.outOfRange ? ' blocked' : ''}`, `→ ${card.harm}`));
   }
   if (card.gain !== null) {
-    metrics.append(element('span', 'gain-val', `→ ${card.gain}`)); // [M-UI-HUD]「得る気」
+    metrics.append(element('span', 'gain-val', `→ ${card.gain}`)); // [M-UI-HUD]「得る気」「得る守り」
   }
   if (card.seal !== null) {
     metrics.append(element('span', 'seal-val', `封 ${card.seal}`));
