@@ -129,6 +129,8 @@ import {
   sceneNumberOf,
   screenOf,
   titleView,
+  isLowHp,
+  type HeroView,
   type OverlayKind,
 } from './view/screen-view.js';
 import { applyViewport } from './viewport.js';
@@ -1309,12 +1311,19 @@ function playClearScripts(clearedSceneId: string): void {
   immediate = false;
 }
 
+// [M-UI-INTERMISSION]「確認でのHPの提示」少ないHPのまま次の戦いへ進むときの主人公。幕の移りでは全回復するため示さない。
+function lowHpHero(run: RunState): HeroView | null {
+  const hero = heroView(run, HERO_INIT_UNIT.display_name, actionName, masters);
+  return run.intermission_stage !== 'TRANSITION' && isLowHp(hero) ? hero : null;
+}
+
 function openConfirm(
   baseId: string,
   rows: readonly string[],
   onConfirm: () => void,
   bundles: Readonly<Record<string, BundleValues>> = {},
   afterScript = false,
+  lowHp: HeroView | null = null,
 ): void {
   if (afterScript) {
     dialogGuard.start(performance.now());
@@ -1323,6 +1332,7 @@ function openConfirm(
     headText: resolveString(`${baseId}_HEAD`),
     bodyText: strings.resolve(baseId, { common: commonKeys(), bundles }),
     rows,
+    lowHp,
     buttonText: resolveString(`${baseId}_BTN`),
     onConfirm: () => {
       overlay = 'NONE';
@@ -1652,7 +1662,7 @@ const screenHandlers: ScreenHandlers = {
       // [S-SCRIPT-TRIGGER] ACT_TRANSITION：アクト移行決済の直前。anchor は移行元アクト番号。
       const fromAct = String(scenes[run.current_scene_id].act - 1);
       playScript([triggerSegment('ACT_TRANSITION', fromAct)], run.current_scene_id, settle);
-    });
+    }, {}, false, lowHpHero(current.data.run));
   },
   // [M-PROG-REFILL] 補充の確定確認。対象は行として並べる（[M-DATA-STRINGS]［複数対象の提示］）。
   onRefill: (attendantId) => {

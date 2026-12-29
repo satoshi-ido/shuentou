@@ -2445,6 +2445,19 @@ button:focus-visible {
 
 .imrow.changed .v { color: var(--ember); font-weight: 700; }
 
+/* 「払えない手」赤い枠の数字は暗くしない（バトルのカードの払えないコストと同じ見せ方） */
+.hero-act.unpayable :is(.hero-act-head, .st-flow, .gain-val, .rng, .cst:not(.cst-short)) { opacity: 0.5; }
+.cst-short { color: #ff8e99; background: #200d12; outline: 1px solid #7a353d; }
+
+/* 「確認でのHPの提示」 */
+.confirm-hp { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid #8e3a44; background: #1a0d12; font-size: 12px; }
+.confirm-hp-line { display: flex; align-items: center; gap: 10px; color: #ff7a88; }
+.confirm-hp-line .hp-carry-bar { flex: 1; height: 7px; border-color: #8e3a44; }
+.confirm-hp-acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.confirm-hp-acts .k { color: var(--muted); }
+.confirm-hp-acts .act { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--font-serif); }
+.confirm-hp-acts .cst { padding: 0 4px; font-family: var(--font-mono); font-size: 11px; }
+
 /* [M-UI-INTERMISSION]「HPの持ち越し」 */
 .hp-carry { display: grid; gap: 3px; padding: 2px 0 5px; font-size: 11px; color: var(--muted); }
 .hp-carry-bar { height: 5px; border: 1px solid var(--line); background: #0d0b11; }

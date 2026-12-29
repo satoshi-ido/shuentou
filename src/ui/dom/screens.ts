@@ -15,7 +15,7 @@ import { systemIconNode } from './icons.js';
 import { renderLantern } from './lantern.js';
 import type { LanternView } from '../view/lantern-view.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { HERO_MAX_HP_CHANGE } from '../view/screen-view.js';
+import { HERO_MAX_HP_CHANGE, isLowHp, unpayableHpOf } from '../view/screen-view.js';
 import type {
   DictionaryEntry,
   HeroView,
@@ -202,19 +202,20 @@ function systemMark(icon: SystemIcon | null | undefined): HTMLElement | null {
 
 const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';
 
-const LOW_HP_RATIO = 0.25;
+function hpBar(hero: Pick<HeroView, 'hp' | 'maxHp'>): HTMLElement {
+  const bar = element('div', 'hp-carry-bar');
+  const fill = element('i', '');
+  fill.style.width = `${hero.maxHp > 0 ? (hero.hp / hero.maxHp) * 100 : 0}%`;
+  bar.append(fill);
+  return bar;
+}
 
 // [M-UI-INTERMISSION]「HPの持ち越し」今のHPが最大HPのどれだけかを帯で示し、次の戦いでの扱いを添える。
 // 「供犠の予告」供犠は継承を終えるまで現れないため、HPを戻す手があることを継承の段で先に示す。
 function hpCarry(hero: HeroView, view: IntermissionView): HTMLElement {
   const { isActTransition } = view;
-  const ratio = hero.maxHp > 0 ? hero.hp / hero.maxHp : 0;
-  const carry = element('div', `hp-carry${ratio <= LOW_HP_RATIO && !isActTransition ? ' low' : ''}`);
-  const bar = element('div', 'hp-carry-bar');
-  const fill = element('i', '');
-  fill.style.width = `${ratio * 100}%`;
-  bar.append(fill);
-  carry.append(bar, element('span', '', isActTransition ? '幕が移るとき、全回復する' : `HP ${hero.hp} のまま、次の戦いへ進む`));
+  const carry = element('div', `hp-carry${isLowHp(hero) && !isActTransition ? ' low' : ''}`);
+  carry.append(hpBar(hero), element('span', '', isActTransition ? '幕が移るとき、全回復する' : `HP ${hero.hp} のまま、次の戦いへ進む`));
   if (!isActTransition && !view.inheritDone && !view.noAttendant && hero.hp < hero.maxHp) {
     carry.append(element('span', 'hp-carry-sac', '継承の後、従者を一人捧げれば、全回復できる'));
   }
@@ -236,7 +237,9 @@ function heroBodyContent(hero: HeroView, changed: readonly string[], view: Inter
   // [M-INHERIT-POOL]［継承の予定とまとめての確定］「見込み」変わる手は、欄の外に隠れないよう先頭に並べる。
   const ordered = [...hero.acts.filter((act) => changed.includes(act.instanceId)), ...hero.acts.filter((act) => !changed.includes(act.instanceId))];
   for (const act of ordered) {
-    const card = element('div', `hero-act${changed.includes(act.instanceId) ? ' changed' : ''}`);
+    // 「払えない手」幕が移るときは全回復するため示さない
+    const unpayable = !view.isActTransition && unpayableHpOf(hero, act) > 0;
+    const card = element('div', `hero-act${changed.includes(act.instanceId) ? ' changed' : ''}${unpayable ? ' unpayable' : ''}`);
     card.dataset.instanceId = act.instanceId;
     const head = element('div', 'hero-act-head');
     const heroMark = systemMark(act.icon);
@@ -255,7 +258,7 @@ function heroBodyContent(hero: HeroView, changed: readonly string[], view: Inter
       ),
     );
     for (const cost of act.costs) {
-      metrics.append(element('span', 'cst', formatCost(cost)));
+      metrics.append(element('span', `cst${unpayable && cost.label === 'HP' ? ' cst-short' : ''}`, formatCost(cost)));
     }
     if (act.range !== null) {
       const harm = act.harm ? ` → ${act.harm}` : '';
@@ -1016,16 +1019,41 @@ export interface ConfirmDialog {
   readonly headText: string;
   readonly bodyText: string;
   readonly rows: readonly string[]; // ［複数対象の提示］見出し＋行の反復
+  readonly lowHp: HeroView | null; // [M-UI-INTERMISSION]「確認でのHPの提示」少ないHPのまま次の戦いへ進むときの主人公
   readonly buttonText: string;
   readonly onConfirm: () => void;
   readonly afterScript: boolean; // 脚本に続けて開いた確認（[M-UI-SCREENS]「脚本に続く確認」）
 }
 
+function lowHpNotice(hero: HeroView): HTMLElement {
+  const box = element('div', 'confirm-hp');
+  const line = element('div', 'confirm-hp-line');
+  line.append(element('span', 'k', SYMBOL.hp), hpBar(hero), element('span', 'v num', `${hero.hp} / ${hero.maxHp}`));
+  box.append(line);
+  const unpayable = hero.acts.filter((act) => unpayableHpOf(hero, act) > 0);
+  if (unpayable.length > 0) {
+    const row = element('div', 'confirm-hp-acts');
+    row.append(element('span', 'k', '使えない手'));
+    for (const act of unpayable) {
+      const item = element('span', 'act', act.name);
+      item.append(element('span', 'cst cst-short num', formatCost({ label: 'HP', value: unpayableHpOf(hero, act) })));
+      row.append(item);
+    }
+    box.append(row);
+  }
+  return box;
+}
+
+// 継承枠の失効の確認（行を持つ）では、失効を告げるボタンの文を残す（「確認でのHPの提示」）。
 export function renderConfirmOverlay(dialog: ConfirmDialog, handlers: ScreenHandlers): HTMLElement {
   return overlayFrame(
     'confirm',
     dialog.headText,
-    [element('p', 'confirm-body', dialog.bodyText), ...dialog.rows.map((row) => element('p', 'confirm-row', row))],
-    [button('menu', 'やめる', handlers.onCloseOverlay), button('primary', dialog.buttonText, dialog.onConfirm)],
+    [
+      element('p', 'confirm-body', dialog.bodyText),
+      ...dialog.rows.map((row) => element('p', 'confirm-row', row)),
+      ...(dialog.lowHp === null ? [] : [lowHpNotice(dialog.lowHp)]),
+    ],
+    [button('menu', 'やめる', handlers.onCloseOverlay), button('primary', dialog.lowHp === null || dialog.rows.length > 0 ? dialog.buttonText : `HP ${dialog.lowHp.hp} のまま向かう`, dialog.onConfirm)],
   );
 }

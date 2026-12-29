@@ -119,6 +119,36 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
     expect(carry(15, true)?.text()).toContain('幕が移るとき、全回復する');
   });
 
+  it('「払えない手」HPコストが今のHP以上の手だけを暗くし、そのコストを赤い枠で示す。幕の変わり目では示さない', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const base = intermission();
+    const marked = (hp: number, isActTransition = false): string[] =>
+      (renderIntermission({ ...base, isActTransition, hero: { ...base.hero, hp, maxHp: 60 } }, (id) => id, actionName, handlers) as unknown as FakeElement)
+        .findAll('cst-short')
+        .map((node) => node.text());
+    expect(marked(2)).toEqual(['HP −2']); // 初期の手でHPを払うのは心気（基本）だけ
+    expect(marked(3)).toEqual([]);
+    expect(marked(2, true)).toEqual([]);
+  });
+
+  it('「確認でのHPの提示」少ないHPを渡したときだけ、HPと使えない手を示し、ボタンの文を替える', async () => {
+    const { renderConfirmOverlay } = await import('../../src/ui/dom/screens.js');
+    const { hero } = intermission();
+    const dialog = { headText: '編成の確定', bodyText: '本文', rows: [], buttonText: '向かう', onConfirm: () => undefined, afterScript: false };
+    const open = (hp: number | null): FakeElement =>
+      renderConfirmOverlay({ ...dialog, lowHp: hp === null ? null : { ...hero, hp, maxHp: 141 } }, handlers) as unknown as FakeElement;
+    expect(open(null).find('confirm-hp')).toBeNull();
+    expect(open(null).text()).toContain('向かう');
+    expect(open(2).find('confirm-hp')?.text()).toContain('2 / 141');
+    expect(open(2).find('confirm-hp-acts')?.text()).toContain('HP −2');
+    expect(open(2).text()).toContain('HP 2 のまま向かう');
+    const forfeiting = renderConfirmOverlay({ ...dialog, rows: ['リナの継承枠'], buttonText: '失効させて進む', lowHp: { ...hero, hp: 2, maxHp: 60 } }, handlers) as unknown as FakeElement;
+    expect(forfeiting.find('confirm-hp')?.text()).toContain('2 / 60');
+    expect(forfeiting.text()).toContain('失効させて進む');
+    expect(open(14).find('confirm-hp')?.text()).toContain('14 / 141');
+    expect(open(14).find('confirm-hp-acts')).toBeNull();
+  });
+
   it('「供犠の予告」継承の段でHPが減っているときだけ、捧げれば全回復できることを示す', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');
     const base = intermission();

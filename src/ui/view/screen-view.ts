@@ -139,6 +139,19 @@ export interface HeroView {
   readonly acts: readonly HeroActionView[];
 }
 
+const LOW_HP_DIVISOR = 4;
+
+// [M-UI-INTERMISSION]「HPの持ち越し」今のHPが最大HPの4分の1以下か。
+export function isLowHp(hero: Pick<HeroView, 'hp' | 'maxHp'>): boolean {
+  return hero.hp * LOW_HP_DIVISOR <= hero.maxHp;
+}
+
+// 「払えない手」HPコストが今のHP以上の手の、そのコスト（払った後にHPが残らない）。払える手は 0。
+export function unpayableHpOf(hero: Pick<HeroView, 'hp'>, act: Pick<HeroActionView, 'costs'>): number {
+  const cost = act.costs.find((entry) => entry.label === 'HP')?.value ?? 0;
+  return cost >= hero.hp ? cost : 0;
+}
+
 export interface IntermissionView {
   // [M-UI-HUD]「回帰の数を示す画面」
   readonly rewind: { readonly count: number; readonly pending: boolean; readonly pendingText: string };
