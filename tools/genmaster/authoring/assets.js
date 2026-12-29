@@ -172,6 +172,8 @@ const BASE_ASSETS = [
   { asset_id: 'ASSET_SE_RECRUIT', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'RECRUIT', path: 'art/audio/se-recruit.mp3' },
   { asset_id: 'ASSET_SE_VICTORY', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'VICTORY', path: 'art/audio/se-victory.mp3' },
   { asset_id: 'ASSET_SE_DEFEAT', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'DEFEAT', path: 'art/audio/se-defeat.mp3' },
+  { asset_id: 'ASSET_SE_SWORD_DRAW', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'SWORD_DRAW', path: 'art/audio/se-sword-draw.mp3' },
+  { asset_id: 'ASSET_SE_SWORD_SHEATHE', owner_kind: 'GLOBAL', owner_id: null, slot: 'SE', cue: 'SWORD_SHEATHE', path: 'art/audio/se-sword-sheathe.mp3' },
   // アクションの発動時（[M-DATA-AUDIO-CUE] ACTION_TRIGGER）。系統ごとに1件を置き、代表のアクションを所有者とする（src/ui/audio/cues.ts）。
   { asset_id: 'ASSET_SE_ACTION_MIND', owner_kind: 'ACTION', owner_id: 'ACT_MIND_AR3', slot: 'SE', cue: 'ACTION_TRIGGER', path: 'art/audio/se-action-mind.mp3' },
   { asset_id: 'ASSET_SE_ACTION_MARTIAL', owner_kind: 'ACTION', owner_id: 'ACT_SLASH_AR3', slot: 'SE', cue: 'ACTION_TRIGGER', path: 'art/audio/se-action-martial.mp3' },

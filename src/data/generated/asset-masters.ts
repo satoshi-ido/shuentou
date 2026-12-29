@@ -24656,6 +24656,22 @@ export const ASSET_MASTERS = {
     "cue": "STUN_BREAK",
     "path": "art/audio/se-stun-break.mp3"
   },
+  "ASSET_SE_SWORD_DRAW": {
+    "asset_id": "ASSET_SE_SWORD_DRAW",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "SWORD_DRAW",
+    "path": "art/audio/se-sword-draw.mp3"
+  },
+  "ASSET_SE_SWORD_SHEATHE": {
+    "asset_id": "ASSET_SE_SWORD_SHEATHE",
+    "owner_kind": "GLOBAL",
+    "owner_id": null,
+    "slot": "SE",
+    "cue": "SWORD_SHEATHE",
+    "path": "art/audio/se-sword-sheathe.mp3"
+  },
   "ASSET_SE_UI_CANCEL": {
     "asset_id": "ASSET_SE_UI_CANCEL",
     "owner_kind": "GLOBAL",

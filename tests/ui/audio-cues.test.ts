@@ -69,6 +69,15 @@ describe('[M-DATA-AUDIO-CUE] 契機と資産の対応', () => {
     expect(bgmAssetOf('ENDING', null, ASSET_MASTERS)).toBe('ASSET_BGM_ENDING');
   });
 
+  it('抜刀と納刀の音は共通の資産を選び、途中で止められる', () => {
+    expect(globalAssetOf('SWORD_DRAW', ASSET_MASTERS)).toBe('ASSET_SE_SWORD_DRAW');
+    expect(globalAssetOf('SWORD_SHEATHE', ASSET_MASTERS)).toBe('ASSET_SE_SWORD_SHEATHE');
+    const driver = new RecordingAudioDriver();
+    driver.playSe('SWORD_SHEATHE', 'ASSET_SE_SWORD_SHEATHE');
+    driver.stopSe('ASSET_SE_SWORD_SHEATHE');
+    expect(driver.events.map((event) => event.kind)).toEqual(['SE', 'STOP_SE']);
+  });
+
   it('[M-UI-CONFIG] 音量設定は以後の再生に適用される', () => {
     const driver = new RecordingAudioDriver();
     driver.setVolumes(40, 10);

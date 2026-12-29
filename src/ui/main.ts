@@ -113,7 +113,7 @@ import { AWAKE_HOLD_MS, playInherit, playReturn, playSacrifice } from './dom/int
 import { PARAM_LABEL } from './format.js';
 import { PlaybackLoop, stepsPerFrame } from './playback.js';
 import { BattleCueTracker } from './script-cues.js';
-import { drawFigureAt, FRAME_CAP_MS, sheatheFigureAt } from './sword-motion.js';
+import { DRAW_SOUND, drawFigureAt, FRAME_CAP_MS, SHEATHE_SOUND, sheatheFigureAt, type SwordSound } from './sword-motion.js';
 import { ScriptPlayer, type ScriptSegment } from './script-player.js';
 import { changedRows, nextUnplanned, plannedPicks, projectPicks, sameTarget } from './view/inherit-plan.js';
 import { heroView, inheritOptions, refillView } from './view/intermission-view.js';
@@ -887,17 +887,27 @@ function sheathedHero(): string | null {
 preloadFigures();
 
 // 同「抜刀と納刀」抜刀・納刀のコマを順に立ち絵に示す。alive が偽になれば（別の画面へ移った・飛ばした）やめ、終えたら done を呼ぶ。
+// 音は動きとともに鳴らし、途中でやめたら止める（[M-DATA-AUDIO-CUE]）。
 const SWORD_ARTS = swordArts(ASSET_MASTERS);
-function playSword(figures: readonly HTMLImageElement[], figureAt: (elapsed: number) => string, last: string, alive: () => boolean, done: () => void): void {
+function playSword(figures: readonly HTMLImageElement[], figureAt: (elapsed: number) => string, last: string, sound: SwordSound, alive: () => boolean, done: () => void): void {
+  let sounded = false;
   let before = performance.now();
   let elapsed = 0;
   const step = (): void => {
     if (!alive()) {
+      const assetId = sounded ? globalAssetOf(sound.cue, ASSET_MASTERS) : null;
+      if (assetId !== null) {
+        audio.stopSe(assetId);
+      }
       return;
     }
     const now = performance.now();
     elapsed += Math.min(now - before, FRAME_CAP_MS);
     before = now;
+    if (!sounded && elapsed >= sound.atMs) {
+      sounded = true;
+      playSe(sound.cue);
+    }
     const url = figureAt(elapsed);
     figures.forEach((figure) => setFigureSource(figure, url));
     if (url === last) {
@@ -1258,6 +1268,7 @@ function drawSword(node: HTMLElement): void {
       [figure],
       (elapsed) => drawFigureAt(art, elapsed),
       art.drawn,
+      DRAW_SOUND,
       () => figure.isConnected,
       () => node.classList.add('drew-sword'),
     );
@@ -1921,7 +1932,7 @@ function sheatheOnBoard(alive: () => boolean, done: () => void): void {
     done();
     return;
   }
-  playSword(figures, (elapsed) => sheatheFigureAt(art, elapsed), art.sheathed, alive, done);
+  playSword(figures, (elapsed) => sheatheFigureAt(art, elapsed), art.sheathed, SHEATHE_SOUND, alive, done);
 }
 
 // [M-UI-INTERMISSION]「並び」決着の時点のセインと敵マスターのマス。倒れの画を示しているマスを敵マスターの位置とする。

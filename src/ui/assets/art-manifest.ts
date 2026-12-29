@@ -40,6 +40,8 @@ export const ART_FILES: readonly string[] = [
   "art/audio/se-recruit.mp3",
   "art/audio/se-sacrifice.mp3",
   "art/audio/se-stun-break.mp3",
+  "art/audio/se-sword-draw.mp3",
+  "art/audio/se-sword-sheathe.mp3",
   "art/audio/se-ui-cancel.mp3",
   "art/audio/se-ui-confirm.mp3",
   "art/audio/se-unit-destroy.mp3",

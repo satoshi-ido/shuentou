@@ -217,7 +217,9 @@ export type AudioCueKey =
   | 'RECRUIT'
   | 'STUN_BREAK'
   | 'VICTORY'
-  | 'DEFEAT';
+  | 'DEFEAT'
+  | 'SWORD_DRAW'
+  | 'SWORD_SHEATHE';
 
 export interface AssetMasterRecord {
   readonly asset_id: string; // ASSET_ を接頭とする

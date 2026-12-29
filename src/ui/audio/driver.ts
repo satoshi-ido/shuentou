@@ -23,7 +23,9 @@ export type AudioCue =
   | 'RECRUIT'
   | 'STUN_BREAK'
   | 'VICTORY'
-  | 'DEFEAT';
+  | 'DEFEAT'
+  | 'SWORD_DRAW'
+  | 'SWORD_SHEATHE';
 
 // 戦闘の合奏の鳴らし方。どちらも声部の鍵で引く。
 export interface MonoPart {
@@ -53,6 +55,7 @@ export interface AudioDriver {
   // 声部の鍵は資産ID。1つの資産を同時に複数の高さで鳴らす声部は「資産ID#番号」とする。
   setEnsemble(parts: Readonly<Record<string, readonly (number | null)[]>> | null, options?: EnsembleOptions): void;
   playSe(cue: AudioCue, assetId: string): void; // 重複再生を認める
+  stopSe(assetId: string): void; // 最後に鳴らした1件を途中で止める（[M-DATA-AUDIO-CUE] SWORD_SHEATHE）
   silence(): void; // 層を止める。重低音は止めない
   setVolumes(bgm: number, se: number): void;
 }
@@ -65,6 +68,7 @@ export type AudioEvent =
   | { readonly kind: 'MUFFLE'; readonly muffled: boolean }
   | { readonly kind: 'HUSH'; readonly hush: BgmHush }
   | { readonly kind: 'ENSEMBLE'; readonly parts: readonly string[] }
+  | { readonly kind: 'STOP_SE'; readonly assetId: string }
   | { readonly kind: 'SILENCE' };
 
 // 長い再生でも際限なく積み上がらないよう、記録は直近のみを残す。
@@ -97,6 +101,10 @@ export class RecordingAudioDriver implements AudioDriver {
 
   playSe(cue: AudioCue, assetId: string): void {
     this.record({ kind: 'SE', cue, assetId, volume: this.seVolume });
+  }
+
+  stopSe(assetId: string): void {
+    this.record({ kind: 'STOP_SE', assetId });
   }
 
   silence(): void {
@@ -144,6 +152,7 @@ const SE_LEAD_SEC: Readonly<Record<string, number>> = {
   ASSET_SE_ACTION_SWAP: 0.12,
   ASSET_SE_HIT_UNSTRUCK: 0.2,
   ASSET_SE_STUN_BREAK: 0.22,
+  ASSET_SE_SWORD_DRAW: 0.14,
 };
 const SE_LEVEL: Readonly<Record<string, number>> = { ASSET_SE_WATCH_PAUSE: 0.6 };
 
@@ -196,6 +205,7 @@ export class WebAudioDriver extends RecordingAudioDriver {
   private readonly loops: Record<string, AudioBuffer> = {}; // 層の継ぎ目を重ねた1周
   private bgmGain: GainNode | null = null;
   private seGain: GainNode | null = null;
+  private readonly seGates: Record<string, GainNode> = {}; // 効果音ごとの、最後に鳴らした1件の出口
   private muffle: BiquadFilterNode | null = null; // 層と合奏をこもらせる低域通過
   private muffleGain: GainNode | null = null; // こもらせる間、層と合奏の音量を抑える
   private muffled = false;
@@ -334,12 +344,23 @@ export class WebAudioDriver extends RecordingAudioDriver {
     void this.load(assetId).then((buffer) => {
       if (buffer !== null) {
         const now = (this.context as AudioContext).currentTime;
-        this.playOnce(buffer, this.seGain as GainNode, now, 1, SE_LEVEL[assetId] ?? 1, SE_LEAD_SEC[assetId] ?? 0);
+        const gate = (this.context as AudioContext).createGain();
+        gate.connect(this.seGain as GainNode);
+        this.seGates[assetId] = gate;
+        this.playOnce(buffer, gate, now, 1, SE_LEVEL[assetId] ?? 1, SE_LEAD_SEC[assetId] ?? 0);
         if (cue === 'MISS') {
           this.dipForMiss(now);
         }
       }
     });
+  }
+
+  override stopSe(assetId: string): void {
+    super.stopSe(assetId);
+    const now = this.context?.currentTime ?? 0;
+    const gain = this.seGates[assetId]?.gain;
+    gain?.setValueAtTime(1, now);
+    gain?.linearRampToValueAtTime(0, now + MONO_RELEASE_SEC); // 切れ目のぷつりという音を避ける
   }
 
   // [M-DATA-AUDIO-CUE]「回避の音」同じ高さの楽器に埋もれないよう、層と合奏だけを短く下げる。続けて鳴ったときは下げ直す。
