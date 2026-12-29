@@ -63,6 +63,7 @@ import {
   isStartupPose,
   LAPSE_MS,
   lapsePoseOf,
+  strikeAtOf,
   LUNGE,
   LUNGE_MS,
   poseOf,
@@ -128,6 +129,7 @@ const SHOT_MS: Readonly<Record<ShotKind, number>> = { LUNGE: LUNGE_MS, HIT: HIT_
 function shotMs(shot: Shot): number {
   return shot.heavy?.end ?? SHOT_MS[shot.kind];
 }
+const TIMER_SLACK_MS = 1; // 予約は僅かに早く着くことがあるため、時点を過ぎてから描き直す
 const HIT_TINT = 'sepia(0.9) saturate(4) hue-rotate(-35deg)'; // 被弾の赤み
 const STEP_EASING = easedSteps; // 「画素に揃える」1画素ずつの段を緩急の曲線に沿った時刻に置く（[M-UI-SCREENS]［動きの緩急］）
 
@@ -306,8 +308,11 @@ export class FigureMotion {
   private catchUpTimers: ReturnType<typeof setTimeout>[] = []; // 止めの間に最短の表示を追いつかせる描き直しの予約
   // 「戻りのコマ」硬直の明けた後に続けて示す残りの戻りのコマ（構え・始めた時刻（followNow の時計）・最初のコマ・枚数）
   private tails: Record<string, { pose: AssetPose; start: number; from: number; count: number }> = {};
-  // 「大振りの重さ」「止めと揺れ」大振りの打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
+  // 「大振りの重さ」「止めと揺れ」大振りと武技の打撃の時刻（動きの時計）。発動したアクションのクラスIDごとに、同じステップの命中の契機が引く。
   private impacts: Record<string, number> = {};
+  // 「武技の打撃の時点」武技の構えで打たれたユニットが反応を示し始める時刻（動きの時計）と、それまで描き続ける画
+  private struck: Record<string, { readonly at: number; readonly shown: StancePose | null }> = {};
+  private standing: Record<number, string> = {}; // 配置位置ごとの、崩れ落ちが始まるまで示す画
   private rushes: Record<string, RushStep> = {}; // ユニットごとの急襲の一歩（「急襲の示し方」）
   // 「仮身の結びとほどけ」盤面に描いた仮身の材と陣営（消滅猶予で撤去された後にほどくため覚える）
   private bodies: Record<string, { readonly material: CreatureMaterial; readonly side: Side }> = {};
@@ -477,7 +482,10 @@ export class FigureMotion {
     }
     if (cue.kind === 'UNIT_DESTROY') {
       const down = this.downFigureOf(cue.unitId);
-      if (down === null) {
+      const wait = this.strikeDelay(cue.unitId);
+      if (down === null && wait > 0) {
+        this.strikeOut(cue.unitId, wait); // 「武技の打撃の時点」それまでは直前の姿で立たせておく
+      } else if (down === null) {
         this.fadeOut(cue.unitId);
       } else {
         this.fall(cue.unitId, cue.posIdx, down);
@@ -485,7 +493,11 @@ export class FigureMotion {
       return;
     }
     if (cue.kind === 'MISS') {
-      this.blocks[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「受け止めの光」
+      const wait = this.impactDelay(cue.classId); // 「武技の打撃の時点」受け止めの光も得物が届く時点から
+      this.blocks[cue.unitId] = this.now() + wait; // [M-UI-HUD]「防壁の殻」「受け止めの光」
+      if (wait > 0) {
+        this.schedule(this.motionNow() + wait + TIMER_SLACK_MS, this.onPoseChange);
+      }
       return;
     }
     if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SWAP')) {
@@ -499,6 +511,9 @@ export class FigureMotion {
     }
     // 構え・やられの画への替えは系統とスタン中断の提示であり、簡略化でも行う
     const pose = this.actionPoseOf(cue.classId, cue.sysFlags);
+    // 「武技の打撃の時点」武技の構えで示す手（急襲を含み、拍止めを除く）。大振りの時点は「大振りの重さ」による
+    const swung = pose === 'MARTIAL' && cue.classId !== ROOT_COUNTER_ID;
+    const reactAt = cue.kind === 'HIT' && (swung || pose === 'HEAVY') ? Math.max(this.motionNow(), this.impacts[cue.classId] ?? 0) : this.motionNow();
     let heavy: HeavyStrike | undefined;
     if (cue.kind === 'ACTION_TRIGGER') {
       const hold = this.holdFollow(cue.unitId, pose);
@@ -506,28 +521,34 @@ export class FigureMotion {
         heavy = heavyStrikeOf(hold);
         this.impacts[cue.classId] = hold.start + heavy.impact;
         this.schedule(hold.start + heavy.impact, () => this.dust(cue.unitId));
+      } else if (swung && hold !== null) {
+        this.impacts[cue.classId] = strikeAtOf(hold);
       }
     } else {
+      if (reactAt > this.motionNow()) {
+        this.awaitStrike(cue.unitId, reactAt);
+      }
       if (cue.stunnedState !== undefined) {
         // 「被弾のやられ」画を替えるのはスタンが効いたときに限り、先の発動の表示を除く。中断のやられはステートから定まる
         delete this.holds[cue.unitId];
         delete this.reels[cue.unitId];
-        this.lapse(cue.unitId); // 「思考を失ったときのやられ」「やられの最短の表示」
+        this.lapse(cue.unitId, reactAt); // 「思考を失ったときのやられ」「やられの最短の表示」
       }
       // 「止めと揺れ」大振りが命中したときは、打撃の時点に盤面を止めて揺らす（回避では行わない）
       const impact = pose === 'HEAVY' ? this.impacts[cue.classId] : undefined;
       if (impact !== undefined) {
         // 終の一拍は大振りの構えで示し、打撃の時点の止めを根源の手の長さで1回だけ行う（「根源の手の示し方」）
         const stopMs = cue.classId === ROOT_MARTIAL_ID ? ROOT_HIT_STOP_MS : HIT_STOP_MS;
-        this.schedule(Math.max(impact, this.motionNow()), () => this.hitStop(stopMs));
+        // 止めは反応が現れてから掛ける。時計が打撃の時点の手前で止まると、赤みとやられが止めの間に現れないため
+        this.schedule(Math.max(impact, this.motionNow()) + TIMER_SLACK_MS, () => this.hitStop(stopMs));
       } else if (cue.kind === 'HIT' && cue.classId === ROOT_MARTIAL_ID) {
         this.hitStop(ROOT_HIT_STOP_MS); // 打撃の時点を求められなかったときは、命中の時点に止める
       } else if (cue.kind === 'HIT' && this.isUnstruckHeavyOf(cue.classId, cue.sysFlags)) {
         this.hitStop(); // 「打ち据えない手の示し方」心気の構えで示す大振りは、命中の時点に止めて揺らす
       }
       if (cue.kind === 'HIT' && cue.stunned === true) {
-        // 「命中の示し方」「スタン」大振りは打撃の時点に合わせる
-        this.schedule(Math.max(impact ?? 0, this.motionNow()), () => this.stunJolt(cue.unitId));
+        // 「命中の示し方」「スタン」大振りと武技は打撃の時点に合わせる
+        this.schedule(Math.max(impact ?? 0, reactAt), () => this.stunJolt(cue.unitId));
       }
     }
     if (cue.kind === 'ACTION_TRIGGER' && isSpecialClass(cue.classId)) {
@@ -549,9 +570,11 @@ export class FigureMotion {
     }
     const kind: ShotKind = cue.kind === 'ACTION_TRIGGER' ? 'LUNGE' : 'HIT';
     const now = this.motionNow();
+    // 打撃の時点を待つ被弾は始まりを先に置く（経過が負の間は動きが現れない）
+    const start = cue.kind === 'HIT' ? reactAt : now;
     const live = (this.shots[cue.unitId] ?? []).filter((shot) => now - shot.start < shotMs(shot));
     const thrust: Thrust = cue.kind === 'ACTION_TRIGGER' ? thrustOf(pose) : 'FORWARD';
-    const entry: Shot = heavy !== undefined ? { kind, start: now, thrust, heavy } : rush ? { kind, start: now, thrust, rush } : { kind, start: now, thrust };
+    const entry: Shot = heavy !== undefined ? { kind, start, thrust, heavy } : rush ? { kind, start, thrust, rush } : { kind, start, thrust };
     this.shots[cue.unitId] = [...live, entry];
   }
 
@@ -620,7 +643,23 @@ export class FigureMotion {
     flash.addEventListener('finish', () => this.ghosts.delete(flash));
   }
 
-  // 「命中の示し方」大振りの打撃の時点までの実時間（ミリ秒）。打撃の時点を持たない手は 0。
+  // 「武技の打撃の時点」対象の反応を at まで待たせ、その間は命中の直前に描いていた画を保つ。先に待つ命中があれば早い方に従う。
+  private awaitStrike(unitId: string, at: number): void {
+    const waiting = this.struck[unitId];
+    if (waiting !== undefined && waiting.at > this.motionNow()) {
+      return;
+    }
+    this.struck[unitId] = { at, shown: this.shown[unitId] ?? null };
+    this.schedule(at + TIMER_SLACK_MS, this.onPoseChange);
+  }
+
+  // 「武技の打撃の時点」そのユニットが反応を示し始めるまでの残りの実時間（ms）。待たないときは 0。
+  // 命中・砕ける・消滅の音を同じだけ待たせるのにも用いる（[M-DATA-AUDIO-CUE]）。
+  strikeDelay(unitId: string): number {
+    return Math.max(0, (this.struck[unitId]?.at ?? 0) - this.motionNow());
+  }
+
+  // 「命中の示し方」大振りと武技の打撃の時点までの実時間（ミリ秒）。打撃の時点を持たない手は 0。
   impactDelay(classId: string): number {
     const impact = this.impacts[classId];
     return impact === undefined ? 0 : Math.max(0, impact - this.motionNow());
@@ -751,6 +790,7 @@ export class FigureMotion {
       delete this.reels[unitId];
       return null;
     }
+    delete this.struck[unitId]; // 「武技の打撃の時点」待つ間に自ら発動したときは、待たずに発動の動きへ替える
     const start = this.motionNow();
     const flash = !isStartupPose(this.shown[unitId] ?? null);
     const swing = this.simplify() ? 0 : this.swingFramesOf(unitId, pose);
@@ -871,8 +911,7 @@ export class FigureMotion {
   }
 
   // 「思考を失ったときのやられ」起き上がりのコマは動きであるため、演出の簡略化では示さない。
-  private lapse(unitId: string): void {
-    const start = this.motionNow();
+  private lapse(unitId: string, start: number): void {
     const rise = this.simplify() ? 0 : this.riseFramesOf(unitId);
     this.lapses[unitId] = { start, rise };
     delete this.tails[unitId];
@@ -904,6 +943,10 @@ export class FigureMotion {
     const rise = late ? 0 : this.riseFramesOf(unitId);
     const returns = late || current?.phase !== 'FOLLOW' ? 0 : this.returnFramesOf(unitId, current.pose);
     const view = { progress: recoveryProgress, frames: rise, returns };
+    const waiting = this.struck[unitId];
+    if (waiting !== undefined && this.holds[unitId] === undefined && this.motionNow() < waiting.at) {
+      return waiting.shown; // 「武技の打撃の時点」相手の得物が前へ出るまで、命中の直前の画を保つ
+    }
     const hold = this.holds[unitId] ?? null;
     const pose = heldPoseOf(current, hold, this.followNow(), view);
     // 止めの間、最短の表示がステートから定まる姿に達したら、そこで止める（以後はステートの姿を示す）
@@ -966,6 +1009,9 @@ export class FigureMotion {
       return null;
     }
     const start = this.fallStarts[posIdx];
+    if (start !== undefined && this.motionNow() < start) {
+      return this.standing[posIdx] ?? down.url; // 「武技の打撃の時点」相手の得物が前へ出るまで立たせておく
+    }
     const falls = down.falls ?? [];
     const frame = start === undefined ? null : fallFrameOf(this.motionNow() - start, falls.length);
     return frame === null ? down.url : (falls[frame] ?? down.url);
@@ -974,6 +1020,11 @@ export class FigureMotion {
   // その陣営に倒れの画を示しているマスターがいるか（勝利の決着で倒れた姿を示す間を置くかに用いる）。
   hasDowned(side: Side): boolean {
     return Object.values(this.downed).some((down) => down.side === side);
+  }
+
+  // 「武技の打撃の時点」倒れるマスターの崩れ落ちが始まるまでの残りの実時間（ms）。待たないときは 0。
+  fallDelay(): number {
+    return Math.max(0, ...Object.values(this.fallStarts).map((start) => start - this.motionNow()));
   }
 
   // バトルを離れるとき、およびアンドゥ・ロールバックで、残った動きと倒れの画を捨てる。
@@ -1022,6 +1073,9 @@ export class FigureMotion {
       return null;
     }
     const elapsedMs = this.now() - start;
+    if (elapsedMs < 0) {
+      return null; // 「武技の打撃の時点」まだ得物が届いていない
+    }
     if (elapsedMs >= lengthMs) {
       delete starts[unitId];
       return null;
@@ -1051,6 +1105,8 @@ export class FigureMotion {
     this.downed = {};
     this.shots = {};
     this.impacts = {};
+    this.struck = {};
+    this.standing = {};
     this.rushes = {};
     this.bodies = {};
     this.known = new Set();
@@ -1276,6 +1332,16 @@ export class FigureMotion {
   // 一回の動きとして実時間で流し、静止中も止めない（「静止中」）。「止めと揺れ」の止めの間は途中で止める。アンドゥ・ロールバック（clear）の後は契機が無いため流さない。
   private fall(unitId: string, posIdx: number, down: DownedFigure): void {
     this.downed[posIdx] = down;
+    const wait = this.strikeDelay(unitId);
+    const start = this.motionNow() + wait;
+    if (wait > 0) {
+      const url = this.figureUrlOf(unitId, this.struck[unitId]?.shown ?? null);
+      if (url !== null) {
+        this.standing[posIdx] = url;
+      }
+      this.schedule(start, () => this.swapDowned(posIdx));
+    }
+    delete this.struck[unitId];
     delete this.holds[unitId];
     delete this.lapses[unitId];
     delete this.shots[unitId];
@@ -1283,11 +1349,12 @@ export class FigureMotion {
     delete this.reels[unitId];
     const frames = this.simplify() ? 0 : (down.falls?.length ?? 0);
     if (frames > 0) {
-      const start = this.motionNow();
       this.fallStarts[posIdx] = start;
       for (let frame = 1; frame <= frames; frame += 1) {
         this.schedule(start + (frame * FALL_MS) / frames, () => this.swapDowned(posIdx));
       }
+    } else if (wait > 0) {
+      this.fallStarts[posIdx] = start;
     } else {
       delete this.fallStarts[posIdx];
     }
@@ -1468,8 +1535,13 @@ export class FigureMotion {
   // 消し終わるまでの長さを返す（仮身が無ければ 0）。
   disband(): number {
     let length = 0;
+    const fallMs = this.fallDelay(); // マスターの崩れ落ちと同じ時点に始める（「武技の打撃の時点」）
     for (const unitId of Object.keys(this.bodies)) {
-      const strikeMs = this.strikeRemaining(unitId);
+      const strikeMs = Math.max(this.strikeRemaining(unitId), fallMs);
+      if (this.standIns[unitId] !== undefined) {
+        length = Math.max(length, strikeMs + Math.max(UNRAVEL_MS, FADE_MS));
+        continue; // 既に写しを置き、ほどけるのを待っている
+      }
       if (strikeMs > 0) {
         this.strikeOut(unitId, strikeMs);
       } else {
@@ -1494,7 +1566,10 @@ export class FigureMotion {
     const pose = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
     const cell = pose?.closest<HTMLElement>('.cell') ?? null;
     const column = cell?.closest<HTMLElement>('.bcol') ?? null;
-    if (hold === undefined || reel === undefined || pose === null || cell === null || column === null) {
+    if (pose === null || cell === null || column === null) {
+      if (typeof document !== 'undefined') {
+        this.fadeOut(unitId); // 写しを作れないときは待たずにほどく
+      }
       return;
     }
     const layer = this.ghostLayer.getBoundingClientRect();
@@ -1516,7 +1591,7 @@ export class FigureMotion {
     delete pose.dataset.unitId; // 以後、この仮身の立ち絵は代わりの側を指す
     this.ghostLayer.append(standIn);
     this.standIns[unitId] = standIn;
-    this.replay(unitId, reel.filter((frame) => frame.at < holdEndOf(hold)), this.motionNow()); // 戻りのコマは示さない
+    this.replay(unitId, hold === undefined || reel === undefined ? [] : reel.filter((frame) => frame.at < holdEndOf(hold)), this.motionNow()); // 戻りのコマは示さない
     this.frozenTimers.push(
       window.setTimeout(() => {
         this.fadeOut(unitId);

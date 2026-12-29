@@ -244,6 +244,12 @@ export function holdEndOf(hold: PoseHold): number {
   return swingStartOf(hold) + hold.swing * SWING_FRAME_MS + FOLLOW_MIN_MS;
 }
 
+// 「武技の打撃の時点」武技の構えで示す武技の得物が前へ出る時刻。中割りの最後から2枚目に替わる時点とし、
+// 中割りが2枚に満たない画では振り抜きの画に替わる時点とする。
+export function strikeAtOf(hold: PoseHold): number {
+  return swingStartOf(hold) + (hold.swing >= 2 ? hold.swing - 2 : hold.swing) * SWING_FRAME_MS;
+}
+
 const STAGGER_POSE: StancePose = { pose: 'STAGGER', phase: null };
 
 // 硬直の進捗が RISE_FROM に達した後は、コマを n 枚として、進捗が RISE_FROM＋(1−RISE_FROM)×(k−1)÷n 以上の間は k 枚目を示す。

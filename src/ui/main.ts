@@ -320,6 +320,7 @@ const battleDeps = {
       figureMotion.cue(cue); // [M-UI-HUD]「防壁の殻」「張る動き」
       return;
     }
+    let shattered = false;
     if (cue.kind === 'HIT') {
       const struck = session?.data.run.battle_state?.units.find((unit) => unit?.unit_id === cue.unitId);
       // [M-UI-HUD]「蓄積の失われ方」「発生の失われ方」
@@ -327,19 +328,31 @@ const battleDeps = {
         cue.stunnedState === 'THOUGHT'
           ? valueChanges.noteThoughtLost(cue.unitId)
           : cue.stunnedState === 'STARTUP' && valueChanges.noteStartupLost(cue.unitId);
-      if (broken && cue.classId !== ROOT_COUNTER_ID) {
-        playSe('STUN_BREAK'); // [M-DATA-AUDIO-CUE]「砕ける音」
-      }
+      shattered = broken && cue.classId !== ROOT_COUNTER_ID;
       guideStruck ||= struck?.side === 'MINE' && struck.unit_kind === 'MASTER'; // [M-UI-GUIDE]「取消」
     }
     if (cue.kind === 'UNIT_DESTROY') {
       valueChanges.noteFallen(cue.unitId, cue.posIdx); // [M-UI-HUD]「倒れたとき」
     }
     effects.play(cue);
+    const missWait = cue.kind === 'MISS' ? figureMotion.impactDelay(cue.classId) : 0;
+    const destroyWait = cue.kind === 'UNIT_DESTROY' ? figureMotion.strikeDelay(cue.unitId) : missWait; // 倒れると待ちの記録を除くため先に引く
     figureMotion.cue(cue); // [M-UI-HUD]［立ち絵の動き］
+    const strikeWait = cue.kind === 'HIT' ? figureMotion.strikeDelay(cue.unitId) : destroyWait;
     const assetId = seAssetOf(cue, ASSET_MASTERS, (id) => assetUrlById(ASSET_MASTERS, id) !== null, unstruckSoundOf);
-    if (assetId !== null) {
-      audio.playSe(cue.kind, assetId);
+    const sound = (): void => {
+      if (shattered) {
+        playSe('STUN_BREAK'); // [M-DATA-AUDIO-CUE]「砕ける音」
+      }
+      if (assetId !== null) {
+        audio.playSe(cue.kind, assetId);
+      }
+    };
+    // [M-UI-HUD]「武技の打撃の時点」命中・回避と、その命中による消滅の音は、画の反応と同じだけ待たせる
+    if (strikeWait > 0) {
+      window.setTimeout(sound, strikeWait);
+    } else {
+      sound();
     }
   },
 };
@@ -1904,7 +1917,7 @@ let fallenHold: ((skipped: boolean) => void) | null = null;
 
 // next の skipped は、クリックで待ちを飛ばしたか（［バトルからインターミッションへのつなぎ］「飛ばしたとき」）。
 function holdFallenFoe(disbandMs: number, next: (skipped: boolean) => void): void {
-  const waitMs = Math.max(disbandMs, figureMotion.playFrozen(), figureMotion.hasDowned('FOE') ? FALLEN_HOLD_MS : 0);
+  const waitMs = Math.max(disbandMs, figureMotion.playFrozen(), figureMotion.hasDowned('FOE') ? figureMotion.fallDelay() + FALLEN_HOLD_MS : 0);
   if (waitMs <= 0) {
     next(false);
     return;
