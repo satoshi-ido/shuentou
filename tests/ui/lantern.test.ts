@@ -2,6 +2,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFakeDom, type FakeElement } from './fake-dom.js';
+import { ART_FILES } from '../../src/ui/assets/art-manifest.js';
 import { renderLantern } from '../../src/ui/dom/lantern.js';
 import { sootOf, type LanternView } from '../../src/ui/view/lantern-view.js';
 
@@ -36,5 +37,15 @@ describe('[S-LOOK-LANTERN] 燈のドット絵', () => {
   it('受け口を五つより多く描かない', () => {
     const root = renderLantern({ closed: 0, empty: 0, souls: 4, ash: 3, soot: 'BURIED', rings: 0 }) as unknown as FakeElement;
     expect(root.findAll('lantern-socket')).toHaveLength(5);
+  });
+
+  it('従者の補充と〈目覚め〉で、大きさの違う外側の画を用いる', () => {
+    const view: LanternView = { closed: 4, empty: 1, souls: 0, ash: 0, soot: 'NONE', rings: 0 };
+    for (const file of ['art/ui/lantern.png', 'art/ui/lantern-near.png', 'art/ui/logo-title.png']) {
+      expect(ART_FILES).toContain(file);
+    }
+    const images = (size?: 'NEAR') => (renderLantern(view, size) as unknown as FakeElement).children.filter((child) => child.tagName === 'image');
+    expect(images()).toHaveLength(1);
+    expect(images('NEAR')).toHaveLength(1);
   });
 });

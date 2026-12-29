@@ -173,9 +173,16 @@ export function crop16x9(width, height, offsetY = 0) {
   return { x: 0, y: Math.round((spare * (1 + offsetY)) / 2), width, height: cropHeight };
 }
 
-// asset_id から取り込み先のファイル名と種別を決める。ASSET_BG_* は背景、ASSET_BGM_*・ASSET_SE_* は音声、*_STANDING* は立ち絵。
+// asset_id から取り込み先のファイル名と種別を決める。画面の固定の画（題字のロゴ・寄りの燈）は ui/ に置く。
+// ASSET_BG_* は背景、ASSET_BGM_*・ASSET_SE_* は音声、*_STANDING* は立ち絵。
 export function targetOf(assetId) {
   const name = assetId.replace(/^ASSET_/, '').toLowerCase().replace(/_/g, '-');
+  if (assetId === 'ASSET_LOGO_TITLE') {
+    return { kind: 'LOGO', file: 'ui/logo-title.png' };
+  }
+  if (assetId === 'ASSET_LANTERN') {
+    return { kind: 'LANTERN', file: 'ui/lantern.png' };
+  }
   if (/^ASSET_BG_/.test(assetId)) {
     return { kind: 'BACKGROUND', file: `bg/${name.replace(/^bg-/, '')}.png` };
   }

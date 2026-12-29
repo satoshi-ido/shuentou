@@ -2704,6 +2704,9 @@ export const ART_FILES: readonly string[] = [
   "art/standing/yuna-kneel.png",
   "art/standing/yuna.png",
   "art/standing/zefal.png",
+  "art/ui/lantern-near.png",
+  "art/ui/lantern.png",
+  "art/ui/logo-title.png",
 ];
 
 // 立ち絵の高さ（ドット）。

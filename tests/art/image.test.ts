@@ -133,6 +133,8 @@ describe('[I-PLAN-ASSETS] 画像の取り込み', () => {
     expect(targetOf('ASSET_HERO_STANDING_COAT_ACT2')).toEqual({ kind: 'STANDING', file: 'standing/hero-coat-act2.png' });
     expect(targetOf('ASSET_SE_UI_CONFIRM')).toEqual({ kind: 'AUDIO', file: 'audio/se-ui-confirm.mp3' });
     expect(targetOf('ASSET_BGM_2_04')).toEqual({ kind: 'AUDIO', file: 'audio/bgm-2-04.mp3' });
+    expect(targetOf('ASSET_LOGO_TITLE')).toEqual({ kind: 'LOGO', file: 'ui/logo-title.png' });
+    expect(targetOf('ASSET_LANTERN')).toEqual({ kind: 'LANTERN', file: 'ui/lantern.png' });
     expect(targetOf('ASSET_HERO_PORTRAIT')).toBeNull();
   });
 });

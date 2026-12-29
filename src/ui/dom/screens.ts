@@ -95,7 +95,14 @@ function overlayBar(handlers: ScreenHandlers): HTMLElement {
 }
 
 export function renderTitle(view: TitleView, strings: (id: string) => string, handlers: ScreenHandlers): HTMLElement {
-  const root = screenRoot('title', '終焉燈');
+  const root = element('div', 'screen screen-title');
+  const heading = element('h1', 'screen-title');
+  const logo = document.createElement('img'); // [S-BG-TITLE]「題字のロゴ」
+  logo.className = 'title-logo';
+  logo.src = 'art/ui/logo-title.png';
+  logo.alt = '終焉燈';
+  heading.append(logo);
+  root.append(heading);
   root.prepend(ambientSlot('SPARKS')); // [M-UI-SCREENS]［常の動き］
   root.append(button('primary', 'ニューゲーム', handlers.onNewGame));
   root.append(button('primary', 'つづきから', handlers.onContinue, !view.hasSave || view.runClosed));

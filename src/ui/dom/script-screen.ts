@@ -98,7 +98,7 @@ export function renderScriptScreen(view: ScriptView, backdrop: ScriptBackdrop, h
     root.append(element('div', 'script-ground-shade')); // 「本文の位置」「読みやすさ」足元の線から下を暗くする
   }
   if (backdrop.lantern !== undefined && backdrop.lantern !== null) {
-    const lantern = renderLantern(backdrop.lantern);
+    const lantern = renderLantern(backdrop.lantern, 'NEAR');
     lantern.classList.add('script-lantern');
     root.append(lantern);
   }

@@ -442,6 +442,25 @@ function importBackground(source, offsetY) {
     .toPNG();
 }
 
+// [S-BG-TITLE]「題字のロゴ」余白を詰め、表示の幅（340px）の2倍に縮める。ドット絵にはしない。
+const LOGO_WIDTH = 680;
+function importLogo(source) {
+  const { pixels, width, height, bounds } = cutOut(source);
+  return nativeImage.createFromBitmap(pixels, { width, height }).crop(bounds).resize({ width: LOGO_WIDTH, quality: 'best' }).toPNG();
+}
+
+// [S-LOOK-LANTERN]「寄りの燈の描き方」従者の補充の画と、〈目覚め〉の寄りの画の高さ（ドット）。
+const LANTERN_HEIGHTS = { 'ui/lantern.png': 95, 'ui/lantern-near.png': 150 };
+function importLantern(source, dots) {
+  const { pixels, width, height, bounds } = cutOut(source);
+  const scaled = nativeImage.createFromBitmap(pixels, { width, height }).crop(bounds).resize({ height: dots, quality: 'best' });
+  const bitmap = snapAlpha(scaled.toBitmap());
+  for (let i = 0; i < bitmap.length; i += 4) {
+    bitmap[i + 1] = Math.min(bitmap[i + 1], Math.max(bitmap[i], bitmap[i + 2])); // 縁に残る背景の緑を抜く
+  }
+  return nativeImage.createFromBitmap(bitmap, scaled.getSize()).toPNG();
+}
+
 // 倍率を決める元の立ち絵の範囲と枠。元の立ち絵そのものは自身の範囲を用いる（Null）。構えの画を取り込むには、
 // 取り込み元に元の立ち絵も置く。scale は構えの画の人物が元の画と異なる大きさで描かれたときの補正
 // （取り込み元の scales.json、既定 1）。元の画の範囲を scale で割って与え、縮める倍率を scale 倍にする。
@@ -526,6 +545,18 @@ function main() {
     const source = nativeImage.createFromPath(path.join(sourceDir, `${id}.png`));
     if (source.isEmpty()) {
       throw new Error(`読めない：${id}`);
+    }
+    if (target.kind === 'LANTERN') {
+      for (const [file, dots] of Object.entries(LANTERN_HEIGHTS)) {
+        writeFileSync(path.join(OUT_DIR, file), importLantern(source, dots));
+        console.log(`${id} → art/${file}`);
+      }
+      continue;
+    }
+    if (target.kind === 'LOGO') {
+      writeFileSync(out, importLogo(source));
+      console.log(`${id} → art/${target.file}`);
+      continue;
     }
     const data =
       target.kind === 'STANDING'
