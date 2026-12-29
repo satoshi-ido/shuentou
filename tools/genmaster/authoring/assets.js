@@ -353,7 +353,7 @@ function poseRecords(base) {
 
 // [S-LOOK-SEIN]「差分 SHEATHED」「抜刀と納刀」抜刀のコマを持つ外套の版と、そのコマの数。任意であり、画面が asset_id の _DRAW_<順> で引く
 // （art/import.js が取り込み元の <立ち絵のID>_DRAW.gif から作る）。盤面の画の選択に現れないよう、condition は持たせない。
-const DRAW_MOTIONS = { ASSET_HERO_STANDING: 16 };
+const DRAW_MOTIONS = { ASSET_HERO_STANDING: 16, ASSET_HERO_STANDING_COAT_ACT2: 16 };
 
 function drawRecords(base) {
   return Array.from({ length: DRAW_MOTIONS[base.asset_id] ?? 0 }, (_, i) => {
