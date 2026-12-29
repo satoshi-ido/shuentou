@@ -2094,6 +2094,45 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_2_01_CLEAR": {
+    "script_id": "SCRIPT_SCENE_2_01_CLEAR",
+    "trigger": "SCENE_CLEAR",
+    "anchor": "SCENE_2_01",
+    "order": 1,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "ヴォルグが灰の上に倒れる。死体も、もう立たない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ヴォルグ",
+        "text": "……その燈。人の温みがする。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": "ヴォルグ",
+        "text": "なんだ。同じ商売か。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは答えない。燈を提げ直す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_2_01_INTRO": {
     "script_id": "SCRIPT_SCENE_2_01_INTRO",
     "trigger": "SCENE_INTRO",
@@ -2502,7 +2541,7 @@ export const SCRIPT_MASTERS = {
     "lines": [
       {
         "speaker": null,
-        "text": "セインは皿の火を見る。燈の中の、黒く縮れた芯を見る。",
+        "text": "セインは皿の火を見る。燈の中の、焼け縮れた芯を見る。",
         "directives": [
           "WAIT_INPUT"
         ],
@@ -2925,7 +2964,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。",
+        "text": "セルヴィスは燈の中の、焼け縮れた芯に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
@@ -3089,7 +3128,7 @@ export const SCRIPT_MASTERS = {
       },
       {
         "speaker": null,
-        "text": "セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。",
+        "text": "セルヴィスは燈の中の、焼け縮れた芯に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]

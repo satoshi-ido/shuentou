@@ -134,6 +134,7 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本�
     expect(trace.transition).toEqual([['SCRIPT_ACT_TITLE_2']]);
     // アクト2 の各シーン。2-02 のクリア後にガルドの残響が発火する。
     expect(trace.intro.SCENE_2_01).toEqual([['SCRIPT_SCENE_2_01_INTRO']]);
+    expect(trace.clear.SCENE_2_01).toEqual([['SCRIPT_SCENE_2_01_CLEAR']]);
     // 芯の版は、開幕の時に焚かれた芯が燈に残っているかで決まる。
     const wick = trace.burned.SCENE_2_02?.[0] === true ? 'SCRIPT_SCENE_2_02_WICK_ASH' : 'SCRIPT_SCENE_2_02_WICK_LIT';
     expect(trace.intro.SCENE_2_02).toEqual([['SCRIPT_SCENE_2_02_INTRO', wick, 'SCRIPT_SCENE_2_02_SONG']]);

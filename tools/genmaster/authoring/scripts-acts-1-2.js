@@ -233,6 +233,13 @@ const SCENE_2_01 = [
     say('カイ', '半年前に見つけた道だ。細いけど、誰も知らない。瓦礫ひとつ無いんだぜ。'),
     show([SEIN_ACT2, 'ASSET_VOLG_STANDING'], narrate('その先に、ヴォルグが立っている。')),
   ]),
+  // 撃破後。ヴォルグは芯結びを知らず、死体を扱ってきた勘で温みだけを感じ取る（[S-SCENE-2-01]［設計注記］）。
+  record('SCRIPT_SCENE_2_01_CLEAR', 'SCENE_CLEAR', 'SCENE_2_01', 1, [
+    narrate('ヴォルグが灰の上に倒れる。死体も、もう立たない。'),
+    say('ヴォルグ', '……その燈。人の温みがする。'),
+    say('ヴォルグ', 'なんだ。同じ商売か。'),
+    narrate('セインは答えない。燈を提げ直す。'),
+  ]),
 ];
 
 // [S-SCENE-2-02]
@@ -252,7 +259,7 @@ const SCENE_2_02 = [
     say('配給の列の女', '名簿に読まれたの、うちの人。送りの日まで、これは消さないの。'),
     narrate('誰も、それ以上を尋ねない。'),
   ]),
-  // 芯の版。焚かれた芯が燈に残る道行きでは、黒く縮れた芯を見る（[S-SCENE-2-02]［設計注記］）。
+  // 芯の版。焚かれた芯が燈に残る道行きでは、焼け縮れた芯を見る（[S-SCENE-2-02]［設計注記］）。
   record(
     'SCRIPT_SCENE_2_02_WICK_LIT',
     'SCENE_INTRO',
@@ -266,7 +273,7 @@ const SCENE_2_02 = [
     'SCENE_INTRO',
     'SCENE_2_02',
     2,
-    [show([SEIN_ACT2], narrate('セインは皿の火を見る。燈の中の、黒く縮れた芯を見る。'))],
+    [show([SEIN_ACT2], narrate('セインは皿の火を見る。燈の中の、焼け縮れた芯を見る。'))],
     { branchGroup: 'SCENE_2_02_WICK', condition: 'AshCoreCount >= 1' },
   ),
   record('SCRIPT_SCENE_2_02_SONG', 'SCENE_INTRO', 'SCENE_2_02', 3, [
@@ -301,11 +308,11 @@ const SCENE_2_03 = [
 ];
 
 // [S-SCENE-2-04]
-// 焚かれた芯が燈に残る道行き（ash）では、セルヴィスが目を留めるのは黒く縮れた芯である（[S-SCENE-2-04]［設計注記］）。
+// 焚かれた芯が燈に残る道行き（ash）では、セルヴィスが目を留めるのは焼け縮れた芯である（[S-SCENE-2-04]［設計注記］）。
 const sceneOpen204Head = (ash) => [
   show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], at('ASSET_BG_2_04_ARCHIVE', narrate('北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。'))),
   narrate('灯りを受け取り、棚を一つずつ見て回る。'),
-  narrate(ash ? 'セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。' : 'セルヴィスはセインの燈に目を留める。何も言わない。'),
+  narrate(ash ? 'セルヴィスは燈の中の、焼け縮れた芯に目を留める。何も言わない。' : 'セルヴィスはセインの燈に目を留める。何も言わない。'),
 ];
 const SCENE_2_04_STAGE = [
   narrate('第七棚は開かれない。二人は地図を持って、広場へ向かう。'),

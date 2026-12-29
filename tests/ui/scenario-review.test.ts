@@ -35,7 +35,7 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
       '撃破後（初見）',
       '撃破後（既知）',
     ]);
-    expect(entriesAt('2-01').map((entry) => entry.label)).toEqual(['開幕']);
+    expect(entriesAt('2-01').map((entry) => entry.label)).toEqual(['開幕', '撃破後']);
     const [first, known] = entriesAt('1-01');
     expect(idsOf(first.steps)).toContain('SCRIPT_SCENE_1_01_PRE');
     expect(idsOf(known.steps)).toContain('SCRIPT_SCENE_1_01_LANDING');
@@ -49,7 +49,7 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
     for (const index of [0, 1]) {
       const [plain, ash] = [lineOf(index), lineOf(index + 2)];
       expect(ash).toHaveLength(plain.length);
-      expect(ash.filter((text, at) => text !== plain[at])).toEqual(['セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。']);
+      expect(ash.filter((text, at) => text !== plain[at])).toEqual(['セルヴィスは燈の中の、焼け縮れた芯に目を留める。何も言わない。']);
     }
     expect(rows.flatMap((row) => row.entries).filter((entry) => entry.label.includes('供犠の後'))).toHaveLength(3);
   });
@@ -62,7 +62,7 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
   it('アクトを続けて読む項目は、開幕・戦闘中・撃破後の順に並ぶ', () => {
     const ids = idsOf(entriesAt('アクト2')[0].steps);
     expect(ids[0]).toBe('SCRIPT_ACT_TITLE_2');
-    expect(ids.slice(2, 7)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_WICK_LIT', 'SCRIPT_SCENE_2_02_SONG', 'SCRIPT_SCENE_2_02_CUE', 'SCRIPT_ECHO_02']);
+    expect(ids.slice(2, 8)).toEqual(['SCRIPT_SCENE_2_01_CLEAR', 'SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_WICK_LIT', 'SCRIPT_SCENE_2_02_SONG', 'SCRIPT_SCENE_2_02_CUE', 'SCRIPT_ECHO_02']);
     expect(ids.at(-1)).toBe('SCRIPT_SCENE_2_04_CLEAR_UNKNOWN');
   });
 });
