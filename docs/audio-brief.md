@@ -74,7 +74,7 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
-## 4. SE（20件）
+## 4. SE（22件）
 
 - **長さ**：0.2〜1.5秒。頭に無音を入れない。
 - **用途**：バトル中に頻繁に重なって鳴るため、耳に刺さる高音を避け、短く切る。
@@ -101,6 +101,8 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_SE_RECRUIT` | 補充で従者を迎え入れた | 小さな灯が芯に移る柔らかな音に、低く温かい鈴の一打を添える。継承の音より短く控えめにする。0.6秒程度。 |
 | `ASSET_SE_VICTORY` | 戦闘に勝利した | 低い弦と遠い鐘が一度だけ重なって開き、静かに引く。華やかなファンファーレにせず、息をつく安堵とする。最後の命中の音に重なるため、立ち上がりは柔らかくする。2秒程度。 |
 | `ASSET_SE_DEFEAT` | 戦闘に敗北した | 灯が吹き消される息の音に、低い弦が沈んでいく響きが続く。脅かす音にしない。2秒程度。 |
+| `ASSET_SE_SWORD_DRAW` | 開幕の脚本を読み終え、セインが剣を抜く（抜く動きは0.4秒） | 刃が革の鞘から一息に抜ける、滑らかな金属の音。最後に短く柔らかく響く。武技の発動の音より澄んで、戦いの始まる合図とする。0.5秒程度。 |
+| `ASSET_SE_SWORD_SHEATHE` | 勝利の後、セインが剣を鞘に納める（納める動きは0.7秒。勝利の音の余韻に重なる） | 刃が革の鞘へゆっくり滑り込み、最後に鍔が小さく鳴る、控えめな音。戦いの終わる区切りとする。0.8秒程度。 |
 
 - **MISS の作り直し**（2026-12-21）：12-14 の依頼文で作った MISS は、「鈍く重い衝撃」に従って低音（250Hz 未満）が全体の 85% を占め、命中の音（90%）と同じ低い一打になって聞き分けにくかった（10-20 の旧い MISS は中音域が主で短かった）。重い低音を持たない中音域の中空のノックとし、命中の音より小さく短くする依頼文に改めた。その依頼文の1本目も、刃・壁・ノックの語から重い衝撃として作られ、低音がほぼすべてを占めて命中の音より大きく長くなった。重い出来事から低音を引くのでなく、薄い膜を軽く叩く軽い音そのものを書く依頼文に改めた。
 - **MISS の作り直し（2回目）**（2026-12-21）：「命中の音よりずっと小さく短く」とした依頼文の1本は、低音を持たず命中の音と聞き分けられたが、0.1秒ほどの小さなクリックとなり（最も大きい0.3秒の音量 −16.5dB。命中の音 −11.3dB、戦闘の太鼓 −9〜−11dB）、構えで止めた場面でも戦闘中に聞こえなかった。音の頭が既に最大振幅にあり、音量を上げる加工では補えない。命中の音とは音の高さで分け、大きさと長さでは下げない依頼文に改めた。
@@ -182,3 +184,5 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_SE_RECRUIT` | A small lantern wick catching light with a soft puff, together with one low warm muted bell note in D, gentle and welcoming, about 0.6 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
 | `ASSET_SE_VICTORY` | One warm open chord of low strings with a distant church bell, D and A, soft attack, quiet relief after a battle, solemn and not triumphant, no fanfare, no brass, no drums, ringing and fading out over about 2 seconds, starts immediately with no silence, game sound effect, no melody, no music |
 | `ASSET_SE_DEFEAT` | A flame blown out with a short soft breath of air, followed by a low cello tone in D sinking slightly in pitch and fading into emptiness, sorrowful and quiet, no jump scare, no drums, about 2 seconds in total, starts immediately with no silence, game sound effect, no melody, no music |
+| `ASSET_SE_SWORD_DRAW` | Longsword drawn from a leather scabbard, one smooth quick metallic slide, ending in a soft short ring, about 0.5 seconds, starts immediately with no silence, dry, one sound only, game sound effect, no music |
+| `ASSET_SE_SWORD_SHEATHE` | Longsword slowly slid back into a leather scabbard, quiet soft metallic slide, ending in one small gentle click, about 0.8 seconds, starts immediately with no silence, dry, one sound only, game sound effect, no music |
