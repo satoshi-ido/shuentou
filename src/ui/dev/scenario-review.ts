@@ -179,8 +179,10 @@ export function reviewRows(masters: GameMasters, scripts: Scripts): ReviewRow[] 
     rows.push({ label: `アクト${act}`, entries: whole });
     for (const index of indexes) {
       // 焚かれた芯があるときだけ選ばれる開幕
-      const afterSacrifice = introSteps(index, 'FIRST', 1);
-      const burned = scriptIdsOf(afterSacrifice) === scriptIdsOf(introSteps(index, 'FIRST')) ? [] : [{ label: '開幕（供犠の後）', steps: afterSacrifice }];
+      const burned = entriesOf('', VERSION_LABEL, (version) => {
+        const steps = introSteps(index, version, 1);
+        return scriptIdsOf(steps) === scriptIdsOf(introSteps(index, version)) ? [] : steps;
+      }).map((entry) => ({ ...entry, label: `開幕（供犠の後${entry.label.replace('（', '・').replace('）', '')}）` }));
       rows.push({
         label: labelOf(scenes[index].scene_id),
         entries: [

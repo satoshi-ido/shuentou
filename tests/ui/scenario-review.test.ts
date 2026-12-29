@@ -26,7 +26,15 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
   });
 
   it('版で脚本が分かれるときだけ、初見と既知を分ける', () => {
-    expect(entriesAt('2-04').map((entry) => entry.label)).toEqual(['開幕（初見）', '開幕（既知）', '戦闘中', '撃破後（初見）', '撃破後（既知）']);
+    expect(entriesAt('2-04').map((entry) => entry.label)).toEqual([
+      '開幕（初見）',
+      '開幕（既知）',
+      '開幕（供犠の後・初見）',
+      '開幕（供犠の後・既知）',
+      '戦闘中',
+      '撃破後（初見）',
+      '撃破後（既知）',
+    ]);
     expect(entriesAt('2-01').map((entry) => entry.label)).toEqual(['開幕']);
     const [first, known] = entriesAt('1-01');
     expect(idsOf(first.steps)).toContain('SCRIPT_SCENE_1_01_PRE');
@@ -37,7 +45,13 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
     const entries = entriesAt('2-02');
     expect(entries.map((entry) => entry.label).slice(0, 2)).toEqual(['開幕', '開幕（供犠の後）']);
     expect(idsOf(entries[1].steps)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_WICK_ASH', 'SCRIPT_SCENE_2_02_SONG']);
-    expect(rows.flatMap((row) => row.entries).filter((entry) => entry.label.includes('供犠の後'))).toHaveLength(1);
+    const lineOf = (index: number) => entriesAt('2-04')[index].steps[0].segments[0].records[0].lines.map((line) => line.text);
+    for (const index of [0, 1]) {
+      const [plain, ash] = [lineOf(index), lineOf(index + 2)];
+      expect(ash).toHaveLength(plain.length);
+      expect(ash.filter((text, at) => text !== plain[at])).toEqual(['セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。']);
+    }
+    expect(rows.flatMap((row) => row.entries).filter((entry) => entry.label.includes('供犠の後'))).toHaveLength(3);
   });
 
   it('回帰後の初見の版は、初見とも既知とも違う脚本を選ぶときに限って置く', () => {

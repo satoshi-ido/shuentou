@@ -37,16 +37,14 @@ interface Trace {
   readonly transition: string[][];
   readonly wakes: { readonly attendantId: string; readonly scripts: string[] }[]; // 供犠ごとの〈目覚め〉
   readonly partyAtClear: Record<string, string[]>; // シーンID → クリア時の同行従者
-  ashAt202: number; // 2-02 の開幕の時点の空芯の数
+  readonly burned: Record<string, boolean[]>; // シーンID → 開幕ごとの、焚かれた芯が燈に残っているか
 }
 
 const ids = (records: readonly ScriptMasterRecord[]): string[] => records.map((record) => record.script_id);
 
 function recordIntro(trace: Trace, session: GameSession): void {
   const sceneId = session.data.run.current_scene_id;
-  if (sceneId === 'SCENE_2_02') {
-    trace.ashAt202 = session.data.run.ash_core_count;
-  }
+  (trace.burned[sceneId] ??= []).push(session.data.run.ash_core_count > 0);
   (trace.intro[sceneId] ??= []).push(ids(scriptsAt(scripts, 'SCENE_INTRO', sceneId, conditionReader(session, MASTERS))));
 }
 
@@ -104,7 +102,7 @@ function intermission(trace: Trace, session: GameSession, ctx: GameContext, turn
 describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本の選択', () => {
   it('1-01〜2-04 を通し、2-04 の前へ戻って既知版を確かめる', () => {
     const { session, ctx } = createRun();
-    const trace: Trace = { intro: {}, clear: {}, cues: {}, transition: [], wakes: [], partyAtClear: {}, ashAt202: 0 };
+    const trace: Trace = { intro: {}, clear: {}, cues: {}, transition: [], wakes: [], partyAtClear: {}, burned: {} };
     const order = (): number => sceneOf(MASTERS, session.data.run.current_scene_id).order;
 
     recordIntro(trace, session);
@@ -136,8 +134,8 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本�
     expect(trace.transition).toEqual([['SCRIPT_ACT_TITLE_2']]);
     // アクト2 の各シーン。2-02 のクリア後にガルドの残響が発火する。
     expect(trace.intro.SCENE_2_01).toEqual([['SCRIPT_SCENE_2_01_INTRO']]);
-    // 芯の版は、2-02 に入った時に焚かれた芯が燈に残っているかで決まる。
-    const wick = trace.ashAt202 > 0 ? 'SCRIPT_SCENE_2_02_WICK_ASH' : 'SCRIPT_SCENE_2_02_WICK_LIT';
+    // 芯の版は、開幕の時に焚かれた芯が燈に残っているかで決まる。
+    const wick = trace.burned.SCENE_2_02?.[0] === true ? 'SCRIPT_SCENE_2_02_WICK_ASH' : 'SCRIPT_SCENE_2_02_WICK_LIT';
     expect(trace.intro.SCENE_2_02).toEqual([['SCRIPT_SCENE_2_02_INTRO', wick, 'SCRIPT_SCENE_2_02_SONG']]);
     expect(trace.cues.SCENE_2_02).toEqual(['SCENE_2_02:ENEMY_FIRST_ACT']);
     // 種別A：2-02 のクリア時にガルドが同行していれば、ガルドの残響が発火する。
@@ -154,9 +152,10 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の通しプレイにおける脚本�
     console.log(`供犠：${JSON.stringify(trace.wakes)} / 2-02 クリア時の同行：${trace.partyAtClear.SCENE_2_02?.join(',')}`);
     expect(trace.intro.SCENE_2_03).toEqual([['SCRIPT_SCENE_2_03_INTRO']]);
     // 2-04：初回は初見版で開幕し、撃破後に塞がれた路地と第七棚を見る。戻った後は既知版で、撃破後の初見版を再生しない。
+    const suffixes = (trace.burned.SCENE_2_04 ?? []).map((burned) => (burned ? '_ASH' : ''));
     expect(trace.intro.SCENE_2_04).toEqual([
-      ['SCRIPT_SCENE_2_04_OPEN_UNKNOWN', 'SCRIPT_SCENE_2_04_INTRO'],
-      ['SCRIPT_SCENE_2_04_OPEN_KNOWN', 'SCRIPT_SCENE_2_04_INTRO'],
+      [`SCRIPT_SCENE_2_04_OPEN_UNKNOWN${suffixes[0]}`, 'SCRIPT_SCENE_2_04_INTRO'],
+      [`SCRIPT_SCENE_2_04_OPEN_KNOWN${suffixes[1]}`, 'SCRIPT_SCENE_2_04_INTRO'],
     ]);
     expect(trace.cues.SCENE_2_04).toEqual(['SCENE_2_04:ENEMY_FIRST_ACT']);
     expect(trace.clear.SCENE_2_04).toEqual([

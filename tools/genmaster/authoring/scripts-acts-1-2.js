@@ -301,10 +301,11 @@ const SCENE_2_03 = [
 ];
 
 // [S-SCENE-2-04]
-const SCENE_2_04_OPEN_COMMON_HEAD = [
+// 焚かれた芯が燈に残る道行き（ash）では、セルヴィスが目を留めるのは黒く縮れた芯である（[S-SCENE-2-04]［設計注記］）。
+const sceneOpen204Head = (ash) => [
   show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], at('ASSET_BG_2_04_ARCHIVE', narrate('北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。'))),
   narrate('灯りを受け取り、棚を一つずつ見て回る。'),
-  narrate('セルヴィスはセインの燈に目を留める。何も言わない。'),
+  narrate(ash ? 'セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。' : 'セルヴィスはセインの燈に目を留める。何も言わない。'),
 ];
 const SCENE_2_04_STAGE = [
   narrate('第七棚は開かれない。二人は地図を持って、広場へ向かう。'),
@@ -313,34 +314,40 @@ const SCENE_2_04_STAGE = [
 ];
 
 const SCENE_2_04 = [
-  record(
-    'SCRIPT_SCENE_2_04_OPEN_KNOWN',
-    'SCENE_INTRO',
-    'SCENE_2_04',
-    1,
-    [
-      ...SCENE_2_04_OPEN_COMMON_HEAD,
-      narrate('第七棚の前でだけ、セインは扉を見ない。'),
-      narrate('セルヴィスは止まりかけ、また歩き出す。'),
-      ...SCENE_2_04_STAGE,
-      narrate('セインは路地の一本に目を留め、顔を上げる。'),
-      narrate('カイは気づかない。説明を続ける。'),
-    ],
-    { branchGroup: 'SCENE_2_04_OPEN', condition: 'ForeclearedAt[SCENE_2_04] == True' },
-  ),
-  record(
-    'SCRIPT_SCENE_2_04_OPEN_UNKNOWN',
-    'SCENE_INTRO',
-    'SCENE_2_04',
-    1,
-    [
-      ...SCENE_2_04_OPEN_COMMON_HEAD,
-      narrate('セインは第七棚の扉も見る。他の棚と同じように。'),
-      ...SCENE_2_04_STAGE,
-      narrate('セインはうなずく。'),
-    ],
-    { branchGroup: 'SCENE_2_04_OPEN', condition: 'ForeclearedAt[SCENE_2_04] == False' },
-  ),
+  ...[false, true].flatMap((ash) => {
+    const suffix = ash ? '_ASH' : '';
+    const wick = ash ? 'AshCoreCount >= 1' : 'AshCoreCount == 0';
+    return [
+      record(
+        `SCRIPT_SCENE_2_04_OPEN_KNOWN${suffix}`,
+        'SCENE_INTRO',
+        'SCENE_2_04',
+        1,
+        [
+          ...sceneOpen204Head(ash),
+          narrate('第七棚の前でだけ、セインは扉を見ない。'),
+          narrate('セルヴィスは止まりかけ、また歩き出す。'),
+          ...SCENE_2_04_STAGE,
+          narrate('セインは路地の一本に目を留め、顔を上げる。'),
+          narrate('カイは気づかない。説明を続ける。'),
+        ],
+        { branchGroup: 'SCENE_2_04_OPEN', condition: `ForeclearedAt[SCENE_2_04] == True && ${wick}` },
+      ),
+      record(
+        `SCRIPT_SCENE_2_04_OPEN_UNKNOWN${suffix}`,
+        'SCENE_INTRO',
+        'SCENE_2_04',
+        1,
+        [
+          ...sceneOpen204Head(ash),
+          narrate('セインは第七棚の扉も見る。他の棚と同じように。'),
+          ...SCENE_2_04_STAGE,
+          narrate('セインはうなずく。'),
+        ],
+        { branchGroup: 'SCENE_2_04_OPEN', condition: `ForeclearedAt[SCENE_2_04] == False && ${wick}` },
+      ),
+    ];
+  }),
   record('SCRIPT_SCENE_2_04_INTRO', 'SCENE_INTRO', 'SCENE_2_04', 2, [
     show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], narrate('セルヴィスは鍵束から一本を選り分け、袖口へ移す。')),
     show([SEIN_ACT2, 'ASSET_TOTO_STANDING'], narrate('トトは東区画の戸を順に唱える。唱え終わらないうちに、走り出す。')),

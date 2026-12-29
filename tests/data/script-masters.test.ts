@@ -122,8 +122,10 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の脚本', () => {
   });
 
   it('[S-SCENE-2-04] 開幕と撃破後の版は ForeclearedAt で切り替わる', () => {
-    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_KNOWN').condition).toBe('ForeclearedAt[SCENE_2_04] == True');
-    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_UNKNOWN').condition).toBe('ForeclearedAt[SCENE_2_04] == False');
+    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_KNOWN').condition).toBe('ForeclearedAt[SCENE_2_04] == True && AshCoreCount == 0');
+    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_UNKNOWN').condition).toBe('ForeclearedAt[SCENE_2_04] == False && AshCoreCount == 0');
+    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_KNOWN_ASH').condition).toBe('ForeclearedAt[SCENE_2_04] == True && AshCoreCount >= 1');
+    expect(requireRecord('SCRIPT_SCENE_2_04_OPEN_UNKNOWN_ASH').condition).toBe('ForeclearedAt[SCENE_2_04] == False && AshCoreCount >= 1');
     expect(requireRecord('SCRIPT_SCENE_2_04_INTRO').order).toBe(2);
     const tail = requireRecord('SCRIPT_SCENE_2_04_CLEAR_UNKNOWN');
     expect(tail.order).toBeGreaterThan(requireRecord('SCRIPT_SCENE_2_04_CLEAR').order);

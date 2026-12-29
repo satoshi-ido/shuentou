@@ -2812,7 +2812,7 @@ export const SCRIPT_MASTERS = {
     "anchor": "SCENE_2_04",
     "order": 1,
     "branch_group": "SCENE_2_04_OPEN",
-    "condition": "ForeclearedAt[SCENE_2_04] == True",
+    "condition": "ForeclearedAt[SCENE_2_04] == True && AshCoreCount == 0",
     "replay_on_rollback": true,
     "lines": [
       {
@@ -2895,13 +2895,102 @@ export const SCRIPT_MASTERS = {
       }
     ]
   },
+  "SCRIPT_SCENE_2_04_OPEN_KNOWN_ASH": {
+    "script_id": "SCRIPT_SCENE_2_04_OPEN_KNOWN_ASH",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_2_04",
+    "order": 1,
+    "branch_group": "SCENE_2_04_OPEN",
+    "condition": "ForeclearedAt[SCENE_2_04] == True && AshCoreCount >= 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04_ARCHIVE",
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
+          "ASSET_SERVIS_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "灯りを受け取り、棚を一つずつ見て回る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "第七棚の前でだけ、セインは扉を見ない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セルヴィスは止まりかけ、また歩き出す。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "第七棚は開かれない。二人は地図を持って、広場へ向かう。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "自由都市シャルム、防衛中央広場。もう、崩れかけている。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04",
+        "figures": []
+      },
+      {
+        "speaker": null,
+        "text": "先に来ていたカイが、石畳に抜け道の略図を描いてみせる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04_SKETCH"
+      },
+      {
+        "speaker": null,
+        "text": "セインは路地の一本に目を留め、顔を上げる。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "カイは気づかない。説明を続ける。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
   "SCRIPT_SCENE_2_04_OPEN_UNKNOWN": {
     "script_id": "SCRIPT_SCENE_2_04_OPEN_UNKNOWN",
     "trigger": "SCENE_INTRO",
     "anchor": "SCENE_2_04",
     "order": 1,
     "branch_group": "SCENE_2_04_OPEN",
-    "condition": "ForeclearedAt[SCENE_2_04] == False",
+    "condition": "ForeclearedAt[SCENE_2_04] == False && AshCoreCount == 0",
     "replay_on_rollback": true,
     "lines": [
       {
@@ -2926,6 +3015,81 @@ export const SCRIPT_MASTERS = {
       {
         "speaker": null,
         "text": "セルヴィスはセインの燈に目を留める。何も言わない。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セインは第七棚の扉も見る。他の棚と同じように。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "第七棚は開かれない。二人は地図を持って、広場へ向かう。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "自由都市シャルム、防衛中央広場。もう、崩れかけている。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04",
+        "figures": []
+      },
+      {
+        "speaker": null,
+        "text": "先に来ていたカイが、石畳に抜け道の略図を描いてみせる。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04_SKETCH"
+      },
+      {
+        "speaker": null,
+        "text": "セインはうなずく。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_2_04_OPEN_UNKNOWN_ASH": {
+    "script_id": "SCRIPT_SCENE_2_04_OPEN_UNKNOWN_ASH",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_2_04",
+    "order": 1,
+    "branch_group": "SCENE_2_04_OPEN",
+    "condition": "ForeclearedAt[SCENE_2_04] == False && AshCoreCount >= 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "北門までの地図を取りに、古文書館へ寄る。案内は、セルヴィス。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "background": "ASSET_BG_2_04_ARCHIVE",
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
+          "ASSET_SERVIS_STANDING"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "灯りを受け取り、棚を一つずつ見て回る。",
+        "directives": [
+          "WAIT_INPUT"
+        ]
+      },
+      {
+        "speaker": null,
+        "text": "セルヴィスは燈の中の、黒く縮れた芯に目を留める。何も言わない。",
         "directives": [
           "WAIT_INPUT"
         ]
