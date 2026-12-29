@@ -17,8 +17,11 @@ export const stage = (staged, line) => ({ ...line, staged });
 export const DARK_COAT = 45; // [M-UI-SCRIPT]「黒い外套の見え方」
 const seatedVein = (x, y) => [{ asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED', x, y, brightness: DARK_COAT }];
 const CHILDREN = { asset_id: 'ASSET_RINA_STANDING_CHILDHOOD', x: 478, y: 352 };
-const SEIN = 'ASSET_HERO_STANDING';
-const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2';
+// [S-LOOK-SEIN]「差分 SHEATHED」バトルの外では剣を納め、開幕の提示で最後に立ち絵を替える行（*_DRAWN）で抜く。
+const SEIN = 'ASSET_HERO_STANDING_SHEATHED';
+const SEIN_DRAWN = 'ASSET_HERO_STANDING';
+const SEIN_ACT2 = 'ASSET_HERO_STANDING_COAT_ACT2_SHEATHED';
+const SEIN_ACT2_DRAWN = 'ASSET_HERO_STANDING_COAT_ACT2';
 const RINA_LAID = { asset_id: 'ASSET_RINA_STANDING_LAID', x: 222, y: 386 }; // 戦闘背景に重ねた位置（art/import.js）と揃える
 
 export function record(scriptId, trigger, anchor, order, lines, { branchGroup = null, condition = null } = {}) {
@@ -84,7 +87,7 @@ const SCENE_1_01 = [
   ),
   record('SCRIPT_SCENE_1_01_INTRO', 'SCENE_INTRO', 'SCENE_1_01', 3, [
     stage([RINA_LAID], show([SEIN], narrate('セインは立ち上がる。'))),
-    show([SEIN, 'ASSET_LEF_STANDING'], narrate('祠の奥で、レフが動く。瘴気に冒された爪が、今度はセインへ向く。')),
+    show([SEIN_DRAWN, 'ASSET_LEF_STANDING'], narrate('祠の奥で、レフが動く。瘴気に冒された爪が、今度はセインへ向く。')),
   ]),
   record('SCRIPT_SCENE_1_01_CLEAR', 'SCENE_CLEAR', 'SCENE_1_01', 1, [
     stage([RINA_LAID], narrate('レフの爪が、地に落ちる。')),
@@ -165,7 +168,7 @@ const SCENE_1_02 = [
     say('ミレイユ', '芯は残していくわ。'),
     show([SEIN, 'ASSET_GARUD_STANDING'], narrate('ガルドも残る。大斧を担いで、兵のほうを向く。')),
     say('ガルド', 'おい若いの、行け！　勘定は後でいい！'),
-    show([SEIN, 'ASSET_DORN_STANDING'], at('ASSET_BG_1_02', narrate('セインが門扉をくぐる。二人が、背後で閉ざす。'))),
+    show([SEIN_DRAWN, 'ASSET_DORN_STANDING'], at('ASSET_BG_1_02', narrate('セインが門扉をくぐる。二人が、背後で閉ざす。'))),
   ]),
   record('SCRIPT_SCENE_1_02_CUE', 'BATTLE_CUE', 'SCENE_1_02:ENEMY_HP_HALF', 1, [
     narrate('門扉の向こうの大斧の音が、間遠になっている。'),
@@ -230,7 +233,7 @@ const SCENE_2_01 = [
     narrate('少年はカイと名乗る。もう、先を歩いている。'),
     narrate('カイは轍を指でなぞる。避難の列の跡。抜け道の話になると、早口になる。'),
     say('カイ', '半年前に見つけた道だ。細いけど、誰も知らない。瓦礫ひとつ無いんだぜ。'),
-    show([SEIN_ACT2, 'ASSET_VOLG_STANDING'], narrate('その先に、ヴォルグが立っている。')),
+    show([SEIN_ACT2_DRAWN, 'ASSET_VOLG_STANDING'], narrate('その先に、ヴォルグが立っている。')),
   ]),
 ];
 
@@ -257,7 +260,7 @@ const SCENE_2_02 = [
     narrate('ドルン砦が落ちた。どこへ伝えればいいかと、セインは尋ねる。'),
     say('トト', '……十五、十六。守備隊なら、魔導区の門だよ。'),
     say('トト', 'ついて来て、にいちゃん。……十七。'),
-    show([SEIN_ACT2, 'ASSET_ISH_STANDING'], narrate('イシュの歌はまだ続いている。')),
+    show([SEIN_ACT2_DRAWN, 'ASSET_ISH_STANDING'], narrate('イシュの歌はまだ続いている。')),
   ]),
   record('SCRIPT_SCENE_2_02_CUE', 'BATTLE_CUE', 'SCENE_2_02:ENEMY_FIRST_ACT', 1, [
     say('イシュ', 'もう抗うな　抗った手も　膝をついた手も'),
@@ -276,7 +279,7 @@ const SCENE_2_03 = [
     show([SEIN_ACT2, 'ASSET_SERVIS_STANDING'], narrate('トトが、古文書館の司書を連れてくる。セルヴィスという老人。')),
     say('セルヴィス', '北門までの地図なら、館にあります。'),
     narrate('焼け残った書庫の前で、セルヴィスは足を止める。焦げた背表紙を、一冊ずつ読む。'),
-    show([SEIN_ACT2, 'ASSET_CALVA_STANDING'], narrate('広場へ通じる路地に、異端の魔導士カルヴァがいる。黒い霧を放つ。')),
+    show([SEIN_ACT2_DRAWN, 'ASSET_CALVA_STANDING'], narrate('広場へ通じる路地に、異端の魔導士カルヴァがいる。黒い霧を放つ。')),
     narrate('霧に触れた手から、術の光が消える。光を失った者から、倒れていく。'),
   ]),
 ];
@@ -330,7 +333,7 @@ const SCENE_2_04 = [
     show([SEIN_ACT2, 'ASSET_KAI_STANDING'], narrate('カイは露店の跡から、萎れた花を一本拾う。そのまま、置き直す。')),
     show([SEIN_ACT2], narrate('カイは避難の列へ、セルヴィスは館へ、トトは東区画へ出ていく。')),
     narrate('北門への道はこの広場を通る。セインは残る。'),
-    show([SEIN_ACT2, 'ASSET_ASHAL_STANDING'], narrate('広場が崩れる。瘴気結晶の巨腕が、振り下ろされる。')),
+    show([SEIN_ACT2_DRAWN, 'ASSET_ASHAL_STANDING'], narrate('広場が崩れる。瘴気結晶の巨腕が、振り下ろされる。')),
     narrate('巨腕は、天疵の使徒アシャルの背から伸びている。'),
   ]),
   record('SCRIPT_SCENE_2_04_CUE', 'BATTLE_CUE', 'SCENE_2_04:ENEMY_FIRST_ACT', 1, [

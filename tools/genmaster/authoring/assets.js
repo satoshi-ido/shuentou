@@ -16,6 +16,9 @@ const BASE_ASSETS = [
   // 立ち絵（[S-LOOK-PRINCIPLE] 以下）。主人公の外套の差分は [S-LOOK-SEIN]【外套の差分】の condition で選ぶ。
   { asset_id: 'ASSET_HERO_STANDING', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, path: 'art/standing/hero.png' },
   { asset_id: 'ASSET_HERO_STANDING_COAT_ACT2', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'COAT_ACT2', condition: 'ActNumber == 2', path: 'art/standing/hero-coat-act2.png' },
+  // [S-LOOK-SEIN]「差分 SHEATHED」バトルの外で用いる、剣を納めた姿。画面が外套の版の asset_id から引く
+  { asset_id: 'ASSET_HERO_STANDING_SHEATHED', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'SHEATHED', path: 'art/standing/hero-sheathed.png' },
+  { asset_id: 'ASSET_HERO_STANDING_COAT_ACT2_SHEATHED', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'COAT_ACT2_SHEATHED', path: 'art/standing/hero-coat-act2-sheathed.png' },
   // [S-LOOK-SEIN]「差分 EMBRACE」リナを抱いて膝をつく姿。脚本の staged だけが指す
   { asset_id: 'ASSET_HERO_STANDING_EMBRACE', owner_kind: 'HERO', owner_id: null, slot: 'STANDING', cue: null, variant: 'EMBRACE', path: 'art/standing/hero-embrace.png' },
   { asset_id: 'ASSET_RINA_STANDING', owner_kind: 'ATTENDANT', owner_id: 'ATTENDANT_01', slot: 'STANDING', cue: null, path: 'art/standing/rina.png' },
@@ -276,7 +279,7 @@ const STAGGER_MOTIONS = {
 const DOWN_MOTIONS = { ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
-const SCRIPT_ONLY = ['ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN', 'ASSET_BALDES_STANDING_LEDGER', 'ASSET_BALDES_STANDING_LAST', 'ASSET_YUNA_STANDING_KNEEL', 'ASSET_YUNA_STANDING_FALLEN', 'ASSET_ORFE_STANDING_FALLEN'];
+const SCRIPT_ONLY = ['ASSET_HERO_STANDING_SHEATHED', 'ASSET_HERO_STANDING_COAT_ACT2_SHEATHED', 'ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN', 'ASSET_BALDES_STANDING_LEDGER', 'ASSET_BALDES_STANDING_LAST', 'ASSET_YUNA_STANDING_KNEEL', 'ASSET_YUNA_STANDING_FALLEN', 'ASSET_ORFE_STANDING_FALLEN'];
 
 function poseRecord(base, pose, phase, name) {
   return {

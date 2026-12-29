@@ -877,6 +877,12 @@ function figureOf(ownerKind: AssetMasterRecord['owner_kind'], ownerId: string | 
   return posed ?? assetUrl(pickAsset(ASSET_MASTERS, ownerKind, ownerId, 'STANDING', assetTest()));
 }
 setFigureLookup(figureOf);
+
+// [S-LOOK-SEIN]「差分 SHEATHED」バトルの外でのセインの画。剣を納めた画の無い外套の版では、その版の基準の画を用いる。
+function sheathedHero(): string | null {
+  const drawn = pickAsset(ASSET_MASTERS, 'HERO', null, 'STANDING', assetTest());
+  return drawn === null ? null : (assetUrlById(ASSET_MASTERS, `${drawn.asset_id}_SHEATHED`) ?? assetUrl(drawn));
+}
 preloadFigures();
 
 // [M-UI-SCRIPT]【画面の構成】「立ち絵」行の立ち絵の asset_id を、描く画と陣へ直す。HERO・ATTENDANT は自陣（左）、
@@ -924,7 +930,7 @@ function victoryFigures(assetIds: readonly string[], background: string | null):
   const owners = assetIds.map((assetId) => (ASSET_MASTERS as Readonly<Record<string, AssetMasterRecord>>)[assetId]?.owner_kind);
   const stage = victoryStage;
   const extra: ScriptFigure[] = [];
-  const hero = figureOf('HERO', null);
+  const hero = stage?.foeStanding === true ? figureOf('HERO', null) : sheathedHero(); // 戦闘中の脚本の確認では抜いた姿
   if (hero !== null && !owners.includes('HERO')) {
     extra.push({ url: hero, side: 'MINE', x: cellCenterX(stage?.heroPos ?? DEFAULT_HERO_POS) });
   }
@@ -2150,7 +2156,7 @@ function renderScreen(): HTMLElement {
             plannedLabel: plannedLabel(slot.attendant_id),
           })),
           fallenFoe: fallenFoeOf(scene.order),
-          heroFigure: figureOf('HERO', null),
+          heroFigure: sheathedHero(),
           heroX: cellCenterX(victoryStage?.heroPos ?? DEFAULT_HERO_POS),
           foeX: cellCenterX(victoryStage?.foePos ?? DEFAULT_FOE_POS),
           // 選択が失われた場合（供犠・決済）は先頭の従者へ戻す。
@@ -2194,7 +2200,7 @@ function renderScreen(): HTMLElement {
         ),
         {
           heroX: cellCenterX(victoryStage?.heroPos ?? DEFAULT_HERO_POS),
-          heroFigure: figureOf('HERO', null),
+          heroFigure: sheathedHero(),
           rewind: rewindIndicator(),
         },
         screenHandlers,

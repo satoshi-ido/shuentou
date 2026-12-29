@@ -1221,7 +1221,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING"
+          "ASSET_HERO_STANDING_SHEATHED"
         ],
         "staged": [
           {
@@ -1754,7 +1754,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_ORBAN_STANDING"
         ]
       },
@@ -1786,7 +1786,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING"
+          "ASSET_HERO_STANDING_SHEATHED"
         ]
       }
     ]
@@ -1829,7 +1829,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_MIREILLE_STANDING"
         ]
       },
@@ -1868,7 +1868,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_GARUD_STANDING"
         ]
       },
@@ -1910,7 +1910,7 @@ export const SCRIPT_MASTERS = {
         ],
         "background": "ASSET_BG_1_02_HEARTH",
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_GARUD_STANDING"
         ]
       },
@@ -1963,7 +1963,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_MIREILLE_STANDING"
         ]
       },
@@ -2021,7 +2021,7 @@ export const SCRIPT_MASTERS = {
         ],
         "background": "ASSET_BG_1_02_HEARTH",
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_GARUD_STANDING"
         ]
       },
@@ -2053,7 +2053,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING",
+          "ASSET_HERO_STANDING_SHEATHED",
           "ASSET_MIREILLE_STANDING"
         ]
       },
@@ -2140,7 +2140,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2"
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED"
         ]
       },
       {
@@ -2208,7 +2208,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_VOLG_STANDING"
         ]
       },
@@ -2219,7 +2219,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_VOLG_STANDING",
           "ASSET_STITCHED_STANDING"
         ]
@@ -2231,7 +2231,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_KAI_STANDING"
         ]
       },
@@ -2331,7 +2331,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_KAI_STANDING"
         ]
       },
@@ -2371,7 +2371,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2"
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED"
         ]
       },
       {
@@ -2430,7 +2430,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_ISH_STANDING"
         ]
       },
@@ -2448,7 +2448,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_TOTO_STANDING",
           "ASSET_ISH_STANDING"
         ]
@@ -2531,7 +2531,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_SERVIS_STANDING"
         ]
       },
@@ -2683,7 +2683,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_SERVIS_STANDING"
         ]
       },
@@ -2694,7 +2694,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_TOTO_STANDING"
         ]
       },
@@ -2719,7 +2719,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_KAI_STANDING"
         ]
       },
@@ -2730,7 +2730,7 @@ export const SCRIPT_MASTERS = {
           "WAIT_INPUT"
         ],
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2"
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED"
         ]
       },
       {
@@ -2777,7 +2777,7 @@ export const SCRIPT_MASTERS = {
         ],
         "background": "ASSET_BG_2_04_ARCHIVE",
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_SERVIS_STANDING"
         ]
       },
@@ -2866,7 +2866,7 @@ export const SCRIPT_MASTERS = {
         ],
         "background": "ASSET_BG_2_04_ARCHIVE",
         "figures": [
-          "ASSET_HERO_STANDING_COAT_ACT2",
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_SERVIS_STANDING"
         ]
       },

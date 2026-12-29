@@ -9519,6 +9519,15 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 9
   },
+  "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT2_SHEATHED",
+    "path": "art/standing/hero-coat-act2-sheathed.png"
+  },
   "ASSET_HERO_STANDING_COAT_ACT2_STAGGER": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT2_STAGGER",
     "owner_kind": "HERO",
@@ -14482,6 +14491,15 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "SWING",
     "frame": 9
+  },
+  "ASSET_HERO_STANDING_SHEATHED": {
+    "asset_id": "ASSET_HERO_STANDING_SHEATHED",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "SHEATHED",
+    "path": "art/standing/hero-sheathed.png"
   },
   "ASSET_HERO_STANDING_STAGGER": {
     "asset_id": "ASSET_HERO_STANDING_STAGGER",

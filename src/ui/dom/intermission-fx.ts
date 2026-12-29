@@ -25,6 +25,8 @@ const BURN_XS = [-0.18, 0.12, -0.06, 0.2, -0.22, 0.04, 0.16, -0.12, 0.08, -0.2, 
 export const HERO_LANTERNS: Readonly<Record<string, readonly [number, number]>> = {
   'art/standing/hero.png': [47.5, 60],
   'art/standing/hero-coat-act2.png': [47.5, 60.5],
+  'art/standing/hero-sheathed.png': [47.5, 60],
+  'art/standing/hero-coat-act2-sheathed.png': [47.5, 60],
 };
 const LANTERN_FALLBACK: readonly [number, number] = [0.74, 0.63]; // 表に無い画では、画の幅・高さに対する割合で置く
 

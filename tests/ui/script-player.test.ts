@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ASSET_MASTERS } from '../../src/data/generated/asset-masters.js';
 import { SCRIPT_MASTERS } from '../../src/data/generated/script-masters.js';
 import type { AssetMasterRecord, ScriptLineRecord, ScriptMasterRecord } from '../../src/data/types.js';
+import { assetUrl, pickAsset } from '../../src/ui/assets/resolve.js';
 import { BattleCueTracker, cueSatisfied } from '../../src/ui/script-cues.js';
 import { ScriptPlayer } from '../../src/ui/script-player.js';
 import { createDuel, findUnit } from '../ai/fixtures.js';
@@ -73,6 +74,33 @@ describe('[M-UI-SCRIPT]「場面の人物」', () => {
 describe('[S-SCENE-1-02] 撃破後（縁の話を聞いた道行き）', () => {
   it('巡礼小屋の続きのレコードは、小屋の背景から始まる', () => {
     expect(scripts.SCRIPT_SCENE_1_02_CLEAR_PILGRIM_KNOWN.lines[0]?.background).toBe('ASSET_BG_1_02_PILGRIM');
+  });
+});
+
+describe('[S-LOOK-SEIN]「差分 SHEATHED」', () => {
+  const heroOf = (entry: ScriptLineRecord): string | undefined => entry.figures?.find((id) => /^ASSET_HERO_STANDING/.test(id));
+
+  it('アクト1・2の開幕では、最後に立ち絵を替える行でだけ剣を抜き、ほかの行では納める', () => {
+    for (const sceneId of ['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']) {
+      const records = Object.values(scripts).filter((entry) => entry.trigger === 'SCENE_INTRO' && entry.anchor === sceneId);
+      const last = Math.max(...records.map((entry) => entry.order));
+      const drawn = records.flatMap((entry) => {
+        const lines = entry.lines.filter((row) => heroOf(row) !== undefined);
+        return lines.map((row, index) => ({ hero: heroOf(row) ?? '', final: entry.order === last && index === lines.length - 1 }));
+      });
+      expect(drawn.some(({ final }) => final), sceneId).toBe(true);
+      for (const { hero, final } of drawn) {
+        expect(hero.endsWith('_SHEATHED'), `${sceneId} ${hero}`).toBe(!final);
+      }
+    }
+  });
+
+  it('納めた姿は、盤面の画の選択に現れない', () => {
+    const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
+    for (const [act, id] of [[1, 'ASSET_HERO_STANDING'], [2, 'ASSET_HERO_STANDING_COAT_ACT2']] as const) {
+      expect(pickAsset(assets, 'HERO', null, 'STANDING', (condition) => condition === `ActNumber == ${act}`)?.asset_id).toBe(id);
+      expect(assetUrl(assets[`${id}_SHEATHED`] ?? null)).not.toBeNull();
+    }
   });
 });
 
