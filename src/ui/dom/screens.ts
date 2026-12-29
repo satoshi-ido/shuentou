@@ -1033,7 +1033,7 @@ function lowHpNotice(hero: HeroView): HTMLElement {
   const unpayable = hero.acts.filter((act) => unpayableHpOf(hero, act) > 0);
   if (unpayable.length > 0) {
     const row = element('div', 'confirm-hp-acts');
-    row.append(element('span', 'k', '使えない手'));
+    row.append(element('span', 'k', 'HPが足りない手'));
     for (const act of unpayable) {
       const item = element('span', 'act', act.name);
       item.append(element('span', 'cst cst-short num', formatCost({ label: 'HP', value: unpayableHpOf(hero, act) })));

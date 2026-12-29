@@ -131,7 +131,7 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
     expect(marked(2, true)).toEqual([]);
   });
 
-  it('「確認でのHPの提示」少ないHPを渡したときだけ、HPと使えない手を示し、ボタンの文を替える', async () => {
+  it('「確認でのHPの提示」少ないHPを渡したときだけ、HPとHPが足りない手を示し、ボタンの文を替える', async () => {
     const { renderConfirmOverlay } = await import('../../src/ui/dom/screens.js');
     const { hero } = intermission();
     const dialog = { headText: '編成の確定', bodyText: '本文', rows: [], buttonText: '向かう', onConfirm: () => undefined, afterScript: false };
@@ -141,6 +141,7 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
     expect(open(null).text()).toContain('向かう');
     expect(open(2).find('confirm-hp')?.text()).toContain('2 / 141');
     expect(open(2).find('confirm-hp-acts')?.text()).toContain('HP −2');
+    expect(open(2).find('confirm-hp-acts')?.text()).toContain('HPが足りない手'); // 命を払えば指示できるため「使えない」とはしない
     expect(open(2).text()).toContain('HP 2 のまま向かう');
     const forfeiting = renderConfirmOverlay({ ...dialog, rows: ['リナの継承枠'], buttonText: '失効させて進む', lowHp: { ...hero, hp: 2, maxHp: 60 } }, handlers) as unknown as FakeElement;
     expect(forfeiting.find('confirm-hp')?.text()).toContain('2 / 60');

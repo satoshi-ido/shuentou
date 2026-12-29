@@ -1988,6 +1988,7 @@ button:focus-visible {
 
 /* [M-UI-PLAYBACK]「待てるカードの見出し」 */
 .pg .cap.inviting { font-size: 11px; letter-spacing: 0; color: var(--ember); }
+.pg .cap.life { font-size: 11px; letter-spacing: 0; color: #ff8e99; } /* [M-PIPE-SUICIDE]「見出し」 */
 
 /* 1件の行は「見出し 値」を横に並べる（縦積みをやめて高さを節約する）。 */
 .row {

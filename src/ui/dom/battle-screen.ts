@@ -1074,7 +1074,7 @@ interface PreviewRow {
 interface PreviewGroup {
   readonly cap: string;
   readonly rows: readonly PreviewRow[];
-  readonly inviting?: boolean; // 見出しが操作を誘う（［待てるカードの見出し］）
+  readonly capTone?: 'inviting' | 'life'; // 見出しが操作を示す（「待てるカードの見出し」・命を払い切る指示の「見出し」）
 }
 
 // [M-UI-HUD]［判定プレビュー］「提示の順序」先頭に発動（中断は成立）のステップと残りを示す。
@@ -1230,12 +1230,20 @@ function lockRow(reason: LockReason, lockText: (stringId: string, unitId: string
 
 // [M-UI-PLAYBACK]「待てるカードの見出し」待てば使える手は「実行不可」とせず、押すと進むことを示す。
 // 待つ手は、押すと待つのをやめるため、見出しを置かない。
-function lockGroup(reasons: readonly LockReason[], card: ActionCardView, screen: BattleScreenState): PreviewGroup {
+// [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」「見出し」HPだけが足りない手も、押せば確認へ進めることを示す。
+export function lockGroup(
+  reasons: readonly LockReason[],
+  card: Pick<ActionCardView, 'awaitable' | 'lifePay' | 'instanceId'>,
+  screen: Pick<BattleScreenState, 'lockText' | 'awaitedInstanceId'>,
+): PreviewGroup {
   const rows = reasons.map((reason) => lockRow(reason, screen.lockText));
+  if (card.lifePay) {
+    return { cap: 'HPが足りない ─ 押すと、命を払うか確かめる', rows, capTone: 'life' };
+  }
   if (!card.awaitable) {
     return { cap: '実行不可', rows };
   }
-  return card.instanceId === screen.awaitedInstanceId ? { cap: '', rows } : { cap: `${SPEED_GLYPH.X1} 押すと、使えるまで進む`, rows, inviting: true };
+  return card.instanceId === screen.awaitedInstanceId ? { cap: '', rows } : { cap: `${SPEED_GLYPH.X1} 押すと、使えるまで進む`, rows, capTone: 'inviting' };
 }
 
 // [M-DATA-PAUSE-REASON] 自動時間停止の事由。盤面の上端の中央に帯として重ね、効果説明と行を分ける（[M-UI-VIEWPORT]［画面の区画］）。
@@ -1306,7 +1314,7 @@ function fillGroups(prev: HTMLElement, groups: readonly PreviewGroup[]): void {
   prev.replaceChildren();
   for (const group of groups) {
     const pg = element('div', 'pg');
-    pg.append(element('div', group.inviting === true ? 'cap inviting' : 'cap', group.cap));
+    pg.append(element('div', group.capTone === undefined ? 'cap' : `cap ${group.capTone}`, group.cap));
     for (const row of group.rows) {
       const line = element('div', `row num${row.tone === undefined ? '' : ` ${row.tone}`}`);
       if (row.key !== '') {
