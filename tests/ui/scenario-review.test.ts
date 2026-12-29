@@ -33,6 +33,13 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
     expect(idsOf(known.steps)).toContain('SCRIPT_SCENE_1_01_LANDING');
   });
 
+  it('焚かれた芯があるときだけ選ばれる開幕には、供犠の後の項目を加える', () => {
+    const entries = entriesAt('2-02');
+    expect(entries.map((entry) => entry.label).slice(0, 2)).toEqual(['開幕', '開幕（供犠の後）']);
+    expect(idsOf(entries[1].steps)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_WICK_ASH', 'SCRIPT_SCENE_2_02_SONG']);
+    expect(rows.flatMap((row) => row.entries).filter((entry) => entry.label.includes('供犠の後'))).toHaveLength(1);
+  });
+
   it('回帰後の初見の版は、初見とも既知とも違う脚本を選ぶときに限って置く', () => {
     expect(entriesAt('3-04').map((entry) => entry.label)).toEqual(['開幕', '戦闘中（回帰後の初見）', '戦闘中（既知）']);
     expect(idsOf(entriesAt('3-04')[1].steps)).toEqual(['SCRIPT_SCENE_3_04_CUE_REWOUND']);
@@ -41,7 +48,7 @@ describe('[M-UI-SCREENS] 開発用のシナリオ確認', () => {
   it('アクトを続けて読む項目は、開幕・戦闘中・撃破後の順に並ぶ', () => {
     const ids = idsOf(entriesAt('アクト2')[0].steps);
     expect(ids[0]).toBe('SCRIPT_ACT_TITLE_2');
-    expect(ids.slice(2, 5)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_CUE', 'SCRIPT_ECHO_02']);
+    expect(ids.slice(2, 7)).toEqual(['SCRIPT_SCENE_2_02_INTRO', 'SCRIPT_SCENE_2_02_WICK_LIT', 'SCRIPT_SCENE_2_02_SONG', 'SCRIPT_SCENE_2_02_CUE', 'SCRIPT_ECHO_02']);
     expect(ids.at(-1)).toBe('SCRIPT_SCENE_2_04_CLEAR_UNKNOWN');
   });
 });

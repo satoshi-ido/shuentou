@@ -2415,14 +2415,18 @@ export const SCRIPT_MASTERS = {
         "directives": [
           "WAIT_INPUT"
         ]
-      },
-      {
-        "speaker": null,
-        "text": "セインは皿の火を見る。燈の中の、一本の芯を見る。",
-        "directives": [
-          "WAIT_INPUT"
-        ]
-      },
+      }
+    ]
+  },
+  "SCRIPT_SCENE_2_02_SONG": {
+    "script_id": "SCRIPT_SCENE_2_02_SONG",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_2_02",
+    "order": 3,
+    "branch_group": null,
+    "condition": null,
+    "replay_on_rollback": true,
+    "lines": [
       {
         "speaker": null,
         "text": "市場の真ん中で、吟遊詩人イシュが歌い始める。",
@@ -2483,6 +2487,48 @@ export const SCRIPT_MASTERS = {
         "figures": [
           "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED",
           "ASSET_ISH_STANDING"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_2_02_WICK_ASH": {
+    "script_id": "SCRIPT_SCENE_2_02_WICK_ASH",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_2_02",
+    "order": 2,
+    "branch_group": "SCENE_2_02_WICK",
+    "condition": "AshCoreCount >= 1",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "セインは皿の火を見る。燈の中の、黒く縮れた芯を見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED"
+        ]
+      }
+    ]
+  },
+  "SCRIPT_SCENE_2_02_WICK_LIT": {
+    "script_id": "SCRIPT_SCENE_2_02_WICK_LIT",
+    "trigger": "SCENE_INTRO",
+    "anchor": "SCENE_2_02",
+    "order": 2,
+    "branch_group": "SCENE_2_02_WICK",
+    "condition": "AshCoreCount == 0",
+    "replay_on_rollback": true,
+    "lines": [
+      {
+        "speaker": null,
+        "text": "セインは皿の火を見る。燈の中の、一本の芯を見る。",
+        "directives": [
+          "WAIT_INPUT"
+        ],
+        "figures": [
+          "ASSET_HERO_STANDING_COAT_ACT2_SHEATHED"
         ]
       }
     ]

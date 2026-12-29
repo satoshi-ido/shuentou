@@ -49,6 +49,8 @@ export function conditionReader(session: GameSession, masters: GameMasters): (na
         return run.party.some((slot) => slot.attendant_id === requireKey());
       case 'SacrificeCount':
         return run.sacrificed.length;
+      case 'AshCoreCount':
+        return run.ash_core_count;
       case 'SacrificedRetainerCount':
         return run.sacrificed.filter((attendantId) => attendantId !== RINA).length;
       case 'AttendantSacrificed':

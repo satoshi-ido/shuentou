@@ -96,9 +96,10 @@ export function reviewRows(masters: GameMasters, scripts: Scripts): ReviewRow[] 
     return written.length === 0 ? [] : [{ kind, sceneId, caption, segments: written, data }];
   };
 
-  const introSteps = (index: number, version: Version): ReviewStep[] => {
+  const introSteps = (index: number, version: Version, ashCores = 0): ReviewStep[] => {
     const scene = scenes[index];
     const data = reviewData(masters, scene.scene_id, version);
+    data.run.ash_core_count = ashCores;
     const read = readerOf(data, masters);
     const previous = scenes[index - 1];
     // アクトの最初のシーンでは、直前のアクト移行の脚本（表題）を先に示す。
@@ -177,10 +178,14 @@ export function reviewRows(masters: GameMasters, scripts: Scripts): ReviewRow[] 
     }
     rows.push({ label: `アクト${act}`, entries: whole });
     for (const index of indexes) {
+      // 焚かれた芯があるときだけ選ばれる開幕
+      const afterSacrifice = introSteps(index, 'FIRST', 1);
+      const burned = scriptIdsOf(afterSacrifice) === scriptIdsOf(introSteps(index, 'FIRST')) ? [] : [{ label: '開幕（供犠の後）', steps: afterSacrifice }];
       rows.push({
         label: labelOf(scenes[index].scene_id),
         entries: [
           ...entriesOf('開幕', VERSION_LABEL, (version) => introSteps(index, version)),
+          ...burned,
           ...entriesOf('戦闘中', VERSION_LABEL, (version) => cueSteps(index, version)),
           ...entriesOf('撃破後', VERSION_LABEL, (version) => clearSteps(index, version)),
         ],

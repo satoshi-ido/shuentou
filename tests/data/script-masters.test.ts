@@ -229,7 +229,7 @@ describe('[S-SCRIPT-SCHEMA] レコードの整合', () => {
 
   it('[S-SCRIPT-CONDITION] 参照する変数と比較子を文法の範囲に収める', () => {
     const variable =
-      '(TotalRewindCount|PlaythroughCount|EnshrinedCount|ObsoleteNameRevealed|Marks08|SacrificeCount|SacrificedRetainerCount|CrossUnlockedAny|PartyCount|FurthestOrder|HeroHpMax|SacramentHeld|Close510Heard|ActNumber|SceneOrder|ForeknownDeathScenes|(EchoUnlocked|AttendantPresent|AttendantSacrificed|ForeknownAt|ForeclearedAt)\\[[A-Z0-9_]+\\])';
+      '(TotalRewindCount|PlaythroughCount|EnshrinedCount|ObsoleteNameRevealed|Marks08|SacrificeCount|AshCoreCount|SacrificedRetainerCount|CrossUnlockedAny|PartyCount|FurthestOrder|HeroHpMax|SacramentHeld|Close510Heard|ActNumber|SceneOrder|ForeknownDeathScenes|(EchoUnlocked|AttendantPresent|AttendantSacrificed|ForeknownAt|ForeclearedAt)\\[[A-Z0-9_]+\\])';
     const term = new RegExp(`^${variable} (==|!=|>=|<=|>|<) (-?\\d+|True|False)$`);
     for (const record of Object.values(scripts)) {
       if (record.condition === null) {

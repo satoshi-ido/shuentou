@@ -251,7 +251,25 @@ const SCENE_2_02 = [
     narrate('前の男が振り返る。皿を見て、黙る。'),
     say('配給の列の女', '名簿に読まれたの、うちの人。送りの日まで、これは消さないの。'),
     narrate('誰も、それ以上を尋ねない。'),
-    narrate('セインは皿の火を見る。燈の中の、一本の芯を見る。'),
+  ]),
+  // 芯の版。焚かれた芯が燈に残る道行きでは、黒く縮れた芯を見る（[S-SCENE-2-02]［設計注記］）。
+  record(
+    'SCRIPT_SCENE_2_02_WICK_LIT',
+    'SCENE_INTRO',
+    'SCENE_2_02',
+    2,
+    [show([SEIN_ACT2], narrate('セインは皿の火を見る。燈の中の、一本の芯を見る。'))],
+    { branchGroup: 'SCENE_2_02_WICK', condition: 'AshCoreCount == 0' },
+  ),
+  record(
+    'SCRIPT_SCENE_2_02_WICK_ASH',
+    'SCENE_INTRO',
+    'SCENE_2_02',
+    2,
+    [show([SEIN_ACT2], narrate('セインは皿の火を見る。燈の中の、黒く縮れた芯を見る。'))],
+    { branchGroup: 'SCENE_2_02_WICK', condition: 'AshCoreCount >= 1' },
+  ),
+  record('SCRIPT_SCENE_2_02_SONG', 'SCENE_INTRO', 'SCENE_2_02', 3, [
     show([SEIN_ACT2, 'ASSET_ISH_STANDING'], narrate('市場の真ん中で、吟遊詩人イシュが歌い始める。')),
     narrate('歌を聞いた戦士から、武器を落とし、膝をつく。'),
     show([SEIN_ACT2, 'ASSET_TOTO_STANDING', 'ASSET_ISH_STANDING'], narrate('黄色い襷の子どもが、戸口を数えながら走り抜けていく。伝令のトト。')),
