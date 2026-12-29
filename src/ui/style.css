@@ -885,24 +885,6 @@ button:focus-visible {
     radial-gradient(1px 1px at 38% 66%, rgba(220, 214, 201, 0.1), transparent);
 }
 
-.field-bg .horizon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 72%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--iron) 12%, var(--iron) 88%, transparent);
-}
-
-.field-bg .border-mark {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(180deg, transparent 0%, rgba(196, 204, 216, 0.28) 40%, rgba(196, 204, 216, 0.45) 72%, rgba(196, 204, 216, 0.15) 100%);
-}
-
 .board {
   position: relative;
   display: grid;
@@ -3159,10 +3141,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .battle::before,
 .battle::after,
-.battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .horizon, .border-mark, .val-float) { transition: opacity 0.15s linear; }
+.battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .val-float) { transition: opacity 0.15s linear; }
 .screen-root.cue-showing .battle::before,
 .screen-root.cue-showing .battle::after { opacity: 1; }
-.screen-root.cue-showing .battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .horizon, .border-mark, .val-float) { opacity: 0; }
+.screen-root.cue-showing .battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .val-float) { opacity: 0; }
 
 /* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

@@ -1616,8 +1616,6 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const boardWrap = element('div', 'battle-board-wrap');
   const background = element('div', 'field-bg');
   background.append(element('div', 'ash'));
-  background.append(element('div', 'horizon'));
-  background.append(element('div', 'border-mark'));
   background.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］静止中は止める（main.ts）
   boardWrap.append(background);
   const board = element('div', 'board');
