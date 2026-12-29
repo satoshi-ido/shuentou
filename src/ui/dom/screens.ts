@@ -207,6 +207,23 @@ function systemMark(icon: SystemIcon | null | undefined): HTMLElement | null {
   return mark;
 }
 
+// [M-UI-INTERMISSION]「続きの印」説明の帯の上端 edge より下に、全部または一部が隠れている資質の数。端数の 1px は数えない。
+export function hiddenBelow(bottoms: readonly number[], edge: number): number {
+  return bottoms.filter((bottom) => bottom > edge + 1).length;
+}
+
+// 画面へ差し込み、一覧の位置を戻した後と、一覧を送るたびに呼ぶ。
+export function syncPoolMore(root: ParentNode): void {
+  const more = root.querySelector<HTMLElement>('.pool-more');
+  const band = more?.parentElement;
+  if (more === null || band === null || band === undefined) {
+    return;
+  }
+  const cards = [...root.querySelectorAll<HTMLElement>('.pool > .inherit-card')];
+  const count = hiddenBelow(cards.map((card) => card.getBoundingClientRect().bottom), band.getBoundingClientRect().top);
+  more.textContent = count === 0 ? '' : `▾ 下にあと ${count} 件`;
+}
+
 const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';
 
 function hpBar(hero: Pick<HeroView, 'hp' | 'maxHp'>): HTMLElement {
@@ -610,6 +627,10 @@ export function renderIntermission(
   const detailName = element('b', 'im-detail-name');
   const detailText = element('span', 'im-detail-text', DETAIL_HINT);
   detailBand.append(detailName, detailText);
+  if (pool !== null) {
+    detailBand.append(element('div', 'pool-more'));
+    leftColumn.addEventListener('scroll', () => syncPoolMore(leftColumn));
+  }
   leftColumn.append(detailBand);
   const showDetail = (name: string | null, text: string | null | undefined): void => {
     detailName.textContent = name ?? '';

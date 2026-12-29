@@ -109,6 +109,7 @@ import {
   type ConfirmDialog,
   type RollbackTarget,
   type ScreenHandlers,
+  syncPoolMore,
 } from './dom/screens.js';
 import { AWAKE_HOLD_MS, playInherit, playReturn, playSacrifice } from './dom/intermission-fx.js';
 import { PARAM_LABEL } from './format.js';
@@ -2532,6 +2533,7 @@ function render(): void {
   if (newList !== null && newList.dataset.scrollKeep === keptList?.dataset.scrollKeep) {
     newList.scrollTop = keptTop;
   }
+  syncPoolMore(screenRoot); // [M-UI-INTERMISSION]「続きの印」
   placeOverlay(overlayNode, overlayScroll);
   ambient.place(); // [M-UI-SCREENS]［常の動き］組み直した画面へ粒の層と呼吸を移す
   // [M-UI-INTERMISSION]「従者の補充の場」「迎え入れ」補充の場の人物を、前の位置から滑らせる（演出の簡略化では置き替える）。
