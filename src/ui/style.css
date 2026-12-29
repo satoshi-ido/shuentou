@@ -913,9 +913,20 @@ button:focus-visible {
   filter: grayscale(1);
 }
 
-.bcol-empty .dock-slot,
-.bcol-empty .blist {
-  opacity: 0.2;
+/* [M-UI-VIEWPORT]「空いた列の背景」枠と地を描かず、下の .column-bg を見せる。 */
+.bcol.bcol-empty .dock-slot,
+.bcol.bcol-empty .blist {
+  background: none;
+  border-color: transparent;
+}
+.column-bg {
+  position: absolute;
+  top: var(--battle-cell-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 
 .cell {
@@ -1097,11 +1108,10 @@ button:focus-visible {
   border-bottom: 1px solid var(--line);
 }
 
-/* [M-UI-HUD]「倒れたとき」倒れた者のHP 0 の名札。空いたマスでは文字だけを薄れさせて地を残し、
-   前へ出た者の名札に重ねるとき（.over）は、地を塗って下の文字を隠し、地ごと薄れさせる */
+/* [M-UI-HUD]「倒れたとき」倒れた者のHP 0 の名札。地ごと薄れさせる。
+   前へ出た者の名札に重ねるとき（.over）は、地を塗って下の文字を隠す */
 .plate-fallen.over { z-index: 3; background: var(--bg-deep); }
-.plate-fallen.over.fading,
-.plate-fallen.fading:not(.over) > * { animation: plate-fallen-fade 0.8s linear both; animation-delay: var(--fallen-animation-delay, 0s); }
+.plate-fallen.fading { animation: plate-fallen-fade 0.8s linear both; animation-delay: var(--fallen-animation-delay, 0s); }
 @keyframes plate-fallen-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 
 /* 立ち絵の足元はプレートの中央（表示名の右・リソースの左の空き）まで下ろす。
@@ -1306,10 +1316,11 @@ button:focus-visible {
 .bcol-mine .plate { border-bottom: 2px solid var(--ember); }
 .bcol-foe .plate { border-bottom: 2px solid var(--miasma); }
 
-/* [M-UI-HUD]「ユニットのいないマス」文字を置かず、地だけを残す。 */
-.plate-empty {
+/* [M-UI-HUD]「ユニットのいないマス」文字も地も描かず、背景を見せる。 */
+.bcol .plate-empty {
   height: 30px;
-  opacity: 0.45;
+  background: none;
+  border-bottom-color: transparent;
 }
 
 .pname {
@@ -1838,27 +1849,30 @@ button:focus-visible {
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */
 .watch {
-  display: flex;
-  gap: 3px;
+  display: none; /* [M-UI-HUD]「監視トグルを出すカード」 */
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
+.action-card:hover .watch,
+.watch.watch-changed { display: flex; }
 
 /* [M-UI-HUD]「監視トグルの見出しの印」 */
 .watch-mark {
   font-size: 12px;
   line-height: 1;
-  align-self: center;
   color: var(--muted);
-  margin-right: 2px;
+  margin-right: 1px;
   cursor: default;
 }
 
 .watch-toggle {
   font-size: 9.5px;
-  line-height: 1.4;
+  line-height: 12px;
   color: var(--muted);
   background: var(--bg-sunken);
   border: 1px solid var(--iron);
-  padding: 0 4px;
+  padding: 0 2px;
   cursor: pointer;
 }
 
@@ -2978,6 +2992,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .screen-root.time-stopped { --time-stop: 1; }
 .battle .field-bg,
+.battle .column-bg,
 .battle .bcol:not(.bcol-empty) .shot > .figure,
 .battle .shot > .figure-wrap {
   filter: grayscale(calc(var(--time-stop) * 0.6)) brightness(calc(1 - var(--time-stop) * 0.2));
@@ -2992,6 +3007,14 @@ button:disabled { opacity: 0.4; cursor: default; }
     radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.14), transparent 70%),
     radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.16), transparent 70%),
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
+}
+
+/* 戦域（.field-bg）の下端の暗さから続け、下へ行くほど暗くする。 */
+.column-bg {
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.55), rgba(8, 7, 11, 0.74) 60px, rgba(8, 7, 11, 0.88)),
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top) - var(--battle-cell-height)) / 1280px 720px no-repeat,
+    #050406;
 }
 
 .screen-title,
@@ -3339,7 +3362,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .screen-root.time-stopped ~ .resume-mark.on { display: block; }
 /* 「待てるカードの印」待てるカードの右下に置く。乗せている間は明るくする。 */
-.await-mark { display: none; position: absolute; z-index: 1; right: 5px; bottom: 4px; padding: 1px 6px; border: 1px solid var(--ember-dim); border-radius: 3px; font-size: 12px; line-height: 14px; color: var(--ember); }
+.await-mark { display: none; position: absolute; z-index: 1; right: 5px; bottom: 2px; padding: 0 6px; border: 1px solid var(--ember-dim); border-radius: 3px; font-size: 11px; line-height: 13px; color: var(--ember); }
 .screen-root.time-stopped .action-card.awaitable .await-mark { display: block; }
 .action-card.awaitable:hover .await-mark { border-color: var(--ember); background: rgba(255, 138, 43, 0.22); color: #ffd08a; }
 

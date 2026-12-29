@@ -34,7 +34,7 @@ import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
-import { evaluateActionWatch, lateFor, plannedState, runningFate, type WatchStatus } from '../../engine/watch.js';
+import { defaultWatchFlags, evaluateActionWatch, lateFor, plannedState, runningFate, watchFlagsFor, type WatchDefaultMode, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
@@ -149,6 +149,7 @@ export interface ActionCardView {
   readonly idle: boolean; // [M-UI-HUD]「何も得られない心気のカード」
   readonly seal: string | null; // 封印蓄積値（0.00 は描画しない）
   readonly watch: readonly WatchToggleView[];
+  readonly watchChanged: boolean; // [M-UI-HUD]「監視トグルを出すカード」監視のON/OFFを初めの状態から変えたカード
 }
 
 // [M-FIELD-GRID] 盤面の4マス。マスごとに、ユニットプレート・実行中カード・アクション一覧を縦に並べる。
@@ -534,7 +535,16 @@ export function baseGainOf(params: ActionInstance['base_params']): string | null
   return `${gain}${SYMBOL.pp}=${SYMBOL.vp}×${formatFactor(params.charge_pp / 100)}`;
 }
 
-function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ActionCardView {
+// 初めの状態は、ステップ0では設定の既定、途中で加わったインスタンスでは系統別の既定（[M-UI-WATCH]）。
+function watchChangedOf(state: BattleState, action: ActionInstance, mode: WatchDefaultMode): boolean {
+  const flags = state.watching[action.instance_id];
+  if (flags === undefined) {
+    return false;
+  }
+  return [watchFlagsFor(action, mode), defaultWatchFlags(action)].every((initial) => WATCH_KINDS.some((kind) => flags[kind] !== initial[kind]));
+}
+
+function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming, watchDefault: WatchDefaultMode): ActionCardView {
   const rank = activationRank(state, unit, action);
   const martial = hasFlag(action.sys_flags, 'FLAG_MARTIAL');
   const thought = effectiveStepThought(unit, action);
@@ -571,6 +581,7 @@ function cardOf(state: BattleState, unit: Unit, action: ActionInstance, deps: St
     seal: action.seal_accum === 0 ? null : formatCenti(action.seal_accum),
     // [M-UI-WATCH] 監視トグルは自軍アクションに対して設ける。敵軍のカードは提示のみで切り替えを持たない。
     watch: unit.side === 'MINE' ? watchTogglesOf(state, unit, action, deps) : [],
+    watchChanged: unit.side === 'MINE' && watchChangedOf(state, action, watchDefault),
   };
 }
 
@@ -1059,6 +1070,7 @@ export interface BattleViewOptions {
   readonly cardsUnitId?: string | null;
   // [M-UI-SORT] カードの並び（既定は表示順序の安定ソート）。
   readonly actionsOf?: (state: BattleState, unit: Unit) => ActionInstance[];
+  readonly watchDefault?: WatchDefaultMode; // バトル開始時に適用した「監視トグルの既定」
 }
 
 function mineUnits(state: BattleState): Unit[] {
@@ -1074,7 +1086,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
     return {
       posIdx,
       plate: unit === undefined ? null : plateOf(unit, naming),
-      cards: unit === undefined ? [] : actionsOf(state, unit).map((action) => cardOf(state, unit, action, deps, naming)),
+      cards: unit === undefined ? [] : actionsOf(state, unit).map((action) => cardOf(state, unit, action, deps, naming, options.watchDefault ?? 'BY_SYSTEM')),
     };
   });
   const plates = columns.flatMap((column) => (column.plate === null ? [] : [column.plate]));

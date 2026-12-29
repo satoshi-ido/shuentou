@@ -55,7 +55,7 @@ export function defaultWatchFlags(action: ActionInstance): WatchFlags {
 // [M-UI-CONFIG]「監視トグルの既定」の指定。BY_SYSTEM は［既定の監視条件］に従う。
 export type WatchDefaultMode = 'BY_SYSTEM' | 'ALL_OFF' | 'ALL_ON';
 
-function watchFlagsFor(action: ActionInstance, mode: WatchDefaultMode): WatchFlags {
+export function watchFlagsFor(action: ActionInstance, mode: WatchDefaultMode): WatchFlags {
   switch (mode) {
     case 'ALL_OFF':
       return allWatchFlags(false);

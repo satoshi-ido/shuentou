@@ -1462,6 +1462,7 @@ function startScene(): void {
   battleUiPending = true;
   openingHelps = true;
   // ステップ0の生成だけを行い、続きは再生の進行に任せる（「脚本からのつなぎ」の間は進めない）。
+  battleWatchDefault = config.watchDefault;
   runAdvance(() =>
     startBattle(requireSession(), ctx, {
       ...advanceOptions(1),
@@ -1573,6 +1574,7 @@ const screenHandlers: ScreenHandlers = {
       loop.speed = config.defaultPlaybackSpeed;
     }
     cueTracker.reset(); // バトル中のセーブからの再開はステップ0の生成直後から
+    battleWatchDefault = config.watchDefault;
     const loaded = loadGame(serialized, ctx, {
       ...advanceOptions(stepsPerFrame(config.defaultPlaybackSpeed), saved.run.current_scene_id),
       watchDefault: config.watchDefault,
@@ -2125,6 +2127,9 @@ const battleHandlers: BattleScreenHandlers = {
   onOpenDictionary: () => screenHandlers.onOpenDictionary(),
 };
 
+// バトル開始時に適用した「監視トグルの既定」（[M-UI-HUD]「監視トグルを出すカード」の比べる元）。
+let battleWatchDefault = config.watchDefault;
+
 function renderBattle(): HTMLElement | null {
   const state = requireSession().data.run.battle_state;
   if (state === null) {
@@ -2135,6 +2140,7 @@ function renderBattle(): HTMLElement | null {
     deps: stepDeps,
     naming,
     actionsOf: (current, unit) => heldOrder.actionsOf(current, unit, isTimeStopped()),
+    watchDefault: battleWatchDefault,
   });
   guideView = view;
   const pauseText =

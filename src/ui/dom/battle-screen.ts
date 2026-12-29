@@ -712,7 +712,7 @@ function renderWatchToggle(card: ActionCardView, toggle: WatchToggleView, handle
   return node;
 }
 
-function renderCardHead(card: ActionCardView): HTMLElement {
+function renderCardHead(card: ActionCardView, handlers: BattleScreenHandlers): HTMLElement {
   const head = element('div', 'action-header');
   const sys = element('span', 'sys');
   const mark = element('b', card.icon === null ? '' : `on ${SYSTEM_CLASS[card.icon]}`, card.icon === null ? '·' : undefined);
@@ -730,6 +730,17 @@ function renderCardHead(card: ActionCardView): HTMLElement {
   }
   if (card.sealed) {
     head.append(element('span', 'tagline seal', '封印'));
+  }
+  // [M-UI-HUD]「監視トグルを出すカード」名と残りの間に置き、乗せたカードと変えたカードだけに見せる（style.css）。
+  if (card.watch.length > 0) {
+    const watch = element('span', `watch${card.watchChanged ? ' watch-changed' : ''}`);
+    const mark = element('span', 'watch-mark', SPEED_GLYPH.PAUSE); // [M-UI-HUD]「監視トグルの見出しの印」
+    mark.title = WATCH_MARK_HINT;
+    watch.append(mark);
+    for (const toggle of card.watch) {
+      watch.append(renderWatchToggle(card, toggle, handlers));
+    }
+    head.append(watch);
   }
   head.append(valueSpan(`uses${card.uses === INFINITY_MARK ? ' inf' : ''}`, SYMBOL.remaining, card.uses));
   return head;
@@ -829,19 +840,8 @@ function renderCard(
     }
   }
 
-  box.append(renderCardHead(card));
+  box.append(renderCardHead(card, handlers));
   box.append(renderCardMetrics(card));
-
-  if (card.watch.length > 0) {
-    const watch = element('div', 'watch');
-    const mark = element('span', 'watch-mark', SPEED_GLYPH.PAUSE); // [M-UI-HUD]「監視トグルの見出しの印」
-    mark.title = WATCH_MARK_HINT;
-    watch.append(mark);
-    for (const toggle of card.watch) {
-      watch.append(renderWatchToggle(card, toggle, handlers));
-    }
-    box.append(watch);
-  }
 
   // ［判定プレビュー］実行できないアクション（コスト不足・思考蓄積待ち・封印・敵軍の手札）は
   // 発生中のカードは、押しても何も起きない。
@@ -1618,6 +1618,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   background.append(element('div', 'ash'));
   background.append(ambientSlot('FULL')); // [M-UI-SCREENS]［常の動き］静止中は止める（main.ts）
   boardWrap.append(background);
+  boardWrap.append(element('div', 'column-bg')); // [M-UI-VIEWPORT]「空いた列の背景」
   const board = element('div', 'board');
   for (const column of view.columns) {
     const nodes = renderColumn(column, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null, screen.awaitedInstanceId);

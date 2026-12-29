@@ -253,6 +253,7 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(mind.costs).toEqual([]); // コスト0は描画しない
     expect(mind.watch.find((toggle) => toggle.kind === 'STUN')).toMatchObject({ on: true, status: 'MET', symbol: '止' });
     expect(mind.watch.find((toggle) => toggle.kind === 'HIT_FRONT')).toMatchObject({ on: false, status: 'NA' });
+    expect(mind.watchChanged).toBe(true); // 「監視トグルを出すカード」既定（止・避前・避後）から変えた
     const hit = view.cards.find((card) => card.name === 'HIT')!;
     expect(hit.costs).toEqual([{ label: 'PP', value: 2, short: true }]); // PP0 では払えない
     hero.pp = 2;
