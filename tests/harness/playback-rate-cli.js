@@ -150,7 +150,7 @@ const MEASURE = `(() => {
     }
     const pause = pr.button('❙❙');
     // 決着の後は再生速度の点灯が変わらないため、決着の提示（[M-PIPE-P5-DISCARD]）で判定する。
-    const decided = document.querySelector('.why-result') !== null;
+    const decided = document.querySelector('.why-result, .outcome-lose') !== null;
     const paused = pause === null || pause.classList.contains('on') || decided;
     if (!paused) { m.flowMs += now - last; m.frames += 1; }
     last = now;

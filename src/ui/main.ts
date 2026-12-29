@@ -66,7 +66,7 @@ import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { ClickGuard } from './click-guard.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers, type DefeatView } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
@@ -76,6 +76,7 @@ import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, PASS_SHOWS, type 
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
 import { ValueChanges } from './dom/value-change.js';
 import {
+  FALL_MS,
   isHeavy,
   isRush,
   isSpecialClass,
@@ -372,7 +373,11 @@ const dialogGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く確認�
 let focusedInstanceId: string | null = null; // 注目中のアクション（判定プレビューの対象）
 let battleResult: BattleResult = 'PAUSED';
 let notice = ''; // 一度だけ提示するシステム文言（履歴が空である旨など）
-let resultText = ''; // [M-PIPE-P5-DISCARD] 決着の提示。バトルを離れるまで残す。
+// [M-UI-HUD]「敗北の案内」バトルを離れるか、決着の前へ戻るまで残す。
+let defeat: Omit<DefeatView, 'canUndo' | 'boardShown'> | null = null;
+let defeatBoardShown = false; // 「盤面を見る」を選んだか
+let lifePaid = false; // 直前の指示が命を払い切るものか（「自らの消耗で倒れたとき」）
+let outcomeTimers: number[] = [];
 let firstSightHelpId: string | null = null; // [M-DATA-HELPMASTER] 初出自動提示の対象
 // [M-UI-SCRIPT] 提示中の脚本。提示の間、背後の画面は操作を受け付けない。
 let script: {
@@ -682,7 +687,7 @@ function applyUndo(rewind: () => void): void {
     cueTracker.rewindTo(restored.step); // 巻き戻した先より後に再生した契機は、再び通過すれば再生する
   }
   client?.invalidate();
-  resultText = ''; // 決着の前へ戻った場合、決着の提示を残さない
+  clearOutcome(); // 決着の前へ戻った場合、決着の提示を残さない
   focusedInstanceId = null;
   // 復元先は確定操作の直前、すなわち《処理8》の時間停止中である。巻き戻した局面を
   // 見直せるよう、再生を続けずその場で静止させる（[M-REWIND-UNDO]・[M-UI-PLAYBACK]）。
@@ -1466,7 +1471,7 @@ function startScene(): void {
   const scene = currentScene();
   victoryStage = null;
   attachClient(scene.scene_id);
-  resultText = '';
+  clearOutcome();
   guideStruck = false;
   cueTracker.reset(); // ステップ0の生成
   // [M-UI-SCREENS]［バトル開始前の画面を置かない］「開幕の扱い」既定の再生速度で始め、ステップ0で自動時間停止が
@@ -1803,7 +1808,7 @@ const screenHandlers: ScreenHandlers = {
       cueTracker.reset(); // ステップ0へ巻き戻す
       resetUndoMarks();
       resetActionListScroll(); // [M-UI-SCROLL]「スクロール位置の保持」再挑戦でも先頭へ戻す
-      resultText = ''; // 決着の提示は、やり直したバトルには残さない
+      clearOutcome(); // 決着の提示は、やり直したバトルには残さない
       runAdvance(() => rollbackBattle(requireSession(), ctx, advanceOptions(stepsPerFrame(loop.speed))));
       restartLoopInBattle();
       render();
@@ -1877,13 +1882,13 @@ function runAdvance(advance: () => BattleResult): BattleResult {
   if (result === 'WIN' || result === 'LOSS') {
     const disbandMs = figureMotion.disband(); // [M-UI-HUD]「仮身の結びとほどけ」「決着のとき」
     playSe(result === 'WIN' ? 'VICTORY' : 'DEFEAT'); // [M-DATA-AUDIO-CUE] 決着時
-    // [M-UI-HUD]「敗北の案内」戻れる編成があるときだけ、継承を選び直せることを告げる
-    const lossId = (session?.data.run.im_snapshots.length ?? 0) > 0 ? 'STR_RESULT_LOSE' : 'STR_RESULT_LOSE_FIRST';
+    const lossId = lifePaid ? 'STR_RESULT_LOSE_SUICIDE' : 'STR_RESULT_LOSE';
     const text = strings.resolve(result === 'WIN' ? 'STR_RESULT_WIN' : lossId, {
       common: commonKeys(),
       bundles: { ENEMY: { EnemyName: enemy?.display_name ?? '─', EnemyRoleName: enemy?.role_name ?? '─' } },
     });
-    // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は盤面に残す。
+    showOutcome(result);
+    // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は選ぶまで残す。
     if (result === 'WIN') {
       notice = text;
       showFallenPlates(stageElement, valueChanges); // 決着の直前の盤面を残すため、名札と帯だけを替える
@@ -1891,6 +1896,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
       holdFallenFoe(disbandMs, (skipped) => {
         // [M-UI-SCREENS]［バトルからインターミッションへのつなぎ］決着の盤面の写しを、撃破後の脚本（無ければ継承の場）の上で溶かす。
         const board = skipped ? null : (screenRoot.cloneNode(true) as HTMLElement);
+        clearOutcome();
         victoryStage = captureVictoryStage();
         figureMotion.clear(); // 倒れの画を次のバトルへ持ち越さない
         valueChanges.clear();
@@ -1901,10 +1907,39 @@ function runAdvance(advance: () => BattleResult): BattleResult {
         }
       });
     } else {
-      resultText = text;
+      // 「やり直しの案内」戻れる編成があるときだけ、継承を選び直せることを告げる
+      const canReorganize = (session?.data.run.im_snapshots.length ?? 0) > 0;
+      defeat = { text, note: resolveString(canReorganize ? 'STR_RESULT_RETRY' : 'STR_RESULT_RETRY_FIRST'), canReorganize };
     }
   }
   return result;
+}
+
+// [M-UI-HUD]「決着の提示」崩れ落ちの始まりに戦闘の UI を消し、終わりに勝敗の文を現す（style.css の .outcome-*）。
+function showOutcome(result: 'WIN' | 'LOSS'): void {
+  hideOutcome();
+  const fallMs = figureMotion.fallDelay();
+  const textMs = fallMs + (figureMotion.hasDowned(result === 'WIN' ? 'FOE' : 'MINE') ? FALL_MS : 0);
+  outcomeTimers = [
+    window.setTimeout(() => {
+      screenRoot.classList.add('outcome-clearing');
+      screenRoot.classList.toggle('outcome-dark', result === 'LOSS');
+    }, fallMs),
+    window.setTimeout(() => screenRoot.classList.add('outcome-text'), textMs),
+  ];
+}
+
+function hideOutcome(): void {
+  outcomeTimers.forEach((timer) => window.clearTimeout(timer));
+  outcomeTimers = [];
+  screenRoot.classList.remove('outcome-clearing', 'outcome-dark', 'outcome-text');
+}
+
+function clearOutcome(): void {
+  defeat = null;
+  defeatBoardShown = false;
+  lifePaid = false;
+  hideOutcome();
 }
 
 // [M-UI-HUD]【立ち絵の動き】「倒れの画」勝利の決着では、撃破後の脚本へ移る前に、盤面を止めたまま敵マスターの倒れた姿を示し、
@@ -1968,7 +2003,7 @@ function leaveBattle(): void {
   client?.dispose();
   client = null;
   battleResult = 'PAUSED';
-  resultText = '';
+  clearOutcome();
   focusedInstanceId = null;
   effects.clear();
   resetUndoMarks();
@@ -2033,6 +2068,7 @@ const battleHandlers: BattleScreenHandlers = {
           focusedInstanceId = null;
           awaited = null;
           noteOperation(instanceId);
+          lifePaid = true;
           runAdvance(() => instruct(requireSession(), ctx, unit.unit_id, instanceId, advanceOptions(stepsPerFrame(loop.speed)), true));
         }
         render();
@@ -2122,6 +2158,12 @@ const battleHandlers: BattleScreenHandlers = {
   onUndo: () => screenHandlers.onUndo(),
   onRollbackBattle: () => screenHandlers.onRollbackBattle(),
   onOpenRollback: () => screenHandlers.onOpenRollback(),
+  // [M-UI-HUD]「盤面を見る」
+  onShowBoard: () => {
+    defeatBoardShown = true;
+    hideOutcome();
+    render();
+  },
   onOpenUndoPoints: () => {
     overlay = 'UNDO_POINTS';
     render();
@@ -2175,7 +2217,7 @@ function renderBattle(): HTMLElement | null {
       view,
       pauseText,
       noticeText: takeNotice(),
-      resultText,
+      defeat: defeat === null ? null : { ...defeat, canUndo: canUndo(requireSession()), boardShown: defeatBoardShown },
       undoneInstanceId,
       figureMotion,
       valueChanges,
@@ -2509,7 +2551,7 @@ function syncGuide(): void {
     guideView !== null &&
     script === null &&
     overlay === 'NONE' &&
-    resultText === '' &&
+    defeat === null &&
     fallenHold === null;
   guideShown = shown
     ? guideOf({ view: guideView as BattleView, learned: guideLearned, worldStopped: isTimeStopped(), undone: guideUndone, struck: guideStruck })

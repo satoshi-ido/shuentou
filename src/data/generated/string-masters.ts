@@ -406,14 +406,7 @@ export const STRING_MASTERS = {
   },
   "STR_RESULT_LOSE": {
     "string_id": "STR_RESULT_LOSE",
-    "text": "{EnemyName}に敗れた。戦いの始まりからやり直せる。再走：編成なら、継承を選び直せる。",
-    "context": [
-      "ENEMY"
-    ]
-  },
-  "STR_RESULT_LOSE_FIRST": {
-    "string_id": "STR_RESULT_LOSE_FIRST",
-    "text": "{EnemyName}に敗れた。戦いの始まりからやり直せる。",
+    "text": "{EnemyName}に敗れた。",
     "context": [
       "ENEMY"
     ]
@@ -421,6 +414,16 @@ export const STRING_MASTERS = {
   "STR_RESULT_LOSE_SUICIDE": {
     "string_id": "STR_RESULT_LOSE_SUICIDE",
     "text": "自らの消耗に耐えきれず、倒れた。",
+    "context": []
+  },
+  "STR_RESULT_RETRY": {
+    "string_id": "STR_RESULT_RETRY",
+    "text": "戦いの始まりからやり直せる。再走：編成なら、継承を選び直せる。",
+    "context": []
+  },
+  "STR_RESULT_RETRY_FIRST": {
+    "string_id": "STR_RESULT_RETRY_FIRST",
+    "text": "戦いの始まりからやり直せる。",
     "context": []
   },
   "STR_RESULT_WIN": {

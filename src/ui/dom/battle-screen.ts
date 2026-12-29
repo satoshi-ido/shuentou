@@ -51,6 +51,7 @@ export interface BattleScreenHandlers {
   readonly onOpenUndoPoints: () => void;
   readonly onRollbackBattle: () => void;
   readonly onOpenRollback: () => void;
+  readonly onShowBoard: () => void; // [M-UI-HUD]「盤面を見る」
   readonly onQuitBattle: () => void;
   readonly onOpenConfig: () => void;
   readonly onOpenDictionary: () => void;
@@ -1252,17 +1253,18 @@ export function lockGroup(
 }
 
 // [M-DATA-PAUSE-REASON] 自動時間停止の事由。盤面の上端の中央に帯として重ね、効果説明と行を分ける（[M-UI-VIEWPORT]［画面の区画］）。
-// 決着の提示は停止事由より優先する（[M-PIPE-P5-DISCARD]）。提示が無い間は隠すが、重ねて置くため盤面の表示枠は動かない。
+// 敗北の文は停止事由より優先する。提示が無い間は隠すが、重ねて置くため盤面の表示枠は動かない。
 function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers): HTMLElement {
-  const message = screen.resultText !== '' ? screen.resultText : screen.pauseText !== '' ? screen.pauseText : screen.noticeText;
+  const defeatText = screen.defeat?.boardShown === true ? `${screen.defeat.text}${screen.defeat.note}` : ''; // 「盤面を見る」
+  const message = defeatText !== '' ? defeatText : screen.pauseText !== '' ? screen.pauseText : screen.noticeText;
   const why = element(
     'div',
-    screen.resultText !== '' ? 'why why-result' : message === '' ? 'why why-idle' : screen.pauseText !== '' ? 'why' : 'why why-notice',
+    defeatText !== '' ? 'why why-result' : message === '' ? 'why why-idle' : screen.pauseText !== '' ? 'why' : 'why why-notice',
   );
   why.setAttribute('role', 'status');
   why.append(element('span', 'dot'));
   why.append(element('span', 't', message));
-  if (screen.resultText !== '') {
+  if (defeatText !== '') {
     // [M-UI-HUD]「敗北の案内」やり直しの入口を、案内の文の並びにも置く。
     for (const entry of rewindEntries(handlers)) {
       const node = buttonElement('why-action', entry.label);
@@ -1274,15 +1276,43 @@ function renderStatus(screen: BattleScreenState, handlers: BattleScreenHandlers)
   return why;
 }
 
-// [M-UI-HUD]「勝利の案内」勝利の決着では盤面を描き直さないため、表示中の帯を、敵を討った旨へ差し替える。
+// [M-UI-HUD]「決着の提示」勝敗の文。現す時点は、画面の根のクラス（main.ts showOutcome）で切り替える。
+function outcomeNode(className: string, text: string): HTMLElement {
+  const node = element('div', `outcome ${className}`);
+  node.setAttribute('role', 'status');
+  node.append(element('div', 'outcome-title', text));
+  return node;
+}
+
+// [M-UI-HUD]「勝利の案内」勝利の決着では盤面を描き直さないため、残した盤面へ、敵を討った旨を重ねる。
 export function showVictoryText(root: ParentNode, text: string): void {
-  const why = root.querySelector<HTMLElement>('.why');
-  if (why === null) {
-    return;
+  root.querySelector('.battle')?.append(outcomeNode('outcome-win', text));
+}
+
+// [M-UI-HUD]「敗北の案内」
+export function renderDefeat(defeat: DefeatView, canPickUndo: boolean, handlers: BattleScreenHandlers): HTMLElement {
+  const node = outcomeNode('outcome-lose', defeat.text);
+  node.append(element('p', 'outcome-note', defeat.note));
+  const actions = element('div', 'outcome-actions');
+  const add = (label: string, title: string, onClick: () => void): HTMLButtonElement => {
+    const button = buttonElement('outcome-action', label);
+    button.title = title;
+    onPrimary(button, onClick);
+    actions.append(button);
+    return button;
+  };
+  add('⟲ 取消', '直前に技を選べた場面へ戻る', () => handlers.onUndo()).disabled = !defeat.canUndo;
+  if (canPickUndo) {
+    add('▾', '戻る時点を選ぶ', () => handlers.onOpenUndoPoints()).classList.add('outcome-undo-points');
   }
-  why.className = 'why why-win';
-  why.replaceChildren(element('span', 'dot'), element('span', 't', text));
-  why.parentElement?.classList.add('has-status');
+  for (const entry of rewindEntries(handlers)) {
+    if (entry.onClick !== handlers.onOpenRollback || defeat.canReorganize) {
+      add(entry.label, entry.title, () => entry.onClick());
+    }
+  }
+  add('盤面を見る', '戦闘の画面に戻し、HPやカードを確かめる', () => handlers.onShowBoard());
+  node.append(actions);
+  return node;
 }
 
 // [M-REWIND-ROLLBACK]「入口」バトル開始時と過去インターミッションへのロールバック。
@@ -1351,7 +1381,7 @@ function fillPreview(
   fillGroups(prev, [...(fireStep === null || preview.kind === 'CANCEL' ? [] : [timingGroup(preview, fireStep, step)]), ...previewGroups(preview, nameOf), ...effects]);
 }
 
-const PRESSABLE = 'button, .action-card, a, input, select, textarea';
+const PRESSABLE = 'button, .action-card, a, input, select, textarea, .outcome';
 
 // [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。
 export function isBlank(target: Element): boolean {
@@ -1417,14 +1447,23 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   return bar;
 }
 
+// [M-UI-HUD]「敗北の案内」
+export interface DefeatView {
+  readonly text: string;
+  readonly note: string;
+  readonly canUndo: boolean;
+  readonly canReorganize: boolean; // 戻れる編成があるか
+  readonly boardShown: boolean; // 「盤面を見る」を選んだか
+}
+
 export interface BattleScreenState {
   readonly view: BattleView;
   // [M-DATA-PAUSE-REASON] 解決済みの事由文言（文言マスタ由来）。停止していないときは空文字。
   readonly pauseText: string;
   // 一度だけ提示するシステム文言（アンドゥ履歴が空である旨など）。提示がなければ空文字。
   readonly noticeText: string;
-  // [M-PIPE-P5-DISCARD] 決着した場合の勝敗の提示。決着していなければ空文字。
-  readonly resultText: string;
+  // [M-UI-HUD]「敗北の案内」敗北した場合の提示。決着していなければ Null。
+  readonly defeat: DefeatView | null;
   // [M-REWIND-UNDO]「前に選んだ手」アンドゥで戻った場面で、前に指示した手。
   readonly undoneInstanceId?: string | null;
   readonly focusedInstanceId: string | null;
@@ -1638,6 +1677,9 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   footer.append(inspector.root);
   footer.append(renderTimebar(screen, handlers));
   root.append(footer);
+  if (screen.defeat !== null && !screen.defeat.boardShown) {
+    root.append(renderDefeat(screen.defeat, screen.canPickUndo, handlers));
+  }
 
   // 歩進や巻き戻しで画面を組み直しても、直前の注目を引き継いで提示を保つ。
   // 対象が失われた場合（実行・消費など）に限り、選択中または実行中の提示へ戻す。
