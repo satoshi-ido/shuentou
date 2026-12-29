@@ -62,7 +62,7 @@ describe('[V-NUM-PARAMS] 祠守レフ（L=3）', () => {
   it('武技（重撃）AR3', () => {
     const action = findAction(actions, 'ACT_HEAVY_AR3_LEF');
     expect(action.params.step_thought).toBe(0);
-    expect(action.params.step_startup).toBe(180);
+    expect(action.params.step_startup).toBe(185);
     expect(action.params.step_recovery).toBe(0);
     expect(action.params.atk).toBe(12); // 欠点：低い攻撃力（[M-TMPL-ENEMY-1-01]「基礎攻撃力の根拠」）
     expect(action.params.cost_pp).toBe(1); // [M-TMPL-ENEMY-1-01]「PPコストの根拠」：PP0 で始まるレフは開幕に撃てない

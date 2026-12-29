@@ -130,8 +130,8 @@ describe('[V-TEST-POSITIONS] T-19 溜めを断ち、PP の尽きた主人公へ�
       '216:MINE:ACT_SLASH_AR3',
       '217:FOE:ACT_SPEC_RIPOSTE_LEF',
       '351:FOE:ACT_MUSOU_AR3',
-      '462:MINE:ACT_MIND_AR3',
-      '531:MINE:ACT_SLASH_AR3',
+      '374:MINE:ACT_SLASH_AR3',
+      '550:FOE:ACT_SLASH_AR6_LEF',
     ]);
     expect(foeHp[311]).toBe(10);
     expect(foeHp[599]).toBe(6);
@@ -140,14 +140,14 @@ describe('[V-TEST-POSITIONS] T-19 溜めを断ち、PP の尽きた主人公へ�
 
   // 主人公がPPを得た直後（ステップ157）に武技（重撃）AR7（発生154、ステップ311に着弾）を撃ち、以後パスする局面。
   // 敵は199に掠め爪（PPコスト1）を撃って溜めを断ち（主人公HP58→56）、PP1 を残して、PP を使い切った主人公へ
-  // 武技（重撃）AR3 を278に撃つ（着弾458、主人公HP56→29）。
+  // 武技（重撃）AR3 を273に撃つ（着弾458、主人公HP56→29）。
   it('T-19: 主人公がステップ157に撃つ武技（重撃）AR7 を、敵は掠め爪で断ち、大振りを撃つ', { timeout: 600_000 }, () => {
     const { started, foeHp, state } = play(470, 157);
     expect(started).toEqual([
       '147:FOE:ACT_MIND_AR3',
       '157:MINE:ACT_HEAVY_AR7',
       '199:FOE:ACT_SLASH_AR6_LEF',
-      '278:FOE:ACT_HEAVY_AR3_LEF',
+      '273:FOE:ACT_HEAVY_AR3_LEF',
       '458:FOE:ACT_MUSOU_AR3',
     ]);
     expect(findUnit(state, 'MINE').hp).toBe(29);

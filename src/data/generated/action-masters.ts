@@ -3053,7 +3053,7 @@ export const ACTION_MASTERS = {
       "cost_pp": 1,
       "cost_ap": 0,
       "step_thought": 0,
-      "step_startup": 180,
+      "step_startup": 185,
       "step_recovery": 0,
       "decay_ap": 50,
       "is_swap": false,
