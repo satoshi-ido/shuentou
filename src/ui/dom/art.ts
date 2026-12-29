@@ -68,6 +68,11 @@ export function figureReachOf(url: string | null, side: 'MINE' | 'FOE', mirrored
   return (side === 'MINE') !== mirrored ? reach[1] : reach[0];
 }
 
+// 元の立ち絵の人物の背丈（ドット）。[M-UI-HUD]「身を満たす気」の高さに用いる。
+export function figureBodyOf(url: string | null): number | null {
+  return url === null ? null : (STANDING_BODIES[url.split('#')[0] ?? ''] ?? null);
+}
+
 // 立ち絵の画像の参照先と、画の高さ（--figure-dots）・人物の背丈（--figure-body。思考中の呼吸で分ける腰の高さ）を与える。
 // 画がまだ解けていなければ、解けてから替える（それまで前の画を残し、消えてちらつかせない）。続けて替えたときは最後の画を示す。
 export function setFigureSource(image: HTMLImageElement, url: string): void {
@@ -78,6 +83,11 @@ export function setFigureSource(image: HTMLImageElement, url: string): void {
       return; // 解けるのを待つ間に別の画へ替えた
     }
     image.src = url;
+    // [M-UI-HUD]「身を満たす気」同じ器に置いた輪郭の光の写しも、同じ画へ替える
+    const rim = image.closest('.shot')?.querySelector<HTMLImageElement>('.ki-rim > img') ?? null;
+    if (rim !== null && rim !== image && rim.dataset.figureWant !== url) {
+      setFigureSource(rim, url);
+    }
     // [M-UI-HUD]【立ち絵の動き】「マスの縁で切らない」中割りの画（表示アセットマスタの参照先 …-swing-<順>.png）を示す間は、
     // マスの縁で切らずに隣のマスへはみ出して描く（style.css）
     image.classList.toggle('figure-swing', /-swing-\d+\.png$/.test(file));

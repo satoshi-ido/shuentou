@@ -38,7 +38,7 @@ export function renderRewindCore(rewind: RewindIndicator): HTMLElement {
   core.append(lanternMarkNode()); // 「燈の印」数の意味を示す語は添えない
   core.append(element('b', 'rewind-count num', String(rewind.count)));
   if (bumping) {
-    core.style.setProperty('--bump-elapsed', `${Math.round(elapsed)}ms`);
+    core.style.setProperty('--bump-animation-elapsed', `${Math.round(elapsed)}ms`);
     core.append(element('span', 'rewind-plus num', '+1'));
   }
   return core;

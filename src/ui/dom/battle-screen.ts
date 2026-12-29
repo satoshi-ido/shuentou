@@ -4,9 +4,10 @@
 
 import type { SystemIcon } from '../assets/placeholder.js';
 import { ambientSlot } from './ambient.js';
-import { figureNode, figureReachOf } from './art.js';
+import { figureBodyOf, figureNode, figureReachOf, setFigureSource } from './art.js';
 import { FACE_DOTS, faceOrigin, faceShifts } from './faces.js';
-import { downedNode, type FigureMotion } from './figure-motion.js';
+import { downedNode, fillKi, type FigureMotion } from './figure-motion.js';
+import { KI_SHIFT_MS } from '../view/figure-motion.js';
 import { live, reuseOrBuild } from './morph.js';
 
 // 前のフレームで描いたカードの姿（dom/morph.ts の reuseOrBuild の key）。
@@ -860,6 +861,24 @@ function renderCard(
 // [M-UI-HUD]「防壁の殻」立ち絵の相手陣営の側に、プレートの上端から立ち、相手へ膨らむ三日月の殻。輪郭の線を持たない光の層として描く（style.css）。
 // 図形は自軍の向き（右へ膨らむ）で描き、敵軍は style.css で左右を返す。示すのは現在APの厚さだけとする（「示す値」）。
 const SVG_NS = 'http://www.w3.org/2000/svg';
+// [M-UI-HUD]「身を満たす気」立ち絵の輪郭に沿う光。立ち絵と同じ器（.shot）に置き、画の替わりは setFigureSource が合わせる。
+export function kiRimNode(plate: Pick<PlateView, 'figure' | 'standing' | 'side' | 'isCreature'>): HTMLElement | null {
+  if (plate.figure === null) {
+    return null;
+  }
+  const rim = element('div', `ki-rim${plate.isCreature && plate.side === 'MINE' ? ' mirrored' : ''}`);
+  const body = figureBodyOf(plate.standing);
+  if (body !== null) {
+    rim.style.setProperty('--ki-body', String(body));
+  }
+  const image = document.createElement('img');
+  image.alt = '';
+  image.draggable = false;
+  setFigureSource(image, plate.figure);
+  rim.append(image);
+  return rim;
+}
+
 function renderWallShell(height: number, className = 'wall-shell'): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', className);
@@ -933,22 +952,36 @@ function renderColumn(
     const pose = element('div', 'pose');
     const shot = element('div', 'shot');
     shot.append(body);
+    const ki = figureMotion?.kiOf(plate.unitId, plate.ki) ?? null;
+    const rim = ki === null ? null : kiRimNode(plate);
+    if (ki !== null && rim !== null) {
+      shot.append(rim);
+      fillKi(rim, ki);
+    }
     pose.append(shot);
     figureMotion?.attach(pose, plate);
     cell.append(pose);
   }
   // [M-UI-HUD]「防壁の殻」「受け止めの光」回避の後、最大の高さの殻の形の光を一瞬重ねる。描き直しでは続きから光らせる。
   const flash = plate === null ? null : (figureMotion?.blockFlashOf(plate.unitId) ?? null);
-  if (plate !== null && (plate.wall !== null || flash !== null)) {
+  const wall = plate === null ? null : (figureMotion?.wallFillOf(plate.unitId, plate.wall?.height ?? 0) ?? null);
+  if (plate !== null && (plate.wall !== null || wall !== null || flash !== null)) {
     // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
     // 高さと上下の中心は人物の大きさによらず一定とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
     const shells: SVGSVGElement[] = [];
-    if (plate.wall !== null) {
+    if (plate.wall !== null || wall !== null) {
       // 「張る動き」体勢でAPを得た直後は、中心から伸ばして縁を灯す。描き直しでは続きから流す。
       const raise = figureMotion?.wallRaiseOf(plate.unitId) ?? null;
-      const shell = renderWallShell(plate.wall.height, raise === null ? 'wall-shell' : `wall-shell wall-raise${raise.simplify ? ' simple' : ''}`);
+      // 「縮む動き」APが減った直後は、前の高さから縮める。経過を与える変数の名に animation を含め、描き直しでは丸ごと
+      // 置き換える（morph.ts）。動いている要素の遅れだけを書き換えると、経過が二重に進む。
+      const shrinking = raise === null && wall !== null && wall.elapsedMs < KI_SHIFT_MS;
+      const motionClass = raise !== null ? ` wall-raise${raise.simplify ? ' simple' : ''}` : shrinking ? ' wall-shrink' : '';
+      const shell = renderWallShell(plate.wall?.height ?? 0, `wall-shell${motionClass}`);
       if (raise !== null) {
-        shell.style.setProperty('--raise-at', `${-Math.round(raise.elapsedMs)}ms`);
+        shell.style.setProperty('--raise-animation-at', `${-Math.round(raise.elapsedMs)}ms`);
+      } else if (shrinking) {
+        shell.style.setProperty('--shrink-from', String(wall.from));
+        shell.style.setProperty('--shrink-animation-at', `${-Math.round(wall.elapsedMs)}ms`);
       }
       shells.push(shell);
     }

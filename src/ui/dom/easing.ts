@@ -71,3 +71,9 @@ export function easedSteps(steps: number): string {
   }
   return `linear(${points.join(', ')})`;
 }
+
+// 3次の減速。始めが速く、終わりへ向けて止まる。2つは同じ曲線であり、CSS と計算のどちらで動かしても同じ位置になる。
+export const EASE_OUT = 'cubic-bezier(0.333333, 1, 0.666667, 1)';
+export function easeOut(time: number): number {
+  return 1 - (1 - time) ** 3;
+}

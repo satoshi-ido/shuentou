@@ -36,6 +36,7 @@ export function createUnit(
     pp: 0,
     ap: 0,
     deployed_ap: 0,
+    charged_pp: 0,
     state: 'THOUGHT',
     elapsed_thought: 0,
     elapsed_startup: 0,

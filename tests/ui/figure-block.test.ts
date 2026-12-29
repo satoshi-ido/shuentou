@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { BLOCK_FLASH_MS, WALL_RAISE_MS } from '../../src/ui/view/figure-motion.js';
+import { BLOCK_FLASH_MS, KI_SHIFT_MS, kiLevelOf, WALL_RAISE_MS } from '../../src/ui/view/figure-motion.js';
 
 // [M-UI-HUD]「防壁の殻」「受け止めの光」武技の回避を受けたユニットの殻を、0.3秒ほど光らせる。
 describe('防壁の殻の受け止めの光', () => {
@@ -50,5 +50,46 @@ describe('防壁の殻の受け止めの光', () => {
     expect(figures.wallRaiseOf('U1')).toBeNull();
     figures.clear();
     expect(figures.wallRaiseOf('U2')).toBeNull();
+  });
+
+  it('「縮む動き」減ったときだけ前の高さから縮め、0では縮み切ってから消す。張り直しでは動かさない', () => {
+    const clock = { now: 1000 };
+    const figures = motion(clock);
+    expect(figures.wallFillOf('U1', 0)).toBeNull();
+    expect(figures.wallFillOf('U1', 1)).toEqual({ from: 1, to: 1, elapsedMs: KI_SHIFT_MS }); // 増えたときは張る動きに任せる
+    clock.now = 2000;
+    expect(figures.wallFillOf('U1', 0.5)).toEqual({ from: 1, to: 0.5, elapsedMs: 0 });
+    clock.now = 3000;
+    expect(figures.wallFillOf('U1', 0)).toEqual({ from: 0.5, to: 0, elapsedMs: 0 });
+    clock.now = 3000 + KI_SHIFT_MS;
+    expect(figures.wallFillOf('U1', 0)).toBeNull();
+    figures.wallFillOf('U2', 1);
+    figures.cue({ kind: 'VALUE_SET', unitId: 'U2', posIdx: 1, key: 'AP', before: 20, after: 5, base: null, rateCenti: null });
+    expect(figures.wallFillOf('U2', 0.4)).toEqual({ from: 0.4, to: 0.4, elapsedMs: KI_SHIFT_MS }); // 張る動きを優先する
+    const simple = motion(clock, true);
+    simple.wallFillOf('U1', 1);
+    expect(simple.wallFillOf('U1', 0)).toBeNull();
+  });
+
+  it('「身を満たす気」替わってから KI_SHIFT_MS の間、前の高さからの動きを返し、尽きれば動きの後に消す', () => {
+    const clock = { now: 1000 };
+    const figures = motion(clock);
+    expect(figures.kiOf('U1', 1)).toEqual({ from: 1, to: 1, elapsedMs: KI_SHIFT_MS }); // 初めて示すときは動かさない
+    expect(figures.kiOf('U2', 0)).toBeNull();
+    clock.now = 2000;
+    expect(figures.kiOf('U1', 0.5)).toEqual({ from: 1, to: kiLevelOf(0.5), elapsedMs: 0 });
+    clock.now = 2000 + KI_SHIFT_MS / 2; // 途中で尽きたときは、その時点の高さから続ける
+    const midway = figures.kiOf('U1', 0);
+    expect(midway).toMatchObject({ to: 0, elapsedMs: 0 });
+    expect(midway!.from).toBeCloseTo(1 + (kiLevelOf(0.5) - 1) * 0.875); // 減速のため、半ばの時刻で 7/8 まで進んでいる
+    clock.now += KI_SHIFT_MS;
+    expect(figures.kiOf('U1', 0)).toBeNull();
+    figures.clear();
+    expect(figures.kiOf('U1', 1)).toEqual({ from: 1, to: 1, elapsedMs: KI_SHIFT_MS }); // 前のバトルと比べない
+    const simple = motion(clock, true);
+    simple.kiOf('U1', 1);
+    expect(simple.kiOf('U1', 0)).toBeNull();
+    expect([kiLevelOf(0), kiLevelOf(1)]).toEqual([0, 1]);
+    expect(kiLevelOf(0.01)).toBeGreaterThan(0.1); // わずかでも残れば見える高さにする
   });
 });

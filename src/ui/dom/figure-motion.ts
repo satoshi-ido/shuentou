@@ -55,6 +55,8 @@ import {
   facingOf,
   heldPoseOf,
   BLOCK_FLASH_MS,
+  KI_SHIFT_MS,
+  kiLevelOf,
   WALL_RAISE_MS,
   HIT_MS,
   holdEndOf,
@@ -76,7 +78,7 @@ import {
   thrustOf,
   thrustsForward,
 } from '../view/figure-motion.js';
-import { EASE_IN_OUT, easedSteps } from './easing.js';
+import { EASE_IN_OUT, EASE_OUT, easedSteps, easeOut } from './easing.js';
 
 type ShotKind = 'LUNGE' | 'HIT';
 
@@ -256,8 +258,32 @@ function shotKeyframes(kind: ShotKind, side: Side, simplify: boolean): Keyframe[
   ];
 }
 
+// [M-UI-HUD]「身を満たす気」光が届く高さ（人物の背丈に対する割合）。from から to へ KI_SHIFT_MS で動く。
+export interface KiFill {
+  readonly from: number;
+  readonly to: number;
+  readonly elapsedMs: number;
+}
+
+interface FillRecord {
+  readonly from: number;
+  readonly to: number;
+  readonly at: number;
+}
+
+// 組み直した光を、動きの続きから満たす。止まっている間に組み直さなくても流し切るよう、動きは要素に持たせる。
+export function fillKi(rim: HTMLElement, { from, to, elapsedMs }: KiFill): void {
+  rim.style.setProperty('--ki', String(to));
+  if (elapsedMs < KI_SHIFT_MS && canAnimate(rim)) {
+    const animation = rim.animate([{ '--ki': String(from) }, { '--ki': String(to) }] as Keyframe[], { duration: KI_SHIFT_MS, easing: EASE_OUT });
+    animation.currentTime = elapsedMs;
+  }
+}
+
 export class FigureMotion {
   private shots: Record<string, Shot[]> = {};
+  private walls: Record<string, FillRecord> = {}; // [M-UI-HUD]「防壁の殻」「縮む動き」直近の高さと、替わる前の高さ・替わった時刻
+  private ki: Record<string, FillRecord> = {}; // [M-UI-HUD]「身を満たす気」直近の高さと、替わる前の高さ・替わった時刻
   private raises: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「張る動き」を始めた時刻（ユニットごと）
   private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
   private holds: Record<string, PoseHold> = {};
@@ -941,6 +967,35 @@ export class FigureMotion {
     return this.shellLightOf(this.blocks, unitId, BLOCK_FLASH_MS);
   }
 
+  // [M-UI-HUD]「身を満たす気」光が届く高さと「増減の動き」の途中。光を示さないときは Null。
+  // 初めて示すユニットと演出の簡略化では動かさない。動きの途中で替わったときは、その時点の高さから続ける。
+  kiOf(unitId: string, ratio: number): KiFill | null {
+    const to = kiLevelOf(ratio);
+    const fill = this.fillOf(this.ki, unitId, to, false);
+    return to === 0 && fill.elapsedMs >= KI_SHIFT_MS ? null : fill;
+  }
+
+  // [M-UI-HUD]「防壁の殻」「縮む動き」殻の高さと、減った後の動きの途中。殻が無く、縮み切ってもいるときは Null。
+  // 増えたときは「張る動き」が示すため、直ちにいまの高さとする。
+  wallFillOf(unitId: string, height: number): KiFill | null {
+    const known = this.walls[unitId];
+    const fill = this.fillOf(this.walls, unitId, height, this.raises[unitId] !== undefined || (known !== undefined && height > known.to));
+    return height === 0 && fill.elapsedMs >= KI_SHIFT_MS ? null : fill;
+  }
+
+  private fillOf(store: Record<string, FillRecord>, unitId: string, to: number, snap: boolean): KiFill {
+    const now = this.now();
+    const known = store[unitId];
+    if (known === undefined || snap) {
+      store[unitId] = { from: to, to, at: now - KI_SHIFT_MS };
+    } else if (known.to !== to) {
+      const share = easeOut(Math.min((now - known.at) / KI_SHIFT_MS, 1));
+      store[unitId] = { from: known.from + (known.to - known.from) * share, to, at: now };
+    }
+    const { from, at } = store[unitId];
+    return { from, to, elapsedMs: this.simplify() ? KI_SHIFT_MS : Math.min(now - at, KI_SHIFT_MS) };
+  }
+
   // [M-UI-HUD]「防壁の殻」「張る動き」体勢でAPを得てからの経過（ミリ秒）と簡略化の有無。描き直した殻で続きから伸ばす。
   wallRaiseOf(unitId: string): { readonly elapsedMs: number; readonly simplify: boolean } | null {
     return this.shellLightOf(this.raises, unitId, WALL_RAISE_MS);
@@ -962,6 +1017,8 @@ export class FigureMotion {
   clear(): void {
     this.blocks = {};
     this.raises = {};
+    this.ki = {};
+    this.walls = {};
     this.frozenTimers.forEach((timer) => clearTimeout(timer));
     this.frozenTimers = [];
     Object.values(this.standIns).forEach((standIn) => standIn.remove());
@@ -1300,6 +1357,7 @@ export class FigureMotion {
     const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
     const rect = source.getBoundingClientRect();
     const ghost = source.cloneNode(true) as HTMLElement;
+    ghost.querySelector('.ki-rim')?.remove(); // 「身を満たす気」倒れたユニットには示さない
     ghost.classList.add('figure-ghost');
     ghost.style.left = `${(rect.left - layer.left) / scale}px`;
     ghost.style.top = `${(rect.top - layer.top) / scale}px`;
@@ -1471,6 +1529,7 @@ export class FigureMotion {
     const scale = this.ghostLayer.offsetWidth > 0 ? layer.width / this.ghostLayer.offsetWidth : 1;
     const rect = source.getBoundingClientRect();
     const ghost = source.cloneNode(true) as HTMLElement;
+    ghost.querySelector('.ki-rim')?.remove(); // 「身を満たす気」倒れたユニットには示さない
     ghost.classList.add('figure-ghost');
     ghost.style.left = `${(rect.left - layer.left) / scale}px`;
     ghost.style.top = `${(rect.top - layer.top) / scale}px`;

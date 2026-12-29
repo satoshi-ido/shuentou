@@ -60,6 +60,8 @@ export interface Unit {
   ap: number;
   // [M-STATE-UNIT] 直近に現在APを上書きした展開AP実効値。防壁の殻（[M-UI-HUD]）に限って用い、遷移と解決に用いない。
   deployed_ap: number;
+  // [M-STATE-UNIT] 直近に現在PPを引き上げた目標PP。身を満たす気（[M-UI-HUD]）に限って用い、遷移と解決に用いない。
+  charged_pp: number;
   state: UnitLifeState;
   elapsed_thought: number;
   elapsed_startup: number;

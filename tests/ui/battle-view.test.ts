@@ -231,6 +231,18 @@ describe('[M-UI-HUD] ビューモデル', () => {
     expect(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).plates.find((plate) => plate.side === 'MINE')!.wall).toEqual({ height: 1 });
   });
 
+  it('身を満たす気：直近の充填PPに対する残りの割合を連続の値で持ち、PPが尽きるか倒れたときだけ0とする', () => {
+    const { state, hero } = duel();
+    const ki = (pp: number, charged: number, hp = 10): number => {
+      Object.assign(hero, { pp, charged_pp: charged, hp });
+      return buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).plates.find((plate) => plate.side === 'MINE')!.ki;
+    };
+    expect([ki(12, 12), ki(6, 12), ki(3, 12), ki(0, 12)]).toEqual([1, 0.5, 0.25, 0]);
+    expect(ki(11, 12)).toBeCloseTo(11 / 12); // 1の差も割合に出る
+    expect(ki(3, 0)).toBe(1); // 充填の記録が無いPPは満ちた高さとする
+    expect(ki(12, 12, 0)).toBe(0); // 倒れたユニットには示さない
+  });
+
   it('アクションカードは実効値・監視トグルの状態を持ち、既定値のコストを描画しない', () => {
     const { state, hero } = duel();
     hero.elapsed_thought = 20;

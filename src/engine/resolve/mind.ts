@@ -35,6 +35,7 @@ function applyVpAndPp(unit: Unit, action: ActionInstance): ValueSet | null {
   if (unit.pp < targetPp) {
     const before = unit.pp;
     unit.pp = targetPp;
+    unit.charged_pp = targetPp;
     return { unitId: unit.unit_id, key: 'PP', before, after: targetPp, base: unit.vp, rateCenti: chargeRateCenti };
   }
   return null;

@@ -87,6 +87,7 @@ export interface PlateView {
   readonly standing: string | null; // 構えを持たない元の立ち絵の実体のURL（[M-UI-HUD]「防壁の殻」「位置」）
   readonly isCreature: boolean;
   readonly material: CreatureMaterial | null; // 仮身の材（[M-UI-HUD]「仮身の結びとほどけ」）。セインの仮身は KI。仮身でなければ Null
+  readonly ki: number; // [M-UI-HUD]「身を満たす気」の残りの割合（0〜1）
   readonly wall: WallView | null; // [M-UI-HUD]「防壁の殻」。現在APが0なら Null
 }
 
@@ -255,6 +256,14 @@ function wallOf(unit: Unit): WallView | null {
   return { height: unit.deployed_ap <= 0 ? 1 : Math.min(unit.ap / unit.deployed_ap, 1) };
 }
 
+// [M-UI-HUD]「身を満たす気」「高さ」直近の充填PPに対する残りの割合。充填の記録が無いPPは満ちたものとする。
+function kiOf(unit: Unit): number {
+  if (unit.pp <= 0 || unit.hp <= 0) {
+    return 0;
+  }
+  return unit.charged_pp <= 0 ? 1 : Math.min(unit.pp / unit.charged_pp, 1);
+}
+
 function plateOf(unit: Unit, naming: UnitNaming): PlateView {
   return {
     unitId: unit.unit_id,
@@ -278,6 +287,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     standing: (naming.standing ?? naming.figure)?.(unit) ?? null,
     isCreature: unit.unit_kind === 'CREATURE',
     material: unit.unit_kind !== 'CREATURE' ? null : unit.side === 'MINE' ? 'KI' : (naming.material?.(unit) ?? null),
+    ki: kiOf(unit),
     wall: wallOf(unit),
   };
 }

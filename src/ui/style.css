@@ -1115,6 +1115,43 @@ button:focus-visible {
 .cell > .pose,
 .cell > .ground { position: relative; z-index: 1; }
 
+/* [M-UI-HUD]「身を満たす気」いま示している画の写しを立ち絵の奥に置き、輪郭にPPの色の細い光を沿わせる。
+   --ki は光が届く高さ（人物の背丈に対する割合）で、それより上は隠す。「増減の動き」は --ki を動かす（dom/figure-motion.ts）。 */
+@property --ki {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.cell .shot { position: relative; }
+.ki-rim {
+  --ki-dot: var(--unit-dot);
+  --ki-level: calc(var(--ki) * (var(--ki-body, 92) * var(--ki-dot) + 14px));
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -14px;
+  width: 400px;
+  margin-left: -200px;
+  height: 320px;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, #000 calc(var(--ki-level) - 8px), transparent calc(var(--ki-level) + 4px));
+}
+.bcol.master .ki-rim { --ki-dot: var(--master-dot); }
+/* 「ほかの光との見分け」自軍は発生中の光の色（--pose-glow、0〜1）と近いため、強まるにつれて薄くする */
+.bcol-mine .ki-rim { opacity: calc(1 - var(--pose-glow, 0) * 0.85); }
+.ki-rim > img {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  height: calc(var(--figure-dots, 96) * var(--ki-dot));
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 2px #ffd878) drop-shadow(0 0 5px var(--pp));
+}
+.ki-rim.mirrored > img { transform: translateX(-50%) scaleX(-1); }
+
 /* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、全ユニット共通の高さ（--shell-c）を上下の中心として立ち、
    相手へ膨らむ三日月の殻。
    「高さ」最大の高さ（--shell-max）は、人物の大きさによらず一定とする。満ちた殻の下端がプレートの上端（48px）に揃う。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
@@ -1186,14 +1223,22 @@ button:focus-visible {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
+/* 「縮む動き」減った後の殻を、前の高さ（--shrink-from）から減速しながら縮める（KI_SHIFT_MS。曲線は easing.ts の EASE_OUT）。 */
+@property --wall-h {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.wall-shrink { animation: wall-shrink 450ms cubic-bezier(0.333333, 1, 0.666667, 1) var(--shrink-animation-at, 0ms) both; }
+@keyframes wall-shrink { from { --wall-h: var(--shrink-from); } }
 /* 「張る動き」体勢でAPを得た殻を、上下の中心から 0.25 秒で伸ばし、伸び切った時点（42%）で縁を灯して普段の濃さへ戻す
-   （合わせて 0.6 秒。WALL_RAISE_MS）。描き直した殻では負の遅れ（--raise-at）で続きから流す。簡略化（.simple）では伸ばさない。 */
-.wall-raise { animation: wall-raise 600ms linear var(--raise-at, 0ms) both; }
+   （合わせて 0.6 秒。WALL_RAISE_MS）。描き直した殻では負の遅れ（--raise-animation-at）で続きから流す。簡略化（.simple）では伸ばさない。 */
+.wall-raise { animation: wall-raise 600ms linear var(--raise-animation-at, 0ms) both; }
 .bcol-foe .wall-raise { animation-name: wall-raise-foe; }
 .wall-raise.simple,
 .bcol-foe .wall-raise.simple { animation: none; }
-.wall-raise .wall-shell-body { animation: wall-raise-body 600ms linear var(--raise-at, 0ms) both; }
-.wall-raise .wall-shell-rim { animation: wall-raise-rim 600ms linear var(--raise-at, 0ms) both; }
+.wall-raise .wall-shell-body { animation: wall-raise-body 600ms linear var(--raise-animation-at, 0ms) both; }
+.wall-raise .wall-shell-rim { animation: wall-raise-rim 600ms linear var(--raise-animation-at, 0ms) both; }
 @keyframes wall-raise {
   0% { transform: scaleY(0.04); animation-timing-function: ease-out; }
   42%, 100% { transform: scaleY(1); }
@@ -1992,13 +2037,13 @@ button:focus-visible {
 .lantern-mark { width: 11px; height: 14px; flex-shrink: 0; color: var(--ember); } /* 燈の印。画の1画素を 1px で描く */
 .rewind-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ember); font-weight: 700; }
 /* [M-UI-HUD]「回帰の数の増加」数字を大きく光らせて緩めて戻し、「+1」を浮かべて消す（全体 1.6 秒）。
-   描き直すたびに組み直すため、増えてからの経過（battle-screen.ts の --bump-elapsed）の分だけ進めて続ける。 */
+   描き直すたびに組み直すため、増えてからの経過（battle-screen.ts の --bump-animation-elapsed）の分だけ進めて続ける。 */
 .rewind-core { position: relative; }
-.rewind-core.bump { animation: rewind-core-bump 1.6s ease-out both; animation-delay: calc(var(--bump-elapsed, 0ms) * -1); }
+.rewind-core.bump { animation: rewind-core-bump 1.6s ease-out both; animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1); }
 .rewind-core.bump .rewind-count {
   display: inline-block;
   animation: rewind-count-bump 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  animation-delay: calc(var(--bump-elapsed, 0ms) * -1);
+  animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1);
 }
 .rewind-plus {
   position: absolute;
@@ -2011,7 +2056,7 @@ button:focus-visible {
   text-shadow: 0 0 6px rgba(255, 138, 43, 0.9);
   pointer-events: none;
   animation: rewind-plus-rise 1.6s ease-out both;
-  animation-delay: calc(var(--bump-elapsed, 0ms) * -1);
+  animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1);
 }
 .simplify-effects .rewind-plus { display: none; }
 @keyframes rewind-count-bump {
