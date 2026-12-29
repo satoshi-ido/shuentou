@@ -38,6 +38,13 @@ export class GuideLayer {
         this.mouse(box === null ? null : { x: box.x + box.w - 62, y: box.y + box.h / 2 - 16 });
         return;
       }
+      case 'AWAIT': {
+        const box = this.card(guide.card);
+        this.frame('card', 'guide-ring', box, 0);
+        // カードの右下の印（[M-UI-PLAYBACK]「待てるカードの印」）を隠さない位置に置く
+        this.mouse(box === null ? null : { x: box.x + box.w - 84, y: box.y + box.h / 2 - 16 });
+        return;
+      }
       case 'UNDO': {
         const wound = this.box(`.plate[data-unit-id="${guide.heroId}"] .hp`);
         const undo = this.box('.btn-undo');

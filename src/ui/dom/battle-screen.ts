@@ -836,6 +836,7 @@ function renderCard(
       onPrimary(box, () => handlers.onPayLife(card.instanceId)); // HPだけが足りない手は、確認ダイアログを開く
     } else if (card.awaitable) {
       box.classList.add('awaitable'); // [M-UI-PLAYBACK]「使えるまで進める」
+      box.append(element('span', 'await-mark', SPEED_GLYPH.X1)); // 「待てるカードの印」時間が進んでいない間だけ見せる（style.css）
       onPrimary(box, () => handlers.onAwait(card.instanceId));
     } else {
       box.classList.add('inert');
@@ -1290,11 +1291,6 @@ const PRESSABLE = 'button, .action-card, a, input, select, textarea';
 // [M-UI-PLAYBACK]「余白のクリックによる再開」クリックで時間を再開できる余白か（ボタンとアクションカードを除く）。
 export function isBlank(target: Element): boolean {
   return target.closest(PRESSABLE) === null;
-}
-
-// 「使えるまで進める」押すと時間が進むカードの上か（カードの中のボタンを除く）。
-export function isAwaitableCard(target: Element): boolean {
-  return target.closest(PRESSABLE)?.classList.contains('awaitable') === true;
 }
 
 // 押した時点の経路で判定する。カードへの指示は画面を描き直し、押した要素が木から外れるため、後から祖先をたどると余白に見える。

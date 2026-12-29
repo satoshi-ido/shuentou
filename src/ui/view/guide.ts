@@ -5,8 +5,8 @@ import type { ActionCardView, BattleView } from './battle-view.js';
 export const GUIDE_SCENE = 'SCENE_1_01';
 export const GUIDE_STORAGE_KEY = 'shuentou.guide';
 
-export type GuideSkill = 'CARD' | 'UNDO' | 'MARTIAL' | 'RESUME' | 'PASS';
-const SKILLS: readonly GuideSkill[] = ['CARD', 'UNDO', 'MARTIAL', 'RESUME', 'PASS'];
+export type GuideSkill = 'CARD' | 'UNDO' | 'MARTIAL' | 'RESUME' | 'AWAIT' | 'PASS';
+const SKILLS: readonly GuideSkill[] = ['CARD', 'UNDO', 'MARTIAL', 'RESUME', 'AWAIT', 'PASS'];
 
 export const PASS_SHOWS = 3; // 「見送り」を示す回数の上限
 
@@ -16,6 +16,7 @@ export type Guide =
   | { readonly kind: 'UNDO'; readonly heroId: string }
   | { readonly kind: 'MARTIAL'; readonly heroId: string; readonly foeId: string | null; readonly cards: readonly string[] }
   | { readonly kind: 'RESUME' }
+  | { readonly kind: 'AWAIT'; readonly card: string }
   | { readonly kind: 'PASS'; readonly cards: readonly string[] };
 
 export interface GuideInput {
@@ -57,6 +58,11 @@ export function guideOf({ view, learned, worldStopped, undone, struck }: GuideIn
   }
   if (!learned.has('RESUME')) {
     return { kind: 'RESUME' };
+  }
+  // 「待ち進め」使える手が無ければ、最も早く使えるようになる待てるカードを押させる。
+  const awaitable = cards.filter((card) => card.awaitable && !card.idle).sort((a, b) => a.stepThought - b.stepThought)[0];
+  if (executable.length === 0 && awaitable !== undefined && !learned.has('AWAIT')) {
+    return { kind: 'AWAIT', card: awaitable.instanceId };
   }
   return !undone && executable.length > 0 && learned.has('MARTIAL') && !learned.has('PASS')
     ? { kind: 'PASS', cards: executable.map((card) => card.instanceId) }

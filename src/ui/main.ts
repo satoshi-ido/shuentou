@@ -66,7 +66,7 @@ import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { ClickGuard } from './click-guard.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
-import { isAwaitableCard, isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
+import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
 import { EffectLayer, type HitStyle } from './dom/effects.js';
 import { GuideLayer } from './dom/guide.js';
@@ -242,9 +242,8 @@ let undoneInstanceId: string | null = null; // 戻った場面で前に選んだ
 const resumeMark = resumeMarkNode();
 stageElement.addEventListener('mousemove', (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  const blank = target !== null && target.closest(`.${BATTLE_HOST}`) !== null && (isBlank(target) || isAwaitableCard(target));
+  const blank = target !== null && target.closest(`.${BATTLE_HOST}`) !== null && isBlank(target);
   resumeMark.classList.toggle('on', blank);
-  resumeMark.classList.toggle('on-card', blank && !isBlank(target));
   if (blank) {
     const base = stageElement.getBoundingClientRect();
     const scale = base.width / stageElement.offsetWidth || 1;
@@ -1963,6 +1962,7 @@ const battleHandlers: BattleScreenHandlers = {
     }
     awaited = { unitId: unit.unit_id, instanceId, thought: unit.elapsed_thought };
     awaitedSince = performance.now();
+    learnGuide('AWAIT');
     if (isTimeStopped()) {
       guideStruck = false;
       noteOperation(null);

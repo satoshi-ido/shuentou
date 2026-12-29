@@ -1570,7 +1570,7 @@ button:focus-visible {
   flex: 0 0 auto;
 }
 
-.action-card > *:not(.thought-progress-bg, .thought-lost) {
+.action-card > *:not(.thought-progress-bg, .thought-lost, .await-mark) {
   position: relative;
   z-index: 1;
 }
@@ -3249,8 +3249,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 /* [M-UI-PLAYBACK]「余白の印」 */
 .resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .screen-root.time-stopped ~ .resume-mark.on { display: block; }
-/* カードの数値と重なっても読めるよう、暗い下地を敷く */
-.resume-mark.on-card { padding: 3px 5px; border: 1px solid var(--ember-dim); border-radius: 3px; background: rgba(8, 7, 11, 0.94); }
+/* 「待てるカードの印」待てるカードの右下に置く。乗せている間は明るくする。 */
+.await-mark { display: none; position: absolute; z-index: 1; right: 5px; bottom: 4px; padding: 1px 6px; border: 1px solid var(--ember-dim); border-radius: 3px; font-size: 12px; line-height: 14px; color: var(--ember); }
+.screen-root.time-stopped .action-card.awaitable .await-mark { display: block; }
+.action-card.awaitable:hover .await-mark { border-color: var(--ember); background: rgba(255, 138, 43, 0.22); color: #ffd08a; }
 
 /* [M-INHERIT-POOL]［継承の予定とまとめての確定］ */
 .plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; min-height: 30px; }

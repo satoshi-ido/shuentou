@@ -45,6 +45,21 @@ describe('[M-UI-GUIDE] 示す誘導', () => {
     expect(pick([mind], ['CARD', 'MARTIAL', 'RESUME'], { undone: true })).toBeNull();
   });
 
+  it('待ち進めは、再開を習得した後、使える手が無いときに、最も早く使える待てるカードを指す', () => {
+    const cards = [
+      card('late', { awaitable: true, stepThought: 300 }),
+      card('mind', { awaitable: true }),
+      card('idle', { awaitable: true, idle: true, stepThought: 10 }),
+      strike(false),
+    ];
+    const ready = card('ready', { executable: true, rank: 0 });
+    expect(pick(cards, ['CARD'])).toEqual({ kind: 'RESUME' });
+    expect(pick(cards, ['CARD', 'RESUME'])).toEqual({ kind: 'AWAIT', card: 'mind' });
+    expect(pick(cards, ['CARD', 'RESUME', 'AWAIT'])).toBeNull();
+    expect(pick([...cards, ready], ['CARD', 'RESUME'])).toBeNull();
+    expect(pick(cards, ['CARD', 'RESUME'], { worldStopped: false })).toBeNull();
+  });
+
   it('時間が進んでいる間は、指示を習得した後の誘導を示さない', () => {
     expect(pick([strike(true)], ['CARD'], { worldStopped: false, struck: true })).toBeNull();
   });
