@@ -35,6 +35,14 @@ describe('「まだ出していない手の見込み」', () => {
     expect(classesOf(true)).toContain('stamp-planned');
     expect(classesOf()).not.toContain('stamp-planned');
   });
+
+  it('自軍の命中は見出しも分け、敵の手の被弾は変えない', () => {
+    const headingOf = (stamp: Partial<ForecastStamp>, planned: boolean): string =>
+      (stampNode({ ...base, ...stamp }, planned) as unknown as FakeElement).children[0]!.text();
+    expect(headingOf({}, true)).toBe('命中見込み');
+    expect(headingOf({ running: true }, false)).toBe('命中（発生中）');
+    expect(headingOf({ side: 'FOE' }, true)).toBe('被弾');
+  });
 });
 
 describe('着弾予測の札の小さな行', () => {

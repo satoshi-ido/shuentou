@@ -651,14 +651,14 @@ function appendSubLines(box: HTMLElement, lines: readonly string[]): void {
 
 // 「まだ出していない手の見込み」planned は、注目しているだけで、まだ指示していない手の札。
 export function stampNode(stamp: ForecastStamp, planned = false): HTMLElement {
-  const node = stampBody(stamp);
+  const node = stampBody(stamp, planned);
   if (planned) {
     node.classList.add('stamp-planned');
   }
   return node;
 }
 
-function stampBody(stamp: ForecastStamp): HTMLElement {
+function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
   const incoming = stamp.side === 'FOE';
   const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON', 'LATE'].includes(stamp.kind);
   const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${stamp.kind === 'VANISH' || stamp.kind === 'THOUGHT_LOST' ? ' stamp-vanish' : effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
@@ -727,7 +727,7 @@ function stampBody(stamp: ForecastStamp): HTMLElement {
     box.append(element('div', 'sub num', `${SYMBOL.atk} ${stamp.atk} ＜ ${SYMBOL.defense} ${stamp.defense}`));
     return box;
   }
-  box.append(element('div', 's', heading(incoming ? '被弾' : stamp.running ? '命中（発生中）' : '命中')));
+  box.append(element('div', 's', heading(incoming ? '被弾' : stamp.running ? '命中（発生中）' : planned ? '命中見込み' : '命中')));
   if (stamp.mainEffect !== undefined) {
     // 「戦域への提示」HPを削らない武技は、効き目の語を示す。
     box.append(element('div', 'n num', stamp.mainEffect));
