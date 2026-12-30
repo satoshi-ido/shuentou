@@ -9,7 +9,7 @@ export const CREATURE_FORMS = {
   SCENE_2_01: one('CREATURE_STITCHED', '縫い合わせの使役体', 'CORPSE'),
   SCENE_2_02: one('CREATURE_LISTENER', '聴き手の影', 'MIASMA'),
   SCENE_2_03: one('CREATURE_ROTTED_FAMILIAR', '腐れた使い魔', 'MIASMA'),
-  // _3 は召喚（特殊）虚穴の招来が呼ぶ結晶の大腕。
+  // _3 は召喚（特殊）天疵の招来が呼ぶ結晶の大腕。
   SCENE_2_04: {
     material: 'CRYSTAL',
     ids: ['CREATURE_SHARD_ARM_1', 'CREATURE_SHARD_ARM_2', 'CREATURE_SHARD_ARM_3'],
@@ -135,7 +135,7 @@ const SPECIALS = {
   CREATURE_LISTENER: { ...stanceA('ACT_SPEC_WALL_LISTENER', '黙しの帳', { target_scope: 'PARTY' }), ar_mult: 250, cost_hp_mind: 100 },
   // 腐汁吐き・鉤の念薙ぎは、PP に代えて息吹と同じ HP で払う（PP を積む前に使い魔・鉤腕が討たれ、撃たれなかったため）。
   CREATURE_ROTTED_FAMILIAR: { ...longReach('ACT_SPEC_REACH_ROTTED_FAMILIAR', '腐汁吐き'), cost_hp_mind: 100 },
-  // 虚穴の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
+  // 天疵の招来（召喚（特殊））が呼ぶ小腕は、特殊アクション3個を持つ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
   // 3つとも味方全体の壁（防御）とし、張り方を変える：すぐ張れて崩れやすい殻、長く保つが動けない根籠もり、溜めてから立つ層壁。
   CREATURE_SHARD_ARM_1: [
     // 小腕は心気の前に討たれて PP をためられないため、HP で払う。息吹（HP 12）と同じでは最大HP 15 をほぼ失うため、その4分の1とする。
@@ -235,7 +235,7 @@ const BASE_OVERRIDES = {
     },
   },
   // 2026-12-19：小腕の武技（基本）・急襲の削る効果と、心気・武技の2系統への限定を外す（[M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］）。
-  // 2026-12-20：虚穴の招来の欠点として、小腕は武技・体勢の基本の手を持たず、心気（基本・無想）・特殊アクション3個・隊列交代だけを持つ
+  // 2026-12-20：天疵の招来の欠点として、小腕は武技・体勢の基本の手を持たず、心気（基本・無想）・特殊アクション3個・隊列交代だけを持つ
   // （[M-BASE-AR-SPECIAL]「召喚（特殊）」）。心気は、特殊アクションのPPコストを賄うために残す。3つの手を撃ち切った後は、心気を積むだけの壁となる。
   CREATURE_SHARD_ARM_1: { max_hp: 35, systems: ['MIND'] },
   CREATURE_SHARD_ARM_2: { max_hp: 165, variant: martialVariant('ACT_VARIANT_STRIP_VP_SHARD_ARM_2', '鉤の念掠め', 'dmg_vp') },

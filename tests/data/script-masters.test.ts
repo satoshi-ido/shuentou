@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
+import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { SCRIPT_MASTERS } from '../../src/data/generated/script-masters.js';
 import type { ScriptMasterRecord } from '../../src/data/types.js';
@@ -154,6 +156,16 @@ describe('[I-PLAN-SUBMISSION] 審査範囲の脚本', () => {
         expect(line.text).not.toMatch(/\[[A-Z]/);
         expect(line.text).not.toMatch(/(SCRIPT|ATTENDANT|SCENE|ECHO)_[A-Z0-9_]+/);
       }
+    }
+  });
+
+  it('[S-NAMING-SCHEMA] アクト3までの敵の肩書きと、アクションの名・効果説明は「虚穴」と書かない', () => {
+    for (const scene of Object.values(SCENE_MASTERS).filter((entry) => entry.act <= 3)) {
+      const enemy = ENEMY_MASTERS[scene.enemy_id];
+      expect(`${enemy?.display_name}${enemy?.role_name}`).not.toContain('虚穴');
+    }
+    for (const action of Object.values(ACTION_MASTERS)) {
+      expect(`${action.display_name}${action.description}`).not.toContain('虚穴');
     }
   });
 

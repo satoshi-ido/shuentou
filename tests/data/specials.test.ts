@@ -66,7 +66,7 @@ describe('[M-BASE-AR-SPECIAL] 審査範囲の特殊アクション', () => {
     expect(params('ACT_SPEC_CORPSE_WALL_VOLG').step_recovery).toBe(550);
   });
 
-  it('アクト1・2 の敵ユニットは、特殊アクションを1個ずつ持つ（虚穴の招来が呼ぶ小腕は3個）', () => {
+  it('アクト1・2 の敵ユニットは、特殊アクションを1個ずつ持つ（天疵の招来が呼ぶ小腕は3個）', () => {
     const count = (acts: readonly string[]) => acts.filter((classId) => classId.startsWith('ACT_SPEC_') && classId !== 'ACT_HEAVY_MIRE_FAMILIAR' && classId !== 'ACT_HEAVY_CRUSH_SHARD_ARM_3').length;
     for (const id of ['ENEMY_LEF', 'ENEMY_DORN', 'ENEMY_VOLG', 'ENEMY_ISH', 'ENEMY_CALVA', 'ENEMY_ASHAL'] as const) {
       expect([id, count(ENEMY_MASTERS[id].acts)]).toEqual([id, 1]);

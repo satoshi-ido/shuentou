@@ -51,7 +51,7 @@ export const AI_PROFILES = [
     weight_mult: { board: '1.80', impatience: '1.50' },
     // [M-TMPL-ENEMY-SPECIAL]［2-04 の削る打撃の組み合わせ］アシャルの VP・PP と、仮身の大腕の PP を削る打撃を撃たせる（2026-12-22 から小腕は削る手を持たない）。
     // STRIP_AP・INTERFERE：仮身の棘撒き・鉤の念引きを撃たせる（[M-TMPL-CREATURE-PRINCIPLE]［固有の特殊枠］）。
-    // SPECIAL：特殊アクション（虚穴の招来と、小腕・鉤腕・大腕の特殊）を撃たせる。
+    // SPECIAL：特殊アクション（天疵の招来と、小腕・鉤腕・大腕の特殊）を撃たせる。
     // STRIP_VP：アシャルの虚ろ語りを撃たせる（萎えの旋律と同じ 2000。900 では一度も撃たれなかった）。
     action_bonus: { SUMMON: 500, STRIP_VP: 2000, STRIP_PP: 900, STRIP_AP: 900, INTERFERE: 900, SPECIAL: 900 },
     dynamic_weight: null,

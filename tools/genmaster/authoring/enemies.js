@@ -208,7 +208,7 @@ export const ENEMIES = [
     enemy_id: 'ENEMY_ASHAL',
     owned_display_names: { 'SUMMON/BASIC': '小腕の芽吹き', ACT_SUMMON_AR18_ASHAL: '鉤腕の芽吹き', ACT_SUMMON_AR27_ASHAL: '大腕の芽吹き' }, // [M-STATE-ACTIONMASTER]［表示名の付け方］
     display_name: 'アシャル',
-    role_name: '虚穴の使徒',
+    role_name: '天疵の使徒',
     scene_id: 'SCENE_2_04',
     max_hp: 90, // [M-DATA-SCENES]「2-03・2-04 の敵マスター HP を 60・90 とする理由」
     ar_level: 9, // 同「アクションの基準レベルを 9 とする理由」所持アクションの AR はシーンのレベル 12 でなく 9 から求める
@@ -223,16 +223,16 @@ export const ENEMIES = [
     // （[M-TMPL-ENEMY-SPECIAL]［2-01・2-04 の特殊枠］「2026-12-19 の改定後の割当」）。祈りは除く。
     root_counter: true, // [M-GUARD-ROOTWAIT] 審査範囲の敵マスター
     specials: [
-      // [M-TMPL-ENEMY-SPECIAL]「虚ろ語りと虚穴の渇きの射程」例外：射程を1に代えて2とする。射程1では、後列のアシャルから届かなかった。
+      // [M-TMPL-ENEMY-SPECIAL]「虚ろ語りと天疵の渇きの射程」例外：射程を1に代えて2とする。射程1では、後列のアシャルから届かなかった。
       { ...martialVariant('ACT_VARIANT_STRIP_VP_ASHAL', '虚ろ語り', 'dmg_vp'), override: { stun: false, dmg_hp: 0, range: 2 } },
-      { ...martialVariant('ACT_VARIANT_STRIP_PP_ASHAL', '虚穴の渇き', 'dmg_pp'), override: { stun: false, dmg_hp: 0, range: 2 } },
+      { ...martialVariant('ACT_VARIANT_STRIP_PP_ASHAL', '天疵の渇き', 'dmg_pp'), override: { stun: false, dmg_hp: 0, range: 2 } },
       {
         // 特殊アクション：召喚（特殊）。特殊アクション3個を持つ結晶の小腕を呼ぶ（[M-BASE-AR-SPECIAL]「召喚（特殊）」）。
         component: 'SUMMON',
         base: 'SUMMON/BASIC',
         ar_mult: 100,
         class_id: 'ACT_SPEC_SWARM_ASHAL',
-        display_name: '虚穴の招来',
+        display_name: '天疵の招来',
         cost_hp_mind: 100, // アシャルは VP を積まないため、息吹と同じ HP で払う
       },
     ],

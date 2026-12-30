@@ -12768,8 +12768,8 @@ export const ACTION_MASTERS = {
   },
   "ACT_SPEC_SWARM_ASHAL": {
     "class_id": "ACT_SPEC_SWARM_ASHAL",
-    "display_name": "虚穴の招来",
-    "description": "HPを払い、虚穴から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を持つ。指示したその場で現れ、前の仮身は消える。呼んだ者は、ためた思考を失う。",
+    "display_name": "天疵の招来",
+    "description": "HPを払い、天疵から結晶の小腕を自陣の空いたマスへ呼び出す召喚。小腕は、味方に壁を張る三つの手（すぐ張れる殻、長く保つ根籠もり、溜めてから立つ層壁）を持つ。指示したその場で現れ、前の仮身は消える。呼んだ者は、ためた思考を失う。",
     "base_uses": 100,
     "inheritable": true,
     "is_root": false,
@@ -14777,8 +14777,8 @@ export const ACTION_MASTERS = {
   },
   "ACT_VARIANT_STRIP_PP_ASHAL": {
     "class_id": "ACT_VARIANT_STRIP_PP_ASHAL",
-    "display_name": "虚穴の渇き",
-    "description": "PPを払い、ひとつ離れた敵からも虚穴へ力を吸い上げる武技。傷は与えず、重い力で壁を越えて、命中すればPPを大きく削る。構えている相手は中断させない。",
+    "display_name": "天疵の渇き",
+    "description": "PPを払い、ひとつ離れた敵からも天疵へ力を吸い上げる武技。傷は与えず、重い力で壁を越えて、命中すればPPを大きく削る。構えている相手は中断させない。",
     "base_uses": 300,
     "inheritable": true,
     "is_root": false,
