@@ -388,7 +388,7 @@ function glowChange(node: HTMLElement, change: ValueChange): string {
   return delay;
 }
 
-// HP と防御力：変わった数字の上に、その値の変化だけを浮かべる。
+// HP と防御力：変わった数字の左（HP）・上（防御力）に、その値の変化だけを浮かべる。
 function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLElement {
   const change = valueChanges?.changeOf(unitId, key) ?? null;
   if (change === null) {
@@ -401,7 +401,7 @@ function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLEleme
   return node;
 }
 
-// [M-UI-HUD]「値の変化の示し方」「下段の示し方」VP・PP・AP の下段は、同じ時に変わった値を1行にまとめ、
+// [M-UI-HUD]「値の変化の示し方」「リソースの行の示し方」VP・PP・AP の行は、同じ時に変わった値を1行にまとめ、
 // 値の名と色を付けて並べて浮かべる（`VP+2 PP=2×1`）。数字ごとに浮かべると、隣り合う変化が重なるためである。
 function markResourceChanges(res: HTMLElement, unitId: string, nodes: readonly [ValueKey, HTMLElement][]): void {
   let newest: ValueChange | null = null;
@@ -451,6 +451,18 @@ function hpBar(plate: PlateView): HTMLElement | null {
   return bar;
 }
 
+function renderResources(plate: PlateView, delta: PlateDelta | null, tone: string): HTMLElement {
+  const res = element('div', 'res num');
+  const resNodes: [ValueKey, HTMLElement][] = [
+    ['VP', previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone)],
+    ['PP', previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone)],
+    ['AP', previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone)],
+  ];
+  res.append(...resNodes.map(([, node]) => node));
+  markResourceChanges(res, plate.unitId, resNodes);
+  return res;
+}
+
 function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   const box = element('div', 'plate');
   box.dataset.unitId = plate.unitId;
@@ -469,7 +481,8 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
     hp.append(element('span', 'arrow', '→'));
     hp.append(element('b', `chg ${tone}`, ` ${delta.hp}`));
   }
-  name.append(markChange(hp, plate.unitId, 'HP'));
+  // [M-UI-HUD]「立ち絵とユニットプレートの重なり」リソースは名の行、現在HPは帯のすぐ上の行に置く。
+  name.append(renderResources(plate, delta, tone));
   box.append(name);
 
   const info = element('div', 'pinfo');
@@ -478,15 +491,7 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
     chips.append(element('span', `chip ${CHIP_CLASS[chip.kind]} num`, `${chip.label} ${chip.sign}${chip.value}`));
   }
   info.append(chips);
-  const res = element('div', 'res num');
-  const resNodes: [ValueKey, HTMLElement][] = [
-    ['VP', previewValue('vp', SYMBOL.vp, plate.vp, delta?.vp ?? null, tone)],
-    ['PP', previewValue('pp', SYMBOL.pp, plate.pp, delta?.pp ?? null, tone)],
-    ['AP', previewValue('ap', SYMBOL.ap, plate.ap, delta?.ap ?? null, tone)],
-  ];
-  res.append(...resNodes.map(([, node]) => node));
-  markResourceChanges(res, plate.unitId, resNodes);
-  info.append(res);
+  info.append(markChange(hp, plate.unitId, 'HP'));
   box.append(info);
   const bar = hpBar(plate);
   if (bar !== null) {
@@ -609,7 +614,7 @@ function dockPreviewContent(plate: PlateView, card: ActionCardView, preview: Act
   const doomed = preview !== null && preview.kind === 'CANCEL';
   const box = element('div', `acting-card-dock preview phase-${startup ? 'startup' : 'recovery'}${cut || doomed ? ' cut' : ''}`);
   const main = element('div', 'dock-inline-main');
-  main.append(element('span', 'phase-tag', cut ? '中断' : doomed ? '不発' : startup ? '発生' : '硬直'));
+  main.append(element('span', 'phase-tag', cut ? '中断' : doomed ? '不発' : '見込み'));
   main.append(element('span', 'dock-nm', card.name));
   box.append(main);
   const right = element('div', 'dock-inline-right num');
@@ -644,7 +649,16 @@ function appendSubLines(box: HTMLElement, lines: readonly string[]): void {
   }
 }
 
-export function stampNode(stamp: ForecastStamp): HTMLElement {
+// 「まだ出していない手の見込み」planned は、注目しているだけで、まだ指示していない手の札。
+export function stampNode(stamp: ForecastStamp, planned = false): HTMLElement {
+  const node = stampBody(stamp);
+  if (planned) {
+    node.classList.add('stamp-planned');
+  }
+  return node;
+}
+
+function stampBody(stamp: ForecastStamp): HTMLElement {
   const incoming = stamp.side === 'FOE';
   const effective = ['HIT', 'STANCE', 'MIND', 'SWAP', 'SUMMON', 'LATE'].includes(stamp.kind);
   const box = element('div', `stamp${incoming ? ' stamp-foe' : ''}${stamp.kind === 'VANISH' || stamp.kind === 'THOUGHT_LOST' ? ' stamp-vanish' : effective ? '' : ' stamp-no'}${stamp.change === undefined ? '' : ' stamp-changed'}`);
@@ -760,18 +774,20 @@ function renderCardHead(card: ActionCardView, handlers: BattleScreenHandlers): H
   if (card.sealed) {
     head.append(element('span', 'tagline seal', '封印'));
   }
-  // [M-UI-HUD]「監視トグルを出すカード」名と残りの間に置き、乗せたカードと変えたカードだけに見せる（style.css）。
+  head.append(valueSpan(`uses${card.uses === INFINITY_MARK ? ' inf' : ''}`, SYMBOL.remaining, card.uses));
+  // [M-UI-HUD]「監視トグルを出すカード」右端に印だけを見せ、印に乗せたときと変えたカードで5つを開く（style.css）。
+  // 開いたときに印がカーソルの下から動かないよう、5つは印の左に並べる。
   if (card.watch.length > 0) {
     const watch = element('span', `watch${card.watchChanged ? ' watch-changed' : ''}`);
-    const mark = element('span', 'watch-mark', SPEED_GLYPH.PAUSE); // [M-UI-HUD]「監視トグルの見出しの印」
-    mark.title = WATCH_MARK_HINT;
-    watch.append(mark);
     for (const toggle of card.watch) {
       watch.append(renderWatchToggle(card, toggle, handlers));
     }
+    const mark = element('span', 'watch-mark', SPEED_GLYPH.PAUSE); // [M-UI-HUD]「監視トグルの見出しの印」
+    mark.title = WATCH_MARK_HINT;
+    mark.addEventListener('mousedown', (event) => event.stopPropagation()); // 印を押しても、カードのアクションを出さない
+    watch.append(mark);
     head.append(watch);
   }
-  head.append(valueSpan(`uses${card.uses === INFINITY_MARK ? ' inf' : ''}`, SYMBOL.remaining, card.uses));
   return head;
 }
 
@@ -1573,7 +1589,8 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       if (box === undefined || box === null) {
         continue;
       }
-      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map(stampNode));
+      const planned = focused?.stamps ?? [];
+      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map((stamp) => stampNode(stamp, planned.includes(stamp))));
     }
   };
 

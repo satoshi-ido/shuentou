@@ -29,6 +29,14 @@ function subLines(stamp: Partial<ForecastStamp>): string[] {
   return node.children.filter((child) => child.className.split(' ').includes('sub')).map((child) => child.text());
 }
 
+describe('「まだ出していない手の見込み」', () => {
+  it('指示していない手の札だけに、見分ける印を付ける', () => {
+    const classesOf = (planned?: boolean): string[] => (stampNode(base, planned) as unknown as FakeElement).className.split(' ');
+    expect(classesOf(true)).toContain('stamp-planned');
+    expect(classesOf()).not.toContain('stamp-planned');
+  });
+});
+
 describe('着弾予測の札の小さな行', () => {
   it('命中は、HPの変化と発動のステップを別の行に示す', () => {
     expect(subLines({})).toEqual(['HP 54 → 18', '歩 337 発動']);

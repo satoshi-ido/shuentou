@@ -1028,6 +1028,11 @@ button:focus-visible {
 .stamp-no .n { color: var(--miss); font-size: 11px; text-shadow: none; }
 .stamp-no .sub { color: var(--miss); }
 
+/* 「まだ出していない手の見込み」見出しの枠を破線に、数字を縁取りだけにする */
+.stamp-planned .s { border-style: dashed; }
+.stamp-planned .n.num { color: transparent; -webkit-text-stroke: 1px #ffb765; text-shadow: none; }
+.stamp-planned.stamp-foe .n.num { -webkit-text-stroke-color: #c4a6e4; }
+
 /* 「召喚と隊列交代の札」消える仮身と失う思考。失うことを示すため、減りと同じ赤とする */
 .stamp .sub.lost { color: #ff8a92; font-size: 12px; }
 .stamp-vanish .s { border-color: #e0525f; color: #ff8a92; background: rgba(28, 8, 12, 0.95); }
@@ -1311,7 +1316,7 @@ button:focus-visible {
 
 /* [M-UI-HUD]「立ち絵とユニットプレートの重なり」文字の下だけに暗い地を敷き、立ち絵が重なっても読めるようにする。 */
 .plate > .pname > *,
-.plate > .pinfo > .res { background-color: rgba(14, 12, 19, 0.8); box-shadow: 0 0 0 2px rgba(14, 12, 19, 0.8); }
+.plate > .pinfo > .hp { background-color: rgba(14, 12, 19, 0.8); box-shadow: 0 0 0 2px rgba(14, 12, 19, 0.8); }
 
 .bcol-mine .plate { border-bottom: 2px solid var(--ember); }
 .bcol-foe .plate { border-bottom: 2px solid var(--miasma); }
@@ -1331,7 +1336,7 @@ button:focus-visible {
   min-width: 0;
 }
 
-.pname b {
+.pname > b {
   font-family: var(--font-serif);
   font-size: 13px;
   letter-spacing: 0.05em;
@@ -1354,7 +1359,7 @@ button:focus-visible {
   background: rgba(144, 112, 200, 0.08);
 }
 
-.pname .hp {
+.pinfo .hp {
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--hp);
@@ -1389,7 +1394,7 @@ button:focus-visible {
 .chip.down { color: #d2707a; border-color: #5b3b3f; background: #1b1416; }
 .chip.slip { color: #ff8e99; border-color: #7a353d; background: #200d12; font-weight: 700; }
 
-.pinfo .res {
+.pname .res {
   display: flex;
   gap: 6px;
   margin-left: auto;
@@ -1405,14 +1410,14 @@ button:focus-visible {
 .plate .chg { font-weight: 700; }
 .plate .chg-self { color: var(--ember); }
 .plate .chg-damage { color: var(--hp); }
-.pname .hp .chg-self { color: var(--ember); }
+.pinfo .hp .chg-self { color: var(--ember); }
 
-.pinfo .res b { font-size: 11px; }
-.pinfo .res .vp b { color: var(--vp); }
-.pinfo .res .pp b { color: var(--pp); }
-.pinfo .res .ap b { color: var(--ap); }
-.pinfo .res b.chg-self { color: var(--ember); }
-.pinfo .res b.chg-damage { color: var(--hp); }
+.pname .res b { font-size: 11px; }
+.pname .res .vp b { color: var(--vp); }
+.pname .res .pp b { color: var(--pp); }
+.pname .res .ap b { color: var(--ap); }
+.pname .res b.chg-self { color: var(--ember); }
+.pname .res b.chg-damage { color: var(--hp); }
 /* [M-UI-HUD]「値の変化の示し方」変わった数字を一瞬明るくし（0.5 秒）、増減を上に浮かべて消す（0.8 秒）。
    減りはダメージの色、増えはその値の色（HP と防御力は明るい白）。描き直しても続きから示すよう、経過を負の遅れで与える。 */
 .val-chg { position: relative; --val-c: #f4efe6; }
@@ -1440,10 +1445,9 @@ button:focus-visible {
   color: var(--val-c);
   animation: val-float 0.8s ease-out var(--val-chg-delay, 0ms) both;
 }
-/* VP・PP・AP の下段は、上の HP の行と重ならないよう、数字そのものの位置から浮かべる。 */
-/* 「下段の示し方」VP・PP・AP の変化は1行にまとめ、下段の右端から左へ伸ばし、値の名ごとにその色を付ける。 */
-.pinfo .res.val-chg { position: relative; }
-.pinfo .res > .val-float { bottom: auto; top: -1px; animation-name: val-float-res; }
+/* 「HPの増減の位置」上の行の数字と重ならないよう、HPの左に浮かべる。 */
+.pinfo .hp > .val-float { right: calc(100% + 6px); bottom: 0; }
+/* 「リソースの行の示し方」VP・PP・AP の変化は1行にまとめ、行の上に右端から左へ伸ばし、値の名ごとにその色を付ける。 */
 .val-part { --val-c: #f4efe6; color: var(--val-c); }
 .val-part.up.vp { --val-c: var(--vp); }
 .val-part.up.pp { --val-c: var(--pp); }
@@ -1503,8 +1507,8 @@ button:focus-visible {
 .think-slot .def-val { color: var(--ap); font-weight: 700; }
 /* 「名札への反映」その場で失う経過思考と、召喚で現れるクリーチャー */
 .think-slot .state-lbl b.lost { color: #ff8a92; }
-.plate-arrival .pname b,
-.plate-arrival .pname .hp { color: var(--ember); }
+.plate-arrival .pname > b,
+.plate-arrival .pinfo .hp { color: var(--ember); }
 
 .acting-card-dock {
   position: relative;
@@ -1579,6 +1583,7 @@ button:focus-visible {
   border-style: dashed;
 }
 
+.acting-card-dock.preview .phase-tag { border-style: dashed; }
 .acting-card-dock.preview .dock-nm { color: var(--ember); }
 .acting-card-dock.preview.phase-recovery .dock-nm { color: #c4a6e4; }
 
@@ -1859,20 +1864,22 @@ button:focus-visible {
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */
 .watch {
-  display: none; /* [M-UI-HUD]「監視トグルを出すカード」 */
+  display: flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
 }
-.action-card:hover .watch,
-.watch.watch-changed { display: flex; }
+/* [M-UI-HUD]「監視トグルを出すカード」印の場所は常に空けておき、出し入れで残り使用回数を動かさない。 */
+.watch:not(:hover, .watch-changed) .watch-toggle { display: none; }
+.action-card:not(:hover) .watch:not(.watch-changed) .watch-mark { visibility: hidden; }
 
 /* [M-UI-HUD]「監視トグルの見出しの印」 */
 .watch-mark {
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1;
   color: var(--muted);
-  margin-right: 1px;
+  border: 1px solid var(--iron);
+  padding: 1px 4px;
   cursor: default;
 }
 
