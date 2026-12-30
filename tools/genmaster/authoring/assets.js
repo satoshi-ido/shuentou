@@ -255,7 +255,7 @@ const MOTIONS = {
   ASSET_SHARD_ARM_2_STANDING_MIND: { charge: 10, swing: 10, ret: 28 }, // 鉤を輪に巻いて紫の光を溜める振り（k15b の2本目）と戻り（kr15b の2本目、12-20）
   ASSET_SHARD_ARM_2_STANDING_HEAVY: { charge: 10, swing: 3 }, // 真上へ振りかぶって鉤を左の地面へ突き立てる振りの GIF（139b、12-20）
   ASSET_TARGA_STANDING_MARTIAL: { charge: 9, swing: 5, ret: 28 }, // 後ろ低くへ引いた大槌を、少し上向きに前へ振り抜く振りの GIF（12-26。柄が崩れた1コマは用いない）と、その振り抜きからの戻りの GIF（12-31）
-  ASSET_TARGA_STANDING_STANCE: { charge: 9, swing: 7 }, // 大槌の柄を胸の前へ引き寄せ、額の前へ横たえて受ける振りの GIF（12-31）。大きくなっていた大槌の頭は、武技の戻りの GIF の頭に置き換えた。戻りは未着
+  ASSET_TARGA_STANDING_STANCE: { charge: 9, swing: 7, ret: 23 }, // 大槌の柄を胸の前へ引き寄せ、額の前へ横たえて受ける振りの GIF と、その受けからの戻りの GIF（12-31）。大きさや向きの崩れた大槌の頭は、武技の戻りの GIF の頭に置き換えた
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
