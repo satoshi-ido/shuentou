@@ -17,6 +17,7 @@ import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
 import { PLAYBACK_SPEED_LABELS, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config.js';
 import { formatCost, formatFactor, formatCenti, INFINITY_MARK, STEP_ARROW, SYMBOL, WATCH_MARK_HINT, watchHint } from '../format.js';
+import { hpBarOf } from '../view/battle-view.js';
 import type {
   ActionCardView,
   BattleView,
@@ -427,6 +428,29 @@ function markResourceChanges(res: HTMLElement, unitId: string, nodes: readonly [
   res.append(line);
 }
 
+// [M-UI-HUD]「勝敗を決めるHPの帯」減った分は明るい色で残し、縮めて消す。
+function hpBar(plate: PlateView): HTMLElement | null {
+  const change = valueChanges?.changeOf(plate.unitId, 'HP') ?? null;
+  const widths = hpBarOf(plate, change?.amount ?? 0);
+  if (widths === null) {
+    return null;
+  }
+  const bar = element('div', 'hp-bar');
+  if (change !== null && widths.from > widths.now) {
+    const lost = element('i', 'lost');
+    lost.style.setProperty('--from', `${widths.from}%`);
+    lost.style.setProperty('--to', `${widths.now}%`);
+    lost.style.animationDelay = `${-Math.round(change.elapsedMs)}ms`;
+    bar.append(lost);
+  }
+  if (widths.now > 0) {
+    const now = element('i', 'now');
+    now.style.width = `${widths.now}%`;
+    bar.append(now);
+  }
+  return bar;
+}
+
 function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   const box = element('div', 'plate');
   box.dataset.unitId = plate.unitId;
@@ -464,6 +488,10 @@ function renderPlate(plate: PlateView, delta: PlateDelta | null): HTMLElement {
   markResourceChanges(res, plate.unitId, resNodes);
   info.append(res);
   box.append(info);
+  const bar = hpBar(plate);
+  if (bar !== null) {
+    box.append(bar);
+  }
   return box;
 }
 

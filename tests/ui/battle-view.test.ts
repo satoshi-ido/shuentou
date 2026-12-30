@@ -18,7 +18,7 @@ import {
   formatUses,
   INFINITY_MARK,
 } from '../../src/ui/format.js';
-import { baseGainOf, baseHarmOf, buildBattleView, focusPreview, type UnitNaming } from '../../src/ui/view/battle-view.js';
+import { baseGainOf, baseHarmOf, buildBattleView, focusPreview, hpBarOf, type UnitNaming } from '../../src/ui/view/battle-view.js';
 import { previewOf } from '../../src/ui/view/preview.js';
 import { activationRank, HeldActionOrder, sortedActions } from '../../src/ui/view/sort.js';
 import { createDuel, findUnit, makeAction, martialAction, NO_SUMMON_DEPS, placeUnit, setRecovery, setStartup } from '../ai/fixtures.js';
@@ -211,6 +211,15 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
 });
 
 describe('[M-UI-HUD] ビューモデル', () => {
+  it('「勝敗を決めるHPの帯」マスターだけが持ち、今の幅と減る前の幅を返す', () => {
+    const plate = { isMaster: true, hpValue: 15, hpMax: 60 };
+    expect(hpBarOf(plate, 0)).toEqual({ now: 25, from: 25 });
+    expect(hpBarOf(plate, -30)).toEqual({ now: 25, from: 75 });
+    expect(hpBarOf(plate, 5)).toEqual({ now: 25, from: 25 }); // 増えたときは残さない
+    expect(hpBarOf({ ...plate, hpValue: 0 }, -15)).toEqual({ now: 0, from: 25 });
+    expect(hpBarOf({ ...plate, isMaster: false }, -30)).toBeNull();
+  });
+
   it('ユニットプレート・補正チップ・実行中カードを組み立てる', () => {
     const { state, hero } = duel();
     hero.slip = 150;

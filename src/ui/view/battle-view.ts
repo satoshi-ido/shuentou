@@ -74,6 +74,7 @@ export interface PlateView {
   readonly isMaster: boolean;
   readonly hp: string; // 現在HP / 最大HP
   readonly hpValue: number;
+  readonly hpMax: number;
   readonly vp: number;
   readonly pp: number;
   readonly ap: number;
@@ -275,6 +276,7 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     isMaster: unit.unit_kind === 'MASTER',
     hp: formatHp(unit.hp, unit.max_hp),
     hpValue: Math.max(unit.hp, 0),
+    hpMax: unit.max_hp,
     vp: unit.vp,
     pp: unit.pp,
     ap: unit.ap,
@@ -291,6 +293,15 @@ function plateOf(unit: Unit, naming: UnitNaming): PlateView {
     ki: kiOf(unit),
     wall: wallOf(unit),
   };
+}
+
+// [M-UI-HUD]「勝敗を決めるHPの帯」今の幅と、減る前の幅（いずれも百分率）。マスターでなければ null。
+export function hpBarOf(plate: Pick<PlateView, 'isMaster' | 'hpValue' | 'hpMax'>, amount: number): { readonly now: number; readonly from: number } | null {
+  if (!plate.isMaster) {
+    return null;
+  }
+  const percent = (hp: number): number => Math.min((hp * 100) / plate.hpMax, 100);
+  return { now: percent(plate.hpValue), from: percent(plate.hpValue - Math.min(amount, 0)) };
 }
 
 // [M-UI-HUD]「終の一拍の前触れ」。マスターが思考中のまま、拍止めの必要思考に達してから終の一拍の必要思考に達するまでの

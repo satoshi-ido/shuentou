@@ -1464,6 +1464,16 @@ button:focus-visible {
   70% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-8px); }
 }
+/* [M-UI-HUD]「勝敗を決めるHPの帯」主人公と敵マスターの名札の下の端に置く。 */
+.hp-bar { position: absolute; left: 0; right: 2px; bottom: 0; height: 4px; z-index: 2; background: rgba(20, 14, 20, 0.85); pointer-events: none; }
+.hp-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+/* 「左右対称」敵陣は右端にそろえ、右へ縮める。相手の陣に近い側の端を空ける。 */
+.bcol-foe .hp-bar { left: 2px; right: 0; }
+.bcol-foe .hp-bar i { left: auto; right: 0; }
+.hp-bar .now { min-width: 1px; background: linear-gradient(180deg, #ff7a86, #c8384c); }
+.hp-bar .lost { width: var(--to); background: #ffe2d8; animation: hp-bar-lost 0.4s ease-in-out both; }
+@keyframes hp-bar-lost { from { width: var(--from); } to { width: var(--to); } }
+.simplify-effects .hp-bar .lost { display: none; }
 /* 演出の簡略化：増減を浮かべず、数字を明るくするだけで示す。 */
 .simplify-effects .val-float { display: none; }
 
