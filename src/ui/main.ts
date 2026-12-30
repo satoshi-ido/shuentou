@@ -371,6 +371,7 @@ let client: AiDecisionClient | null = null;
 let overlay: OverlayKind = 'NONE';
 let dialog: ConfirmDialog | null = null;
 const dialogGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く確認」
+const intermissionGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く継承の場」
 let focusedInstanceId: string | null = null; // 注目中のアクション（判定プレビューの対象）
 let battleResult: BattleResult = 'PAUSED';
 let notice = ''; // 一度だけ提示するシステム文言（履歴が空である旨など）
@@ -1124,6 +1125,27 @@ function finishScript(): void {
   scriptRoot.replaceChildren();
   syncCueShowing();
   finished?.onDone();
+  if (script === null && onIntermission()) {
+    intermissionGuard.start(performance.now());
+  }
+}
+
+function onIntermission(): boolean {
+  return session !== null && screenOf(session.data.run) === 'INTERMISSION' && overlay === 'NONE';
+}
+
+// [M-UI-SCREENS]「脚本に続く継承の場」画面は選択のたびに組み直すため、組み直しても残る器で受ける。
+for (const type of ['mousedown', 'click']) {
+  screenRoot.addEventListener(
+    type,
+    (event) => {
+      if (onIntermission() && intermissionGuard.blocks(performance.now())) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
 }
 
 function afterScriptInput(): void {
