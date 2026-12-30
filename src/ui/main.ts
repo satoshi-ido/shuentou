@@ -64,7 +64,7 @@ import { captureListeners, materialize, morph } from './dom/morph.js';
 import type { RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
-import { ClickGuard } from './click-guard.js';
+import { ClickGuard, PointerStillGuard } from './click-guard.js';
 import { loadConfig, saveConfig, type DisplayConfig, type PlaybackSpeed } from './config.js';
 import { isBlank, resumeMarkNode, renderBattleScreen, resetActionListScroll, showFallenPlates, showVictoryText, type BattleScreenHandlers, type DefeatView } from './dom/battle-screen.js';
 import { renderScriptScreen, type ScriptFigure } from './dom/script-screen.js';
@@ -372,6 +372,7 @@ let overlay: OverlayKind = 'NONE';
 let dialog: ConfirmDialog | null = null;
 const dialogGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く確認」
 const intermissionGuard = new ClickGuard(); // [M-UI-SCREENS]「脚本に続く継承の場」
+const pointerStill = new PointerStillGuard(); // 同「ポインタを動かすまで」
 let focusedInstanceId: string | null = null; // 注目中のアクション（判定プレビューの対象）
 let battleResult: BattleResult = 'PAUSED';
 let notice = ''; // 一度だけ提示するシステム文言（履歴が空である旨など）
@@ -1127,6 +1128,7 @@ function finishScript(): void {
   finished?.onDone();
   if (script === null && onIntermission()) {
     intermissionGuard.start(performance.now());
+    pointerStill.start();
   }
 }
 
@@ -1134,12 +1136,17 @@ function onIntermission(): boolean {
   return session !== null && screenOf(session.data.run) === 'INTERMISSION' && overlay === 'NONE';
 }
 
+// 脚本を含むすべての画面でポインタの位置を控える。
+for (const type of ['mousemove', 'mousedown'] as const) {
+  window.addEventListener(type, (event) => pointerStill.moveTo(event.clientX, event.clientY), true);
+}
+
 // [M-UI-SCREENS]「脚本に続く継承の場」画面は選択のたびに組み直すため、組み直しても残る器で受ける。
 for (const type of ['mousedown', 'click']) {
   screenRoot.addEventListener(
     type,
     (event) => {
-      if (onIntermission() && intermissionGuard.blocks(performance.now())) {
+      if (onIntermission() && (intermissionGuard.blocks(performance.now()) || pointerStill.blocks())) {
         event.preventDefault();
         event.stopImmediatePropagation();
       }
