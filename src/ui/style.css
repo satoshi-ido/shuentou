@@ -1022,9 +1022,11 @@ button:focus-visible {
 .stamp-late .n { color: #ff8a92; }
 
 /* 「召喚の前触れ」次の心気のあとに召喚できる間は控えめな破線、もう召喚できる間は光る実線で囲む */
-.stamp-omen { padding: 3px 6px 4px; border: 1px dashed #8d76ad; background: rgba(18, 12, 26, 0.8); }
-.stamp-omen .s { border: none; padding: 0; background: none; color: #b9a3d6; font-size: 12px; }
+/* 背の高い仮身の頭に掛からないよう、行の間を詰めて低くする */
+.stamp-omen { padding: 2px 6px 3px; border: 1px dashed #8d76ad; background: rgba(18, 12, 26, 0.8); }
+.stamp-omen .s { display: block; border: none; padding: 0; background: none; color: #b9a3d6; font-size: 12px; }
 .stamp-omen .n.name { color: #cdb8e8; }
+.stamp-omen :is(.s, .n.name, .sub) { line-height: 1.15; }
 .stamp-omen.omen-ready { border: 2px solid #c4a6e4; background: rgba(18, 12, 26, 0.95); box-shadow: 0 0 14px rgba(144, 96, 224, 0.7); }
 .stamp-omen.omen-ready :is(.s, .n.name) { color: #f0e2ff; }
 

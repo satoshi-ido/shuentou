@@ -780,8 +780,12 @@ function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
 export function omenNode(omen: SummonOmenView): HTMLElement {
   const ready = omen.stage === 'READY';
   const box = element('div', `stamp stamp-foe stamp-omen${ready ? ' omen-ready' : ''}`);
-  const label = ready ? (omen.busy ? '次に動けるとき召喚' : 'いつでも召喚') : `次に力をためたあと、${omen.hpBefore === null ? '現れうる' : '替わりうる'}`;
+  const label = ready ? (omen.busy ? '次に動けるとき召喚' : 'いつでも召喚') : '次に力をためたあと';
   box.append(element('div', 's', label), element('div', 'n name', omen.names.join('・')));
+  if (!ready) {
+    // 名を挟んで1つの文として読ませ、仮身の頭に掛からない幅に収める
+    box.append(element('div', 's', omen.hpBefore === null ? 'が現れうる' : 'に替わりうる'));
+  }
   if (ready && omen.hpAfter !== null) {
     box.append(element('div', 'sub num', omen.hpBefore === null ? `${SYMBOL.hp} ${omen.hpAfter}` : `${SYMBOL.hp} ${omen.hpBefore} → ${omen.hpAfter}`));
   }
