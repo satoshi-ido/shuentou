@@ -2929,10 +2929,11 @@ button:disabled { opacity: 0.4; cursor: default; }
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 .script-speaker { margin-right: 0.15em; color: var(--muted); }
-/* [M-UI-SCRIPT]【燈の中の声】〈目覚め〉の寄りの燈。本文の読みを妨げないよう、本文の背後に淡く置く。 */
+/* [M-UI-SCRIPT]【燈の中の声】〈目覚め〉の寄りの燈。本文に重ねないよう右に置き、長い行は燈の手前で折り返す。 */
+.script-lantern ~ .script-page { width: 560px; }
 .script-lantern {
   position: absolute;
-  left: 50%;
+  left: 940px;
   top: 50%;
   width: calc(97 * var(--master-dot)); /* 人物と同じ大きさのドットのまま、細かい画で寄る */
   height: calc(150 * var(--master-dot));
