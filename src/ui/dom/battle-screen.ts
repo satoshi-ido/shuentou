@@ -392,12 +392,20 @@ function glowChange(node: HTMLElement, change: ValueChange): string {
 }
 
 // HP と防御力：変わった数字の左（HP）・上（防御力）に、その値の変化だけを浮かべる。
-function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLElement {
+function markChange(node: HTMLElement, unitId: string, key: ValueKey, acting = false): HTMLElement {
   const change = valueChanges?.changeOf(unitId, key) ?? null;
   if (change === null) {
     return node;
   }
   const delay = glowChange(node, change);
+  const first = change.tokens[0];
+  if (acting && first?.kind === 'DROP') {
+    // 「壁が減ったとき」「発生中・硬直中」残りのステップと攻撃力を隠さないよう、行の中に前の値を並べる。
+    const from = element('i', 'def-from num', `${first.from} → `);
+    from.style.animationDelay = delay;
+    node.insertBefore(from, node.lastElementChild);
+    return node;
+  }
   const float = element('i', `val-float num${change.tokens[0]?.kind === 'DROP' ? ' val-drop' : ''}`, changeText(change));
   float.style.animationDelay = delay;
   node.append(float);
@@ -605,7 +613,7 @@ function dockContent(plate: PlateView | null, pausedInstanceId: string | null = 
   }
   right.append(valueSpan('', SYMBOL.remaining, String(Math.max(running.required - running.elapsed, 0))));
   right.append(valueSpan('atk-val', SYMBOL.atk, String(running.atk)));
-  right.append(markChange(valueSpan('def-val', SYMBOL.defense, String(running.defense)), plate.unitId, 'DEF'));
+  right.append(markChange(valueSpan('def-val', SYMBOL.defense, String(running.defense)), plate.unitId, 'DEF', true));
   card.append(right);
   return card;
 }
