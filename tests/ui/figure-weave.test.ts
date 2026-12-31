@@ -35,6 +35,44 @@ function motion(simplify = false): FigureMotion {
 const SUMMON = { kind: 'ACTION_TRIGGER', unitId: 'U_FOE', posIdx: 2, classId: 'ACT_SUMMON_T', sysFlags: ['FLAG_SUMMON'] } as const;
 
 describe('仮身の結びとほどけ', () => {
+  it('打撃の時点を過ぎた写しは、予約を待たず、描き直しの中でほどき始める', () => {
+    let now = 0;
+    const figures = new FigureMotion({} as HTMLElement, () => false, () => undefined, () => now);
+    const released: number[] = [];
+    (figures as unknown as { releases: Record<string, { at: number; run: () => void }> }).releases.U_C1 = { at: 100, run: () => released.push(now) };
+    now = 99;
+    figures.attach(fakePose().pose, plate('U_M', null, false));
+    expect(released).toEqual([]);
+    now = 100;
+    figures.attach(fakePose().pose, plate('U_M', null, false));
+    expect(released).toEqual([100]);
+  });
+
+  it('「打たれて倒れたとき」HPダメージを受けて倒れた仮身だけ、やられの画に替えてほどく', () => {
+    const vanished = (cues: readonly unknown[], stagger = 'stagger.png', redraw = false): unknown => {
+      const figures = new FigureMotion({} as HTMLElement, () => false, () => undefined, () => 0, undefined, undefined, (_, pose) =>
+        pose?.pose === 'STAGGER' ? stagger : 'standing.png',
+      );
+      const spy: { url?: unknown } = {};
+      (figures as unknown as { fadeOut: (unitId: string, url: string | null) => void }).fadeOut = (_, url) => {
+        spy.url = url;
+      };
+      figures.attach(fakePose().pose, plate('U_C1', 'CORPSE'));
+      cues.forEach((cue) => figures.cue(cue as never));
+      if (redraw) {
+        figures.attach(fakePose().pose, plate('U_C1', 'CORPSE')); // 打たれた後も立っていた
+      }
+      figures.cue({ kind: 'UNIT_DESTROY', unitId: 'U_C1', posIdx: 3 });
+      return spy.url;
+    };
+    const hit = (dmgHp: number) => ({ kind: 'HIT', unitId: 'U_C1', posIdx: 3, classId: 'ACT_T', sysFlags: ['FLAG_MARTIAL'], dmgHp });
+    expect(vanished([hit(5)])).toBe('stagger.png');
+    expect(vanished([hit(0)])).toBeNull();
+    expect(vanished([])).toBeNull();
+    expect(vanished([hit(5)], 'stagger.png', true)).toBeNull();
+    expect(vanished([hit(5)], 'standing.png')).toBeNull(); // やられの画を持たない
+  });
+
   it('「召喚による置き換え」前の仮身がほどけるまで現さず、その仮身が動けば直ちに現す', () => {
     const delays: unknown[] = [];
     const attachNew = (figures: FigureMotion) => {

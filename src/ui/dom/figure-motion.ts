@@ -320,6 +320,8 @@ export class FigureMotion {
   private standing: Record<number, string> = {}; // 配置位置ごとの、崩れ落ちが始まるまで示す画
   private rushes: Record<string, RushStep> = {}; // ユニットごとの急襲の一歩（「急襲の示し方」）
   // 「仮身の結びとほどけ」盤面に描いた仮身の材と陣営（消滅猶予で撤去された後にほどくため覚える）
+  private releases: Record<string, { readonly at: number; readonly run: () => void }> = {}; // 打撃の時点を待つ仮身の写しを、ほどき始める時刻（動きの時計）
+  private wounds = new Set<string>(); // 「打たれて倒れたとき」直前の描画の後に、命中でHPダメージを受けたユニット
   private bodies: Record<string, { readonly material: CreatureMaterial; readonly side: Side }> = {};
   private known = new Set<string>(); // 盤面に描いたことのあるユニット
   private summonsPending = 0; // 召喚の発動の後、まだ盤面に現れていない仮身の数
@@ -505,17 +507,21 @@ export class FigureMotion {
     if (cue.kind === 'UNIT_DESTROY') {
       const down = this.downFigureOf(cue.unitId);
       const wait = this.strikeDelay(cue.unitId);
+      const reel = this.wounds.has(cue.unitId) ? this.staggerUrlOf(cue.unitId) : null; // 「打たれて倒れたとき」
       if (down === null) {
         this.departures[cue.posIdx] = this.now() + wait + (this.simplify() ? FADE_MS : UNRAVEL_MS);
       }
       if (down === null && wait > 0) {
-        this.strikeOut(cue.unitId, wait); // 「武技の打撃の時点」それまでは直前の姿で立たせておく
+        this.strikeOut(cue.unitId, wait, reel); // 「武技の打撃の時点」それまでは直前の姿で立たせておく
       } else if (down === null) {
-        this.fadeOut(cue.unitId);
+        this.fadeOut(cue.unitId, reel);
       } else {
         this.fall(cue.unitId, cue.posIdx, down);
       }
       return;
+    }
+    if (cue.kind === 'HIT' && (cue.dmgHp ?? 0) > 0) {
+      this.wounds.add(cue.unitId);
     }
     const swaps = cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SWAP');
     if (!swaps && (this.appears[cue.unitId] ?? 0) > this.motionNow()) {
@@ -1179,6 +1185,8 @@ export class FigureMotion {
     this.shots = {};
     this.impacts = {};
     this.struck = {};
+    this.wounds.clear();
+    this.releases = {};
     this.standing = {};
     this.rushes = {};
     this.bodies = {};
@@ -1200,6 +1208,8 @@ export class FigureMotion {
   attach(pose: HTMLElement, plate: PlateView): void {
     const simplify = this.simplify();
     const target = poseOf(plate.running, plate.side, simplify);
+    this.releaseDue();
+    this.wounds.delete(plate.unitId);
     pose.dataset.unitId = plate.unitId;
     pose.dataset.side = plate.side;
     pose.style.setProperty('--pose-x', px(target.dx));
@@ -1569,7 +1579,7 @@ export class FigureMotion {
   }
 
   // 「仮身の結びとほどけ」消滅猶予へ移った仮身の写しを、足元から上へ画素の単位で消してゆき、消える境から材の粒を出す。
-  private unravel(unitId: string, material: CreatureMaterial, side: Side, duration = UNRAVEL_MS): void {
+  private unravel(unitId: string, material: CreatureMaterial, side: Side, duration = UNRAVEL_MS, stagger: string | null = null): void {
     const source = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
     if (source === null || !canAnimate(source)) {
       return;
@@ -1579,6 +1589,7 @@ export class FigureMotion {
     const rect = source.getBoundingClientRect();
     const ghost = source.cloneNode(true) as HTMLElement;
     ghost.querySelector('.ki-rim')?.remove(); // 「身を満たす気」倒れたユニットには示さない
+    staggerGhost(ghost, stagger);
     ghost.classList.add('figure-ghost');
     ghost.style.left = `${(rect.left - layer.left) / scale}px`;
     ghost.style.top = `${(rect.top - layer.top) / scale}px`;
@@ -1698,15 +1709,15 @@ export class FigureMotion {
 
   // 「決着のとき」動きの途中の仮身を、振り切ってからほどく。敗北では盤面が仮身の居ない姿に描き直されるため、
   // マスごと写した代わりを残像の層に置き、そこで動きを続ける。
-  private strikeOut(unitId: string, strikeMs: number): void {
+  private strikeOut(unitId: string, strikeMs: number, reel: string | null = null): void {
     const hold = this.holds[unitId];
-    const reel = this.reels[unitId];
+    const frames = this.reels[unitId];
     const pose = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"]`);
     const cell = pose?.closest<HTMLElement>('.cell') ?? null;
     const column = cell?.closest<HTMLElement>('.bcol') ?? null;
     if (pose === null || cell === null || column === null) {
       if (typeof document !== 'undefined') {
-        this.fadeOut(unitId); // 写しを作れないときは待たずにほどく
+        this.fadeOut(unitId, reel); // 写しを作れないときは待たずにほどく
       }
       return;
     }
@@ -1729,24 +1740,45 @@ export class FigureMotion {
     delete pose.dataset.unitId; // 以後、この仮身の立ち絵は代わりの側を指す
     this.ghostLayer.append(standIn);
     this.standIns[unitId] = standIn;
-    this.replay(unitId, hold === undefined || reel === undefined ? [] : reel.filter((frame) => frame.at < holdEndOf(hold)), this.motionNow()); // 戻りのコマは示さない
-    this.frozenTimers.push(
-      window.setTimeout(() => {
-        this.fadeOut(unitId);
-        standIn.remove();
-        delete this.standIns[unitId];
-      }, strikeMs),
-    );
+    this.replay(unitId, hold === undefined || frames === undefined ? [] : frames.filter((frame) => frame.at < holdEndOf(hold)), this.motionNow()); // 戻りのコマは示さない
+    const run = (): void => {
+      if (this.standIns[unitId] !== standIn) {
+        return; // 描き直しが先に済ませた
+      }
+      delete this.releases[unitId];
+      this.fadeOut(unitId, reel);
+      standIn.remove();
+      delete this.standIns[unitId];
+    };
+    this.releases[unitId] = { at: this.motionNow() + strikeMs, run };
+    this.frozenTimers.push(window.setTimeout(run, strikeMs));
   }
 
-  private fadeOut(unitId: string): void {
+  // 「武技の打撃の時点」同じ命中で打たれた者どうしの反応が描画をまたいでずれないよう、時点を過ぎた写しは描き直しの中でほどき始める。
+  // 予約だけに頼ると、描き直しに時間がかかったときに、その分だけ仮身が遅れる。
+  private releaseDue(): void {
+    for (const release of Object.values(this.releases)) {
+      if (release.at <= this.motionNow()) {
+        release.run();
+      }
+    }
+  }
+
+  // 「打たれて倒れたとき」やられの画の参照先。持たなければ Null（基準の画へ戻る選択も持たないものとして扱う）。
+  private staggerUrlOf(unitId: string): string | null {
+    const url = this.figureUrlOf(unitId, { pose: 'STAGGER', phase: null });
+    return url === this.figureUrlOf(unitId, null) ? null : url;
+  }
+
+  // stagger は、消し始める時点に替えるやられの画。Null は直前の姿のまま消す。
+  private fadeOut(unitId: string, stagger: string | null = null): void {
     const body = this.bodies[unitId];
     delete this.bodies[unitId];
     if (typeof document === 'undefined') {
       return;
     }
     if (body !== undefined && !this.simplify() && woven(body.material)) {
-      this.unravel(unitId, body.material, body.side);
+      this.unravel(unitId, body.material, body.side, UNRAVEL_MS, stagger);
       return;
     }
     const source = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
@@ -1758,6 +1790,7 @@ export class FigureMotion {
     const rect = source.getBoundingClientRect();
     const ghost = source.cloneNode(true) as HTMLElement;
     ghost.querySelector('.ki-rim')?.remove(); // 「身を満たす気」倒れたユニットには示さない
+    staggerGhost(ghost, stagger);
     ghost.classList.add('figure-ghost');
     ghost.style.left = `${(rect.left - layer.left) / scale}px`;
     ghost.style.top = `${(rect.top - layer.top) / scale}px`;
@@ -1789,6 +1822,17 @@ function clearAround(source: HTMLElement): void {
   const cell = source.closest<HTMLElement>('.cell');
   cell?.querySelectorAll('.wall-shell').forEach((shell) => shell.remove());
   cell?.querySelector('.ground')?.replaceChildren();
+}
+
+// 「打たれて倒れたとき」写した立ち絵を、呼吸で分けた写しを除いて一枚に戻し、やられの画へ替える。
+function staggerGhost(ghost: HTMLElement, url: string | null): void {
+  if (url === null) {
+    return;
+  }
+  ghost.querySelectorAll('.breath-upper').forEach((node) => node.remove());
+  ghost.querySelectorAll('.breath-lower').forEach((node) => node.classList.remove('breath-lower'));
+  ghost.classList.remove('breathing');
+  ghost.querySelectorAll<HTMLImageElement>('img.figure-img').forEach((image) => setFigureSource(image, url));
 }
 
 // 立ち絵の器（.shot）の中の画（呼吸で分けた写しを含む）。境は画の高さで動かすため、器ではなく画に掛ける。
