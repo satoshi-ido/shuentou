@@ -24,6 +24,19 @@ const SHARDS: readonly (readonly [number, number])[] = [[-26, 42], [-12, 62], [2
 const SHELL_X = 52; // 欠片が落ちる殻の側（相手陣営の側）への寄せ
 const EMBERS: readonly (readonly [number, number])[] = [[-20, -30], [-6, -44], [8, -36], [22, -26]];
 
+// 上限に達したら、古い効果から取り除いて空ける。同じ層に置く人物の写し（消える仮身・打撃を待つ仮身）は
+// 効果ではないので取り除かない。取り除くと、[M-UI-HUD]「仮身の結びとほどけ」の途中で人物が消える。
+export function makeRoom(root: Pick<HTMLElement, 'children'>, limit: number): void {
+  const kept = [...root.children];
+  while (kept.length >= limit) {
+    const index = kept.findIndex((node) => !node.classList.contains('figure-ghost') && !node.classList.contains('figure-stand-in'));
+    if (index < 0) {
+      return;
+    }
+    kept.splice(index, 1)[0]?.remove();
+  }
+}
+
 export interface EffectMarkView {
   readonly effect: HitEffect;
   readonly posIdx: number;
@@ -218,9 +231,7 @@ export class EffectLayer {
     if (view === null) {
       return;
     }
-    while (this.root.childElementCount >= MAX_EFFECTS) {
-      this.root.firstElementChild?.remove();
-    }
+    makeRoom(this.root, MAX_EFFECTS);
     const node = document.createElement('div');
     node.className = view.className;
     if (view.icon === undefined) {
@@ -236,9 +247,7 @@ export class EffectLayer {
 
   // 「命中の示し方」演出の簡略化では印を動かさず、その場で薄れさせる（simple）。
   private strike(view: StrikeView): void {
-    while (this.root.childElementCount >= MAX_EFFECTS - 1) {
-      this.root.firstElementChild?.remove();
-    }
+    makeRoom(this.root, MAX_EFFECTS - 1);
     const simple = this.simplify() ? ' simple' : '';
     const node = document.createElement('div');
     node.className = `fx-strike ${view.className} tier-${view.tier}${view.dir === -1 ? ' rev' : ''}${simple}`;
@@ -273,9 +282,7 @@ export class EffectLayer {
 
   // 「効果の印」演出の簡略化では粒と欠片を動かさず、その場で薄れさせる（simple）。
   private mark(view: EffectMarkView): void {
-    while (this.root.childElementCount >= MAX_EFFECTS) {
-      this.root.firstElementChild?.remove();
-    }
+    makeRoom(this.root, MAX_EFFECTS);
     const node = document.createElement('div');
     node.className = `fx-mark fx-mark-${view.effect.toLowerCase()}${this.simplify() ? ' simple' : ''}`;
     node.style.left = `${view.x}px`;

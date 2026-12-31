@@ -8,7 +8,7 @@ import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { deriveSysFlags } from '../../src/engine/flags.js';
-import { effectMarksOf, effectOf, hitTierOf, isWholeEnd, SPECIAL_MOTIF, strikeOf } from '../../src/ui/dom/effects.js';
+import { effectMarksOf, effectOf, hitTierOf, isWholeEnd, SPECIAL_MOTIF, strikeOf, makeRoom } from '../../src/ui/dom/effects.js';
 
 function cue(kind: ActionCue['kind'], flags: ActionCue['sysFlags'], posIdx = 2): BattleCue {
   return { kind, unitId: 'U0000', posIdx, classId: 'ACT_TEST', sysFlags: flags };
@@ -102,5 +102,34 @@ describe('[M-UI-HUD]【立ち絵の動き】「命中の示し方」「特殊の
     );
     expect(striking.length).toBe(8); // 腐れの澱み・結晶の重圧は重撃の個別定義として ACT_HEAVY_ へ改めた（2026-12-20）
     expect(striking.filter((classId) => SPECIAL_MOTIF[classId] === undefined)).toEqual([]);
+  });
+});
+
+describe('演出層の上限', () => {
+  const layerOf = (names: readonly string[]) => {
+    const children: { name: string; classList: { contains: (name: string) => boolean }; remove: () => void }[] = [];
+    for (const name of names) {
+      const node = {
+        name,
+        classList: { contains: (value: string) => name.split(' ').includes(value) },
+        remove: () => void children.splice(children.indexOf(node), 1),
+      };
+      children.push(node);
+    }
+    return children;
+  };
+  const room = (children: ReturnType<typeof layerOf>, limit: number) => {
+    makeRoom({ children } as unknown as HTMLElement, limit);
+    return children.map((node) => node.name);
+  };
+
+  it('古い効果から取り除き、人物の写しは残す', () => {
+    const layer = layerOf(['shot figure-ghost', 'mote', 'bcol figure-stand-in', 'fx-mark', 'fx-strike']);
+    expect(room(layer, 4)).toEqual(['shot figure-ghost', 'bcol figure-stand-in', 'fx-strike']);
+  });
+
+  it('上限に満たなければ何も取り除かず、人物の写しだけのときは止まる', () => {
+    expect(room(layerOf(['mote', 'fx-mark']), 3)).toEqual(['mote', 'fx-mark']);
+    expect(room(layerOf(['figure-ghost', 'figure-ghost']), 1)).toEqual(['figure-ghost', 'figure-ghost']);
   });
 });
