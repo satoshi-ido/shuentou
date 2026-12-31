@@ -1065,6 +1065,7 @@ button:focus-visible {
 
 /* 「召喚と隊列交代の札」消える仮身と失う思考。失うことを示すため、減りと同じ赤とする */
 .stamp .sub.lost { color: #ff8a92; font-size: 12px; }
+.stamp .sub.lost-foe { color: #c8a5ff; }
 .stamp-vanish .s { border-color: #e0525f; color: #ff8a92; background: rgba(28, 8, 12, 0.95); }
 .stamp-vanish .n { width: fit-content; padding: 0 5px; background: rgba(10, 8, 13, 0.78); color: #ff8a92; font-size: 13px; text-shadow: none; }
 
@@ -1716,10 +1717,18 @@ button:focus-visible {
 .thought-progress-bg.full {
   background: rgba(255, 138, 43, 0.18);
 }
-/* [M-UI-HUD]「思考を失う被弾」被弾で失う蓄積に、赤い斜線を重ねる。満ちたカードには重ねない。 */
-.bcol-mine.losing-thought .thought-progress-bg:not(.full) {
-  background: repeating-linear-gradient(135deg, rgba(224, 82, 95, 0.36) 0 5px, rgba(224, 82, 95, 0.1) 5px 11px);
-  border-right-color: #e0525f;
+/* [M-UI-HUD]「思考を失う被弾」命中で失う蓄積に斜線を重ねる。自軍は赤、敵軍は薄紫。満ちたカードには重ねない。 */
+.bcol { --losing: 224, 82, 95; }
+.bcol-foe { --losing: 200, 165, 255; }
+.bcol.losing-thought .thought-progress-bg:not(.full) {
+  background: repeating-linear-gradient(135deg, rgba(var(--losing), 0.36) 0 5px, rgba(var(--losing), 0.1) 5px 11px);
+  border-right-color: rgb(var(--losing));
+}
+/* 「発生を失う見込み」中断される手の発生の帯。色は思考と同じ。 */
+.bcol.losing-startup .acting-card-dock.phase-startup .gauge-bar-bg > i {
+  box-sizing: border-box;
+  background: repeating-linear-gradient(135deg, rgba(var(--losing), 0.36) 0 5px, rgba(var(--losing), 0.1) 5px 11px);
+  border-right: 1px solid rgb(var(--losing));
 }
 
 /* [M-UI-HUD]「蓄積の失われ方」失った蓄積の帯。光ってから欠片に割れて落ちる。 */
@@ -2605,6 +2614,7 @@ button:focus-visible {
 .confirm-hp-line { display: flex; align-items: center; gap: 10px; color: #ff7a88; }
 .confirm-hp-line .hp-carry-bar { flex: 1; height: 7px; border-color: #8e3a44; }
 .confirm-hp-acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.confirm-hp-dry { margin: 0; color: #ff7a88; font-family: var(--font-serif); font-size: 14px; }
 .confirm-hp-acts .k { color: var(--muted); }
 .confirm-hp-acts .act { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--font-serif); }
 .confirm-hp-acts .cst { padding: 0 4px; font-family: var(--font-mono); font-size: 11px; }

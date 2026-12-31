@@ -157,6 +157,18 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
     expect(open(14).find('confirm-hp-acts')).toBeNull();
   });
 
+  it('「PPを得る手が無いとき」HPか使用回数が足りず、PPを得られる手が1つも無いときだけ告げる', async () => {
+    const { renderConfirmOverlay } = await import('../../src/ui/dom/screens.js');
+    const { hero } = intermission();
+    const dialog = { headText: '編成の確定', bodyText: '本文', rows: [], buttonText: '向かう', onConfirm: () => undefined, afterScript: false };
+    const dry = (change: Partial<typeof hero>): string | undefined =>
+      (renderConfirmOverlay({ ...dialog, lowHp: { ...hero, maxHp: 141, ...change } }, handlers) as unknown as FakeElement).find('confirm-hp-dry')?.text();
+    expect(dry({ hp: 2 })).toBe('PPを得る手が、ひとつも使えない');
+    expect(dry({ hp: 3 })).toBeUndefined();
+    expect(dry({ hp: 3, acts: hero.acts.map((act) => ({ ...act, gathers: false })) })).toBe('PPを得る手が、ひとつも使えない');
+    expect(hero.acts.filter((act) => act.gathers).map((act) => act.name)).toEqual(['息吹・一']); // 武技は数えない
+  });
+
   it('「供犠の予告」継承の段でHPが減っているときだけ、捧げれば全回復できることを示す', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');
     const base = intermission();

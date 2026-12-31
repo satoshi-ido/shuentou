@@ -215,7 +215,7 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(lateIn(focusPreview(state, mate.acts[1].instance_id, NO_SUMMON_DEPS, naming).runningStamps)).toHaveLength(1);
   });
 
-  it('[M-UI-HUD]「思考を失う被弾」命中の時点で失う思考を添える。スタンなし・回避・倒れる・わずかな喪失・敵の被弾では添えない', () => {
+  it('[M-UI-HUD]「思考を失う被弾」命中の時点で失う思考を添える。スタンなし・倒れる・わずかな喪失では添えず、敵軍が受けるときも添える', () => {
     const lostOf = (params: Parameters<typeof martialAction>[1], elapsed: number, heroHp = 60) => {
       const state = createDuel({ heroMaxHp: heroHp, heroActs: [], enemyMaxHp: 40, enemyActs: [martialAction('CLAW', { atk: 5, dmg_hp: 1000, range: 2, stun: true, step_startup: 30, ...params })] });
       findUnit(state, 'MINE').elapsed_thought = elapsed;
@@ -238,8 +238,32 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     const mine = createDuel({ heroMaxHp: 60, heroActs: [martialAction('CUT', { atk: 5, dmg_hp: 100, range: 2, stun: true, step_startup: 30 })], enemyMaxHp: 40, enemyActs: [] });
     findUnit(mine, 'FOE').elapsed_thought = 100;
     setStartup(findUnit(mine, 'MINE'), 'CUT', 10);
-    expect(buildBattleView({ state: mine, deps: NO_SUMMON_DEPS, naming }).stamps[0]).toMatchObject({ kind: 'HIT', side: 'MINE' });
-    expect(buildBattleView({ state: mine, deps: NO_SUMMON_DEPS, naming }).stamps[0]?.thoughtLost).toBeUndefined();
+    const foeHit = buildBattleView({ state: mine, deps: NO_SUMMON_DEPS, naming }).stamps[0];
+    expect(foeHit).toMatchObject({ kind: 'HIT', side: 'MINE' });
+    expect(foeHit?.thoughtLost).toBeGreaterThanOrEqual(100);
+  });
+
+  it('[M-UI-HUD]「発生を失う見込み」中断される時点の経過発生を両軍に添える。わずかな喪失・倒れるとき・中断されないときは添えない', () => {
+    const view = (victimSide: 'MINE' | 'FOE', elapsed: number, change: Parameters<typeof martialAction>[1] = {}) => {
+      const cut = martialAction('CUT', { atk: 5, dmg_hp: 100, range: 2, stun: true, step_startup: 12, ...change });
+      const slow = martialAction('SLOW', { atk: 5, dmg_hp: 100, range: 2, step_startup: 90 });
+      const mine = victimSide === 'MINE';
+      const state = createDuel({ heroMaxHp: 60, heroActs: [mine ? slow : cut], enemyMaxHp: 40, enemyActs: [mine ? cut : slow] });
+      const victim = findUnit(state, victimSide);
+      setStartup(victim, 'SLOW', elapsed);
+      setStartup(findUnit(state, mine ? 'FOE' : 'MINE'), 'CUT', 8);
+      const { stamps } = buildBattleView({ state, deps: NO_SUMMON_DEPS, naming });
+      return stamps.find((stamp) => stamp.unitId === victim.unit_id);
+    };
+    for (const side of ['MINE', 'FOE'] as const) {
+      expect(view(side, 40)).toMatchObject({ kind: 'INTERRUPT', startupLost: expect.any(Number) });
+      expect(view(side, 40)?.startupLost).toBeGreaterThanOrEqual(40);
+      expect(view(side, 1)).toMatchObject({ kind: 'INTERRUPT' });
+      expect(view(side, 1)?.startupLost).toBeUndefined();
+      expect(view(side, 40, { stun: false })?.startupLost).toBeUndefined();
+      expect(view(side, 40, { dmg_hp: 99900 })?.kind).toBe('CANCEL');
+      expect(view(side, 40, { dmg_hp: 99900 })?.startupLost).toBeUndefined();
+    }
   });
 
   it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {

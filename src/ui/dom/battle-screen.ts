@@ -768,10 +768,10 @@ function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
   return box;
 }
 
-// [M-UI-HUD]「思考を失う被弾」失う思考を赤く添える。
+// [M-UI-HUD]「思考を失う被弾」失う思考を添える。自軍が失うときは赤、敵軍が失うときは薄紫（style.css）。
 function appendThoughtLost(box: HTMLElement, stamp: ForecastStamp): void {
   if (stamp.thoughtLost !== undefined) {
-    box.append(element('div', 'sub num lost', `思考 ${stamp.thoughtLost} → 0`));
+    box.append(element('div', `sub num lost${stamp.side === 'MINE' ? ' lost-foe' : ''}`, `思考 ${stamp.thoughtLost} → 0`));
   }
 }
 
@@ -1668,10 +1668,12 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const planned = focused?.stamps ?? [];
-      // [M-UI-HUD]「思考を失う被弾」示す間、思考の満ちていないカードの帯に斜線を重ねる（style.css）
-      const loses = stamps.some((stamp) => stamp.posIdx === column.posIdx && stamp.kind === 'HIT' && stamp.thoughtLost !== undefined);
-      live(columnRoots[column.posIdx] ?? box).classList.toggle('losing-thought', loses);
-      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map((stamp) => {
+      // [M-UI-HUD]「思考を失う被弾」「発生を失う見込み」示す間、失われる帯に斜線を重ねる（style.css）
+      const here = stamps.filter((stamp) => stamp.posIdx === column.posIdx);
+      const marks = live(columnRoots[column.posIdx] ?? box).classList;
+      marks.toggle('losing-thought', here.some((stamp) => stamp.kind === 'HIT' && stamp.thoughtLost !== undefined));
+      marks.toggle('losing-startup', here.some((stamp) => stamp.startupLost !== undefined));
+      live(box).replaceChildren(...here.map((stamp) => {
         const turned = stamp.change === undefined ? (screen.forecastTurns?.turnOf(stamp, view.plates) ?? null) : null;
         return turned === null ? stampNode(stamp, planned.includes(stamp)) : turnedStampNode(stamp, turned);
       }));

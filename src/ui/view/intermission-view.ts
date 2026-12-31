@@ -83,6 +83,7 @@ export function heroView(run: RunState, heroName: string, actionName: ActionNami
         harm: harmOf(params, level),
         gain: baseGainOf(params),
         uses: formatUses(action.uses_left, action.uses_initial),
+        gathers: action.uses_left !== 0 && params.gain_vp > 0 && params.charge_pp > 0,
         ...actionDetailOf(masters, action.master_ref, params, level),
       };
     }),

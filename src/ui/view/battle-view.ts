@@ -660,6 +660,7 @@ export interface ForecastStamp {
   readonly effects?: readonly StampEffect[]; // 体勢・心気の発動後の値
   readonly posIdxAfter?: number; // 隊列交代の後の位置
   readonly thoughtLost?: number; // 隊列交代・召喚・「思考を失う被弾」で失う経過思考（0 は省略）
+  readonly startupLost?: number; // 「発生を失う見込み」発生中の手が中断される時点の経過発生（示さないときは省略）
   readonly creatureName?: string; // 召喚で配置される、または撤去される（VANISH）クリーチャーの表示名
   readonly mainEffect?: string; // HPを削らない武技の命中で、ダメージに代えて示す語
   // 「注目中の仮定を映す札」仮定で変わった札に添える、素の見込み。from が Null の札は新たに生じる。省略は変わらない札。
@@ -685,8 +686,8 @@ export function fireStepOf(state: BattleState, unit: Unit, action: ActionInstanc
   return state.step + Math.max(isRunning(unit, action) ? startup - unit.elapsed_startup : startup, 0);
 }
 
-// 「思考を失う被弾」これに満たない喪失は示さない（暫定値）。
-const SHOWN_THOUGHT_LOSS = 10;
+// 「思考を失う被弾」「発生を失う見込み」これに満たない喪失は示さない（暫定値）。
+const SHOWN_LOSS = 10;
 
 function forecastOf(
   state: BattleState,
@@ -710,7 +711,8 @@ function forecastOf(
   const self = { ...base, posIdx: unit.pos_idx, defense: currentDefense(unit), damage: 0, hpBefore: unit.hp, hpAfter: unit.hp };
   // 中断が予測される場合は着弾・発動しない。成立位置は実行するユニット自身のマスに示す（[M-UI-HUD]［判定プレビュー］）。
   if (preview.kind === 'INTERRUPT') {
-    return [{ ...self, kind: 'INTERRUPT' }];
+    const startupLost = base.running ? unit.elapsed_startup + preview.steps : 0;
+    return [{ ...self, kind: 'INTERRUPT', ...(startupLost >= SHOWN_LOSS ? { startupLost } : {}) }];
   }
   if (preview.kind === 'STANCE') {
     return [{ ...self, kind: 'STANCE', effects: [{ key: 'DEF', before: preview.defenseBefore, after: preview.defenseAfter }] }];
@@ -767,7 +769,7 @@ function forecastOf(
         ...(target.hit && (target.damage ?? 0) === 0 && mainEffect !== undefined ? { mainEffect } : {}),
         hpBefore: target.hpBefore,
         hpAfter: target.hpAfter,
-        ...(unit.side === 'FOE' && target.hpAfter > 0 && target.thoughtLost >= SHOWN_THOUGHT_LOSS ? { thoughtLost: target.thoughtLost } : {}),
+        ...(target.hpAfter > 0 && target.thoughtLost >= SHOWN_LOSS ? { thoughtLost: target.thoughtLost } : {}),
       },
     ];
   });
@@ -785,7 +787,12 @@ function runningStampsOf(state: BattleState, unit: Unit, deps: StepDeps, naming:
 
 function cancelled(stamps: readonly ForecastStamp[]): ForecastStamp[] {
   // 不発なら召喚による撤去も思考の喪失も起こらない
-  return stamps.filter((stamp) => stamp.kind !== 'VANISH' && stamp.kind !== 'THOUGHT_LOST').map((stamp) => ({ ...stamp, kind: 'CANCEL' as const, damage: 0 }));
+  return stamps
+    .filter((stamp) => stamp.kind !== 'VANISH' && stamp.kind !== 'THOUGHT_LOST')
+    .map(({ startupLost, ...stamp }) => {
+      void startupLost; // 「発生を失う見込み」倒れるときは示さない
+      return { ...stamp, kind: 'CANCEL' as const, damage: 0 };
+    });
 }
 
 // ［判定プレビュー］「不発の見込み」発動の前に実行者が倒れるか、決着するか。発生中でない手は、指示確定したものと仮定して判定する。

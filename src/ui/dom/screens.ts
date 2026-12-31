@@ -15,7 +15,7 @@ import { systemIconNode } from './icons.js';
 import { renderLantern } from './lantern.js';
 import type { LanternView } from '../view/lantern-view.js';
 import type { SystemIcon } from '../assets/placeholder.js';
-import { HERO_MAX_HP_CHANGE, isLowHp, unpayableHpOf } from '../view/screen-view.js';
+import { cannotGather, HERO_MAX_HP_CHANGE, isLowHp, unpayableHpOf } from '../view/screen-view.js';
 import type {
   DictionaryEntry,
   HeroView,
@@ -1088,6 +1088,9 @@ function lowHpNotice(hero: HeroView): HTMLElement {
       row.append(item);
     }
     box.append(row);
+  }
+  if (cannotGather(hero)) {
+    box.append(element('p', 'confirm-hp-dry', 'PPを得る手が、ひとつも使えない'));
   }
   return box;
 }

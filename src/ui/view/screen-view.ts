@@ -130,6 +130,7 @@ export interface HeroActionView {
   readonly uses: string; // 残り / 実効初期（無限は ∞）
   readonly icon?: SystemIcon | null; // [M-UI-INTERMISSION]「資質の詳細」
   readonly detail?: string | null;
+  readonly gathers?: boolean; // [M-UI-INTERMISSION]「PPを得る手が無いとき」使用回数が残り、VPを積んでPPを引き上げる手か
 }
 
 export interface HeroView {
@@ -150,6 +151,11 @@ export function isLowHp(hero: Pick<HeroView, 'hp' | 'maxHp'>): boolean {
 export function unpayableHpOf(hero: Pick<HeroView, 'hp'>, act: Pick<HeroActionView, 'costs'>): number {
   const cost = act.costs.find((entry) => entry.label === 'HP')?.value ?? 0;
   return cost >= hero.hp ? cost : 0;
+}
+
+// 「PPを得る手が無いとき」払える手のうちに、PPを得られる手が1つも無いか。
+export function cannotGather(hero: Pick<HeroView, 'hp' | 'acts'>): boolean {
+  return !hero.acts.some((act) => act.gathers === true && unpayableHpOf(hero, act) === 0);
 }
 
 export interface LineupPlaceView {
