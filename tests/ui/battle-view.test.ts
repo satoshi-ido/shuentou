@@ -5,6 +5,8 @@ import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
 import { HERO_INIT_ACTIONS, HERO_INIT_UNIT, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { INFINITE_USES } from '../../src/engine/params.js';
+import { advanceStep } from '../../src/engine/pipeline/step.js';
+import { runStepEnd } from '../../src/engine/pipeline/stepend.js';
 import { createScene } from '../../src/engine/setup.js';
 import type { ActionInstance, BattleState, Unit } from '../../src/engine/types.js';
 import { allWatchFlags, syncWatchKeys } from '../../src/engine/watch.js';
@@ -112,7 +114,7 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(previewOf(state, hero, hero.acts[1], NO_SUMMON_DEPS)).toEqual({
       kind: 'MARTIAL',
       atk: 20,
-      targets: [{ unitId: enemy.unit_id, posIdx: 2, hit: true, damage: 9, defense: 10, hpBefore: 40, hpAfter: 31 }],
+      targets: [{ unitId: enemy.unit_id, posIdx: 2, hit: true, damage: 9, defense: 10, hpBefore: 40, hpAfter: 31, thoughtLost: 0 }],
     });
     enemy.ap = 30;
     expect(previewOf(state, hero, hero.acts[1], NO_SUMMON_DEPS)).toMatchObject({ kind: 'MARTIAL', targets: [{ hit: false, damage: null }] });
@@ -211,6 +213,33 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(lateIn(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps)).toMatchObject([{ posIdx: hero.pos_idx, side: 'FOE', running: false, hpBefore: 60, hpAfter: 0 }]);
     expect(lateIn(focusPreview(state, mate.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps)).toEqual([]);
     expect(lateIn(focusPreview(state, mate.acts[1].instance_id, NO_SUMMON_DEPS, naming).runningStamps)).toHaveLength(1);
+  });
+
+  it('[M-UI-HUD]「思考を失う被弾」命中の時点で失う思考を添える。スタンなし・回避・倒れる・わずかな喪失・敵の被弾では添えない', () => {
+    const lostOf = (params: Parameters<typeof martialAction>[1], elapsed: number, heroHp = 60) => {
+      const state = createDuel({ heroMaxHp: heroHp, heroActs: [], enemyMaxHp: 40, enemyActs: [martialAction('CLAW', { atk: 5, dmg_hp: 1000, range: 2, stun: true, step_startup: 30, ...params })] });
+      findUnit(state, 'MINE').elapsed_thought = elapsed;
+      setStartup(findUnit(state, 'FOE'), 'CLAW', 10);
+      return { state, stamp: buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps.find((stamp) => stamp.posIdx === 1) };
+    };
+    const { state, stamp } = lostOf({}, 100);
+    expect(stamp).toMatchObject({ kind: 'HIT', side: 'FOE' });
+    // 示した値が、実際に失う直前の経過思考と一致する
+    let before = 0;
+    runStepEnd(state);
+    for (let i = 0; i < 40 && findUnit(state, 'MINE').elapsed_thought >= before; i += 1) {
+      before = findUnit(state, 'MINE').elapsed_thought;
+      advanceStep(state, () => ({ kind: 'PASS' }), NO_SUMMON_DEPS);
+    }
+    expect(stamp?.thoughtLost).toBe(before);
+    expect(lostOf({ stun: false }, 100).stamp?.thoughtLost).toBeUndefined();
+    expect(lostOf({ step_startup: 12 }, 0).stamp?.thoughtLost).toBeUndefined();
+    expect(lostOf({ dmg_hp: 99900 }, 100).stamp?.thoughtLost).toBeUndefined();
+    const mine = createDuel({ heroMaxHp: 60, heroActs: [martialAction('CUT', { atk: 5, dmg_hp: 100, range: 2, stun: true, step_startup: 30 })], enemyMaxHp: 40, enemyActs: [] });
+    findUnit(mine, 'FOE').elapsed_thought = 100;
+    setStartup(findUnit(mine, 'MINE'), 'CUT', 10);
+    expect(buildBattleView({ state: mine, deps: NO_SUMMON_DEPS, naming }).stamps[0]).toMatchObject({ kind: 'HIT', side: 'MINE' });
+    expect(buildBattleView({ state: mine, deps: NO_SUMMON_DEPS, naming }).stamps[0]?.thoughtLost).toBeUndefined();
   });
 
   it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {

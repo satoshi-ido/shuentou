@@ -46,6 +46,7 @@ import {
   trembleIntervalOf,
   FADE_MS,
   APPEAR_MS,
+  REPLACE_MS,
   UNRAVEL_MS,
   FALL_MS,
   SLIDE_MS,
@@ -327,7 +328,8 @@ export class FigureMotion {
   private cells: Record<string, number> = {};
   private sides: Record<string, Side> = {};
   private swapSides = new Set<Side>();
-  private slides: Record<string, { readonly start: number; readonly from: number; readonly front: boolean }> = {}; // from は画素（ドット）
+  private departures: Record<number, number> = {}; // 「倒れた者の後への前進」倒れた仮身のマス → 消え終わる実時間
+  private slides: Record<string, { readonly start: number; readonly from: number; readonly front: boolean; readonly follows?: boolean }> = {}; // from は画素（ドット）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
@@ -487,6 +489,9 @@ export class FigureMotion {
     if (cue.kind === 'UNIT_DESTROY') {
       const down = this.downFigureOf(cue.unitId);
       const wait = this.strikeDelay(cue.unitId);
+      if (down === null) {
+        this.departures[cue.posIdx] = this.now() + wait + (this.simplify() ? FADE_MS : UNRAVEL_MS);
+      }
       if (down === null && wait > 0) {
         this.strikeOut(cue.unitId, wait); // 「武技の打撃の時点」それまでは直前の姿で立たせておく
       } else if (down === null) {
@@ -495,6 +500,16 @@ export class FigureMotion {
         this.fall(cue.unitId, cue.posIdx, down);
       }
       return;
+    }
+    const swaps = cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SWAP');
+    if (!swaps && (this.appears[cue.unitId] ?? 0) > this.motionNow()) {
+      delete this.appears[cue.unitId]; // 「召喚による置き換え」「待たないもの」
+      this.schedule(this.motionNow(), this.onPoseChange);
+    }
+    const slide = this.slides[cue.unitId];
+    if (slide !== undefined && slide.start > this.now()) {
+      this.slides[cue.unitId] = { ...slide, start: this.now() }; // 「倒れた者の後への前進」「待たないとき」
+      this.schedule(this.motionNow(), this.onPoseChange);
     }
     if (cue.kind === 'MISS') {
       const wait = this.impactDelay(cue.classId); // 「武技の打撃の時点」受け止めの光も得物が届く時点から
@@ -515,6 +530,11 @@ export class FigureMotion {
     }
     if (cue.kind === 'ACTION_TRIGGER' && hasFlag(cue.sysFlags, 'FLAG_SUMMON')) {
       this.summonsPending += 1; // 「仮身の結びとほどけ」「出現の契機」次に盤面へ加わる仮身を結ぶ
+      const old = this.replacedBy(null, this.sides[cue.unitId]);
+      const cell = old === null ? undefined : this.cells[old];
+      if (cell !== undefined && !this.simplify()) {
+        this.departures[cell] = this.now() + REPLACE_MS; // 「術者の移動」前の仮身のマスへ移る術者は、消え終わる時点に着く
+      }
     }
     // 構え・やられの画への替えは系統とスタン中断の提示であり、簡略化でも行う
     const pose = this.actionPoseOf(cue.classId, cue.sysFlags);
@@ -1153,6 +1173,7 @@ export class FigureMotion {
     this.sides = {};
     this.swapSides = new Set();
     this.slides = {};
+    this.departures = {};
     this.holds = {};
     this.lapses = {};
     this.shown = {};
@@ -1285,7 +1306,9 @@ export class FigureMotion {
     this.cells[unitId] = plate.posIdx;
     this.sides[unitId] = plate.side;
     if (previous !== undefined && previous !== plate.posIdx) {
-      this.slides[unitId] = { start: this.now(), from: Math.round(((previous - plate.posIdx) * cellWidth()) / FIGURE_PIXEL), front: plate.posIdx === 1 || plate.posIdx === 2 };
+      // 「倒れた者の後への前進」倒れた仮身が消え終わる時点に着くよう、それまで元のマスに立たせる
+      const start = Math.max(this.now(), (this.departures[plate.posIdx] ?? 0) - (simplify ? 0 : SLIDE_MS));
+      this.slides[unitId] = { start, from: Math.round(((previous - plate.posIdx) * cellWidth()) / FIGURE_PIXEL), front: plate.posIdx === 1 || plate.posIdx === 2, follows: start > this.now() };
       if (this.swapSides.has(plate.side)) {
         const side = plate.side;
         setTimeout(() => this.bond(side), 0); // 両者を描き終えてから、両者の位置で糸を張る
@@ -1300,20 +1323,49 @@ export class FigureMotion {
       delete this.slides[unitId];
       return;
     }
+    const className = slide.front ? 'pose-slide-front' : 'pose-slide-back';
+    if (!simplify || elapsed < 0) {
+      pose.classList.add(className);
+      setTimeout(() => pose.classList.remove(className), (simplify ? 0 : SLIDE_MS) - elapsed);
+      this.shift(pose, slide, elapsed, simplify);
+    }
     if (simplify) {
       for (const body of bodiesOf(shot)) {
-        const glow = body.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: SLIDE_MS });
-        glow.currentTime = elapsed;
+        const glow = body.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: SLIDE_MS, delay: Math.max(0, -elapsed) });
+        glow.currentTime = Math.max(0, elapsed);
       }
       return;
     }
-    const className = slide.front ? 'pose-slide-front' : 'pose-slide-back';
-    pose.classList.add(className);
-    setTimeout(() => pose.classList.remove(className), SLIDE_MS - elapsed);
-    const animation = pose.animate([{ translate: `${px(slide.from)} 0`, easing: STEP_EASING(Math.abs(slide.from)) }, { translate: '0px 0' }], {
+  }
+
+  // 元のマスからの滑りを1つの要素に掛ける。始まるまで（elapsed が負の間）は元のマスに置く。簡略化では置くだけで滑らせない。
+  private shift(node: HTMLElement | SVGElement, slide: { readonly from: number }, elapsed: number, simplify: boolean): void {
+    const from = `${px(slide.from)} 0`;
+    if (simplify) {
+      node.animate([{ translate: from }, { translate: from }], { duration: -elapsed });
+      return;
+    }
+    const wait = Math.max(0, -elapsed);
+    const animation = node.animate([{ translate: from, easing: STEP_EASING(Math.abs(slide.from)) }, { translate: '0px 0' }], {
       duration: SLIDE_MS,
+      ...(wait > 0 ? { delay: wait, fill: 'backwards' as const } : {}),
     });
-    animation.currentTime = elapsed;
+    animation.currentTime = Math.max(0, elapsed);
+  }
+
+  // 「倒れた者の後への前進」「ともに動かすもの」立ち絵の外に置く殻と足元の印などを、待って前へ出る者とともに動かす。
+  // 描き直しのたびに動きを付け直すため、丸ごと置き換える印（名に animation を含む変数。morph.ts）を付ける。
+  carry(unitId: string, nodes: readonly (HTMLElement | SVGElement)[]): void {
+    const slide = this.slides[unitId];
+    const simplify = this.simplify();
+    const elapsed = slide === undefined ? SLIDE_MS : this.now() - slide.start;
+    if (slide === undefined || slide.follows !== true || elapsed >= (simplify ? 0 : SLIDE_MS)) {
+      return;
+    }
+    for (const node of nodes) {
+      node.style.setProperty('--carry-animation-at', `${Math.round(elapsed)}ms`);
+      this.shift(node, slide, elapsed, simplify);
+    }
   }
 
   // 「立ち位置の入れ替え」「繋がりの糸」隊列交代で入れ替わる両者の胸元を、滑る間、細い光の糸で結ぶ。両者は互いの位置へ
@@ -1437,10 +1489,21 @@ export class FigureMotion {
       this.known.add(unitId);
       if (plate.isCreature && this.summonsPending > 0) {
         this.summonsPending -= 1;
+        const wait = this.unravelReplaced(unitId, plate.side, simplify);
         if (!simplify && plate.material !== null && woven(plate.material)) {
-          this.appears[unitId] = this.motionNow();
+          const start = this.motionNow() + wait;
+          this.appears[unitId] = start;
           const material = plate.material;
-          setTimeout(() => this.particles(unitId, material, plate.side, 'GATHER'), 0);
+          const gather = (): void => {
+            if (this.appears[unitId] === start) {
+              this.particles(unitId, material, plate.side, 'GATHER');
+            }
+          };
+          if (wait > 0) {
+            this.schedule(start, gather);
+          } else {
+            setTimeout(gather, 0);
+          }
         }
       }
     }
@@ -1458,16 +1521,39 @@ export class FigureMotion {
       const animation = body.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], {
         duration: APPEAR_MS,
         easing: STEP_EASING(figureDotsOf(pose)),
+        ...(elapsed < 0 ? { delay: -elapsed, fill: 'backwards' as const } : {}), // 「召喚による置き換え」前の仮身が消えるまで現さない
       });
-      animation.currentTime = elapsed;
+      animation.currentTime = Math.max(0, elapsed);
       if (this.motionResumedAt === null) {
         animation.pause();
       }
     }
   }
 
+  // 「召喚による置き換え」置き換わる前の仮身。陣に仮身は1体までのため、倒れて消えつつあるもの（standIns）を除く、同じ陣の別の仮身である。
+  private replacedBy(unitId: string | null, side: Side | undefined): string | null {
+    return Object.keys(this.bodies).find((id) => id !== unitId && this.bodies[id]?.side === side && this.standIns[id] === undefined) ?? null;
+  }
+
+  // 「召喚による置き換え」召喚で撤去された前の仮身を、描き直す前の盤面から写してほどく。新たな仮身が結び始めるまでの長さを返す。
+  private unravelReplaced(unitId: string, side: Side, simplify: boolean): number {
+    const old = this.replacedBy(unitId, side);
+    const body = old === null ? undefined : this.bodies[old];
+    if (old === null || body === undefined) {
+      return 0;
+    }
+    delete this.bodies[old];
+    if (simplify || !woven(body.material)) {
+      return 0;
+    }
+    if (typeof document !== 'undefined') {
+      this.unravel(old, body.material, body.side, REPLACE_MS);
+    }
+    return REPLACE_MS;
+  }
+
   // 「仮身の結びとほどけ」消滅猶予へ移った仮身の写しを、足元から上へ画素の単位で消してゆき、消える境から材の粒を出す。
-  private unravel(unitId: string, material: CreatureMaterial, side: Side): void {
+  private unravel(unitId: string, material: CreatureMaterial, side: Side, duration = UNRAVEL_MS): void {
     const source = document.querySelector<HTMLElement>(`.pose[data-unit-id="${unitId}"] .shot`);
     if (source === null || !canAnimate(source)) {
       return;
@@ -1489,7 +1575,7 @@ export class FigureMotion {
     const dots = figureDotsOf(source.closest<HTMLElement>('.pose') ?? source);
     const unravels = bodiesOf(ghost).map((body) =>
       body.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], {
-        duration: UNRAVEL_MS,
+        duration,
         easing: STEP_EASING(dots),
         fill: 'forwards',
       }),
@@ -1507,12 +1593,12 @@ export class FigureMotion {
     } else {
       last.addEventListener('finish', () => ghost.remove());
     }
-    this.particles(unitId, material, side, 'SCATTER', ghost);
+    this.particles(unitId, material, side, 'SCATTER', ghost, duration);
   }
 
   // 「仮身の結びとほどけ」材の粒。境は足元から上へ上がり、k 番目の粒は境がその高さを過ぎる時点に出す（ほどけ）、
   // またはその時点に境へ着く（結び）。乱数を用いず、決まった配置で出す。
-  private particles(unitId: string, material: CreatureMaterial, side: Side, mode: 'GATHER' | 'SCATTER', ghost?: HTMLElement): void {
+  private particles(unitId: string, material: CreatureMaterial, side: Side, mode: 'GATHER' | 'SCATTER', ghost?: HTMLElement, duration = APPEAR_MS): void {
     if (typeof document === 'undefined' || typeof this.ghostLayer.animate !== 'function') {
       return;
     }
@@ -1529,7 +1615,6 @@ export class FigureMotion {
     const centerX = (rect.left - layer.left) / scale + width / 2;
     const bottom = (rect.bottom - layer.top) / scale;
     const facing = facingOf(side);
-    const duration = mode === 'GATHER' ? APPEAR_MS : UNRAVEL_MS;
     const ember = side === 'MINE';
     MOTE_XS.forEach((fraction, index) => {
       const at = ((index + 0.5) * duration) / MOTE_XS.length; // 境がこの粒の高さを過ぎる時刻

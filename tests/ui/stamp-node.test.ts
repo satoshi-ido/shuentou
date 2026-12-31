@@ -62,3 +62,10 @@ describe('着弾予測の札の小さな行', () => {
     expect(subLines({ kind: 'INTERRUPT' })).toEqual(['〈大振り・二〉', '歩 337 に中断']);
   });
 });
+
+describe('「思考を失う被弾」', () => {
+  it('被弾の札に、失う思考を発動のステップの前へ添える', () => {
+    expect(subLines({ side: 'FOE', thoughtLost: 160 })).toEqual(['HP 54 → 18', '思考 160 → 0', '歩 337 発動']);
+    expect(subLines({ side: 'FOE' })).toEqual(['HP 54 → 18', '歩 337 発動']);
+  });
+});

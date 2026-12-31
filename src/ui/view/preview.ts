@@ -26,6 +26,7 @@ export interface MartialTargetPreview {
   readonly defense: number;
   readonly hpBefore: number;
   readonly hpAfter: number;
+  readonly thoughtLost: number; // スタンの命中で失う経過思考（[M-PIPE-P2-APPLY]#4）。失わなければ 0
 }
 
 export type ActionPreview =
@@ -69,6 +70,7 @@ function martialPreview(state: BattleState, unit: Unit, action: ActionInstance, 
       continue;
     }
     const target = at.target;
+    const stuns = at.hit && firedAction.base_params.stun && target.state === 'THOUGHT';
     const damage = at.hit ? levelHpDamage(effectiveDmgHpCenti(actor, firedAction), fired.scene_level) : null;
     targets.push({
       unitId: target.unit_id,
@@ -78,6 +80,7 @@ function martialPreview(state: BattleState, unit: Unit, action: ActionInstance, 
       defense: at.defense,
       hpBefore: Math.max(target.hp, 0),
       hpAfter: Math.max(target.hp - (damage ?? 0), 0),
+      thoughtLost: stuns ? target.elapsed_thought : 0,
     });
   }
   return targets.length === 0 ? { kind: 'MARTIAL_NO_TARGET' } : { kind: 'MARTIAL', atk, targets };

@@ -46,7 +46,9 @@ export type ChangeToken =
   | { readonly kind: 'MUL'; readonly factor: number }
   | { readonly kind: 'SET'; readonly label: string }
   // DROP：壁が減って下がった防御力の前後の値（同「壁が減ったとき」）。前の一片をすべて捨てる。
-  | { readonly kind: 'DROP'; readonly from: number; readonly to: number };
+  | { readonly kind: 'DROP'; readonly from: number; readonly to: number }
+  // RENEW：召喚で置き換わった仮身の、前後のHP（【立ち絵の動き】「召喚による置き換え」）。前の一片をすべて捨てる。
+  | { readonly kind: 'RENEW'; readonly from: number; readonly to: number };
 
 export interface ValueChange {
   readonly amount: number; // 一片の ADD の合計
@@ -68,7 +70,7 @@ type PendingOp =
   | { readonly kind: 'SET'; readonly label: string; readonly before: number; readonly after: number };
 
 function push(tokens: ChangeToken[], token: ChangeToken): void {
-  if (token.kind === 'SET' || token.kind === 'DROP') {
+  if (token.kind === 'SET' || token.kind === 'DROP' || token.kind === 'RENEW') {
     tokens.length = 0; // 上書きは前の値を捨てる
     tokens.push(token);
     return;
@@ -98,7 +100,7 @@ function valuesOf(plate: PlateView): Readonly<Record<ValueKey, number>> {
 const KEYS: readonly ValueKey[] = ['HP', 'VP', 'PP', 'AP', 'DEF'];
 
 function lifeOf(tokens: readonly ChangeToken[]): number {
-  return tokens[0]?.kind === 'DROP' ? DEFENSE_DROP_MS : VALUE_CHANGE_MS;
+  return tokens[0]?.kind === 'DROP' || tokens[0]?.kind === 'RENEW' ? DEFENSE_DROP_MS : VALUE_CHANGE_MS;
 }
 
 export class ValueChanges {
@@ -263,9 +265,26 @@ export class ValueChanges {
         this.active[id] = { tokens, net: (live ? running.net : 0) + value - before, start: now };
       }
     }
+    if (forward) {
+      this.noteReplaced(plates);
+    }
     this.last = next;
     this.plates = Object.fromEntries(plates.map((plate) => [plate.unitId, plate]));
     this.lastStep = step;
+  }
+
+  // 「召喚による置き換え」同じ陣の仮身が、倒れずに別の仮身に替わったとき、前の仮身のHPが減っていれば前後のHPを示す。
+  private noteReplaced(plates: readonly PlateView[]): void {
+    for (const plate of plates) {
+      if (!plate.isCreature || this.plates[plate.unitId] !== undefined) {
+        continue;
+      }
+      const old = Object.values(this.plates).find((before) => before.isCreature && before.side === plate.side);
+      const fell = Object.values(this.fallen).some((entry) => entry.plate.unitId === old?.unitId);
+      if (old !== undefined && !fell && old.hpValue < old.hpMax) {
+        this.active[`${plate.unitId}:HP`] = { tokens: [{ kind: 'RENEW', from: old.hpValue, to: plate.hpValue }], net: 0, start: this.now() };
+      }
+    }
   }
 
   // 示している最中の変化。一片が空になったもの（足し合わせて 0 となった増減）は示さない。

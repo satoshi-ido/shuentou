@@ -10,6 +10,23 @@ function plate(hp: number, vp = 0, pp = 0, ap = 0, defense = 0, defenseEfficienc
 const tokensOf = (changes: ValueChanges, key: 'HP' | 'VP' | 'PP' | 'AP' | 'DEF') => changes.changeOf('U1', key)?.tokens;
 
 describe('ValueChanges', () => {
+  it('[M-UI-HUD]「召喚による置き換え」傷ついた仮身が別の仮身に替わったとき、前後のHPを示す', () => {
+    const body = (unitId: string, hpValue: number): PlateView => ({ ...plate(hpValue), unitId, hpMax: 22, hp: `${hpValue} / 22`, side: 'FOE', isCreature: true, isMaster: false });
+    const renewed = (before: PlateView, felled = false) => {
+      const changes = new ValueChanges(() => 0);
+      changes.observe(1, [before]);
+      if (felled) {
+        changes.noteFallen(before.unitId, 2);
+      }
+      changes.observe(2, [body('U2', 22)]);
+      return changes.changeOf('U2', 'HP')?.tokens;
+    };
+    expect(renewed(body('U1', 12))).toEqual([{ kind: 'RENEW', from: 12, to: 22 }]);
+    expect(renewed(body('U1', 22))).toBeUndefined();
+    expect(renewed(body('U1', 12), true)).toBeUndefined(); // 倒れた後に新たに現れた
+    expect(renewed({ ...body('U1', 12), side: 'MINE' })).toBeUndefined();
+  });
+
   it('[M-UI-HUD]「倒れたとき」HP 0 の名札と最後の減りを残し、仮身は短く、マスターは戻すまで示す', () => {
     let now = 0;
     const changes = new ValueChanges(() => now);

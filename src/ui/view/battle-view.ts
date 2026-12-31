@@ -659,7 +659,7 @@ export interface ForecastStamp {
   readonly fireStep: number; // 発動（中断は成立）のステップ
   readonly effects?: readonly StampEffect[]; // 体勢・心気の発動後の値
   readonly posIdxAfter?: number; // 隊列交代の後の位置
-  readonly thoughtLost?: number; // 隊列交代・召喚で失う経過思考（0 は省略）
+  readonly thoughtLost?: number; // 隊列交代・召喚・「思考を失う被弾」で失う経過思考（0 は省略）
   readonly creatureName?: string; // 召喚で配置される、または撤去される（VANISH）クリーチャーの表示名
   readonly mainEffect?: string; // HPを削らない武技の命中で、ダメージに代えて示す語
   // 「注目中の仮定を映す札」仮定で変わった札に添える、素の見込み。from が Null の札は新たに生じる。省略は変わらない札。
@@ -684,6 +684,9 @@ export function fireStepOf(state: BattleState, unit: Unit, action: ActionInstanc
   const startup = effectiveStepStartup(unit, action);
   return state.step + Math.max(isRunning(unit, action) ? startup - unit.elapsed_startup : startup, 0);
 }
+
+// 「思考を失う被弾」これに満たない喪失は示さない（暫定値）。
+const SHOWN_THOUGHT_LOSS = 10;
 
 function forecastOf(
   state: BattleState,
@@ -764,6 +767,7 @@ function forecastOf(
         ...(target.hit && (target.damage ?? 0) === 0 && mainEffect !== undefined ? { mainEffect } : {}),
         hpBefore: target.hpBefore,
         hpAfter: target.hpAfter,
+        ...(unit.side === 'FOE' && target.hpAfter > 0 && target.thoughtLost >= SHOWN_THOUGHT_LOSS ? { thoughtLost: target.thoughtLost } : {}),
       },
     ];
   });

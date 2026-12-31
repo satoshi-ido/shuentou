@@ -41,6 +41,7 @@ export const FADE_MS = 500; // 消滅猶予の薄れ（暫定値）
 // [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」（いずれも暫定値）
 export const APPEAR_MS = 500; // 召喚の出現で足元から結ばれる長さ
 export const UNRAVEL_MS = 600; // 消滅猶予で足元からほどける長さ
+export const REPLACE_MS = 350; // 「召喚による置き換え」前の仮身がほどける長さ
 // [M-UI-HUD]【立ち絵の動き】「立ち位置の入れ替え」（暫定値）
 export const SLIDE_MS = 250; // 元のマスから新しいマスへ滑らせる長さ（簡略化では両者を灯す長さ）
 export const CELL_PX = 320; // 盤面のマスの幅（論理解像度の px。[M-UI-VIEWPORT]）

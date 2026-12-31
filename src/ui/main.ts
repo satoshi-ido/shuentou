@@ -1921,7 +1921,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
       common: commonKeys(),
       bundles: { ENEMY: { EnemyName: enemy?.display_name ?? '─', EnemyRoleName: enemy?.role_name ?? '─' } },
     });
-    showOutcome(result);
+    showOutcome(result, endsAct(sceneId));
     // 勝利は画面がインターミッションへ移るため一度だけの提示とし、敗北は選ぶまで残す。
     if (result === 'WIN') {
       notice = text;
@@ -1951,7 +1951,13 @@ function runAdvance(advance: () => BattleResult): BattleResult {
 }
 
 // [M-UI-HUD]「決着の提示」崩れ落ちの始まりに戦闘の UI を消し、終わりに勝敗の文を現す（style.css の .outcome-*）。
-function showOutcome(result: 'WIN' | 'LOSS'): void {
+// 「残すHP」アクト最終シーンか。次のシーンが無いか、別のアクトに属する。
+function endsAct(sceneId: string): boolean {
+  const scene = scenes[sceneId];
+  return Object.values(scenes).find((next) => next.order === scene.order + 1)?.act !== scene.act;
+}
+
+function showOutcome(result: 'WIN' | 'LOSS', actEnds: boolean): void {
   hideOutcome();
   const fallMs = figureMotion.fallDelay();
   const textMs = fallMs + (figureMotion.hasDowned(result === 'WIN' ? 'FOE' : 'MINE') ? FALL_MS : 0);
@@ -1959,6 +1965,7 @@ function showOutcome(result: 'WIN' | 'LOSS'): void {
     window.setTimeout(() => {
       screenRoot.classList.add('outcome-clearing');
       screenRoot.classList.toggle('outcome-dark', result === 'LOSS');
+      screenRoot.classList.toggle('outcome-keep-hp', result === 'WIN' && !actEnds);
     }, fallMs),
     window.setTimeout(() => screenRoot.classList.add('outcome-text'), textMs),
   ];
@@ -1967,7 +1974,7 @@ function showOutcome(result: 'WIN' | 'LOSS'): void {
 function hideOutcome(): void {
   outcomeTimers.forEach((timer) => window.clearTimeout(timer));
   outcomeTimers = [];
-  screenRoot.classList.remove('outcome-clearing', 'outcome-dark', 'outcome-text');
+  screenRoot.classList.remove('outcome-clearing', 'outcome-dark', 'outcome-keep-hp', 'outcome-text');
 }
 
 function clearOutcome(): void {

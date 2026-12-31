@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CreatureMaterial } from '../../src/data/types.js';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { UNRAVEL_MS } from '../../src/ui/view/figure-motion.js';
+import { REPLACE_MS, UNRAVEL_MS } from '../../src/ui/view/figure-motion.js';
 import type { PlateView } from '../../src/ui/view/battle-view.js';
 
 // 立ち絵の器の代わり。掛けた動きの最初のキーフレームを記録する。
@@ -35,6 +35,30 @@ function motion(simplify = false): FigureMotion {
 const SUMMON = { kind: 'ACTION_TRIGGER', unitId: 'U_FOE', posIdx: 2, classId: 'ACT_SUMMON_T', sysFlags: ['FLAG_SUMMON'] } as const;
 
 describe('仮身の結びとほどけ', () => {
+  it('「召喚による置き換え」前の仮身がほどけるまで現さず、その仮身が動けば直ちに現す', () => {
+    const delays: unknown[] = [];
+    const attachNew = (figures: FigureMotion) => {
+      const { pose, clips } = fakePose();
+      const child = (pose.querySelector('.shot') as unknown as { children: { animate: (frames: Keyframe[], options?: KeyframeAnimationOptions) => unknown }[] }).children[0]!;
+      const animate = child.animate;
+      child.animate = (frames, options) => {
+        delays.push(options?.delay);
+        return animate(frames, options);
+      };
+      figures.attach(pose, plate('U_C2', 'CORPSE'));
+      return clips;
+    };
+    const figures = motion();
+    figures.attach(fakePose().pose, plate('U_C1', 'CORPSE'));
+    figures.cue(SUMMON);
+    expect(attachNew(figures)).toEqual(['inset(100% 0 0 0)']);
+    expect(delays).toEqual([REPLACE_MS]);
+    figures.cue({ kind: 'ACTION_TRIGGER', unitId: 'U_C2', posIdx: 3, classId: 'ACT_T', sysFlags: ['FLAG_SWAP'] } as never);
+    expect(attachNew(figures)).toEqual(['inset(100% 0 0 0)']); // 隊列交代では待つ
+    figures.cue({ kind: 'ACTION_TRIGGER', unitId: 'U_C2', posIdx: 3, classId: 'ACT_T', sysFlags: [] } as never);
+    expect(attachNew(figures)).toEqual([]);
+  });
+
   it('召喚の発動の後に盤面へ加わった仮身は、足元から結んで現す', () => {
     const figures = motion();
     figures.cue(SUMMON);

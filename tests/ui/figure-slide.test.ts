@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { CELL_PX, SLIDE_MS } from '../../src/ui/view/figure-motion.js';
+import { CELL_PX, SLIDE_MS, UNRAVEL_MS } from '../../src/ui/view/figure-motion.js';
 import type { PlateView } from '../../src/ui/view/battle-view.js';
 
 // 立ち絵の器の代わり。器に掛けた滑り（translate）の最初のキーフレームと、付けた組の名を記録する。
@@ -67,5 +67,46 @@ describe('立ち位置の入れ替え', () => {
     const moved = fakePose();
     simple.attach(moved.pose, plate('U_MASTER', 3));
     expect(moved.slides).toEqual([]);
+  });
+});
+
+describe('倒れた者の後への前進', () => {
+  const destroy = { kind: 'UNIT_DESTROY', unitId: 'U_CREATURE', posIdx: 2 } as const;
+  const setup = () => {
+    let now = 0;
+    const figures = new FigureMotion({} as HTMLElement, () => false, () => undefined, () => now);
+    figures.attach(fakePose().pose, plate('U_CREATURE', 2));
+    figures.attach(fakePose().pose, plate('U_MASTER', 3));
+    figures.cue(destroy);
+    const at = (ms: number) => {
+      now = ms;
+      const timings: KeyframeAnimationOptions[] = [];
+      const { pose, slides } = fakePose();
+      const animate = pose.animate.bind(pose);
+      pose.animate = (frames, options) => {
+        timings.push(options as KeyframeAnimationOptions);
+        return animate(frames, options);
+      };
+      figures.attach(pose, plate('U_MASTER', 2));
+      return { slides, delay: timings[0]?.delay };
+    };
+    return { figures, at };
+  };
+
+  it('仮身がほどけ終わる時点に着くよう、元のマスで待ってから滑らせる', () => {
+    const { at } = setup();
+    expect(at(0)).toEqual({ slides: [`${CELL_PX}px 0`], delay: UNRAVEL_MS - SLIDE_MS });
+    expect(at(100).delay).toBe(UNRAVEL_MS - SLIDE_MS - 100);
+    expect(at(UNRAVEL_MS - 10)).toEqual({ slides: [`${CELL_PX}px 0`], delay: undefined });
+    expect(at(UNRAVEL_MS).slides).toEqual([]);
+  });
+
+  it('待つ間に武技を受けたときは、その時点から滑らせる', () => {
+    const { figures, at } = setup();
+    at(0);
+    at(100);
+    figures.cue({ kind: 'MISS', unitId: 'U_MASTER', posIdx: 2, classId: 'ACT_X', sysFlags: 0 } as never);
+    expect(at(100).delay).toBeUndefined();
+    expect(at(100 + SLIDE_MS).slides).toEqual([]);
   });
 });

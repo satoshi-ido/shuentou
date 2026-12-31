@@ -370,6 +370,8 @@ function changeText(change: ValueChange): string {
     .map((token) =>
       token.kind === 'SET'
         ? token.label
+        : token.kind === 'RENEW'
+          ? `${token.from} → ${token.to}`
         : token.kind === 'DROP'
           ? `${SYMBOL.defense} ${token.from} → ${token.to}`
         : token.kind === 'MUL'
@@ -406,7 +408,7 @@ function markChange(node: HTMLElement, unitId: string, key: ValueKey, acting = f
     node.insertBefore(from, node.lastElementChild);
     return node;
   }
-  const float = element('i', `val-float num${change.tokens[0]?.kind === 'DROP' ? ' val-drop' : ''}`, changeText(change));
+  const float = element('i', `val-float num${first?.kind === 'DROP' ? ' val-drop' : first?.kind === 'RENEW' ? ' val-renew' : ''}`, changeText(change));
   float.style.animationDelay = delay;
   node.append(float);
   return node;
@@ -755,12 +757,22 @@ function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
   if (stamp.mainEffect !== undefined) {
     // 「戦域への提示」HPを削らない武技は、効き目の語を示す。
     box.append(element('div', 'n num', stamp.mainEffect));
+    appendThoughtLost(box, stamp);
     box.append(element('div', 'sub num', `歩 ${stamp.fireStep} 発動`));
     return box;
   }
   box.append(element('div', 'n num', from?.kind === 'HIT' && from.damage !== stamp.damage ? `${from.damage} → ${stamp.damage}` : String(stamp.damage)));
-  appendSubLines(box, [`${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}`, `歩 ${stamp.fireStep} 発動`]);
+  appendSubLines(box, [`${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}`]);
+  appendThoughtLost(box, stamp);
+  appendSubLines(box, [`歩 ${stamp.fireStep} 発動`]);
   return box;
+}
+
+// [M-UI-HUD]「思考を失う被弾」失う思考を赤く添える。
+function appendThoughtLost(box: HTMLElement, stamp: ForecastStamp): void {
+  if (stamp.thoughtLost !== undefined) {
+    box.append(element('div', 'sub num lost', `思考 ${stamp.thoughtLost} → 0`));
+  }
 }
 
 // ── 中段：アクションカード（[M-UI-SORT]・[M-UI-WATCH]） ──
@@ -1125,6 +1137,9 @@ function renderColumn(
     }
   }
   cell.append(ground);
+  if (plate !== null) {
+    figureMotion?.carry(plate.unitId, [...cell.querySelectorAll<HTMLElement | SVGElement>('.wall-shell, .ground, .root-omen')]);
+  }
   // 「倒れたとき」「重なり」空いたマスでは空の名札の代わりに置き、前へ出たマスターの名札には重ね、仮身の名札には重ねない
   const fallenNode = plate?.isCreature === true ? null : fallenPlateNode(column.posIdx);
   const plateNode = plate === null && fallenNode !== null ? fallenNode : plateNodeOf(plate, []);
@@ -1633,6 +1648,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const nameOf = (unitId: string): string => view.plates.find((plate) => plate.unitId === unitId)?.name ?? '';
   const docks: (HTMLElement | null)[] = [null, null, null, null];
   const stampBoxes: (HTMLElement | null)[] = [null, null, null, null];
+  const columnRoots: (HTMLElement | null)[] = [null, null, null, null];
   const plateNodes: (HTMLElement | null)[] = [null, null, null, null];
   const pausedInstanceId = view.pauseReason?.instance_id ?? null;
   const pauseFocus = view.pauseReason === null ? [] : [...(pausedInstanceId === null ? [] : [pausedInstanceId]), ...view.pauseReason.watch_also];
@@ -1652,6 +1668,9 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const planned = focused?.stamps ?? [];
+      // [M-UI-HUD]「思考を失う被弾」示す間、思考の満ちていないカードの帯に斜線を重ねる（style.css）
+      const loses = stamps.some((stamp) => stamp.posIdx === column.posIdx && stamp.kind === 'HIT' && stamp.thoughtLost !== undefined);
+      live(columnRoots[column.posIdx] ?? box).classList.toggle('losing-thought', loses);
       live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map((stamp) => {
         const turned = stamp.change === undefined ? (screen.forecastTurns?.turnOf(stamp, view.plates) ?? null) : null;
         return turned === null ? stampNode(stamp, planned.includes(stamp)) : turnedStampNode(stamp, turned);
@@ -1773,6 +1792,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
     const nodes = renderColumn(column, pausedInstanceId, pauseFocus, handlers, screen.figureMotion, screen.undoneInstanceId ?? null, screen.awaitedInstanceId);
     docks[column.posIdx] = nodes.dock;
     stampBoxes[column.posIdx] = nodes.stamps;
+    columnRoots[column.posIdx] = nodes.root;
     plateNodes[column.posIdx] = nodes.plate;
     board.append(nodes.root);
   }
