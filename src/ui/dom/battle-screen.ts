@@ -1693,10 +1693,12 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       const marks = live(columnRoots[column.posIdx] ?? box).classList;
       marks.toggle('losing-thought', here.some((stamp) => stamp.kind === 'HIT' && stamp.thoughtLost !== undefined));
       marks.toggle('losing-startup', here.some((stamp) => stamp.startupLost !== undefined));
-      live(box).replaceChildren(...here.map((stamp) => {
+      // 「召喚の前触れ」他の札に押し下げられて仮身に掛からないよう、一番上に置く
+      const omens = view.omens.filter((omen) => omen.posIdx === column.posIdx).map(omenNode);
+      live(box).replaceChildren(...omens, ...here.map((stamp) => {
         const turned = stamp.change === undefined ? (screen.forecastTurns?.turnOf(stamp, view.plates) ?? null) : null;
         return turned === null ? stampNode(stamp, planned.includes(stamp)) : turnedStampNode(stamp, turned);
-      }), ...view.omens.filter((omen) => omen.posIdx === column.posIdx).map(omenNode));
+      }));
     }
   };
 
