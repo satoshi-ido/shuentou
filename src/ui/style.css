@@ -1535,7 +1535,9 @@ button:focus-visible {
 @keyframes hp-bar-lost { from { width: var(--from); } to { width: var(--to); } }
 .simplify-effects .hp-bar .lost { display: none; }
 /* 演出の簡略化：増減を浮かべず、数字を明るくするだけで示す。 */
-.simplify-effects .val-float { display: none; }
+.simplify-effects .val-float:not(.val-renew) { display: none; }
+.simplify-effects .val-float.val-renew { animation-name: val-renew-still; } /* 「召喚による置き換え」前後のHPは、動かさずに示す */
+@keyframes val-renew-still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ［実行中カード］1行のドックスロット */
 .dock-slot {

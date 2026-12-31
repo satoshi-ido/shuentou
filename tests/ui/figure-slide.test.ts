@@ -101,6 +101,18 @@ describe('倒れた者の後への前進', () => {
     expect(at(UNRAVEL_MS).slides).toEqual([]);
   });
 
+  it('「止めとの関係」待つ間に止めが入ったときは、止まった長さだけ歩き出しを遅らせる', () => {
+    const { figures, at } = setup();
+    const motion = figures as unknown as { hitStopping: boolean; applyMotionStop: () => void };
+    at(100);
+    motion.hitStopping = true;
+    motion.applyMotionStop();
+    at(300);
+    motion.hitStopping = false;
+    motion.applyMotionStop();
+    expect(at(300).delay).toBe(UNRAVEL_MS - SLIDE_MS - 100);
+  });
+
   it('待つ間に武技を受けたときは、その時点から滑らせる', () => {
     const { figures, at } = setup();
     at(0);

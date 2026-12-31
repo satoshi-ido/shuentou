@@ -382,6 +382,21 @@ export class FigureMotion {
     );
   }
 
+  // 「倒れた者の後への前進」「止めとの関係」仮身のほどけが止まっていた長さだけ、待っている者の歩き出しも遅らせる。
+  private postponeAdvance(stoppedAt: number): void {
+    const length = this.now() - stoppedAt;
+    for (const [cell, at] of Object.entries(this.departures)) {
+      if (at > stoppedAt) {
+        this.departures[Number(cell)] = at + length;
+      }
+    }
+    for (const [unitId, slide] of Object.entries(this.slides)) {
+      if (slide.follows === true && slide.start > stoppedAt) {
+        this.slides[unitId] = { ...slide, start: slide.start + length };
+      }
+    }
+  }
+
   // 「止めと揺れ」の止めの間は、一回の動きの時計を止める。
   private applyMotionStop(): void {
     const stopped = this.hitStopping;
@@ -414,6 +429,7 @@ export class FigureMotion {
       }
       this.ghosts.forEach((ghost) => ghost.pause());
     } else if (!stopped && this.motionResumedAt === null) {
+      this.postponeAdvance(this.stoppedAt ?? this.now());
       // 止めの間に追いつく途中だった最短の表示は、止めの間に進めた分だけ始まりを早め、続きから流す
       const caughtUp = this.stoppedAt === null ? 0 : this.now() - this.stoppedAt;
       for (const [unitId, hold] of Object.entries(this.holds)) {
