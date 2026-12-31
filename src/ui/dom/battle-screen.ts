@@ -106,6 +106,13 @@ function valueSpan(className: string, label: string, value: string): HTMLElement
   return node;
 }
 
+// ［実行中カード］残ステップ数。使用回数の「残」と読み違えないよう、`あと 64歩` と示す（[M-UI-HUD]「実行中カードの残り」）。
+export function stepsLeftSpan(steps: number): HTMLElement {
+  const node = valueSpan('steps-left', 'あと', String(steps));
+  node.append(document.createTextNode('歩'));
+  return node;
+}
+
 // ── 上段：未来予測タイムライン（[M-UI-TIMELINE]） ──
 
 // [M-UI-TIMELINE]「ユニットの強調」マウスを乗せているユニット。歩進の再描画をまたいで保つ。
@@ -613,7 +620,7 @@ function dockContent(plate: PlateView | null, pausedInstanceId: string | null = 
     lost.style.animationDelay = delay;
     right.append(lost);
   }
-  right.append(valueSpan('', SYMBOL.remaining, String(Math.max(running.required - running.elapsed, 0))));
+  right.append(stepsLeftSpan(Math.max(running.required - running.elapsed, 0)));
   right.append(valueSpan('atk-val', SYMBOL.atk, String(running.atk)));
   right.append(markChange(valueSpan('def-val', SYMBOL.defense, String(running.defense)), plate.unitId, 'DEF', true));
   card.append(right);
@@ -633,8 +640,8 @@ function dockPreviewContent(plate: PlateView, card: ActionCardView, preview: Act
   const right = element('div', 'dock-inline-right num');
   right.append(
     cut && preview !== null && preview.kind === 'INTERRUPT'
-      ? valueSpan('', SYMBOL.remaining, String(preview.steps))
-      : valueSpan('', SYMBOL.remaining, String(startup ? card.stepStartup : card.stepRecovery)),
+      ? stepsLeftSpan(preview.steps)
+      : stepsLeftSpan(startup ? card.stepStartup : card.stepRecovery),
   );
   if (card.atk !== null) {
     right.append(valueSpan('atk-val', SYMBOL.atk, String(card.atk)));

@@ -1,7 +1,7 @@
 // [M-UI-HUD]［判定プレビュー］「札の置き方」小さな行は、変わる値、発動のステップの順に1項目ずつ分ける。
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { stampNode } from '../../src/ui/dom/battle-screen.js';
+import { stampNode, stepsLeftSpan } from '../../src/ui/dom/battle-screen.js';
 import type { ForecastStamp } from '../../src/ui/view/battle-view.js';
 import { installFakeDom, type FakeElement } from './fake-dom.js';
 
@@ -67,5 +67,11 @@ describe('「思考を失う被弾」', () => {
   it('被弾の札に、失う思考を発動のステップの前へ添える', () => {
     expect(subLines({ side: 'FOE', thoughtLost: 160 })).toEqual(['HP 54 → 18', '思考 160 → 0', '歩 337 発動']);
     expect(subLines({ side: 'FOE' })).toEqual(['HP 54 → 18', '歩 337 発動']);
+  });
+});
+
+describe('［実行中カード］「実行中カードの残り」', () => {
+  it('残ステップ数を、使用回数の「残」と異なる語で示す', () => {
+    expect((stepsLeftSpan(64) as unknown as FakeElement).text().replace(/\s+/g, '')).toBe('あと64歩');
   });
 });
