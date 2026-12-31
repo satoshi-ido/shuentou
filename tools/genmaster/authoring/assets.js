@@ -277,6 +277,7 @@ const STAGGER_MOTIONS = {
   ASSET_SHARD_ARM_STANDING: { rise: 24 },
   ASSET_SHARD_ARM_2_STANDING: { rise: 24 }, // 鉤が砕けた姿から生え直すやられの GIF（119b、12-20）
   ASSET_SHARD_ARM_3_STANDING: { rise: 26 },
+  ASSET_TARGA_STANDING: { rise: 16 }, // 立ち絵から後ろへのけぞる GIF を逆順に用いる（12-31）。描き込まれた閃光と火花は消した
 };
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
