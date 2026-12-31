@@ -47,6 +47,11 @@ export interface ScriptFigure {
 // 「並び」各陣の内で、挙げた順に中央の側から外側へ置くマスの中心（論理解像度の px。盤面の4つのマスと同じ）。
 const FIGURE_CENTERS: Readonly<Record<ScriptFigure['side'], readonly number[]>> = { MINE: [480, 160], FOE: [800, 1120] };
 
+// 「味方と向き合う」自陣の二人だけのとき、中央の側に立つセイン（先に挙げた者）の画を裏返し、相手のほうへ向ける。
+export function turnedFigure(figures: readonly ScriptFigure[]): ScriptFigure | null {
+  return figures.length === 2 && figures.every((figure) => figure.side === 'MINE') ? (figures[0] ?? null) : null;
+}
+
 function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<ScriptBackdrop['staged']>): HTMLElement {
   const layer = element('div', 'script-figures');
   for (const figure of staged) {
@@ -60,6 +65,7 @@ function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<Scr
     layer.append(slot);
   }
   const counts = { MINE: 0, FOE: 0 };
+  const turned = turnedFigure(figures);
   for (const figure of figures) {
     let center = figure.x;
     if (center === undefined) {
@@ -69,7 +75,7 @@ function renderFigures(figures: readonly ScriptFigure[], staged: NonNullable<Scr
     if (center === undefined) {
       continue; // 各陣に置けるのは盤面のマスの数まで（脚本マスタの生成が検査する）
     }
-    const slot = element('div', `script-figure ${figure.side.toLowerCase()}${figure.downed === true ? ' downed' : ''}`);
+    const slot = element('div', `script-figure ${figure.side.toLowerCase()}${figure.downed === true ? ' downed' : ''}${figure === turned ? ' turned' : ''}`);
     slot.style.left = `${center}px`;
     const node = figureNode('figure', figure.url);
     slot.append(figure.downed === true ? node : idle(node, figure.url ?? '')); // [M-UI-SCREENS]［常の動き］倒れた姿は呼吸させない
