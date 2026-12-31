@@ -184,6 +184,18 @@ describe('[M-UI-INTERMISSION]「HPの持ち越し」', () => {
   });
 });
 
+describe('[M-UI-INTERMISSION]「最大HP加算のカード」', () => {
+  it('今のHPは増えないと示し、アクトの移行では示さない', async () => {
+    const { renderIntermission } = await import('../../src/ui/dom/screens.js');
+    const pool = (isActTransition: boolean): string =>
+      (renderIntermission({ ...intermission(), isActTransition }, (id) => id, actionName, handlers) as unknown as FakeElement).find('pool')?.text() ?? '';
+    expect(pool(false)).toContain('今のHPは増えない');
+    expect(pool(false)).not.toContain('最大HPに加算');
+    expect(pool(true)).toContain('最大HPに加算');
+    expect(pool(true)).not.toContain('今のHPは増えない');
+  });
+});
+
 describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
   it('継承を終える前は左欄が資質一覧であり、供犠は現れない', async () => {
     const { renderIntermission } = await import('../../src/ui/dom/screens.js');
@@ -205,6 +217,9 @@ describe('[M-PROG-SACRIFICE] 供犠の提示', () => {
     expect(root.find('hero-body')).not.toBeNull();
     expect(sac?.text()).toContain(`${view.hero.hp} → ${view.hero.maxHp}`);
     expect(sac?.text()).toContain(`${view.slots.length} → ${view.slots.length - 1}`);
+    // 「供犠のボタンの語」言い切るのは確認の窓だけとする。
+    const chosen = view.slots.find((slot) => slot.attendantId === view.selectedAttendantId);
+    expect(sac?.find('sacbtn')?.text()).toBe(chosen === undefined ? '壇の従者を選ぶ' : `${chosen.name}を捧げるか、決める`);
   });
 
   it('「供犠を行えないとき」供犠を済ませた後と、同行従者がいないときは、供犠の欄を示さない', async () => {

@@ -302,6 +302,7 @@ function inheritOption(
   option: InheritOptionView,
   index: number,
   enabled: boolean,
+  isActTransition: boolean,
   strings: (id: string) => string,
   onPick: () => void,
 ): HTMLElement {
@@ -357,7 +358,10 @@ function inheritOption(
   if (option.planned) {
     outcome.append(element('span', 'plan-mark', '予定'));
   }
-  outcome.append(element('span', 'kind', INHERIT_KIND_LABEL[option.kind]));
+  // [M-UI-INTERMISSION]「最大HP加算のカード」アクトの移行では続けて全回復するため、増えない旨を示さない。
+  outcome.append(
+    option.kind === 'MAX_HP' && !isActTransition ? element('span', 'kind no-heal', '今のHPは増えない') : element('span', 'kind', INHERIT_KIND_LABEL[option.kind]),
+  );
   if (option.kind === 'MERGE') {
     // [M-INHERIT-MERGE]［UI要件］統合で何項目が改善するかを示す。0件はその旨を明示する。
     outcome.append(
@@ -420,7 +424,7 @@ function sacrificeContent(
   sac.append(
     button(
       'sacbtn',
-      selected === undefined ? '壇の従者を選ぶ' : `${selected.name}を捧げる`,
+      selected === undefined ? '壇の従者を選ぶ' : `${selected.name}を捧げるか、決める`,
       () => (selected === undefined ? undefined : handlers.onSacrifice(selected.attendantId)),
       selected === undefined || !selected.canSacrifice,
     ),
@@ -632,7 +636,7 @@ export function renderIntermission(
     const canInheritNow = selected !== undefined && selected.inheritState === 'UNUSED';
     view.pool.forEach((option, index) => {
       pool.append(
-        inheritOption(option, index, canInheritNow, strings, () =>
+        inheritOption(option, index, canInheritNow, view.isActTransition, strings, () =>
           selected === undefined ? undefined : handlers.onPlanInherit(selected.attendantId, option.target),
         ),
       );
