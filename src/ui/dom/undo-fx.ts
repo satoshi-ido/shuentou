@@ -5,6 +5,8 @@ import { stageBox, type Box } from './stage-box.js';
 
 const VALUE_SELECTOR: Readonly<Record<PlateValue, string>> = { hp: '.hp', vp: '.res .vp', pp: '.res .pp', ap: '.res .ap' };
 
+const FLIGHT_SPARKS = 14; // 光の先頭と尾の粒の数
+
 export class UndoFx {
   readonly root: HTMLElement;
 
@@ -46,6 +48,25 @@ export class UndoFx {
     }
     if (view.hp) {
       this.mark('undo-value', stageBox(this.stage, this.screen, '.hero-body .imrow .v'), 2);
+    }
+  }
+
+  // [M-UI-HUD]「取消から届く光」取消のボタンから燈の印へ、尾を引く光を弧を描いて飛ばす。いずれかが画面に無ければ何もしない。
+  flyRewind(): void {
+    const from = stageBox(this.stage, this.screen, '.btn-undo');
+    const to = stageBox(this.stage, this.screen, '.rewind-core .lantern-mark');
+    if (from === null || to === null) {
+      return;
+    }
+    const [x1, y1, x2, y2] = [from.x + from.w / 2, from.y + from.h / 2, to.x + to.w / 2, to.y + to.h / 2].map(Math.round) as [number, number, number, number];
+    const lift = y1 > this.stage.offsetHeight / 2 ? -70 : 50; // 画面の下端の帯では上へ、上端の帯では下へ膨らませる
+    for (let i = 0; i < FLIGHT_SPARKS; i += 1) {
+      const spark = document.createElement('div');
+      spark.className = `rewind-spark${i === 0 ? ' head' : ''}`;
+      spark.style.offsetPath = `path('M ${x1} ${y1} Q ${Math.round((x1 + x2) / 2)} ${y1 + lift} ${x2} ${y2}')`;
+      spark.style.animationDelay = `${i * 14}ms`;
+      spark.style.setProperty('--spark', String(1 - i / FLIGHT_SPARKS));
+      this.root.append(spark);
     }
   }
 

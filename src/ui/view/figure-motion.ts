@@ -25,6 +25,8 @@ export const PUSH = 2; // 被弾で押される画素数（暫定値）
 export const HIT_MS = 250;
 export const LAPSE_MS = 500; // 「思考を失ったときのやられ」やられの画・起き上がりのコマを流す長さ（暫定値）
 export const BLOCK_FLASH_MS = 450; // [M-UI-HUD]「防壁の殻」「受け止めの光」を示す長さ
+export const BLOCK_REASON_MS = 1200; // 同「防がれた理由」を示す長さ
+export const WALL_BREAK_MS = 600; // 同「砕ける破片」が散って消えるまでの長さ
 export const KI_SHIFT_MS = 450; // [M-UI-HUD]「身を満たす気」「増減の動き」
 const KI_LEVEL_MIN = 0.14; // 同「高さ」わずかでも残るときの高さ（背丈に対する割合）
 

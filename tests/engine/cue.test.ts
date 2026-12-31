@@ -122,6 +122,7 @@ describe('[M-DATA-AUDIO-CUE] 発火契機の通知', () => {
     const { sink, cues } = collect();
     advanceStep(state, pass, { ...NO_SUMMON_DEPS, onCue: sink });
     expect(cues.map((cue) => cue.kind)).toEqual(['ACTION_TRIGGER', 'MISS']);
+    expect(cues[1]).toMatchObject({ atk: 0, defense: 40 }); // [M-UI-HUD]「防がれた理由」判定で比べた値
   });
 
   it('即時型アクションも発動時に通知する', () => {

@@ -55,6 +55,8 @@ import {
   facingOf,
   heldPoseOf,
   BLOCK_FLASH_MS,
+  BLOCK_REASON_MS,
+  WALL_BREAK_MS,
   KI_SHIFT_MS,
   kiLevelOf,
   WALL_RAISE_MS,
@@ -288,6 +290,8 @@ export class FigureMotion {
   private ki: Record<string, FillRecord> = {}; // [M-UI-HUD]「身を満たす気」直近の高さと、替わる前の高さ・替わった時刻
   private raises: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「張る動き」を始めた時刻（ユニットごと）
   private blocks: Record<string, number> = {}; // [M-UI-HUD]「防壁の殻」「受け止めの光」を始めた時刻（ユニットごと）
+  private reasons: Record<string, { readonly start: number; readonly atk: number; readonly defense: number }> = {}; // [M-UI-HUD]「防がれた理由」
+  private breaks: Record<string, { readonly start: number; readonly from: number; readonly to: number }> = {}; // [M-UI-HUD]「砕ける破片」
   private holds: Record<string, PoseHold> = {};
   private lapses: Record<string, { readonly start: number; readonly rise: number }> = {}; // 「思考を失ったときのやられ」の始まりと起き上がりのコマの数
   private shown: Record<string, StancePose | null> = {}; // 直前に描いた構え（「構えの画が描かれなかった」の判定に用いる）
@@ -495,6 +499,9 @@ export class FigureMotion {
     if (cue.kind === 'MISS') {
       const wait = this.impactDelay(cue.classId); // 「武技の打撃の時点」受け止めの光も得物が届く時点から
       this.blocks[cue.unitId] = this.now() + wait; // [M-UI-HUD]「防壁の殻」「受け止めの光」
+      if (cue.posIdx >= 2 && cue.atk !== undefined && cue.defense !== undefined) {
+        this.reasons[cue.unitId] = { start: this.now() + wait, atk: cue.atk, defense: cue.defense }; // 「防がれた理由」敵が受け止めたときに限る
+      }
       if (wait > 0) {
         this.schedule(this.motionNow() + wait + TIMER_SLACK_MS, this.onPoseChange);
       }
@@ -1045,8 +1052,36 @@ export class FigureMotion {
   // 増えたときは「張る動き」が示すため、直ちにいまの高さとする。
   wallFillOf(unitId: string, height: number): KiFill | null {
     const known = this.walls[unitId];
+    if (known !== undefined && height < known.to && this.raises[unitId] === undefined && !this.simplify()) {
+      this.breaks[unitId] = { start: this.now(), from: known.to, to: height }; // 「砕ける破片」
+    }
     const fill = this.fillOf(this.walls, unitId, height, this.raises[unitId] !== undefined || (known !== undefined && height > known.to));
     return height === 0 && fill.elapsedMs >= KI_SHIFT_MS ? null : fill;
+  }
+
+  // [M-UI-HUD]「防壁の殻」「砕ける破片」失われた高さの範囲と、砕けてからの経過（ミリ秒）。
+  wallBreakOf(unitId: string): { readonly from: number; readonly to: number; readonly elapsedMs: number } | null {
+    const entry = this.breaks[unitId];
+    const elapsedMs = entry === undefined ? WALL_BREAK_MS : this.now() - entry.start;
+    if (entry === undefined || elapsedMs >= WALL_BREAK_MS) {
+      delete this.breaks[unitId];
+      return null;
+    }
+    return { from: entry.from, to: entry.to, elapsedMs };
+  }
+
+  // [M-UI-HUD]「受け止めの光」「防がれた理由」受け止めた攻撃力と防御力。示す間のほかは Null。
+  blockReasonOf(unitId: string): { readonly atk: number; readonly defense: number; readonly elapsedMs: number } | null {
+    const entry = this.reasons[unitId];
+    if (entry === undefined) {
+      return null;
+    }
+    const elapsedMs = this.now() - entry.start;
+    if (elapsedMs >= BLOCK_REASON_MS) {
+      delete this.reasons[unitId];
+      return null;
+    }
+    return elapsedMs < 0 ? null : { atk: entry.atk, defense: entry.defense, elapsedMs };
   }
 
   private fillOf(store: Record<string, FillRecord>, unitId: string, to: number, snap: boolean): KiFill {
@@ -1085,6 +1120,8 @@ export class FigureMotion {
 
   clear(): void {
     this.blocks = {};
+    this.reasons = {};
+    this.breaks = {};
     this.raises = {};
     this.ki = {};
     this.walls = {};

@@ -34,6 +34,7 @@ import type { ActionPreview } from '../view/preview.js';
 import type { HitEffect } from '../../engine/cue.js';
 import type { WatchKind } from '../../engine/types.js';
 import type { Timeline } from '../../engine/timeline.js';
+import type { ForecastTurns } from './forecast-turns.js';
 import { type ThoughtLoss, type ValueChange, type ValueChanges, type ValueKey } from './value-change.js';
 
 export interface BattleScreenHandlers {
@@ -369,6 +370,8 @@ function changeText(change: ValueChange): string {
     .map((token) =>
       token.kind === 'SET'
         ? token.label
+        : token.kind === 'DROP'
+          ? `${SYMBOL.defense} ${token.from} → ${token.to}`
         : token.kind === 'MUL'
           ? `\u00d7${formatFactor(token.factor)}`
           : token.amount < 0
@@ -395,7 +398,7 @@ function markChange(node: HTMLElement, unitId: string, key: ValueKey): HTMLEleme
     return node;
   }
   const delay = glowChange(node, change);
-  const float = element('i', 'val-float num', changeText(change));
+  const float = element('i', `val-float num${change.tokens[0]?.kind === 'DROP' ? ' val-drop' : ''}`, changeText(change));
   float.style.animationDelay = delay;
   node.append(float);
   return node;
@@ -656,6 +659,19 @@ export function stampNode(stamp: ForecastStamp, planned = false): HTMLElement {
     node.classList.add('stamp-planned');
   }
   return node;
+}
+
+// 「通らなくなった手」命中から回避に変わった手の札。変わった直後の光は、経過の分だけ先へ進めて続ける。
+export function turnedStampNode(stamp: ForecastStamp, elapsedMs: number): HTMLElement {
+  const box = element('div', 'stamp stamp-turned');
+  const label = element('div', 's', `命中 → ${STAMP_LABEL.MISS}`);
+  label.style.animationDelay = `${-Math.round(elapsedMs)}ms`;
+  box.append(label, element('div', 'n num', clashText(stamp.atk, stamp.defense)));
+  return box;
+}
+
+function clashText(atk: number, defense: number): string {
+  return `${SYMBOL.atk} ${atk} ＜ ${SYMBOL.defense} ${defense}`;
 }
 
 function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
@@ -946,6 +962,30 @@ function renderWallShell(height: number, className = 'wall-shell'): SVGSVGElemen
   return svg;
 }
 
+// [M-UI-HUD]「防壁の殻」「砕ける破片」失われた上下の端に、縁の弧に沿って破片を並べる。位置と散り方は順番だけで決め、描き直しても変わらない。
+function wallBreakNode(from: number, to: number, elapsedMs: number): HTMLElement {
+  const box = element('div', 'wall-shell wall-break');
+  box.style.setProperty('--wall-h', '1');
+  box.style.setProperty('--break-animation-at', `${-Math.round(elapsedMs)}ms`);
+  const perSide = Math.max(3, Math.round((from - to) * 14));
+  for (let i = 0; i < perSide * 2; i += 1) {
+    const upper = i % 2 === 0;
+    const along = ((Math.floor(i / 2) + 0.5) / perSide) * ((from - to) / 2); // 元の殻の端からの距離（最大の高さに対する割合）
+    const u = along / from; // 元の弧の上での位置
+    const spread = (i * 7) % 5; // 0〜4
+    const shard = element('i', 'wall-shard');
+    const top = 0.5 - from / 2 + along;
+    shard.style.top = `${((upper ? top : 1 - top) * 100).toFixed(1)}%`;
+    shard.style.left = `${((1 - (1 - 4 * u * (1 - u)) * from) * 100).toFixed(1)}%`;
+    shard.style.setProperty('--shard-x', `${10 + spread * 7}px`);
+    shard.style.setProperty('--shard-y', `${(upper ? -4 : 8) + ((i * 5) % 7) * 5}px`);
+    shard.style.setProperty('--shard-r', `${60 + spread * 45}deg`);
+    shard.style.setProperty('--shard-s', String(0.8 + ((i * 3) % 4) * 0.25));
+    box.append(shard);
+  }
+  return box;
+}
+
 interface ColumnNodes {
   readonly root: HTMLElement;
   readonly dock: HTMLElement;
@@ -1015,10 +1055,11 @@ function renderColumn(
   // [M-UI-HUD]「防壁の殻」「受け止めの光」回避の後、最大の高さの殻の形の光を一瞬重ねる。描き直しでは続きから光らせる。
   const flash = plate === null ? null : (figureMotion?.blockFlashOf(plate.unitId) ?? null);
   const wall = plate === null ? null : (figureMotion?.wallFillOf(plate.unitId, plate.wall?.height ?? 0) ?? null);
-  if (plate !== null && (plate.wall !== null || wall !== null || flash !== null)) {
+  const broken = plate === null ? null : (figureMotion?.wallBreakOf(plate.unitId) ?? null);
+  if (plate !== null && (plate.wall !== null || wall !== null || flash !== null || broken !== null)) {
     // [M-UI-HUD]「防壁の殻」「位置」元の立ち絵の相手側の端に固定し、構えの画に替わっても動かさない。
     // 高さと上下の中心は人物の大きさによらず一定とする。立ち絵より後に置き、同じ重なりの層で立ち絵の手前に、プレートの文字より奥に描く。
-    const shells: SVGSVGElement[] = [];
+    const shells: (SVGSVGElement | HTMLElement)[] = [];
     if (plate.wall !== null || wall !== null) {
       // 「張る動き」体勢でAPを得た直後は、中心から伸ばして縁を灯す。描き直しでは続きから流す。
       const raise = figureMotion?.wallRaiseOf(plate.unitId) ?? null;
@@ -1040,6 +1081,9 @@ function renderColumn(
       glow.style.animationDelay = `${-Math.round(flash.elapsedMs)}ms`;
       shells.push(glow);
     }
+    if (broken !== null) {
+      shells.push(wallBreakNode(broken.from, broken.to, broken.elapsedMs));
+    }
     const reach = figureReachOf(plate.standing, plate.side, plate.isCreature && plate.side === 'MINE');
     for (const shell of shells) {
       if (reach !== null) {
@@ -1047,6 +1091,13 @@ function renderColumn(
       }
     }
     cell.querySelector('.pose, .figure')?.after(...shells);
+  }
+  const reason = plate === null ? null : (figureMotion?.blockReasonOf(plate.unitId) ?? null);
+  if (reason !== null) {
+    // [M-UI-HUD]「受け止めの光」「防がれた理由」
+    const clash = element('div', 'block-reason num', clashText(reason.atk, reason.defense));
+    clash.style.animationDelay = `${-Math.round(reason.elapsedMs)}ms`;
+    cell.append(clash);
   }
   // [M-UI-HUD]【立ち絵の動き】「効果の印」足元に、弱体・スリップの続く間の印と、発生中のアクションの効果の予告を置く。
   const ground = element('div', 'ground');
@@ -1528,6 +1579,8 @@ export interface BattleScreenState {
   readonly figureMotion?: FigureMotion;
   // [M-UI-HUD]「値の変化の示し方」再描画をまたいで値の増減を保つ器。無ければ変化を示さない。
   readonly valueChanges?: ValueChanges;
+  // [M-UI-HUD]「通らなくなった手」再描画をまたいで見込みの変化を保つ器。無ければ示さない。
+  readonly forecastTurns?: ForecastTurns;
 }
 
 
@@ -1545,6 +1598,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const { view } = screen;
   valueChanges = screen.valueChanges ?? null;
   valueChanges?.observe(view.step, view.plates);
+  screen.forecastTurns?.observe(view.step, view.stamps, view.plates);
   cardKeys = nextCardKeys;
   nextCardKeys = {};
   stage.replaceChildren();
@@ -1590,7 +1644,10 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
         continue;
       }
       const planned = focused?.stamps ?? [];
-      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map((stamp) => stampNode(stamp, planned.includes(stamp))));
+      live(box).replaceChildren(...stamps.filter((stamp) => stamp.posIdx === column.posIdx).map((stamp) => {
+        const turned = stamp.change === undefined ? (screen.forecastTurns?.turnOf(stamp, view.plates) ?? null) : null;
+        return turned === null ? stampNode(stamp, planned.includes(stamp)) : turnedStampNode(stamp, turned);
+      }));
     }
   };
 

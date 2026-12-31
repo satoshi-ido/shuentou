@@ -1024,6 +1024,36 @@ button:focus-visible {
 /* 「注目中の仮定を映す札」素の見込みから変わった札は縁を明るくする */
 .stamp-changed .s { box-shadow: 0 0 0 1px currentColor, 0 0 8px currentColor; }
 
+/* 「通らなくなった手」命中から回避に変わった手。赤で描き、変わった直後の 1.6 秒は縁を強く光らせる */
+.stamp-turned .s { border-color: #ff8a92; color: #ff8a92; font-size: 12px; background: rgba(28, 8, 12, 0.95); animation: stamp-turned 1.6s ease-out both; }
+.stamp-turned .n,
+.block-reason { width: fit-content; padding: 2px 6px; background: rgba(10, 8, 13, 0.88); font-size: 17px; line-height: 1.1; }
+.stamp-turned .n { margin-top: 3px; color: #ffc4c9; text-shadow: 0 0 10px rgba(255, 90, 102, 0.6); }
+.stamps.at-right .stamp-turned .n { margin-left: auto; }
+@keyframes stamp-turned {
+  0% { box-shadow: 0 0 0 3px #ffd9dc, 0 0 22px 8px #ff5a66; color: #fff; }
+  60% { box-shadow: 0 0 0 1px #ff8a92, 0 0 14px 3px #ff5a66; }
+  100% { box-shadow: none; }
+}
+/* 「防がれた理由」受け止めた敵の頭上の、相手の側の端に浮かべる（BLOCK_REASON_MS） */
+.block-reason {
+  position: absolute;
+  top: 36px;
+  left: 8px;
+  z-index: 3;
+  font-weight: 700;
+  color: #efe4ff;
+  text-shadow: 0 0 8px rgba(160, 128, 220, 0.9);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: block-reason 1.2s ease-out both;
+}
+@keyframes block-reason {
+  0% { opacity: 0; transform: translateY(4px); }
+  10%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
 .stamp-no .s { border-color: var(--miss); color: var(--miss); background: rgba(14, 13, 17, 0.95); }
 .stamp-no .n { color: var(--miss); font-size: 11px; text-shadow: none; }
 .stamp-no .sub { color: var(--miss); }
@@ -1241,6 +1271,24 @@ button:focus-visible {
 }
 .wall-shrink { animation: wall-shrink 450ms cubic-bezier(0.333333, 1, 0.666667, 1) var(--shrink-animation-at, 0ms) both; }
 @keyframes wall-shrink { from { --wall-h: var(--shrink-from); } }
+/* 「砕ける破片」縮む間は残る殻の縁を白く灯し、失われた端の破片を相手の側へ散らして落とす（WALL_BREAK_MS）。 */
+.wall-shrink .wall-shell-rim { animation: wall-shrink-rim 450ms ease-out var(--shrink-animation-at, 0ms) both; }
+@keyframes wall-shrink-rim { 0%, 30% { stroke: #fffaf0; stroke-width: 4px; } }
+.wall-break { filter: drop-shadow(0 0 4px rgb(var(--wall-rgb))); }
+.wall-shard {
+  position: absolute;
+  width: 6px;
+  height: 12px;
+  margin: -6px 0 0 -3px;
+  clip-path: polygon(20% 0, 100% 30%, 70% 100%, 0 70%);
+  background: linear-gradient(#fffaf0, rgb(var(--wall-rgb)));
+  animation: wall-shard 600ms cubic-bezier(0.2, 0.6, 0.6, 1) var(--break-animation-at, 0ms) both;
+}
+@keyframes wall-shard {
+  0% { opacity: 1; transform: scale(var(--shard-s)); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-r)) scale(calc(var(--shard-s) * 0.6)); }
+}
 /* 「張る動き」体勢でAPを得た殻を、上下の中心から 0.25 秒で伸ばし、伸び切った時点（42%）で縁を灯して普段の濃さへ戻す
    （合わせて 0.6 秒。WALL_RAISE_MS）。描き直した殻では負の遅れ（--raise-animation-at）で続きから流す。簡略化（.simple）では伸ばさない。 */
 .wall-raise { animation: wall-raise 600ms linear var(--raise-animation-at, 0ms) both; }
@@ -1445,6 +1493,9 @@ button:focus-visible {
   color: var(--val-c);
   animation: val-float 0.8s ease-out var(--val-chg-delay, 0ms) both;
 }
+/* 「壁が減ったとき」防御力の前後の値を、防御力の欄に重ねて大きく示す（DEFENSE_DROP_MS）。 */
+.val-float.val-drop { bottom: auto; top: 50%; margin-top: -11px; right: -4px; padding: 3px 6px; background: #0a080d; font-size: 17px; color: #ffd9a0; text-shadow: 0 0 10px rgba(255, 138, 43, 0.8); animation-name: val-drop; animation-duration: 1.2s; }
+@keyframes val-drop { 0% { opacity: 0; transform: scale(1.3); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 /* 「HPの増減の位置」上の行の数字と重ならないよう、HPの左に浮かべる。 */
 .pinfo .hp > .val-float { right: calc(100% + 6px); bottom: 0; }
 /* 「リソースの行の示し方」VP・PP・AP の変化は1行にまとめ、行の上に右端から左へ伸ばし、値の名ごとにその色を付ける。 */
@@ -3463,6 +3514,25 @@ button:disabled { opacity: 0.4; cursor: default; }
 .undo-value { position: absolute; border: 1px solid #ffd08a; background: rgba(255, 208, 138, 0.35); box-shadow: 0 0 12px 3px rgba(255, 170, 80, 0.7); animation: undo-value 0.9s ease-out both; }
 /* 前に選んだ手：「取消」のボタンと同じ記号を、表示名の後ろに小さく添える */
 .action-card.undone .nm::after { content: '⟲'; margin-left: 7px; font-family: var(--font-ui); font-size: 12px; font-weight: 400; color: #b07a4c; }
+/* [M-UI-HUD]「取消から届く光」長さは REWIND_FLIGHT_MS */
+.rewind-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(3px + 4px * var(--spark));
+  height: calc(3px + 4px * var(--spark));
+  border-radius: 50%;
+  background: #ff9d45;
+  box-shadow: 0 0 8px 2px rgba(255, 138, 43, 0.8);
+  opacity: 0;
+  animation: rewind-spark 600ms ease-in both;
+}
+.rewind-spark.head { background: #fff0cf; box-shadow: 0 0 14px 5px rgba(255, 176, 96, 0.95); }
+@keyframes rewind-spark {
+  0% { offset-distance: 0%; opacity: var(--spark); }
+  95% { opacity: var(--spark); }
+  100% { offset-distance: 100%; opacity: 0; }
+}
 @keyframes undo-ghost { from { opacity: 0.8; } to { opacity: 0; transform: translateX(28px); } }
 @keyframes undo-sweep { from { background-position: 1280px 0; } to { background-position: -320px 0; } }
 @keyframes undo-value { from { opacity: 1; } to { opacity: 0; } }

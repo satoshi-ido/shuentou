@@ -6,6 +6,7 @@ import { lanternMarkNode } from './icons.js';
 export interface RewindIndicator {
   readonly count: number;
   readonly pending: boolean;
+  readonly flight?: boolean; // 「取消から届く光」を飛ばすか。飛ばすときは、光が届いてから数を増やす
   readonly pendingText: string; // 保留中に示す文言（文言マスタ由来）。保留がなければ空文字。
 }
 
@@ -24,19 +25,35 @@ const REWIND_BUMP_MS = 1600;
 let shownRewindCount: number | null = null;
 let rewindBumpAt = -Infinity;
 
+// [M-UI-HUD]「取消から届く光」光が届くまでの長さ（暫定値）。
+export const REWIND_FLIGHT_MS = 600;
+let countBeforeFlight = 0;
+let flightPending = false;
+
+// 直近の描画で数が増え、光を飛ばすときに一度だけ真を返す。
+export function takeRewindFlight(): boolean {
+  const pending = flightPending;
+  flightPending = false;
+  return pending;
+}
+
 // [M-META-COUNTERS] 終焉燈による因果再走の累積回数。巻き戻し保留が立っている間はその旨を併せて示す。
 export function renderRewindCore(rewind: RewindIndicator): HTMLElement {
   const now = performance.now();
   if (shownRewindCount !== null && rewind.count > shownRewindCount) {
-    rewindBumpAt = now;
+    const flies = rewind.flight === true;
+    rewindBumpAt = now + (flies ? REWIND_FLIGHT_MS : 0);
+    countBeforeFlight = shownRewindCount;
+    flightPending = flies;
   }
   shownRewindCount = rewind.count;
   const elapsed = now - rewindBumpAt;
-  const bumping = elapsed < REWIND_BUMP_MS;
+  const flying = elapsed < 0 && rewind.count > countBeforeFlight;
+  const bumping = elapsed >= 0 && elapsed < REWIND_BUMP_MS;
   const core = element('div', `rewind-core${rewind.pending ? ' pending' : ''}${bumping ? ' bump' : ''}`);
   core.title = rewind.pendingText === '' ? '回帰の累積回数' : rewind.pendingText;
   core.append(lanternMarkNode()); // 「燈の印」数の意味を示す語は添えない
-  core.append(element('b', 'rewind-count num', String(rewind.count)));
+  core.append(element('b', 'rewind-count num', String(flying ? countBeforeFlight : rewind.count)));
   if (bumping) {
     core.style.setProperty('--bump-animation-elapsed', `${Math.round(elapsed)}ms`);
     core.append(element('span', 'rewind-plus num', '+1'));

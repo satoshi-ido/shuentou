@@ -8,7 +8,7 @@
 import { applyInterference } from './interfere.js';
 
 import type { InterferenceRequest, MartialContext } from './martial.js';
-import { resolveMartial } from './martial.js';
+import { type MissValues, resolveMartial } from './martial.js';
 import { resolveMind } from './mind.js';
 import { resolveStance } from './stance.js';
 import { applyStunInterruption } from './stun.js';
@@ -31,6 +31,7 @@ export interface ResolveDeps {
 export interface ResolveOutcome {
   readonly hitUnitIds: readonly string[];
   readonly missUnitIds: readonly string[];
+  readonly missValues: Readonly<Record<string, MissValues>>; // 受け止めた対象ごとの、比べた値（[M-UI-HUD]「防がれた理由」）
   readonly stunHitUnitIds: readonly string[];
   readonly stunLandedUnitIds: readonly string[]; // stun 付き技が命中した対象（即時型でも空にしない。[M-UI-HUD]「命中の示し方」）
   readonly stunnedStates: Readonly<Record<string, StunnedState>>; // スタンが効く対象の、命中した時点の状態（同「被弾のやられ」）
@@ -83,6 +84,7 @@ export function resolveAction(
   return {
     hitUnitIds: martialOutcome.hitUnitIds,
     missUnitIds: martialOutcome.missUnitIds,
+    missValues: martialOutcome.missValues,
     stunHitUnitIds: remainingStunHitUnitIds,
     stunLandedUnitIds: martialOutcome.stunHitUnitIds,
     stunnedStates: martialOutcome.stunnedStates,

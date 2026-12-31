@@ -160,7 +160,7 @@ export interface LineupPlaceView {
 
 export interface IntermissionView {
   // [M-UI-HUD]「回帰の数を示す画面」
-  readonly rewind: { readonly count: number; readonly pending: boolean; readonly pendingText: string };
+  readonly rewind: { readonly count: number; readonly pending: boolean; readonly flight?: boolean; readonly pendingText: string };
   readonly objectiveStringId: string | null;
   readonly sceneName: string; // 次に遷移するシーン
   readonly sceneNumber: string;

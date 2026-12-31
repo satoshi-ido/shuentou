@@ -61,7 +61,7 @@ import { sceneEntries, sceneJumpData, sceneSelectEnabled } from './dev/scene-sel
 import { lanternView } from './view/lantern-view.js';
 import { AiDecisionClient } from './ai-client.js';
 import { captureListeners, materialize, morph } from './dom/morph.js';
-import type { RewindIndicator } from './dom/rewind-core.js';
+import { REWIND_FLIGHT_MS, takeRewindFlight, type RewindIndicator } from './dom/rewind-core.js';
 import { glideField } from './dom/field-glide.js';
 import { createAiWorkerPort } from './ai-worker-port.js';
 import { ClickGuard, PointerStillGuard } from './click-guard.js';
@@ -74,6 +74,7 @@ import { UndoFx } from './dom/undo-fx.js';
 import { changedValues, InstructedLog, intermissionUndoOf, undoPointsOf, type UndoPointView } from './view/undo-view.js';
 import { guideOf, GUIDE_SCENE, loadGuide, saveGuide, spendsPp, PASS_SHOWS, type Guide, type GuideSkill } from './view/guide.js';
 import { type DownedFigure, FigureMotion } from './dom/figure-motion.js';
+import { ForecastTurns } from './dom/forecast-turns.js';
 import { ValueChanges } from './dom/value-change.js';
 import {
   FALL_MS,
@@ -267,6 +268,7 @@ const ambient = new AmbientLayer({
 });
 // [M-UI-HUD]［立ち絵の動き］消滅猶予の残像は演出層に置く。演出の簡略化は設定を都度引く。
 const valueChanges = new ValueChanges(); // [M-UI-HUD]「値の変化の示し方」
+const forecastTurns = new ForecastTurns(); // [M-UI-HUD]「通らなくなった手」
 const figureMotion: FigureMotion = new FigureMotion(
   effects.root,
   () => config.simplifyEffects,
@@ -658,6 +660,7 @@ function rewindIndicator(): RewindIndicator {
   return {
     count: meta.total_rewind_count,
     pending: pending.rewind_pending,
+    flight: !config.simplifyEffects, // 「取消から届く光」
     pendingText: pending.rewind_pending ? resolveString('STR_REWIND_PENDING') : '',
   };
 }
@@ -685,6 +688,7 @@ function applyUndo(rewind: () => void): void {
   // [M-REWIND-UNDO]【提示】画を徐々に変えず、復元後の姿へ一瞬で替える。立ち絵に残った動き（振り抜きの保持など）も捨てる。
   figureMotion.clear();
   valueChanges.clear();
+  forecastTurns.clear();
   const restored = requireSession().data.run.battle_state;
   if (restored !== null) {
     cueTracker.rewindTo(restored.step); // 巻き戻した先より後に再生した契機は、再び通過すれば再生する
@@ -1930,6 +1934,7 @@ function runAdvance(advance: () => BattleResult): BattleResult {
         victoryStage = captureVictoryStage();
         figureMotion.clear(); // 倒れの画を次のバトルへ持ち越さない
         valueChanges.clear();
+        forecastTurns.clear();
         playClearScripts(sceneId);
         render();
         if (board !== null) {
@@ -2039,6 +2044,7 @@ function leaveBattle(): void {
   resetUndoMarks();
   figureMotion.clear();
   valueChanges.clear();
+  forecastTurns.clear();
 }
 
 
@@ -2251,6 +2257,7 @@ function renderBattle(): HTMLElement | null {
       undoneInstanceId,
       figureMotion,
       valueChanges,
+      forecastTurns,
       focusedInstanceId,
       speed: loop.speed,
       stopped: battleResult === 'PAUSED',
@@ -2525,6 +2532,14 @@ window.addEventListener('keydown', (event) => {
 });
 
 function render(): void {
+  renderFrame();
+  if (takeRewindFlight()) {
+    undoFx.flyRewind(); // [M-UI-HUD]「取消から届く光」
+    window.setTimeout(render, REWIND_FLIGHT_MS + 10); // 止まっている間も、届いた時点で数を増やす
+  }
+}
+
+function renderFrame(): void {
   if (fallenHold !== null) {
     syncGuide();
     return; // 「倒れの画」勝利の決着の盤面を残す間は組み直さない

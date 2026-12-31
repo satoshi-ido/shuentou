@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FigureMotion } from '../../src/ui/dom/figure-motion.js';
-import { BLOCK_FLASH_MS, KI_SHIFT_MS, kiLevelOf, WALL_RAISE_MS } from '../../src/ui/view/figure-motion.js';
+import { BLOCK_FLASH_MS, BLOCK_REASON_MS, KI_SHIFT_MS, kiLevelOf, WALL_BREAK_MS, WALL_RAISE_MS } from '../../src/ui/view/figure-motion.js';
 
 // [M-UI-HUD]「防壁の殻」「受け止めの光」武技の回避を受けたユニットの殻を、0.3秒ほど光らせる。
 describe('防壁の殻の受け止めの光', () => {
@@ -50,6 +50,32 @@ describe('防壁の殻の受け止めの光', () => {
     expect(figures.wallRaiseOf('U1')).toBeNull();
     figures.clear();
     expect(figures.wallRaiseOf('U2')).toBeNull();
+  });
+
+  it('「防がれた理由」敵が受け止めたときに限り、比べた値を返す', () => {
+    const clock = { now: 0 };
+    const figures = motion(clock, true);
+    figures.cue({ ...miss, atk: 37, defense: 52 }); // 自軍が受け止めた
+    figures.cue({ ...miss, unitId: 'E1', posIdx: 2, atk: 37, defense: 52 });
+    expect(figures.blockReasonOf('U1')).toBeNull();
+    expect(figures.blockReasonOf('E1')).toEqual({ atk: 37, defense: 52, elapsedMs: 0 });
+    clock.now = BLOCK_REASON_MS;
+    expect(figures.blockReasonOf('E1')).toBeNull();
+  });
+
+  it('「砕ける破片」殻が縮んだときだけ失われた範囲を返し、簡略化では返さない', () => {
+    const clock = { now: 0 };
+    const figures = motion(clock);
+    figures.wallFillOf('U1', 1);
+    expect(figures.wallBreakOf('U1')).toBeNull();
+    figures.wallFillOf('U1', 0.5);
+    expect(figures.wallBreakOf('U1')).toEqual({ from: 1, to: 0.5, elapsedMs: 0 });
+    clock.now = WALL_BREAK_MS;
+    expect(figures.wallBreakOf('U1')).toBeNull();
+    const plain = motion(clock, true);
+    plain.wallFillOf('U1', 1);
+    plain.wallFillOf('U1', 0.5);
+    expect(plain.wallBreakOf('U1')).toBeNull();
   });
 
   it('「縮む動き」減ったときだけ前の高さから縮め、0では縮み切ってから消す。張り直しでは動かさない', () => {

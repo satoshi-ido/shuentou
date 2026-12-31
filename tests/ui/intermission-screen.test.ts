@@ -102,6 +102,12 @@ describe('[M-UI-HUD]「回帰の数を示す画面」', () => {
     expect(held?.className).toContain('pending');
     expect(held?.find('rewind-plus')).toBeNull();
     expect(core({ count: 1, pending: false, pendingText: '' })?.find('rewind-plus')).not.toBeNull();
+    // 「取消から届く光」光が届くまでは前の数のまま示す
+    const { takeRewindFlight } = await import('../../src/ui/dom/rewind-core.js');
+    const flying = core({ count: 2, pending: false, pendingText: '', flight: true });
+    expect(flying?.text()).toContain('1');
+    expect(flying?.find('rewind-plus')).toBeNull();
+    expect([takeRewindFlight(), takeRewindFlight()]).toEqual([true, false]);
   });
 });
 

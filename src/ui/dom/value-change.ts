@@ -11,6 +11,9 @@ export type ValueKey = 'HP' | 'VP' | 'PP' | 'AP' | 'DEF';
 // 浮かべた増減が消えるまでの時間（暫定値 0.8 秒）。数字を明るくする 0.5 秒はこの内に収まる。
 export const VALUE_CHANGE_MS = 800;
 
+// [M-UI-HUD]「上書きの示し方」「壁が減ったとき」防御力の前後の値を示す長さ（暫定値）。CSS の .val-drop と揃える。
+export const DEFENSE_DROP_MS = 1200;
+
 // [M-UI-HUD]「蓄積の失われ方」「発生の失われ方」これに満たない蓄積・経過を失っても示さない（暫定値）。
 export const THOUGHT_LOSS_MIN = 10;
 
@@ -41,7 +44,9 @@ export interface StartupLoss extends ThoughtLoss {
 export type ChangeToken =
   | { readonly kind: 'ADD'; readonly amount: number }
   | { readonly kind: 'MUL'; readonly factor: number }
-  | { readonly kind: 'SET'; readonly label: string };
+  | { readonly kind: 'SET'; readonly label: string }
+  // DROP：壁が減って下がった防御力の前後の値（同「壁が減ったとき」）。前の一片をすべて捨てる。
+  | { readonly kind: 'DROP'; readonly from: number; readonly to: number };
 
 export interface ValueChange {
   readonly amount: number; // 一片の ADD の合計
@@ -63,7 +68,7 @@ type PendingOp =
   | { readonly kind: 'SET'; readonly label: string; readonly before: number; readonly after: number };
 
 function push(tokens: ChangeToken[], token: ChangeToken): void {
-  if (token.kind === 'SET') {
+  if (token.kind === 'SET' || token.kind === 'DROP') {
     tokens.length = 0; // 上書きは前の値を捨てる
     tokens.push(token);
     return;
@@ -91,6 +96,10 @@ function valuesOf(plate: PlateView): Readonly<Record<ValueKey, number>> {
 }
 
 const KEYS: readonly ValueKey[] = ['HP', 'VP', 'PP', 'AP', 'DEF'];
+
+function lifeOf(tokens: readonly ChangeToken[]): number {
+  return tokens[0]?.kind === 'DROP' ? DEFENSE_DROP_MS : VALUE_CHANGE_MS;
+}
 
 export class ValueChanges {
   private lastStep: number | null = null;
@@ -229,11 +238,18 @@ export class ValueChanges {
           continue;
         }
         const running = this.active[id];
-        const live = running !== undefined && now - running.start < VALUE_CHANGE_MS;
+        const live = running !== undefined && now - running.start < lifeOf(running.tokens);
         const tokens: ChangeToken[] = live ? [...running.tokens] : [];
         if (key === 'DEF') {
           // [M-UI-HUD]「上書きの示し方」防御力は AP と防御効率から求め直す値であり、前の値に足さない。式で示す。
-          push(tokens, { kind: 'SET', label: `=${SYMBOL.ap}\u00d7${formatFactor(plate.defenseEfficiencyCenti / 100)}` });
+          const wallFell = plate.ap < (this.last[`${plate.unitId}:AP`] ?? plate.ap);
+          const shown = tokens[0];
+          push(
+            tokens,
+            wallFell && value < before
+              ? { kind: 'DROP', from: shown?.kind === 'DROP' ? shown.from : before, to: value } // 「壁が減ったとき」
+              : { kind: 'SET', label: `=${SYMBOL.ap}\u00d7${formatFactor(plate.defenseEfficiencyCenti / 100)}` },
+          );
         } else {
           // 減衰・上書きの前後の値から、その間に起きた増減（被弾・コストなど）を分け、起きた順に並べる。
           let at = before;
@@ -260,7 +276,7 @@ export class ValueChanges {
       return null;
     }
     const elapsedMs = this.now() - running.start;
-    if (elapsedMs >= VALUE_CHANGE_MS) {
+    if (elapsedMs >= lifeOf(running.tokens)) {
       delete this.active[id];
       return null;
     }

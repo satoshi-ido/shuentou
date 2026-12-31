@@ -1,6 +1,6 @@
 // [M-UI-HUD]「値の変化の示し方」値の増減の記録。
 import { describe, expect, it } from 'vitest';
-import { ValueChanges } from '../../src/ui/dom/value-change.js';
+import { DEFENSE_DROP_MS, ValueChanges } from '../../src/ui/dom/value-change.js';
 import type { PlateView } from '../../src/ui/view/battle-view.js';
 
 function plate(hp: number, vp = 0, pp = 0, ap = 0, defense = 0, defenseEfficiencyCenti = 100): PlateView {
@@ -154,6 +154,19 @@ describe('ValueChanges', () => {
     changes.observe(3, [plate(60, 0, 0, 26, 0, 0)]); // 重撃の溜め：効率 0
     expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'SET', label: '=AP\u00d70' }]);
     expect(changes.changeOf('U1', 'DEF')?.down).toBe(true);
+  });
+
+  it('［壁が減ったとき］APが減って下がった防御力は、前後の値で長めに示す', () => {
+    let now = 0;
+    const changes = new ValueChanges(() => now);
+    changes.observe(1, [plate(60, 0, 0, 26, 52, 200)]);
+    changes.observe(2, [plate(60, 0, 0, 13, 13)]); // 着地の減衰と効率の戻り
+    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'DROP', from: 52, to: 13 }]);
+    now = 1000;
+    changes.observe(3, [plate(60, 0, 0, 6, 6)]); // 示している間に続けて減る
+    expect(tokensOf(changes, 'DEF')).toEqual([{ kind: 'DROP', from: 52, to: 6 }]);
+    now = 1000 + DEFENSE_DROP_MS;
+    expect(changes.changeOf('U1', 'DEF')).toBeNull();
   });
 
   it('［減衰の示し方］時間を戻したときは控えた減衰も捨てる', () => {

@@ -40,6 +40,9 @@ export interface ActionCue {
   readonly stunned?: boolean;
   // [M-UI-HUD]「被弾のやられ」スタンが効く対象の、命中した時点の状態。省略は、スタンが効かない（スタンを持たない・硬直中・経過思考0・撃破）。
   readonly stunnedState?: StunnedState;
+  // [M-UI-HUD]「防がれた理由」MISS に限り、命中判定で比べた実効攻撃力と実効防御力を添える。
+  readonly atk?: number;
+  readonly defense?: number;
 }
 
 // 消滅猶予状態（[M-CORE-GLOSSARY-TIME]）への遷移。発動元のアクションを伴わない。

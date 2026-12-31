@@ -88,7 +88,7 @@ export function emitMartialResult(
               stunned: outcome.stunLandedUnitIds.includes(unitId),
               ...(stunnedState === undefined ? {} : { stunnedState }),
             }
-          : base,
+          : { ...base, ...outcome.missValues[unitId] }, // 「防がれた理由」
       );
     }
   }

@@ -35,10 +35,16 @@ export interface InterferenceRequest {
   readonly pos: InterferePos;
 }
 
+export interface MissValues {
+  readonly atk: number;
+  readonly defense: number;
+}
+
 export interface MartialOutcome {
   readonly interferenceRequest: InterferenceRequest | null;
   readonly hitUnitIds: readonly string[]; // 命中した対象すべて（位置干渉の発火判定に用いる）
   readonly missUnitIds: readonly string[]; // 射程内で防壁の殻に受け止めた対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
+  readonly missValues: Readonly<Record<string, MissValues>>; // 受け止めた対象ごとの、判定で比べた値（[M-UI-HUD]「防がれた理由」の通知に用いる）
   readonly stunHitUnitIds: readonly string[]; // うち stun 付き技が命中した対象（[M-PIPE-P2-APPLY]#4）
   readonly stunnedStates: Readonly<Record<string, StunnedState>>; // スタンが効く対象の、命中した時点の状態（[M-UI-HUD]「被弾のやられ」）
   readonly hpDamageByUnit: Readonly<Record<string, number>>; // 命中した対象ごとのHPダメージ（[M-UI-HUD]「命中の示し方」の通知に用いる）
@@ -122,7 +128,7 @@ export interface MartialContext {
 // [M-RESOLVE-MARTIAL] Step 4 本体。
 export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionInstance): MartialOutcome {
   if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
-    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], stunHitUnitIds: [], stunnedStates: {}, hpDamageByUnit: {} };
+    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], missValues: {}, stunHitUnitIds: [], stunnedStates: {}, hpDamageByUnit: {} };
   }
   const effRange = effectiveRange(actor, action);
   const effAtk = effectiveAtk(actor, action);
@@ -132,6 +138,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
 
   const hitUnitIds: string[] = [];
   const missUnitIds: string[] = [];
+  const missValues: Record<string, MissValues> = {};
   const stunHitUnitIds: string[] = [];
   const stunnedStates: Record<string, StunnedState> = {};
   const hpDamageByUnit: Record<string, number> = {};
@@ -139,6 +146,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
     const targetDefense = ctx.defenseOf(target);
     if (effAtk < targetDefense) {
       missUnitIds.push(target.unit_id); // 受け止め（実効攻撃力 < 実効防御力）
+      missValues[target.unit_id] = { atk: effAtk, defense: targetDefense };
       continue;
     }
     hitUnitIds.push(target.unit_id);
@@ -181,7 +189,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
   }
 
   const interferenceRequest = resolveInterferenceRequest(action, targets, hitUnitIds, actor.side);
-  return { interferenceRequest, hitUnitIds, missUnitIds, stunHitUnitIds, stunnedStates, hpDamageByUnit };
+  return { interferenceRequest, hitUnitIds, missUnitIds, missValues, stunHitUnitIds, stunnedStates, hpDamageByUnit };
 }
 
 function resolveInterferenceRequest(
