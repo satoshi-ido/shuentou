@@ -314,14 +314,32 @@ export function lateFor(state: BattleState, unit: Unit, action: ActionInstance, 
   if (unit.unit_kind !== 'MASTER' || unit.side !== 'MINE' || isInstant(action) || !isActionExecutable(state, unit, action)) {
     return null;
   }
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
+  return lateIn(state, unit.unit_id, strikeRef, () => confirmedClone(state, unit.unit_id, action.instance_id, deps), deps);
+}
+
+// 「出した後の手」発生中または硬直中の主人公が、新しい指示なしの展開で、次に動ける前に strikeRef の武技で倒れるか。倒れなければ Null。
+export function lateRunning(state: BattleState, strikeRef: string, rawDeps: StepDeps): LateFor | null {
+  const hero = state.units.find((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER') ?? null;
+  if (hero === null || (hero.state !== 'STARTUP' && hero.state !== 'RECOVERY')) {
+    return null;
+  }
+  const cloneOf = (): BattleState => {
+    const clone = structuredClone(state);
+    runStepEnd(clone);
+    return clone;
+  };
+  return lateIn(state, hero.unit_id, strikeRef, cloneOf, silentDeps(rawDeps));
+}
+
+function lateIn(state: BattleState, heroId: string, strikeRef: string, cloneOf: () => BattleState | null, deps: StepDeps): LateFor | null {
   const foe = state.units.find((candidate) => candidate !== null && candidate.side === 'FOE' && candidate.unit_kind === 'MASTER') ?? null;
   const strike = foe?.acts.find((candidate) => candidate.master_ref === strikeRef);
   const inStrike = (candidate: Unit | undefined): boolean => candidate?.state === 'STARTUP' && candidate.last_act?.instance_id === strike?.instance_id;
   if (foe === null || strike === undefined || strike.uses_left === 0 || inStrike(foe)) {
     return null;
   }
-  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
-  const clone = confirmedClone(state, unit.unit_id, action.instance_id, deps);
+  const clone = cloneOf();
   if (clone === null) {
     return null;
   }
@@ -330,7 +348,7 @@ export function lateFor(state: BattleState, unit: Unit, action: ActionInstance, 
     return ready !== undefined && isActionExecutable(current, actor, ready) ? { kind: 'ACT', instanceId: ready.instance_id } : { kind: 'PASS' };
   };
   for (;;) {
-    const hero = findUnitById(clone, unit.unit_id);
+    const hero = findUnitById(clone, heroId);
     const striker = findUnitById(clone, foe.unit_id);
     if (hero === undefined || striker === undefined || (hero.state !== 'STARTUP' && hero.state !== 'RECOVERY' && !inStrike(striker))) {
       return null; // 動けるようになった

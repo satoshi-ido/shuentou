@@ -34,7 +34,7 @@ import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
-import { defaultWatchFlags, evaluateActionWatch, lateFor, plannedState, runningFate, watchFlagsFor, type WatchDefaultMode, type WatchStatus } from '../../engine/watch.js';
+import { defaultWatchFlags, evaluateActionWatch, lateFor, lateRunning, plannedState, runningFate, watchFlagsFor, type LateFor, type WatchDefaultMode, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
@@ -1040,16 +1040,16 @@ function instantOutcome(
 }
 
 // 「終の一拍に間に合わない手」主人公のマスへ重ねる札。
-function lateStampsOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
-  const late = lateFor(state, unit, action, ROOT_MARTIAL_ID, deps);
-  if (late === null) {
+function lateStampsOf(state: BattleState, late: LateFor | null, naming: UnitNaming): ForecastStamp[] {
+  const hero = state.units.find((unit) => unit !== null && unit.side === 'MINE' && unit.unit_kind === 'MASTER') ?? null;
+  if (late === null || hero === null) {
     return [];
   }
   return [
     {
       unitId: late.foe.unit_id,
       side: 'FOE',
-      posIdx: unit.pos_idx,
+      posIdx: hero.pos_idx,
       kind: 'LATE',
       running: false,
       actionName: naming.actionName(late.action),
@@ -1061,6 +1061,12 @@ function lateStampsOf(state: BattleState, unit: Unit, action: ActionInstance, de
       fireStep: state.step + late.steps,
     },
   ];
+}
+
+// 「出した後の手」クリーチャーの手に注目している間の、その手を指示確定したと仮定した札。主人公の手に注目している間は stamps が持つ。
+function plannedLateOf(state: BattleState, unit: Unit, action: ActionInstance, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
+  const planned = unit.unit_kind === 'MASTER' ? null : plannedState(state, unit.unit_id, action.instance_id, deps);
+  return planned === null ? [] : lateStampsOf(state, lateRunning(planned, ROOT_MARTIAL_ID, deps), naming);
 }
 
 export function focusPreview(state: BattleState, instanceId: string, deps: StepDeps, naming: UnitNaming): FocusPreview {
@@ -1083,8 +1089,8 @@ export function focusPreview(state: BattleState, instanceId: string, deps: StepD
   return {
     preview: doomed ? { kind: 'CANCEL' } : preview,
     fireStep: fireStepOf(state, owner.unit, owner.action, preview),
-    stamps: plan === null ? stamps : [...stamps, ...lateStampsOf(state, owner.unit, owner.action, deps, naming)],
-    runningStamps: plan === null ? null : plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming),
+    stamps: plan === null ? stamps : [...stamps, ...lateStampsOf(state, lateFor(state, owner.unit, owner.action, ROOT_MARTIAL_ID, deps), naming)],
+    runningStamps: plan === null ? null : [...plannedStampsOf(state, plan.unitId, plan.instanceId, deps, naming), ...plannedLateOf(state, owner.unit, owner.action, deps, naming)],
     deltas: plateDeltasOf(state, owner.unit, owner.action, preview, stamps),
     ...(plan === null || doomed ? { arrival: null, thoughtLosses: [] } : instantOutcome(state, owner.unit, owner.action, preview, deps, naming)),
     timeline: plan === null ? null : simulateTimeline(state, timelineSpan(state), deps, plan),
@@ -1126,7 +1132,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
   const running =
     cardsUnit === undefined ? undefined : cardsUnit.acts.find((action) => isRunning(cardsUnit, action));
   // 発生中のユニットについては、注目によらず常に着弾の見込みを戦域へ示す。
-  const stamps = units.flatMap((unit) => runningStampsOf(state, unit, deps, naming));
+  const stamps = [...units.flatMap((unit) => runningStampsOf(state, unit, deps, naming)), ...lateStampsOf(state, lateRunning(state, ROOT_MARTIAL_ID, deps), naming)];
   const preview =
     cardsUnit === undefined || running === undefined
       ? null

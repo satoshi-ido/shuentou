@@ -196,6 +196,23 @@ describe('[M-UI-HUD]［判定プレビュー］', () => {
     expect(lateOf(1)).toEqual([]);
   });
 
+  it('[M-UI-HUD]「出した後の手」発生中も、注目によらず札を残し、敵の思考を断つクリーチャーの手に注目すると消える', () => {
+    const FATAL = martialAction('ACT_ROOT_MARTIAL', { atk: 999, dmg_hp: 99900, range: 2, step_startup: 1, step_thought: 100 });
+    const SLOW = martialAction('SLOW', { atk: 5, dmg_hp: 100, range: 1, step_startup: 60, step_thought: 0 });
+    const STUN = martialAction('MATE_STUN', { atk: 5, dmg_hp: 100, range: 2, stun: true, step_startup: 5, step_thought: 0 });
+    const WEAK = martialAction('MATE_WEAK', { atk: 5, dmg_hp: 100, range: 2, step_startup: 5, step_thought: 0 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW], enemyMaxHp: 40, enemyActs: [FATAL] });
+    const hero = findUnit(state, 'MINE');
+    const mate = placeUnit(state, { side: 'MINE', kind: 'CREATURE', pos: 0, maxHp: 10, acts: [STUN, WEAK], counter: { instance_id_seq: 50 } });
+    findUnit(state, 'FOE').elapsed_thought = 60;
+    const lateIn = (stamps: ReturnType<typeof buildBattleView>['stamps'] | null) => (stamps ?? []).filter((stamp) => stamp.kind === 'LATE');
+    expect(lateIn(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps)).toEqual([]); // 出す前は注目したときだけ
+    setStartup(hero, 'SLOW', 0);
+    expect(lateIn(buildBattleView({ state, deps: NO_SUMMON_DEPS, naming }).stamps)).toMatchObject([{ posIdx: hero.pos_idx, side: 'FOE', running: false, hpBefore: 60, hpAfter: 0 }]);
+    expect(lateIn(focusPreview(state, mate.acts[0].instance_id, NO_SUMMON_DEPS, naming).runningStamps)).toEqual([]);
+    expect(lateIn(focusPreview(state, mate.acts[1].instance_id, NO_SUMMON_DEPS, naming).runningStamps)).toHaveLength(1);
+  });
+
   it('[M-UI-HUD]「中断の見込みでのコスト」中断が予測される手でも、支払い後の値を名札に示す', () => {
     const STUN = martialAction('FOE_STUN', { atk: 10, dmg_hp: 100, stun: true, step_startup: 20, step_recovery: 5 });
     const COSTLY = martialAction('COSTLY', { atk: 10, dmg_hp: 100, cost_pp: 2, step_startup: 10, step_recovery: 5 });

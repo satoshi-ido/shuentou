@@ -1643,7 +1643,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   const paintStamps = (focused: { readonly unitId: string; readonly stamps: readonly ForecastStamp[]; readonly runningStamps: readonly ForecastStamp[] | null } | null): void => {
     const stamps = [
       // 「注目中の仮定を映す札」他のユニットの発生中の札も、仮定のもとでの見込みに替える
-      ...(focused?.runningStamps ?? view.stamps.filter((stamp) => focused === null || stamp.unitId !== focused.unitId)),
+      ...(focused?.runningStamps ?? view.stamps.filter((stamp) => focused === null || stamp.kind === 'LATE' || stamp.unitId !== focused.unitId)),
       ...(focused?.stamps ?? []),
     ];
     for (const column of view.columns) {

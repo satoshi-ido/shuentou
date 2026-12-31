@@ -9,7 +9,7 @@ import { undo } from '../../src/engine/game/rewind.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext } from '../../src/engine/game/session.js';
 import { WATCH_KINDS, type BattleState, type Unit } from '../../src/engine/types.js';
-import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, interrupterOf, lateFor, syncWatchKeys } from '../../src/engine/watch.js';
+import { allWatchFlags, applyWatchDefault, detectWatchEdges, evaluateActionWatch, interrupterOf, lateFor, lateRunning, plannedState, syncWatchKeys } from '../../src/engine/watch.js';
 import {
   actionOf,
   createDuel,
@@ -18,6 +18,7 @@ import {
   martialAction,
   NO_SUMMON_DEPS,
   placeUnit,
+  setRecovery,
   setStartup,
 } from '../ai/fixtures.js';
 import { createContext } from './game-fixtures.js';
@@ -529,6 +530,26 @@ describe('[M-UI-HUD]「終の一拍に間に合わない手」', () => {
     expect(lateOf(60, { hero: quick(false) })).not.toBeNull();
     expect(lateOf(60, { hero: quick(true) })).toBeNull();
     expect(lateOf(60, { hero: quick(false), arrange: (_hero, enemy) => (enemy.hp = 1) })).toBeNull();
+  });
+
+  it('「出した後の手」発生中と硬直中も、次に動ける前に倒れる間は同じ歩を返し、間に合うようになれば返さない', () => {
+    const state = createDuel({ heroMaxHp: 60, heroActs: [SLOW], enemyMaxHp: 40, enemyActs: [FATAL] });
+    const [hero, enemy] = [findUnit(state, 'MINE'), findUnit(state, 'FOE')];
+    expect(lateRunning(state, 'FATAL', NO_SUMMON_DEPS)).toBeNull(); // 思考中
+    enemy.elapsed_thought = 60;
+    const chosen = lateFor(state, hero, hero.acts[0], 'FATAL', NO_SUMMON_DEPS);
+    const planned = plannedState(state, hero.unit_id, hero.acts[0].instance_id, NO_SUMMON_DEPS);
+    if (planned === null) {
+      throw new Error('指示確定できない');
+    }
+    const before = structuredClone(planned);
+    expect(lateRunning(planned, 'FATAL', NO_SUMMON_DEPS)).toEqual({ ...chosen, foe: findUnit(planned, 'FOE'), action: findUnit(planned, 'FOE').acts[0] });
+    expect(planned).toEqual(before);
+    findUnit(planned, 'FOE').elapsed_thought = 0;
+    expect(lateRunning(planned, 'FATAL', NO_SUMMON_DEPS)).toBeNull();
+    setRecovery(findUnit(planned, 'MINE'), 'HERO_SLOW', 10, 0);
+    findUnit(planned, 'FOE').elapsed_thought = 97;
+    expect(lateRunning(planned, 'FATAL', NO_SUMMON_DEPS)).toMatchObject({ steps: 4 });
   });
 
   it('使い切った・持たない・射程外・既に発生中の終の一拍、即時型の手では示さない', () => {
