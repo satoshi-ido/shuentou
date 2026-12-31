@@ -41,6 +41,7 @@ import type { SystemIcon } from '../assets/placeholder.js';
 import { isMuso, isSpecialClass, poseOfAction, ROOT_COUNTER_ID, ROOT_MARTIAL_ID } from './figure-motion.js';
 import { previewOf, type ActionPreview } from './preview.js';
 import { activationRank, sortedActions } from './sort.js';
+import { summonOmensOf, type SummonOmen } from './summon-omen.js';
 
 export interface ChipView {
   readonly kind: 'SLIP' | 'BUFF' | 'DEBUFF';
@@ -160,12 +161,17 @@ export interface BoardColumnView {
   readonly cards: readonly ActionCardView[];
 }
 
+export interface SummonOmenView extends SummonOmen {
+  readonly names: readonly string[];
+}
+
 export interface BattleView {
   readonly step: number;
   readonly plates: readonly PlateView[];
   readonly columns: readonly BoardColumnView[];
   // 発生中アクションの着弾予測。戦域の対象マスへ重ねて示す。
   readonly stamps: readonly ForecastStamp[];
+  readonly omens: readonly SummonOmenView[]; // 「召喚の前触れ」
   readonly cards: readonly ActionCardView[];
   readonly cardsUnitId: string | null;
   readonly timeline: Timeline;
@@ -241,6 +247,7 @@ export interface UnitNaming {
   // [M-STATE-ACTIONMASTER] 効果説明（UI表示専用）。未執筆のレコードはプレースホルダ（[I-PLAN-TEXT]）。
   // [M-DATA-CREATUREMASTER] 召喚で配置される仮身の表示名。
   readonly creatureName?: (creatureId: string) => string;
+  readonly creatureMaxHp?: (creatureId: string) => number;
   readonly actionDescription?: (action: ActionInstance) => string | null;
   // [I-PLAN-ASSETS] 盤面の立ち絵の実体（表示アセットマスタの STANDING）。Null はプレースホルダの人形。
   readonly figure?: (unit: Unit) => string | null;
@@ -1155,6 +1162,7 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
     plates,
     columns,
     stamps,
+    omens: summonOmensOf(state, naming.creatureMaxHp ?? (() => 0)).map((omen) => ({ ...omen, names: omen.creatureIds.map((id) => naming.creatureName?.(id) ?? '─') })),
     cards: cardsUnit === undefined ? [] : (columns.find((column) => column.posIdx === cardsUnit.pos_idx)?.cards ?? []),
     cardsUnitId: cardsUnit?.unit_id ?? null,
     timeline: simulateTimeline(state, timelineSpan(state), deps),

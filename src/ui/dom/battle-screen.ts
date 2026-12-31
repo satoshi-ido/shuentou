@@ -24,6 +24,7 @@ import type {
   BoardColumnView,
   FocusPreview,
   ForecastStamp,
+  SummonOmenView,
   StampEffect,
   LockReason,
   PlateDelta,
@@ -772,6 +773,18 @@ function stampBody(stamp: ForecastStamp, planned: boolean): HTMLElement {
   appendSubLines(box, [`${SYMBOL.hp} ${stamp.hpBefore} → ${stamp.hpAfter}`]);
   appendThoughtLost(box, stamp);
   appendSubLines(box, [`歩 ${stamp.fireStep} 発動`]);
+  return box;
+}
+
+// [M-UI-HUD]「召喚の前触れ」
+export function omenNode(omen: SummonOmenView): HTMLElement {
+  const ready = omen.stage === 'READY';
+  const box = element('div', `stamp stamp-foe stamp-omen${ready ? ' omen-ready' : ''}`);
+  const label = ready ? (omen.busy ? '次に動けるとき召喚' : 'いつでも召喚') : `次の心気のあと、${omen.hpBefore === null ? '現れうる' : '替わりうる'}`;
+  box.append(element('div', 's', label), element('div', 'n name', omen.names.join('・')));
+  if (ready && omen.hpAfter !== null) {
+    box.append(element('div', 'sub num', omen.hpBefore === null ? `${SYMBOL.hp} ${omen.hpAfter}` : `${SYMBOL.hp} ${omen.hpBefore} → ${omen.hpAfter}`));
+  }
   return box;
 }
 
@@ -1683,7 +1696,7 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
       live(box).replaceChildren(...here.map((stamp) => {
         const turned = stamp.change === undefined ? (screen.forecastTurns?.turnOf(stamp, view.plates) ?? null) : null;
         return turned === null ? stampNode(stamp, planned.includes(stamp)) : turnedStampNode(stamp, turned);
-      }));
+      }), ...view.omens.filter((omen) => omen.posIdx === column.posIdx).map(omenNode));
     }
   };
 
