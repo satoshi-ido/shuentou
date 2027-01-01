@@ -368,7 +368,7 @@ export const STRING_MASTERS = {
   },
   "STR_PAUSE_WATCH_MET": {
     "string_id": "STR_PAUSE_WATCH_MET",
-    "text": "{UnitName}の{ActionName}をいま出せば、敵が次の手を出さない限り、{WatchLabel}。",
+    "text": "{UnitName}の{ActionName}をいま出せば、{WatchLabel}。ただし、敵が先に次の手を出せば、変わりうる。",
     "context": [
       "ACTION",
       "PAUSE",

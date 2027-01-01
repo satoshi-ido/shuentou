@@ -222,7 +222,7 @@ export function syncPoolMore(root: ParentNode): void {
   }
   const cards = [...root.querySelectorAll<HTMLElement>('.pool > .inherit-card')];
   const count = hiddenBelow(cards.map((card) => card.getBoundingClientRect().bottom), band.getBoundingClientRect().top);
-  more.textContent = count === 0 ? '' : `▾ 下にあと ${count} 件`;
+  more.replaceChildren(...(count === 0 ? [] : [element('span', '', `▾ 下にあと ${count} 件`)]));
 }
 
 const DETAIL_HINT = '資質や所持アクションに乗せると、その手の説明が出る';

@@ -121,9 +121,9 @@ describe('[M-DATA-PAUSE-REASON] 事由文言の解決', () => {
     const by = () => ({ unit: enemy, action: enemy.acts[0], others: false });
     expect(textOf('HIT_FRONT', by)).toMatch(/をいま出せば、前列の敵に当たる。ただし、レフのFOE_STUNに割り込まれうる。$/);
     expect(textOf('HIT_FRONT', () => ({ ...by(), others: true }))).toMatch(/ただし、レフのFOE_STUNなどに割り込まれうる。$/);
-    expect(textOf('HIT_FRONT', by)).not.toContain('敵が次の手を出さない限り');
-    expect(textOf('HIT_FRONT', () => null)).toContain('敵が次の手を出さない限り');
-    expect(textOf('EVADE_FRONT', by)).not.toContain('ただし');
+    expect(textOf('HIT_FRONT', by)).not.toContain('敵が先に次の手を出せば');
+    expect(textOf('HIT_FRONT', () => null)).toMatch(/をいま出せば、前列の敵に当たる。ただし、敵が先に次の手を出せば、変わりうる。$/);
+    expect(textOf('EVADE_FRONT', by)).not.toContain('割り込まれうる');
   });
 
   it('『スタン』の事由はユニットを主語に、中断されずに放てることを示す', () => {

@@ -165,7 +165,7 @@ export const STRINGS = [
     text: '{UnitName}が{ActionName}の構えに入った。発動まで{RemainingSteps}歩。',
   },
   { string_id: 'STR_PAUSE_ENEMY_IMMEDIATE', context: ['UNIT', 'ACTION'], text: '{UnitName}が{ActionName}を即座に放った。' },
-  { string_id: 'STR_PAUSE_WATCH_MET', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}をいま出せば、敵が次の手を出さない限り、{WatchLabel}。' },
+  { string_id: 'STR_PAUSE_WATCH_MET', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}をいま出せば、{WatchLabel}。ただし、敵が先に次の手を出せば、変わりうる。' },
   // [M-DATA-PAUSE-REASON]「割り込まれうる手」命中の事由に、発動の前に中断しうる敵の手の名を添える。
   { string_id: 'STR_PAUSE_WATCH_RISK', context: ['UNIT', 'ACTION', 'PAUSE'], text: '{UnitName}の{ActionName}をいま出せば、{WatchLabel}。' },
   { string_id: 'STR_PAUSE_RISK_BY', context: ['UNIT', 'ACTION'], text: 'ただし、{UnitName}の{ActionName}に割り込まれうる。' },

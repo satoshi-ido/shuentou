@@ -3501,6 +3501,8 @@ button:disabled { opacity: 0.4; cursor: default; }
   pointer-events: none;
 }
 .pool-more:empty { display: none; }
+/* 溶けきらない資質の文字と重ならないよう、文字の下に地の色の札を敷く */
+.pool-more > span { padding: 1px 10px 2px; border: 1px solid rgba(255, 138, 43, 0.45); border-radius: 3px; background: var(--bg-deep); }
 .im-detail.shown { color: var(--ink); border-color: rgba(255, 138, 43, 0.45); }
 .im-detail-text { white-space: pre-line; }
 .im-detail-name { margin-right: 10px; color: var(--ember); font-weight: 700; }
