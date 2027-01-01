@@ -34,30 +34,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_10": {
-    "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_10",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ACOLYTE",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/acolyte-heavy-charge-10.png",
-    "variant": "HEAVY_CHARGE_10",
-    "pose": "HEAVY",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
-  "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_11": {
-    "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_11",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ACOLYTE",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/acolyte-heavy-charge-11.png",
-    "variant": "HEAVY_CHARGE_11",
-    "pose": "HEAVY",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
   "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_2": {
     "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_2",
     "owner_kind": "CREATURE",
@@ -141,18 +117,6 @@ export const ASSET_MASTERS = {
     "pose": "HEAVY",
     "pose_phase": "CHARGE",
     "frame": 8
-  },
-  "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_9": {
-    "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_CHARGE_9",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ACOLYTE",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/acolyte-heavy-charge-9.png",
-    "variant": "HEAVY_CHARGE_9",
-    "pose": "HEAVY",
-    "pose_phase": "CHARGE",
-    "frame": 9
   },
   "ASSET_ACOLYTE_STANDING_HEAVY_FOLLOW": {
     "asset_id": "ASSET_ACOLYTE_STANDING_HEAVY_FOLLOW",
@@ -29868,30 +29832,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_10": {
-    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_10",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SAINT_IMAGE_1",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/saint-image-1-mind-charge-10.png",
-    "variant": "MIND_CHARGE_10",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
-  "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_11": {
-    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_11",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SAINT_IMAGE_1",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/saint-image-1-mind-charge-11.png",
-    "variant": "MIND_CHARGE_11",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 11
-  },
   "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_2": {
     "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_2",
     "owner_kind": "CREATURE",
@@ -29963,30 +29903,6 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "CHARGE",
     "frame": 7
-  },
-  "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_8": {
-    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_8",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SAINT_IMAGE_1",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/saint-image-1-mind-charge-8.png",
-    "variant": "MIND_CHARGE_8",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 8
-  },
-  "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_9": {
-    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_CHARGE_9",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_SAINT_IMAGE_1",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/saint-image-1-mind-charge-9.png",
-    "variant": "MIND_CHARGE_9",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 9
   },
   "ASSET_SAINT_IMAGE_1_STANDING_MIND_FOLLOW": {
     "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_FOLLOW",
@@ -30070,6 +29986,42 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "SWING",
     "frame": 6
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_7": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_7",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-mind-swing-7.png",
+    "variant": "MIND_SWING_7",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 7
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_8": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_8",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-mind-swing-8.png",
+    "variant": "MIND_SWING_8",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 8
+  },
+  "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_9": {
+    "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_MIND_SWING_9",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_SAINT_IMAGE_1",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/saint-image-1-mind-swing-9.png",
+    "variant": "MIND_SWING_9",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 9
   },
   "ASSET_SAINT_IMAGE_1_STANDING_STAGGER": {
     "asset_id": "ASSET_SAINT_IMAGE_1_STANDING_STAGGER",
@@ -41114,18 +41066,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 7
   },
-  "ASSET_STROKE_SHADOW_STANDING_STANCE_CHARGE_8": {
-    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE_CHARGE_8",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_STROKE_SHADOW",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/stroke-shadow-stance-charge-8.png",
-    "variant": "STANCE_CHARGE_8",
-    "pose": "STANCE",
-    "pose_phase": "CHARGE",
-    "frame": 8
-  },
   "ASSET_STROKE_SHADOW_STANDING_STANCE_FOLLOW": {
     "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE_FOLLOW",
     "owner_kind": "CREATURE",
@@ -41208,6 +41148,30 @@ export const ASSET_MASTERS = {
     "pose": "STANCE",
     "pose_phase": "SWING",
     "frame": 6
+  },
+  "ASSET_STROKE_SHADOW_STANDING_STANCE_SWING_7": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE_SWING_7",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-stance-swing-7.png",
+    "variant": "STANCE_SWING_7",
+    "pose": "STANCE",
+    "pose_phase": "SWING",
+    "frame": 7
+  },
+  "ASSET_STROKE_SHADOW_STANDING_STANCE_SWING_8": {
+    "asset_id": "ASSET_STROKE_SHADOW_STANDING_STANCE_SWING_8",
+    "owner_kind": "CREATURE",
+    "owner_id": "CREATURE_STROKE_SHADOW",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/stroke-shadow-stance-swing-8.png",
+    "variant": "STANCE_SWING_8",
+    "pose": "STANCE",
+    "pose_phase": "SWING",
+    "frame": 8
   },
   "ASSET_TARGA_STANDING": {
     "asset_id": "ASSET_TARGA_STANDING",
