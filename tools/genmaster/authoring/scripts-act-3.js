@@ -4,7 +4,7 @@
 
 import { at, DARK_COAT, narrate, record, say, show, stage } from './scripts-acts-1-2.js';
 
-const SEIN_ACT3 = 'ASSET_HERO_STANDING_COAT_ACT3';
+const SEIN_ACT3 = 'ASSET_HERO_STANDING_COAT_ACT3_SHEATHED'; // [S-LOOK-SEIN]「差分 SHEATHED」バトルの外では剣を納める
 
 // [S-BG-SCENE-3-01]「人物の画」。位置は背景の画の座標（画の下端の中央）。
 const HUT_VEIN = { asset_id: 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', x: 480, y: 356, brightness: DARK_COAT };

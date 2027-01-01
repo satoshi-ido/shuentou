@@ -80,8 +80,8 @@ describe('[S-SCENE-1-02] 撃破後（縁の話を聞いた道行き）', () => {
 describe('[S-LOOK-SEIN]「差分 SHEATHED」', () => {
   const heroOf = (entry: ScriptLineRecord): string | undefined => entry.figures?.find((id) => /^ASSET_HERO_STANDING/.test(id));
 
-  it('アクト1・2の開幕では、どの行でも剣を納めている（読み終えた後に抜く）', () => {
-    for (const sceneId of ['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04']) {
+  it('アクト1〜3の開幕では、どの行でも剣を納めている（読み終えた後に抜く）', () => {
+    for (const sceneId of ['SCENE_1_01', 'SCENE_1_02', 'SCENE_2_01', 'SCENE_2_02', 'SCENE_2_03', 'SCENE_2_04', 'SCENE_3_01', 'SCENE_3_02', 'SCENE_3_03', 'SCENE_3_04', 'SCENE_3_05', 'SCENE_3_06']) {
       const records = Object.values(scripts).filter((entry) => entry.trigger === 'SCENE_INTRO' && entry.anchor === sceneId);
       const heroes = records.flatMap((entry) => entry.lines.flatMap((row) => heroOf(row) ?? []));
       expect(heroes.length, sceneId).toBeGreaterThan(0);
@@ -93,7 +93,7 @@ describe('[S-LOOK-SEIN]「差分 SHEATHED」', () => {
 
   it('納めた姿は、盤面の画の選択に現れない', () => {
     const assets: Readonly<Record<string, AssetMasterRecord>> = ASSET_MASTERS;
-    for (const [act, id] of [[1, 'ASSET_HERO_STANDING'], [2, 'ASSET_HERO_STANDING_COAT_ACT2']] as const) {
+    for (const [act, id] of [[1, 'ASSET_HERO_STANDING'], [2, 'ASSET_HERO_STANDING_COAT_ACT2'], [3, 'ASSET_HERO_STANDING_COAT_ACT3']] as const) {
       expect(pickAsset(assets, 'HERO', null, 'STANDING', (condition) => condition === `ActNumber == ${act}`)?.asset_id).toBe(id);
       expect(assetUrl(assets[`${id}_SHEATHED`] ?? null)).not.toBeNull();
     }

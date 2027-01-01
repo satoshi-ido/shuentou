@@ -10,6 +10,7 @@ export const FIGURE_HEIGHTS = {
   ASSET_HERO_STANDING_COAT_ACT2: { height: 92 },
   ASSET_HERO_STANDING_SHEATHED: { height: 92 }, // 剣を納めた姿（[S-LOOK-SEIN]）。art-src/sheathed/ の画を取り込む
   ASSET_HERO_STANDING_COAT_ACT2_SHEATHED: { height: 92 },
+  ASSET_HERO_STANDING_COAT_ACT3_SHEATHED: { height: 92 },
   ASSET_RINA_STANDING: { height: 82 },
   ASSET_GARUD_STANDING: { height: 102, body: 96 }, // 肩に担いだ大斧
   ASSET_MIREILLE_STANDING: { height: 86 },

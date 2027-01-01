@@ -15248,6 +15248,15 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 7
   },
+  "ASSET_HERO_STANDING_COAT_ACT3_SHEATHED": {
+    "asset_id": "ASSET_HERO_STANDING_COAT_ACT3_SHEATHED",
+    "owner_kind": "HERO",
+    "owner_id": null,
+    "slot": "STANDING",
+    "cue": null,
+    "variant": "COAT_ACT3_SHEATHED",
+    "path": "art/standing/hero-coat-act3-sheathed.png"
+  },
   "ASSET_HERO_STANDING_COAT_ACT3_STAGGER": {
     "asset_id": "ASSET_HERO_STANDING_COAT_ACT3_STAGGER",
     "owner_kind": "HERO",
