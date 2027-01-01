@@ -258,57 +258,57 @@ const MOTIONS = {
   ASSET_TARGA_STANDING_STANCE: { charge: 9, swing: 7, ret: 23 }, // 大槌の柄を胸の前へ引き寄せ、額の前へ横たえて受ける振りの GIF と、その受けからの戻りの GIF（12-31）。大きさや向きの崩れた大槌の頭は、武技の戻りの GIF の頭に置き換えた
   ASSET_TARGA_STANDING_MIND: { charge: 8, swing: 9, ret: 19 }, // 大槌を地面に着けて柄を片手で支え、拳を胸に当ててうつむき、顔を上げて手のひらを掲げる振りの GIF（12-31）。短くなった柄と太くなった頭は直した。その放ちからの戻りの GIF（12-31。手が柄を離れて宙へ伸びる4コマは用いない）
   ASSET_TARGA_STANDING_HEAVY: { charge: 9, swing: 4 }, // 大槌を頭の後ろへ担ぎ上げ、前の地面へ叩きつける大振りの GIF（12-31）。大きくなった頭と短くなった柄は直し、描き込まれた白い弧と土ぼこりは消した
-  ASSET_HOLLOW_ARMOR_STANDING_MARTIAL: { charge: 10, swing: 6 },
-  ASSET_HOLLOW_ARMOR_STANDING_STANCE: { charge: 7, swing: 4 },
-  ASSET_HOLLOW_ARMOR_STANDING_MIND: { charge: 11, swing: 5 },
+  ASSET_HOLLOW_ARMOR_STANDING_MARTIAL: { charge: 10, swing: 6, ret: 20 },
+  ASSET_HOLLOW_ARMOR_STANDING_STANCE: { charge: 7, swing: 4, ret: 17 },
+  ASSET_HOLLOW_ARMOR_STANDING_MIND: { charge: 11, swing: 5, ret: 18 },
   ASSET_HOLLOW_ARMOR_STANDING_HEAVY: { charge: 9, swing: 6 },
-  ASSET_TEODOR_STANDING_MARTIAL: { charge: 7, swing: 6 },
-  ASSET_TEODOR_STANDING_STANCE: { charge: 7, swing: 6 },
-  ASSET_TEODOR_STANDING_MIND: { charge: 9, swing: 7 },
+  ASSET_TEODOR_STANDING_MARTIAL: { charge: 7, swing: 6, ret: 22 },
+  ASSET_TEODOR_STANDING_STANCE: { charge: 7, swing: 6, ret: 19 },
+  ASSET_TEODOR_STANDING_MIND: { charge: 9, swing: 7, ret: 21 },
   ASSET_TEODOR_STANDING_HEAVY: { charge: 9, swing: 6 },
-  ASSET_ACOLYTE_STANDING_MARTIAL: { charge: 7, swing: 6 },
-  ASSET_ACOLYTE_STANDING_STANCE: { charge: 11, swing: 5 },
-  ASSET_ACOLYTE_STANDING_MIND: { charge: 11, swing: 6 },
+  ASSET_ACOLYTE_STANDING_MARTIAL: { charge: 7, swing: 6, ret: 19 },
+  ASSET_ACOLYTE_STANDING_STANCE: { charge: 11, swing: 5, ret: 24 },
+  ASSET_ACOLYTE_STANDING_MIND: { charge: 11, swing: 6, ret: 14 },
   ASSET_ACOLYTE_STANDING_HEAVY: { charge: 8, swing: 5 },
-  ASSET_MAREN_STANDING_MARTIAL: { charge: 6, swing: 5 },
-  ASSET_MAREN_STANDING_STANCE: { charge: 7, swing: 6 },
-  ASSET_MAREN_STANDING_MIND: { charge: 10, swing: 6 },
+  ASSET_MAREN_STANDING_MARTIAL: { charge: 6, swing: 5, ret: 21 },
+  ASSET_MAREN_STANDING_STANCE: { charge: 7, swing: 6, ret: 19 },
+  ASSET_MAREN_STANDING_MIND: { charge: 10, swing: 6, ret: 18 },
   ASSET_MAREN_STANDING_HEAVY: { charge: 9, swing: 7 },
-  ASSET_BLOOD_SCRIBE_STANDING_MARTIAL: { charge: 6, swing: 5 },
-  ASSET_BLOOD_SCRIBE_STANDING_STANCE: { charge: 10, swing: 5 },
-  ASSET_BLOOD_SCRIBE_STANDING_MIND: { charge: 9, swing: 8 },
+  ASSET_BLOOD_SCRIBE_STANDING_MARTIAL: { charge: 6, swing: 5, ret: 19 },
+  ASSET_BLOOD_SCRIBE_STANDING_STANCE: { charge: 10, swing: 5, ret: 19 },
+  ASSET_BLOOD_SCRIBE_STANDING_MIND: { charge: 9, swing: 8, ret: 19 },
   ASSET_BLOOD_SCRIBE_STANDING_HEAVY: { charge: 8, swing: 6 },
-  ASSET_ROUD_STANDING_MARTIAL: { charge: 10, swing: 5 },
-  ASSET_ROUD_STANDING_STANCE: { charge: 7, swing: 5 },
-  ASSET_ROUD_STANDING_MIND: { charge: 7, swing: 10 },
+  ASSET_ROUD_STANDING_MARTIAL: { charge: 10, swing: 5, ret: 13 },
+  ASSET_ROUD_STANDING_STANCE: { charge: 7, swing: 5, ret: 19 },
+  ASSET_ROUD_STANDING_MIND: { charge: 7, swing: 10, ret: 18 },
   ASSET_ROUD_STANDING_HEAVY: { charge: 6, swing: 6 },
-  ASSET_STROKE_SHADOW_STANDING_MARTIAL: { charge: 9, swing: 5 },
-  ASSET_STROKE_SHADOW_STANDING_STANCE: { charge: 7, swing: 8 },
-  ASSET_STROKE_SHADOW_STANDING_MIND: { charge: 7, swing: 10 },
+  ASSET_STROKE_SHADOW_STANDING_MARTIAL: { charge: 9, swing: 5, ret: 22 },
+  ASSET_STROKE_SHADOW_STANDING_STANCE: { charge: 7, swing: 8, ret: 24 },
+  ASSET_STROKE_SHADOW_STANDING_MIND: { charge: 7, swing: 10, ret: 20 },
   ASSET_STROKE_SHADOW_STANDING_HEAVY: { charge: 9, swing: 6 },
-  ASSET_ODERIK_STANDING_MARTIAL: { charge: 9, swing: 5 },
-  ASSET_ODERIK_STANDING_STANCE: { charge: 8, swing: 6 },
-  ASSET_ODERIK_STANDING_MIND: { charge: 6, swing: 7 },
+  ASSET_ODERIK_STANDING_MARTIAL: { charge: 9, swing: 5, ret: 19 },
+  ASSET_ODERIK_STANDING_STANCE: { charge: 8, swing: 6, ret: 23 },
+  ASSET_ODERIK_STANDING_MIND: { charge: 6, swing: 7, ret: 18 },
   ASSET_ODERIK_STANDING_HEAVY: { charge: 9, swing: 5 },
-  ASSET_ROYAL_GUARD_STANDING_MARTIAL: { charge: 7, swing: 5 },
-  ASSET_ROYAL_GUARD_STANDING_STANCE: { charge: 10, swing: 6 },
-  ASSET_ROYAL_GUARD_STANDING_MIND: { charge: 12, swing: 8 },
+  ASSET_ROYAL_GUARD_STANDING_MARTIAL: { charge: 7, swing: 5, ret: 24 },
+  ASSET_ROYAL_GUARD_STANDING_STANCE: { charge: 10, swing: 6, ret: 21 },
+  ASSET_ROYAL_GUARD_STANDING_MIND: { charge: 12, swing: 8, ret: 23 },
   ASSET_ROYAL_GUARD_STANDING_HEAVY: { charge: 7, swing: 5 },
-  ASSET_ZEFAL_STANDING_MARTIAL: { charge: 6, swing: 6 },
-  ASSET_ZEFAL_STANDING_STANCE: { charge: 8, swing: 6 },
-  ASSET_ZEFAL_STANDING_MIND: { charge: 10, swing: 8 },
+  ASSET_ZEFAL_STANDING_MARTIAL: { charge: 6, swing: 6, ret: 21 },
+  ASSET_ZEFAL_STANDING_STANCE: { charge: 8, swing: 6, ret: 20 },
+  ASSET_ZEFAL_STANDING_MIND: { charge: 10, swing: 8, ret: 20 },
   ASSET_ZEFAL_STANDING_HEAVY: { charge: 9, swing: 5 },
-  ASSET_SAINT_IMAGE_1_STANDING_MARTIAL: { charge: 7, swing: 5 },
-  ASSET_SAINT_IMAGE_1_STANDING_STANCE: { charge: 9, swing: 6 },
-  ASSET_SAINT_IMAGE_1_STANDING_MIND: { charge: 7, swing: 9 },
+  ASSET_SAINT_IMAGE_1_STANDING_MARTIAL: { charge: 7, swing: 5, ret: 18 },
+  ASSET_SAINT_IMAGE_1_STANDING_STANCE: { charge: 9, swing: 6, ret: 21 },
+  ASSET_SAINT_IMAGE_1_STANDING_MIND: { charge: 7, swing: 9, ret: 20 },
   ASSET_SAINT_IMAGE_1_STANDING_HEAVY: { charge: 11, swing: 6 },
-  ASSET_SAINT_IMAGE_2_STANDING_MARTIAL: { charge: 8, swing: 5 },
-  ASSET_SAINT_IMAGE_2_STANDING_STANCE: { charge: 9, swing: 6 },
-  ASSET_SAINT_IMAGE_2_STANDING_MIND: { charge: 9, swing: 6 },
+  ASSET_SAINT_IMAGE_2_STANDING_MARTIAL: { charge: 8, swing: 5, ret: 23 },
+  ASSET_SAINT_IMAGE_2_STANDING_STANCE: { charge: 9, swing: 6, ret: 20 },
+  ASSET_SAINT_IMAGE_2_STANDING_MIND: { charge: 9, swing: 6, ret: 17 },
   ASSET_SAINT_IMAGE_2_STANDING_HEAVY: { charge: 14, swing: 6 },
-  ASSET_HERO_STANDING_COAT_ACT3_MARTIAL: { charge: 6, swing: 6 },
-  ASSET_HERO_STANDING_COAT_ACT3_STANCE: { charge: 11, swing: 6 },
-  ASSET_HERO_STANDING_COAT_ACT3_MIND: { charge: 9, swing: 7 },
+  ASSET_HERO_STANDING_COAT_ACT3_MARTIAL: { charge: 6, swing: 6, ret: 24 },
+  ASSET_HERO_STANDING_COAT_ACT3_STANCE: { charge: 11, swing: 6, ret: 23 },
+  ASSET_HERO_STANDING_COAT_ACT3_MIND: { charge: 9, swing: 7, ret: 20 },
   ASSET_HERO_STANDING_COAT_ACT3_HEAVY: { charge: 11, swing: 6 },
 };
 
@@ -347,7 +347,7 @@ const STAGGER_MOTIONS = {
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
 // asset_id・variant・path は倒れの画に _FALL_<順> を添える（art/import.js が取り込み元の <立ち絵のID>_DOWN_FALL.gif から作る）。
-const DOWN_MOTIONS = { ASSET_TARGA_STANDING: { fall: 20 }, ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 } };
+const DOWN_MOTIONS = { ASSET_TARGA_STANDING: { fall: 20 }, ASSET_HERO_STANDING: { fall: 23 }, ASSET_HERO_STANDING_COAT_ACT2: { fall: 24 }, ASSET_LEF_STANDING: { fall: 17 }, ASSET_DORN_STANDING: { fall: 23 }, ASSET_VOLG_STANDING: { fall: 22 }, ASSET_ISH_STANDING: { fall: 22 }, ASSET_CALVA_STANDING: { fall: 18 }, ASSET_ASHAL_STANDING: { fall: 24 }, ASSET_HERO_STANDING_COAT_ACT3: { fall: 21 }, ASSET_TEODOR_STANDING: { fall: 15 }, ASSET_MAREN_STANDING: { fall: 18 }, ASSET_ROUD_STANDING: { fall: 21 }, ASSET_ODERIK_STANDING: { fall: 18 }, ASSET_ZEFAL_STANDING: { fall: 17 } };
 
 // 脚本の提示だけに描く立ち絵（[M-UI-SCRIPT]【画面の構成】「立ち絵」）。盤面に立たないため構えの画を展開しない。
 const SCRIPT_ONLY = ['ASSET_HERO_STANDING_SHEATHED', 'ASSET_HERO_STANDING_COAT_ACT2_SHEATHED', 'ASSET_VEIN_STANDING_HOODED_LANTERN', 'ASSET_VEIN_STANDING_HOODED_SEATED', 'ASSET_VEIN_STANDING_HOODED_SEATED_BARE', 'ASSET_VEIN_STANDING_HOODED_JAR', 'ASSET_HERO_STANDING_EMBRACE', 'ASSET_RINA_STANDING_CHILDHOOD', 'ASSET_RINA_STANDING_LAID', 'ASSET_GARUD_STANDING_GATE', 'ASSET_LEF_STANDING_HUMAN', 'ASSET_BALDES_STANDING_LEDGER', 'ASSET_BALDES_STANDING_LAST', 'ASSET_YUNA_STANDING_KNEEL', 'ASSET_YUNA_STANDING_FALLEN', 'ASSET_ORFE_STANDING_FALLEN'];
@@ -385,19 +385,7 @@ function staggerRecords(base) {
   ];
 }
 
-// [S-LOOK-SEIN]「COAT_ACT3 の構えの画」倒れの画が届くまで、別の外套の倒れの画を指す。
-const DOWN_FROM = { ASSET_HERO_STANDING_COAT_ACT3: 'ASSET_HERO_STANDING_COAT_ACT2' };
-
 function downRecords(base) {
-  const from = BASE_ASSETS.find((record) => record.asset_id === DOWN_FROM[base.asset_id]);
-  if (from !== undefined) {
-    return downRecords(from).map((record) => ({
-      ...record,
-      asset_id: record.asset_id.replace(from.asset_id, base.asset_id),
-      variant: record.variant.replace(from.variant, base.variant),
-      condition: base.condition,
-    }));
-  }
   if (!DOWN_OWNER_KINDS.includes(base.owner_kind)) {
     return [];
   }
