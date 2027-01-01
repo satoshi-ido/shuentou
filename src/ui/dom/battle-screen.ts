@@ -1574,7 +1574,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   const bottom = element('div', 'timebar-row-bottom');
   const buttons: readonly { readonly className: string; readonly label: string; readonly title: string; readonly onClick: () => void }[] = [
     // [M-META-SAVEDATA]［バトル中の保存を行わない］中断は直近のバトル開始時セーブからの再開とする。
-    { className: 'rbtn util', label: '中断', title: '戦闘を中断してタイトルへ戻る', onClick: handlers.onQuitBattle },
+    { className: 'rbtn util', label: 'タイトルへ', title: '戦闘を中断してタイトルへ戻る', onClick: handlers.onQuitBattle },
     { className: 'rbtn util', label: '辞典', title: '辞典を開く', onClick: handlers.onOpenDictionary },
     { className: 'rbtn util', label: '設定', title: '表示・音響設定を開く', onClick: handlers.onOpenConfig },
     ...rewindEntries(handlers),
