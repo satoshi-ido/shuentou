@@ -31,7 +31,7 @@
 | 項目 | 内容 |
 | :---- | :---- |
 | 対象 | `docs/終焉燈.md` |
-| 使用したツール・モデル | 最初の起草は Claude（Anthropic）と Gemini（Google）。モデルとバージョンは未確認。2026-10-19 以降は Claude Code（モデルは各コミットの `Co-Authored-By` 行） |
+| 使用したツール・モデル | 最初の起草は Claude（Anthropic）と Gemini（Google）。モデルとバージョンは不明（2027-01-01 に作者へ確かめたが、分からなかった）。2026-10-19 以降は Claude Code（モデルは各コミットの `Co-Authored-By` 行） |
 | 生成AIによる起草を含む `docs:` コミット | 2026-10-19 以降の `docs: [I-PLAN-MILESTONE]…` ほか、Claude Code の会話で起草したもの。以後、該当するコミットを本表に追記する |
 
 ## 文言・解説・脚本
