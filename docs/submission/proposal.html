@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>終焉燈 企画書</title>
+<style>
+@page { size: 297mm 167mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #26211c; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { counter-increment: p; width: 297mm; height: 167mm; padding: 11mm 18mm 11mm; position: relative; overflow: hidden; break-after: page; background: #fbf9f5; }
+.page:last-child { break-after: auto; }
+.page::after { content: "終焉燈　" counter(p); position: absolute; right: 18mm; bottom: 6mm; font-size: 8pt; color: #8a8076; }
+body { counter-reset: p; }
+h1, h2 { font-family: "Yu Mincho", "MS Mincho", serif; font-weight: 600; margin: 0; }
+h2 { font-size: 21pt; line-height: 1.35; margin-bottom: 4mm; }
+h3 { font-size: 12pt; margin: 0 0 1mm; color: #a4490c; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 1.3em; }
+li { margin-bottom: 1mm; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 1.4mm 2.5mm; border-bottom: .25mm solid #d9d1c6; }
+th { font-weight: 600; white-space: nowrap; }
+thead th { border-bottom-color: #26211c; }
+img { display: block; width: 100%; }
+figure { margin: 0; }
+figcaption { font-size: 9pt; line-height: 1.5; color: #5d544b; margin-top: 1.5mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+.shot { display: grid; grid-template-columns: 176mm 1fr; gap: 8mm; }
+.lead { font-size: 12.5pt; }
+.small { font-size: 9pt; line-height: 1.5; color: #5d544b; }
+.todo { background: #ffe14d; color: #26211c; padding: 0 .3em; }
+.cover { background: #0b0c10 url(images/title.png) center / cover no-repeat; color: #f0e9dc; padding: 0; }
+.cover::after { content: none; }
+/* 画面写真のメニューを覆い、表紙の文を置く */
+.cover .text { position: absolute; left: 0; top: 88mm; width: 150mm; height: 79mm; padding: 4mm 0 0 26mm; background: linear-gradient(90deg, #0b0c10 65%, transparent); }
+.cover .catch { font-family: "Yu Mincho", serif; font-size: 19pt; line-height: 1.6; margin-bottom: 8mm; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9mm; margin: 2mm 0 6mm; }
+.flow div { background: #f0eadf; padding: 4mm; position: relative; font-size: 10pt; line-height: 1.55; }
+.flow div:not(:last-child)::after { content: "→"; position: absolute; right: -7.5mm; top: 40%; font-size: 15pt; color: #a4490c; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; }
+.grid4 { width: 212mm; margin: 0 auto; gap: 2.5mm 8mm; }
+.grid4 img { height: 54mm; object-fit: cover; object-position: top; }
+.grid4 figcaption { margin-top: .8mm; }
+.regress { grid-template-columns: 150mm 1fr; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="text">
+    <p class="catch">未来はすべて見えている。<br>変えられるのは、<br>自分の一手だけ。</p>
+    <p>乱数のない剣戟タクティクスRPG<br>Windows PC</p>
+  </div>
+</section>
+
+<section class="page">
+  <h2>敵の次の一撃が、いつ、いくつ当たるかまで見えている</h2>
+  <div class="shot">
+    <figure><img src="images/battle-alert.png" alt="戦闘画面">
+      <figcaption>2-04 シャルム陥落。敵のアシャルが大振りに構えた瞬間。時間は自動で止まっている。</figcaption></figure>
+    <div>
+      <p class="lead">この画面が伝えていること。</p>
+      <ul>
+        <li>大振りは136歩後、歩825に届く。</li>
+        <li>当たれば28の傷。HP2のセインは倒れる。</li>
+        <li>構えている間、相手は無防備になる。</li>
+      </ul>
+      <p>命中率もダメージの幅もない。画面の予測は、全員が今の行動だけを続けた場合に必ず起こる結果である。</p>
+      <p>だから、考えることは一つに絞られる。<strong>この未来を、どの一手で変えるか。</strong></p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>手を選ぶ前に、その手で変わる未来を見る</h2>
+  <div class="shot">
+    <figure><img src="images/battle-preview.png" alt="手を選ぶ前の予測表示">
+      <figcaption>「大振り・二」のカードにカーソルを乗せたところ。まだ何も確定していない。</figcaption></figure>
+    <div>
+      <p>カードに乗せるだけで、出した後の展開を計算して盤面に重ねる。この場面では次のことが分かる。</p>
+      <ul>
+        <li>154歩後に届き、奥の敵のHPを29から5へ減らす。</li>
+        <li>手前のアシャルには、防御が上回って効かない。</li>
+        <li>命中すると、奥の敵が溜めた思考も消える。</li>
+      </ul>
+      <h3>読み合いが残る理由</h3>
+      <p>予測は「相手が新しい手を出さない」前提で描く。敵は決着まで考え続け、こちらの構えを見て手を変える。見えている未来の外側で、相手が何を選ぶかを読む。</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>「取消」を押すたび、主人公は物語の始まりから歩き直している</h2>
+  <div class="shot regress">
+    <figure><img src="images/rewind.png" alt="戻る時点を選ぶ画面">
+      <figcaption>その戦いで指した、どの手の前へも戻れる。回数の制限はない。</figcaption></figure>
+    <div>
+      <p>同じ手を打てば、必ず同じことが起こる。本作ではこの仕様が、そのまま世界の法則である。</p>
+      <p>プレイヤーが「取消」を押すたび、主人公セインは燈を吹き消し、物語の始まりへ戻って、同じ道をすべて歩き直している。</p>
+      <p>初めて遊ぶ人は、ただの便利な機能だと思って使う。やがて、主人公が知るはずのないことを口にし始める。</p>
+    </div>
+  </div>
+  <table style="margin-top:3mm">
+    <thead><tr><th>1-02　仲間のガルドに名を尋ねられる場面</th><th>初めて通るとき</th><th>巻き戻して、もう一度通るとき</th></tr></thead>
+    <tbody>
+      <tr><td>「天疵へ降りるってのは、お前か。名は？」</td><td>「セイン。」<br>「ガルドだ。鉄鎖の頭をやってる。」</td><td>「セイン。」「……ガルド。」<br>男は、まだ名乗っていない。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page">
+  <h2>基本情報</h2>
+  <table>
+    <tbody>
+      <tr><th>氏名</th><td><span class="todo">【要記入：応募フォームと同じ氏名またはチーム名】</span></td></tr>
+      <tr><th>タイトル</th><td>終焉燈（しゅうえんとう）</td></tr>
+      <tr><th>ジャンル</th><td>タクティクスRPG（リアルタイム進行・自動停止）</td></tr>
+      <tr><th>ターゲット</th><td>詰将棋やパズルのように一手を考え抜くことが好きな、PCゲームのプレイヤー。運に左右されない戦術と、暗いファンタジーの物語を好む層</td></tr>
+      <tr><th>プラットフォーム</th><td>PC（Windows 11）</td></tr>
+      <tr><th>一言コンセプト</th><td>未来がすべて見える戦いで、たった一手を選び直し続けるタクティクスRPG</td></tr>
+      <tr><th>現在の完成度</th><td><span class="todo">【要確認：65】</span>／100（商品化を100とする）<br>
+        できているもの：戦闘・継承・供犠・巻き戻しの全システム、全31シーンの戦闘、第一幕から第三幕までの脚本と、画・音の大半<br>
+        未実装のもの：第四幕・第五幕とエンディングの脚本、後半の仲間の物語の一部、第三幕以降の難易度の仕上げ。第四幕以降は、本文の代わりに仮の表示が出る</td></tr>
+      <tr><th>SNSアカウント</th><td><span class="todo">【要記入：なければ「なし」】</span></td></tr>
+      <tr><th>プレイスタイル</th><td>1人プレイ（オフライン）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page">
+  <h2>倒した敵の技を、死んだ仲間の魂を通して受け継ぐ</h2>
+  <div class="flow">
+    <div><h3>戦う</h3>未来を読み、一手を選ぶ。受けた傷は、次の戦いへ持ち越す。</div>
+    <div><h3>継承する</h3>倒した敵の技を、同行する仲間一人につき一つ受け継ぐ。</div>
+    <div><h3>供犠を決める</h3>仲間を一人焚けば全回復する。その仲間は二度と戻らない。</div>
+    <div><h3>次の戦いへ</h3>増えた手札と残ったHPで、より強い敵に挑む。</div>
+  </div>
+  <div class="two">
+    <figure><img src="images/inherit.png" alt="継承の画面"><figcaption>継承の画面。受け継ぐ前に、技の性能がどう変わるかを示す。</figcaption></figure>
+    <div>
+      <h3>誰を通すかで、同じ技が別の技になる</h3>
+      <p>仲間は15人。それぞれの資質が、受け継ぐ技の性能を変える。</p>
+      <ul>
+        <li>リナ：使える回数が大きく増える</li>
+        <li>ミレイユ：技を出すための消費が軽くなる</li>
+        <li>カイ：放った後の隙が短くなる</li>
+        <li>シグルド：技の届く距離が伸びる</li>
+      </ul>
+      <p>経験値を稼ぐ繰り返しはない。強さは、どの敵の技を誰に託したかで決まる。</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>仲間の魂を焚けば、傷はすべて癒える</h2>
+  <div class="shot">
+    <figure><img src="images/sacrifice.png" alt="供犠の確認画面">
+      <figcaption>供犠の確認。幼馴染リナの魂も焚くことができる。</figcaption></figure>
+    <div>
+      <p>回復の手段はほとんどない。傷ついたまま進むか、仲間の魂を一つ焚いて全回復するかを、プレイヤーが決める。</p>
+      <h3>失うもの</h3>
+      <ul>
+        <li>その仲間と交わすはずだった、後の場面</li>
+        <li>幕が終わるまで、受け継げる技が一つずつ減る</li>
+      </ul>
+      <h3>難易度を選ぶ画面はない</h3>
+      <p>苦しいときは、焚けば楽になる。腕を上げれば、焚く人数を減らせる。難しさの調整が、そのまま物語の選択になる。</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>死んだ幼馴染を灯し直すため、青年は天の疵へ向かう</h2>
+  <div class="two">
+    <div>
+      <p>異形と化した育ての親の爪に、幼馴染のリナが倒れる。現れた黒い外套の男は、リナの魂を結んだ黒鉄のランタン〈終焉燈〉を、セインの足元へ投げ落とす。</p>
+      <p>人は死ねば、魂となって大地の底の環へ還り、すべてを忘れて生まれ直す。セインは、リナがリナのままでいるうちに、天の頂で灯し直そうと考える。目指すのは、天へ通じると教えられてきた災いの穴〈天疵〉である。</p>
+      <h3>先へ進むほど、巻き戻しの意味が変わる</h3>
+      <p>仲間は各幕の終わりに命を落とす。その死は、巻き戻せば防げる。だが救えば、先へ進む力が足りなくなる。結末を知っているセインは、知らない顔で同じ道を歩く。</p>
+      <p>全五幕・31シーン。エンディングは5つに分かれ、リナを焚いたかどうかも結末を変える。</p>
+    </div>
+    <div>
+      <figure><img src="images/story.png" alt="物語の場面"><figcaption>物語の場面。古文書館を案内する老学者セルヴィス。</figcaption></figure>
+      <table style="margin-top:4mm">
+        <tbody>
+          <tr><th>セイン</th><td>主人公。取り乱さない。その理由は、巻き戻すうちに見えてくる</td></tr>
+          <tr><th>リナ</th><td>幼馴染。最初の仲間で、魂だけで同行する</td></tr>
+          <tr><th>黒い外套の男</th><td>燈を捨てた男。旅の先々で行き合う</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>セールスポイントと、新しいところ</h2>
+  <div class="two">
+    <div>
+      <h3>セールスポイント</h3>
+      <ol>
+        <li><strong>負けた理由が必ず分かる。</strong>運の要素がないため、敗北は必ず自分の一手に行き着く。その一手の前へ、すぐ戻れる。</li>
+        <li><strong>見えている死を、一手で消す。</strong>確定していた致命の一撃が、構えを中断させた瞬間に予測から消える。</li>
+        <li><strong>小さな盤面、深い読み。</strong>戦場は4マス、自軍は主人公と呼び出した使役体だけ。覚えることを絞り、時間の読みに集中させる。</li>
+        <li><strong>強くなる代償を、自分で決める。</strong>回復と引き換えに失うのは、名前と声を持つ仲間である。</li>
+      </ol>
+    </div>
+    <div>
+      <h3>新規要素・オリジナル要素</h3>
+      <table>
+        <tbody>
+          <tr><th>思考を溜める</th><td>技ごとに「思考」「発生」「硬直」の長さがある。待つほど強い手が選べるが、攻撃を受けると溜めた思考は消える</td></tr>
+          <tr><th>止まるべき時に止まる</th><td>「今出せば当たる」「今なら避けられる」と計算で分かった瞬間に、時間が自動で止まる。反射神経は要らない</td></tr>
+          <tr><th>巻き戻しと物語の一致</th><td>プレイヤーの「取消」を世界が覚えている。戻った後は、主人公の言葉と所作が変わる</td></tr>
+          <tr><th>公平な敵</th><td>敵も同じ規則の下で先を読んで手を選ぶ。敵の思考にも乱数はなく、同じ局面では必ず同じ手を打つ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>ゲーム画面</h2>
+  <div class="grid4">
+    <figure><img src="images/act1.png" alt="最初の戦い"><figcaption>1-01 焼け落ちた村。敵の次の手が、上端の時間軸に顔の印で出る。</figcaption></figure>
+    <figure><img src="images/act1-dorn.png" alt="ドルンとの戦い"><figcaption>1-02 ドルン砦。当たれば溜めた思考が消えることを、カードの斜線で示す。</figcaption></figure>
+    <figure><img src="images/act3.png" alt="第三幕の戦い"><figcaption>3-02 聖堂の階。使える手が明るく灯り、時間は止まって待つ。</figcaption></figure>
+    <figure><img src="images/story.png" alt="物語"><figcaption>物語は戦場と同じドット絵の舞台で進む。</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>操作はマウスだけ</h2>
+  <div class="two">
+    <table>
+      <thead><tr><th>操作</th><th>働き</th></tr></thead>
+      <tbody>
+        <tr><th>カードに乗せる</th><td>その手を出した後の予測を見る</td></tr>
+        <tr><th>カードを左クリック</th><td>その手を実行する</td></tr>
+        <tr><th>待っているカードの ▷</th><td>その手が使えるようになるまで時間を進める</td></tr>
+        <tr><th>▷ ／ ▷▷ ／ ❙❙</th><td>時間を進める／速く進める／止める</td></tr>
+        <tr><th>1歩進める</th><td>時間を最小の単位で進める</td></tr>
+        <tr><th>取消</th><td>直前に手を選べた場面へ戻る</td></tr>
+        <tr><th>取消の横の ▾</th><td>戻る時点を一覧から選ぶ</td></tr>
+        <tr><th>再走：戦闘</th><td>その戦いを最初からやり直す</td></tr>
+        <tr><th>再走：編成</th><td>前の戦いの後や、もっと前の戦いへ戻る</td></tr>
+        <tr><th>辞典</th><td>用語と仕組みの説明を読む</td></tr>
+        <tr><th>Esc</th><td>重ねて開いた画面を閉じる</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <h3>プレイ時間</h3>
+      <p>第二幕の終わりまで：<span class="todo">【要記入：初見の試験の実測】</span><br>
+      全編の想定：<span class="todo">【要記入】</span></p>
+      <h3>まず試してほしいこと</h3>
+      <ol>
+        <li>カードに乗せ、クリックする前に予測を読む。</li>
+        <li>わざと一度負けてから「取消」を押し、別の手を選ぶ。</li>
+        <li>1-02 の戦いが始まったら「再走：編成」から「1-02 の前へ」戻り、もう一度 1-02 へ進む。ガルドとの会話が変わる。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>プレイ環境の構築方法（二次審査用）</h2>
+  <div class="two">
+    <div>
+      <ol>
+        <li>提出した ZIP を右クリックし、「すべて展開」を選ぶ。</li>
+        <li>展開したフォルダの中の <strong>Shuentou.exe</strong> をダブルクリックする。</li>
+        <li>「Windows によって PC が保護されました」と出た場合は、「詳細情報」を押し、「実行」を押す。電子署名がないための表示で、初回だけ出ることがある。</li>
+        <li>タイトルで「ニューゲーム」を選ぶ。</li>
+      </ol>
+      <p>インストール、追加のランタイム、ネットワーク接続は要らない。ZIP を開いた画面から直接起動すると動かない場合があるため、必ず展開する。</p>
+      <h3>セーブ</h3>
+      <p>自動で保存する。途中で閉じても「つづきから」で再開できる。戦闘の途中で閉じた場合は、その戦いの最初から始まる。</p>
+      <h3>最初から遊び直す場合</h3>
+      <p>ゲームを閉じ、エクスプローラーのアドレス欄に %APPDATA% と入力して、中の Shuentou フォルダを削除する。</p>
+    </div>
+    <div>
+      <h3>スペック想定</h3>
+      <table>
+        <tbody>
+          <tr><th>OS</th><td>Windows 11（64ビット、x64）</td></tr>
+          <tr><th>CPU・メモリ</th><td><span class="todo">【要確認：基準機と判定機の実測の後に記入】</span></td></tr>
+          <tr><th>GPU</th><td>専用の GPU は不要の想定 <span class="todo">【要確認：判定機の実測】</span></td></tr>
+          <tr><th>ストレージ</th><td>展開後 約400MB</td></tr>
+          <tr><th>画面</th><td>1280×720 以上。推奨 1920×1080</td></tr>
+          <tr><th>入力</th><td>マウス</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:5mm">開発環境</h3>
+      <p>ゲームエンジンは使わず、TypeScript で独自に開発した。配布には Electron を用いる。市販・無償の素材集は使っていない。フォントは Windows に付属のものを表示に用い、同梱しない。</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>AIの使用の開示</h2>
+  <table>
+    <thead><tr><th>ツール（モデル・バージョン）</th><th>使用した工程と用途</th><th>使用時期</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code（Claude Opus 5、Opus 5.5、Opus 5.6、Sonnet 5）</td><td>プログラム・テスト・開発ツールの作成。設計文書の起草と改訂。設計文書の散文から脚本への書き起こしと、一部の台詞・地の文の執筆。画面の文言、技の説明、用語解説の執筆。本企画書の起草</td><td>2026年9月〜<span class="todo">【要更新：提出時】</span></td></tr>
+      <tr><td>Claude、Gemini（モデル・バージョンとも不明）</td><td>設計文書の最初の起草</td><td><span class="todo">【要記入】</span></td></tr>
+      <tr><td>ChatGPT（gpt-image。細かいバージョンは画像に記録なし）</td><td>人物の立ち絵、背景、タイトルの文字、ランタンの画の生成</td><td>2026年10月〜12月</td></tr>
+      <tr><td>Gemini（有料版。<span class="todo">【要記入：モデル名】</span>）</td><td>人物の動きの元になる短い動画の生成。コマを取り出し、縮小して使用</td><td>2026年11月〜<span class="todo">【要更新：提出時】</span></td></tr>
+      <tr><td>Stable Audio（stable-audio-3。一部の音源はモデルの記録なし）</td><td>音楽の素材と効果音の生成</td><td>2026年10月〜12月</td></tr>
+      <tr><td>Suno（有料版。<span class="todo">【要記入：バージョン】</span>）</td><td>エンディング曲の生成</td><td>2026年10月</td></tr>
+    </tbody>
+  </table>
+  <div class="two" style="margin-top:5mm">
+    <div>
+      <h3>作者が行ったこと</h3>
+      <p><span class="todo">【要記入：企画、仕様の決定、画と音の選定と直しの指示、遊んでの調整など、作者本人の言葉で】</span></p>
+    </div>
+    <div>
+      <h3>権利と動作</h3>
+      <p>各ツールの利用規約で、生成物の権利と商用利用の可否を確かめ、素材ごとに記録している。生成の依頼文に、実在の作家名・作品名は用いていない。ゲームの実行中に生成AIは動作せず、外部との通信も行わない。</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>完成までの計画</h2>
+  <table>
+    <thead><tr><th>時期</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><th>2026年9月</th><td>開発を開始</td></tr>
+      <tr><th>2027年1月</th><td>全31シーンの戦闘と、第一幕〜第三幕の脚本を実装済み（現在）</td></tr>
+      <tr><th>2027年2月</th><td>応募版を確定。初めて遊ぶ人による試遊の結果を反映</td></tr>
+      <tr><th><span class="todo">【要確認：2027年夏】</span></th><td>第四幕・第五幕と、5つのエンディングの脚本・画・音を完成</td></tr>
+      <tr><th><span class="todo">【要確認：2027年秋】</span></th><td>全編の難易度の調整と試遊</td></tr>
+      <tr><th><span class="todo">【要確認：2027年冬】</span></th><td>最終の不具合修正、完成</td></tr>
+    </tbody>
+  </table>
+  <div class="two" style="margin-top:8mm">
+    <div>
+      <h3>開発チーム体制</h3>
+      <p><span class="todo">【要記入：人数、担当、開発実績。個人開発の場合はその旨】</span></p>
+    </div>
+    <div>
+      <h3>レーティング（想定対象年齢）</h3>
+      <p>CERO B（12才以上対象）相当を想定 <span class="todo">【要確認】</span><br>剣による戦闘、人の死、遺体の描写を含む。流血や切断の直接の描写はない。</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

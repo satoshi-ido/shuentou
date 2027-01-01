@@ -6,3 +6,6 @@ docs/script-ids.json
 
 # [I-ENV-LAYOUT] 表示アセットの取り込み元（生成した画像の原本）はリポジトリに置かない
 art-src/
+
+# [I-PLAN-SUBMISSION]【企画書と動画】 企画書のPDF（docs/submission/build.mjs の出力）
+docs/submission/build/
