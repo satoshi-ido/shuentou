@@ -359,6 +359,10 @@ export function driveBattle(
   };
 }
 
+// 全シーンの各ステップの局面を、打ち手の観測とは別に見る口（[M-TMPL-ENEMY-SPECIAL]「働かない手を置かない」の発動の計数）。
+// 進行と決定を変えない。巻き戻した流れの局面も渡す。
+export const stepWatcher: { see: ((state: BattleState, sceneId: string) => void) | null } = { see: null };
+
 // 1シーンをバトル開始から決着まで進める。
 export function playScene(
   session: GameSession,
@@ -370,8 +374,17 @@ export function playScene(
   abortAt?: number,
   evalLimit?: number,
 ): SceneOutcome {
-  const started = startBattle(session, ctx, advanceOptionsFor(observe));
-  return driveBattle(session, ctx, policy, playerProfile, started, observe, abortAt, evalLimit);
+  const see = stepWatcher.see;
+  const sceneId = session.data.run.current_scene_id;
+  const watched: StepObserver | undefined =
+    see === null
+      ? observe
+      : (state) => {
+          see(state, sceneId);
+          return observe?.(state);
+        };
+  const started = startBattle(session, ctx, advanceOptionsFor(watched));
+  return driveBattle(session, ctx, policy, playerProfile, started, watched, abortAt, evalLimit);
 }
 
 // [V-TEST-REFAI]「継承の選択規則」。

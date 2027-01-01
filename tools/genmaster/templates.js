@@ -258,6 +258,7 @@ function expandSpecialRow(row, level, summonIdOf) {
     variant: row.variant_kind ?? 'SPECIAL',
     arMultCenti: row.ar_mult,
     arTenths,
+    key: row.blank === true ? null : row.base, // 下地の基準式（[M-TMPL-ENEMY-SPECIAL]［型から外れるアクションの利点と欠点］の比べる相手）
     classId: row.class_id,
     record: buildRecord(
       row.class_id,
@@ -306,6 +307,8 @@ function expandCreatureSpecial(special, arSummonTenths) {
   }
   return {
     classId: special.class_id,
+    arTenths,
+    key: special.base,
     record: buildRecord(special.class_id, special.display_name, special.base_uses ?? USES_SPECIAL, true, params),
   };
 }
@@ -491,10 +494,12 @@ export function expandCreature(creatureId, displayName, arSummonTenths, special 
       params = { ...params, [strip.extra]: martialExtra(key, arTenths, strip.extra) };
       params = { ...params, dmg_hp: roundDiv(params.dmg_hp * strip.dmg_hp_rate, 100) };
       const owned = `${baseName}_${ownerKey}`;
-      return { classId: owned, record: buildRecord(owned, tieredName(strip.names[key], arTenths), BASE_USES[key], true, params) };
+      return { classId: owned, arTenths, key, record: buildRecord(owned, tieredName(strip.names[key], arTenths), BASE_USES[key], true, params) };
     }
     return {
       classId: baseName,
+      arTenths,
+      key,
       record: buildRecord(baseName, sharedDisplayName(key, arTenths), BASE_USES[key], true, params),
     };
   });
@@ -518,6 +523,7 @@ export function expandCreature(creatureId, displayName, arSummonTenths, special 
       max_hp: creatureMaxHp(arSummonTenths),
       acts,
     },
+    rows: [...rows, ...extras],
     records,
   };
 }
