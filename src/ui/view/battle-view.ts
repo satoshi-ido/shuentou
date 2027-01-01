@@ -34,7 +34,7 @@ import type { StepDeps } from '../../engine/pipeline/step.js';
 import { simulateTimeline, timelineSpan, type Timeline } from '../../engine/timeline.js';
 import type { ActionInstance, BattleState, PauseReason, Side, Unit, WatchKind } from '../../engine/types.js';
 import { WATCH_KINDS } from '../../engine/types.js';
-import { defaultWatchFlags, evaluateActionWatch, lateFor, lateRunning, plannedState, runningFate, watchFlagsFor, type LateFor, type WatchDefaultMode, type WatchStatus } from '../../engine/watch.js';
+import { defaultWatchFlags, evaluateActionWatch, lateFor, lateRunning, plannedState, runningFate, watchFlagsFor, type LateFor, type RunningFate, type WatchDefaultMode, type WatchStatus } from '../../engine/watch.js';
 import { correctionSign, formatCenti, formatFactor, formatHp, formatSteps, formatUses, PARAM_LABEL, SYMBOL, WATCH_SYMBOL } from '../format.js';
 import type { AssetPose, CreatureMaterial } from '../../data/types.js';
 import type { SystemIcon } from '../assets/placeholder.js';
@@ -783,13 +783,34 @@ function forecastOf(
 }
 
 // 発生中のユニットの札。発生中でなければ空。発動の前に実行者が倒れる、または決着するなら「不発」とする。
-function runningStampsOf(state: BattleState, unit: Unit, deps: StepDeps, naming: UnitNaming): ForecastStamp[] {
-  const action = unit.state === 'STARTUP' ? unit.acts.find((candidate) => isRunning(unit, candidate)) : undefined;
-  if (action === undefined) {
+function runningStampsOf(
+  state: BattleState,
+  unit: Unit,
+  deps: StepDeps,
+  naming: UnitNaming,
+  known: RunningForecast | null = runningForecastOf(state, unit, deps),
+): ForecastStamp[] {
+  if (known === null) {
     return [];
   }
-  const stamps = forecastOf(state, unit, action, previewOf(state, unit, action, deps), naming);
-  return runningFate(state, unit, action, deps).kind === 'GONE' ? cancelled(stamps) : stamps;
+  const stamps = forecastOf(state, unit, known.action, known.preview, naming);
+  return known.fate.kind === 'GONE' ? cancelled(stamps) : stamps;
+}
+
+// 発生中のアクションの見込みと行く末。どちらも発動までの展開を要するため、1回の組み立てで1度だけ求めて使い回す。
+interface RunningForecast {
+  readonly action: ActionInstance;
+  readonly preview: ActionPreview;
+  readonly fate: RunningFate;
+}
+
+function runningForecastOf(state: BattleState, unit: Unit, deps: StepDeps): RunningForecast | null {
+  const action = unit.state === 'STARTUP' ? unit.acts.find((candidate) => isRunning(unit, candidate)) : undefined;
+  if (action === undefined) {
+    return null;
+  }
+  const fate = runningFate(state, unit, action, deps);
+  return { action, preview: previewOf(state, unit, action, deps, fate), fate };
 }
 
 function cancelled(stamps: readonly ForecastStamp[]): ForecastStamp[] {
@@ -1150,13 +1171,10 @@ export function buildBattleView(options: BattleViewOptions): BattleView {
   const running =
     cardsUnit === undefined ? undefined : cardsUnit.acts.find((action) => isRunning(cardsUnit, action));
   // 発生中のユニットについては、注目によらず常に着弾の見込みを戦域へ示す。
-  const stamps = [...units.flatMap((unit) => runningStampsOf(state, unit, deps, naming)), ...lateStampsOf(state, lateRunning(state, ROOT_MARTIAL_ID, deps), naming)];
-  const preview =
-    cardsUnit === undefined || running === undefined
-      ? null
-      : isDoomed(state, cardsUnit, running, deps)
-        ? ({ kind: 'CANCEL' } as const)
-        : previewOf(state, cardsUnit, running, deps);
+  const forecasts = units.map((unit) => ({ unit, forecast: runningForecastOf(state, unit, deps) }));
+  const stamps = [...forecasts.flatMap(({ unit, forecast }) => runningStampsOf(state, unit, deps, naming, forecast)), ...lateStampsOf(state, lateRunning(state, ROOT_MARTIAL_ID, deps), naming)];
+  const runningForecast = forecasts.find(({ unit }) => unit === cardsUnit)?.forecast ?? null;
+  const preview = runningForecast === null ? null : runningForecast.fate.kind === 'GONE' ? ({ kind: 'CANCEL' } as const) : runningForecast.preview;
   return {
     step: state.step,
     plates,

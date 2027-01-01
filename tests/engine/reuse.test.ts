@@ -33,6 +33,28 @@ describe('[A-SEARCH-REUSE]［盤面ハッシュ］', () => {
   });
 });
 
+// 定義どおりの素朴な計算：キーを辞書順に並べた JSON 文字列の UTF-8 バイト列への FNV-1a（32bit）。
+function plainHash(state: object): number {
+  const sorted = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(sorted)
+      : value !== null && typeof value === 'object'
+        ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted((value as Record<string, unknown>)[key])]))
+        : value;
+  const kept = Object.fromEntries(Object.entries(state).filter(([key]) => !['step', 'watching', 'watch_prev_met', 'pause_reason', 'ai_reuse'].includes(key)));
+  return new TextEncoder().encode(JSON.stringify(sorted(kept))).reduce((hash, byte) => Math.imul(hash ^ byte, 0x01000193), 0x811c9dc5) >>> 0;
+}
+
+describe('[A-SEARCH-REUSE]［盤面ハッシュ］速い計算', () => {
+  it('定義どおりの計算と同じ値を返す（静的パラメータの差し替えの後も）', () => {
+    const { state, enemy } = duel();
+    expect(boardHash(state)).toBe(plainHash(state));
+    enemy.acts[1].base_params = { ...enemy.acts[1].base_params, atk: 9 };
+    enemy.hp -= 1;
+    expect(boardHash(state)).toBe(plainHash(state));
+  });
+});
+
 describe('[A-SEARCH-REUSE]［記録と適用］', () => {
   it('盤面ハッシュが一致する間は抑制が成立する', () => {
     const { state, enemy } = duel();

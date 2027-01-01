@@ -1,6 +1,7 @@
 // [M-UI-WATCH] アクション監視フォーカス：監視条件5種の充足判定と立ち上がりエッジ検出。
 // 判定は [M-PIPE-P8-ORDER]#2（敵軍AI確定後）に1ステップ1回行う。呼び出しは game/battle.ts が担う。
 
+import { cloneBattleState } from './clone.js';
 import { executableActions, isActionExecutable, isInstant } from './decision.js';
 import type { DecisionProvider } from './decision.js';
 import { isIdleMind } from './idle-mind.js';
@@ -170,7 +171,7 @@ export function firingState(state: BattleState, unit: Unit, action: ActionInstan
   const running = unit.state === 'STARTUP' && unit.last_act?.instance_id === action.instance_id;
   let clone: BattleState | null;
   if (running) {
-    clone = structuredClone(state);
+    clone = cloneBattleState(state);
     runStepEnd(clone);
   } else {
     clone = confirmedClone(state, unit.unit_id, action.instance_id, deps);
@@ -201,7 +202,7 @@ export type RunningFate = { readonly kind: 'FIRES' } | { readonly kind: 'INTERRU
 
 export function runningFate(state: BattleState, unit: Unit, action: ActionInstance, rawDeps: StepDeps): RunningFate {
   const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
-  const clone = structuredClone(state);
+  const clone = cloneBattleState(state);
   runStepEnd(clone);
   const limit = effectiveStepStartup(unit, action) + 1;
   for (let i = 0; i < limit; i += 1) {
@@ -325,7 +326,7 @@ export function lateRunning(state: BattleState, strikeRef: string, rawDeps: Step
     return null;
   }
   const cloneOf = (): BattleState => {
-    const clone = structuredClone(state);
+    const clone = cloneBattleState(state);
     runStepEnd(clone);
     return clone;
   };
@@ -384,7 +385,7 @@ export function startedStrikeHitsHero(state: BattleState, maxElapsed: number, de
 // 主人公のマスターが倒れて敗北するか。
 export function fallsToRunning(state: BattleState, rawDeps: StepDeps): boolean {
   const deps = silentDeps(rawDeps);
-  const clone = structuredClone(state);
+  const clone = cloneBattleState(state);
   runStepEnd(clone);
   const limit = state.units.reduce((max, unit) => {
     const running = unit !== null && unit.side === 'FOE' && unit.state === 'STARTUP' ? unit.acts.find((action) => action.instance_id === unit.last_act?.instance_id) : undefined;
@@ -401,7 +402,7 @@ export function fallsToRunning(state: BattleState, rawDeps: StepDeps): boolean {
 
 // u が a を指示確定した直後の状態（［判定プレビュー］「注目中の仮定を映す札」）。state は変更しない。即時型で決着する場合は Null。
 export function plannedState(state: BattleState, unitId: string, instanceId: string, rawDeps: StepDeps): BattleState | null {
-  const clone = structuredClone(state);
+  const clone = cloneBattleState(state);
   const unit = findUnitById(clone, unitId);
   const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
   if (unit === undefined || action === undefined) {
@@ -439,7 +440,7 @@ const alwaysPass = () => ({ kind: 'PASS' }) as const;
 
 // 確定仮定展開の起点：現ステートの複製に対し、u が a を指示確定したものとして適用する。
 function confirmedClone(state: BattleState, unitId: string, instanceId: string, deps: StepDeps): BattleState | null {
-  const clone = structuredClone(state);
+  const clone = cloneBattleState(state);
   const unit = findUnitById(clone, unitId);
   const action = unit?.acts.find((candidate) => candidate.instance_id === instanceId);
   if (unit === undefined || action === undefined) {
@@ -469,7 +470,7 @@ function interruptedBeforeFiring(state: BattleState, unit: Unit, action: ActionI
   const running = unit.state === 'STARTUP' && unit.last_act?.instance_id === action.instance_id;
   let clone: BattleState | null;
   if (running) {
-    clone = structuredClone(state);
+    clone = cloneBattleState(state);
     runStepEnd(clone);
   } else {
     clone = confirmedClone(state, unit.unit_id, action.instance_id, deps);

@@ -8,18 +8,48 @@ const FNV_PRIME = 0x01000193;
 // 盤面ハッシュに含めない項目：進行（step）・監視系・停止事由・抑制記録そのもの。
 const EXCLUDED_KEYS: readonly string[] = ['step', 'watching', 'watch_prev_met', 'pause_reason', 'ai_reuse'];
 
+// アクションの静的パラメータと系統フラグはバトル中に書き換えず、替えるときは新しいオブジェクトへ差し替える（clone.ts）。
+// 盤面の文字列の大半を占めるため、オブジェクトごとに1度だけ文字列にする。覚え書きは値を変えず、BattleState には含めない。
+const staticTexts = new WeakMap<object, string>();
+
+function isStaticKey(key: string): boolean {
+  return key === 'base_params' || key === 'merge_params' || key === 'params' || key === 'sys_flags';
+}
+
+function staticJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return canonicalJson(value);
+  }
+  const known = staticTexts.get(value);
+  if (known !== undefined) {
+    return known;
+  }
+  const text = canonicalJson(value);
+  staticTexts.set(value, text);
+  return text;
+}
+
 // キーを辞書順に並べた JSON 文字列。[I-STATE-JSON] により値は真偽値・整数・文字列・配列・素のオブジェクト・null に限る。
+// 毎ステップ敵軍のユニットごとに求めるため、途中の配列を作らずに文字列へ足していく。
 function canonicalJson(value: unknown): string {
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value); // 整数と真偽値は JSON と同じ表記になる
+  }
   if (value === null || typeof value !== 'object') {
     return JSON.stringify(value) ?? 'null';
   }
+  let text = '';
   if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalJson(item)).join(',')}]`;
+    for (const item of value) {
+      text += `${text === '' ? '' : ','}${canonicalJson(item)}`;
+    }
+    return `[${text}]`;
   }
-  const entries = Object.keys(value as Record<string, unknown>)
-    .sort()
-    .map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`);
-  return `{${entries.join(',')}}`;
+  const source = value as Record<string, unknown>;
+  for (const key of Object.keys(source).sort()) {
+    text += `${text === '' ? '' : ','}"${key}":${isStaticKey(key) ? staticJson(source[key]) : canonicalJson(source[key])}`;
+  }
+  return `{${text}}`;
 }
 
 // [A-SEARCH-REUSE]［盤面ハッシュ］UTF-8 バイト列への FNV-1a（32bit）。
@@ -32,8 +62,8 @@ export function boardHash(state: BattleState): number {
   }
   const bytes = new TextEncoder().encode(canonicalJson(source));
   let hash = FNV_OFFSET_BASIS;
-  for (const byte of bytes) {
-    hash = Math.imul(hash ^ byte, FNV_PRIME);
+  for (let index = 0; index < bytes.length; index += 1) {
+    hash = Math.imul(hash ^ bytes[index], FNV_PRIME);
   }
   return hash >>> 0;
 }

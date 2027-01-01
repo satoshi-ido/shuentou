@@ -9,6 +9,7 @@ import { runPreDecision, silentDeps, type StepDeps } from '../pipeline/step.js';
 import { runStepEnd } from '../pipeline/stepend.js';
 import { isSearchSuppressed, updateReuse } from '../reuse.js';
 import type { BattleState, PauseReason, Unit } from '../types.js';
+import { cloneBattleState } from '../clone.js';
 import { detectWatchEdges, fallsToRunning, runningFate, startedStrikeHitsHero, watchMetReason, type WatchEdge } from '../watch.js';
 
 // [I-ENV-WORKER] 決定待ちで中断した《処理8》の進行状態。応答後に同じ地点から再開する。
@@ -148,7 +149,7 @@ export function advanceUntilPause(state: BattleState, env: AdvanceEnv, holder: P
     const pending = holder.pending_step ?? { preDone: false, loop: newSideLoopState() };
     if (!pending.preDone) {
       if (options.cuesRemain?.() === true && options.cueAt !== undefined) {
-        const probe = structuredClone(state);
+        const probe = cloneBattleState(state);
         if (runPreDecision(probe, silentDeps(env.stepDeps)) === 'WIN' && options.cueAt(probe)) {
           return 'CUE';
         }

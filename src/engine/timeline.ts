@@ -2,6 +2,7 @@
 // 時間停止中（《処理8》）のステートを起点に advance_one_step(no_new_actions=true) を反復し、
 // 各ユニットの発生中・硬直中・思考中の区間を表示枠の中に並べる。表示枠と区間は BattleState に含まれない。
 
+import { cloneBattleState } from './clone.js';
 import type { DecisionProvider } from './decision.js';
 import { effectiveStepRecovery, effectiveStepStartup } from './effective.js';
 import { executeAction } from './pipeline/p8-decision.js';
@@ -130,7 +131,7 @@ export interface TimelinePlan {
 
 export function simulateTimeline(state: BattleState, span: number, rawDeps: StepDeps, plan: TimelinePlan | null = null): Timeline {
   const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
-  const sim = structuredClone(state);
+  const sim = cloneBattleState(state);
   if (plan !== null) {
     // [M-PIPE-P8-ORDER]#3 当該ユニットが当該アクションを指示確定したものとして適用する。
     const unit = sim.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === plan.unitId);

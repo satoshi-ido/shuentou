@@ -12,6 +12,8 @@ type ListenerRecord = readonly [string, EventListenerOrEventListenerObject, bool
 const listeners = new WeakMap<Element, ListenerRecord[]>();
 // 前のフレームと同じ姿の要素の代わりに置く仮の要素 → 実際の要素を組み立てる手続き。
 const deferred = new WeakMap<Element, () => Element>();
+// 仮の要素 → 残した要素に行う、鍵に含めない値の書き換え。
+const touches = new WeakMap<Element, (kept: Element) => void>();
 // 組み直した木の要素 → 表示中に残した要素。直近の書き換えの分だけを引く。
 let liveOf = new WeakMap<Node, Node>();
 
@@ -45,12 +47,15 @@ export function live<T extends Node>(node: T): T {
 
 // 前のフレームと同じ姿（key が等しい）と見込まれる要素の代わりに、仮の要素を置く。表示中の同じ位置の要素が
 // 同じ key を持てば組み立ても突き合わせも省き、持たなければ build で組み立てる。build で組み立てた要素には
-// key を data-mkey として付ける。
-export function reuseOrBuild(key: string, previousKey: string | undefined, build: () => Element): Element {
+// key を data-mkey として付ける。毎歩替わるが姿の一部しか変えない値は key に含めず、残した要素へ touch で書き込む。
+export function reuseOrBuild(key: string, previousKey: string | undefined, build: () => Element, touch?: (kept: Element) => void): Element {
   if (previousKey === key) {
     const placeholder = document.createElement('div');
     placeholder.setAttribute('data-mkeep', key);
     deferred.set(placeholder, () => captureListeners(build));
+    if (touch !== undefined) {
+      touches.set(placeholder, touch);
+    }
     return placeholder;
   }
   const node = build();
@@ -113,6 +118,7 @@ function syncListeners(to: Element, from: Element): void {
 function morphNode(to: Node, from: Node): void {
   if (from instanceof Element && deferred.has(from)) {
     if (to instanceof Element && to.getAttribute('data-mkey') === from.getAttribute('data-mkeep')) {
+      touches.get(from)?.(to);
       liveOf.set(from, to); // 前のフレームと同じ姿：そのまま残す
       return;
     }
@@ -144,7 +150,19 @@ function morphNode(to: Node, from: Node): void {
   liveOf.set(from, to);
 }
 
+// 先頭から過ぎ去っていく並び（data-mshift。時間軸の目盛り）では、過ぎた子を先に外し、残りを同じ歩（data-mstep）の子に合わせる。
+function dropPassed(to: Element, from: Element): void {
+  const first = from.firstElementChild?.getAttribute('data-mstep') ?? null;
+  const kept = first === null ? undefined : [...to.children].find((child) => child.getAttribute('data-mstep') === first);
+  while (kept !== undefined && to.firstChild !== null && to.firstChild !== kept) {
+    to.firstChild.remove();
+  }
+}
+
 function morphChildren(to: Node, from: Node): void {
+  if (to instanceof Element && from instanceof Element && from.hasAttribute('data-mshift')) {
+    dropPassed(to, from);
+  }
   const next = [...from.childNodes];
   let current = to.firstChild;
   for (const node of next) {

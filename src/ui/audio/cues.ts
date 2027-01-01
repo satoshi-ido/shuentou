@@ -65,11 +65,27 @@ export function globalAssetOf(cue: AudioCue, assets: Readonly<Record<string, Ass
 }
 
 // BGM の資産ID。シーンに紐づく BATTLE は当該シーンのレコードを、それ以外は GLOBAL を引く。
+// 毎フレーム問い合わせるため、アセットの一覧ごとに見つけた結果を覚える。一覧は起動の後に変わらない。
+const bgmFound = new WeakMap<Readonly<Record<string, AssetMasterRecord>>, Map<string, string | null>>();
+
 export function bgmAssetOf(
   cue: AudioCue,
   sceneId: string | null,
   assets: Readonly<Record<string, AssetMasterRecord>>,
 ): string | null {
+  const known = bgmFound.get(assets) ?? new Map<string, string | null>();
+  bgmFound.set(assets, known);
+  const key = `${cue}/${sceneId ?? ''}`;
+  const cached = known.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const assetId = findBgmAsset(cue, sceneId, assets);
+  known.set(key, assetId);
+  return assetId;
+}
+
+function findBgmAsset(cue: AudioCue, sceneId: string | null, assets: Readonly<Record<string, AssetMasterRecord>>): string | null {
   const found = Object.values(assets).find(
     (record) =>
       record.slot === 'BGM' && record.cue === cue && (record.owner_kind !== 'SCENE' || record.owner_id === sceneId),

@@ -12,6 +12,16 @@ import { live, reuseOrBuild } from './morph.js';
 
 // 前のフレームで描いたカードの姿（dom/morph.ts の reuseOrBuild の key）。
 let cardKeys: Record<string, string> = {};
+let poseKeys: Record<string, string> = {}; // じっとしている立ち絵の鍵（FigureMotion.stillKey）
+let nextPoseKeys: Record<string, string> = {};
+let partKeys: Record<string, string> = {}; // 名札・操作の欄など、画面の部分の鍵
+let nextPartKeys: Record<string, string> = {};
+
+// 画面の部分 part を、key が前のフレームと同じなら残し、違えば組み立てる。
+function reusePart(part: string, key: string, build: () => HTMLElement): HTMLElement {
+  nextPartKeys[part] = key;
+  return reuseOrBuild(key, partKeys[part], build) as HTMLElement;
+}
 let nextCardKeys: Record<string, string> = {};
 import { systemIconNode } from './icons.js';
 import { renderRewindCore, type RewindIndicator } from './rewind-core.js';
@@ -131,6 +141,7 @@ function drawSpan(span: number): number {
 
 function renderRuler(start: number, span: number): HTMLElement {
   const ruler = element('div', 'ruler num');
+  ruler.setAttribute('data-mshift', ''); // 過ぎた目盛りを外し、残りを使い回す（dom/morph.ts）
   ruler.style.gridTemplateColumns = `repeat(${span}, 1fr)`;
   const interval = span > 40 ? 5 : span > 22 ? 2 : 1;
   for (let offset = 0; offset < span; offset += 1) {
@@ -138,6 +149,7 @@ function renderRuler(start: number, span: number): HTMLElement {
     const cell = element('span', offset === 0 ? 'now' : '');
     // 数字どうしが重ならないよう、現在のステップと枠の末尾の近くの目盛りは点にする。
     const nearEdge = interval > 1 && (offset < 2 || offset > span - 3);
+    cell.setAttribute('data-mstep', String(step));
     cell.textContent = offset === 0 || (step % interval === 0 && !nearEdge) ? String(step) : '·';
     ruler.append(cell);
   }
@@ -1040,6 +1052,30 @@ interface ColumnNodes {
 // [M-UI-HUD]【立ち絵の動き】「効果の印」「溜めの予告」効果の種類ごとの短い字。
 const EFFECT_OMEN_LABEL: Readonly<Record<HitEffect, string>> = { VP: 'VP', PP: 'PP', AP: 'AP', DEBUFF: '弱', SLIP: '灼', SEAL: '封' };
 
+// 増減を示している最中でない名札は、示す値が前のフレームと同じなら残す。
+function stillPlateNode(plate: PlateView | null): HTMLElement {
+  if (plate === null || PLATE_VALUES.some((key) => (valueChanges?.changeOf(plate.unitId, key) ?? null) !== null)) {
+    return plateNodeOf(plate, []);
+  }
+  const { unitId, side, name, roleName, isMaster, isCreature, hp, hpValue, hpMax, vp, pp, ap, chips } = plate;
+  const key = JSON.stringify([unitId, side, name, roleName, isMaster, isCreature, hp, hpValue, hpMax, vp, pp, ap, chips]);
+  return reusePart(`plate:${unitId}`, key, () => plateNodeOf(plate, []));
+}
+const PLATE_VALUES: readonly ValueKey[] = ['HP', 'VP', 'PP', 'AP'];
+
+// 盤面の立ち絵。セインの仮身は、元の敵の仮身の画を包む。
+function figureBodyNode(plate: PlateView | null): HTMLElement {
+  const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);
+  if (plate?.isCreature !== true || plate.side !== 'MINE' || plate.figure === null) {
+    return figure;
+  }
+  // [S-LOOK-SUMMON-COMMON]「セインの仮身」元の敵の仮身の画を反転し、燈火の色の縁と胸元の小さな火を重ねる。
+  const body = element('div', 'figure-wrap mine-creature');
+  body.append(figure, element('span', 'chest-flame'));
+  body.style.cssText = figure.style.cssText; // 画の高さと背丈を、呼吸で分ける器にも与える
+  return body;
+}
+
 function renderColumn(
   column: BoardColumnView,
   pausedInstanceId: string | null,
@@ -1057,14 +1093,7 @@ function renderColumn(
   const cell = element('div', plate?.running != null ? 'cell acting' : 'cell');
   const stamps = element('div', `stamps ${column.posIdx <= 1 ? 'at-left' : 'at-right'}`); // 「札の置き方」人物の背中の側へ寄せる
   cell.append(stamps);
-  const figure = figureNode(`figure${plate?.isCreature === true ? ' creature' : ''}`, plate?.figure ?? null);
-  let body: HTMLElement = figure;
-  if (plate?.isCreature === true && plate.side === 'MINE' && plate.figure !== null) {
-    // [S-LOOK-SUMMON-COMMON]「セインの仮身」元の敵の仮身の画を反転し、燈火の色の縁と胸元の小さな火を重ねる。
-    body = element('div', 'figure-wrap mine-creature');
-    body.append(figure, element('span', 'chest-flame'));
-    body.style.cssText = figure.style.cssText; // 画の高さと背丈を、呼吸で分ける器にも与える
-  }
+  let body: HTMLElement | null = null;
   if (plate !== null && plate.rootOmen > 0) {
     // [M-UI-HUD]「終の一拍の前触れ」立ち絵より先に置き、人物の後ろから立ち上らせる。
     const omen = element('div', `root-omen${plate.side === 'MINE' ? ' mine' : ''}`);
@@ -1080,21 +1109,34 @@ function renderColumn(
     pose.append(shot);
     cell.append(pose);
   } else if (plate === null) {
+    body = figureBodyNode(null);
     cell.append(body);
   } else {
     // [M-UI-HUD]［立ち絵の動き］姿勢（.pose）と一回の動き（.shot）を入れ子で分ける。
-    const pose = element('div', 'pose');
-    const shot = element('div', 'shot');
-    shot.append(body);
     const ki = figureMotion?.kiOf(plate.unitId, plate.ki) ?? null;
-    const rim = ki === null ? null : kiRimNode(plate);
-    if (ki !== null && rim !== null) {
-      shot.append(rim);
-      fillKi(rim, ki);
+    const build = (): HTMLElement => {
+      const pose = element('div', 'pose');
+      const shot = element('div', 'shot');
+      shot.append(figureBodyNode(plate));
+      const rim = ki === null ? null : kiRimNode(plate);
+      if (ki !== null && rim !== null) {
+        shot.append(rim);
+        fillKi(rim, ki);
+      }
+      pose.append(shot);
+      figureMotion?.attach(pose, plate);
+      return pose;
+    };
+    // じっとしている立ち絵は、前のフレームのものを残す（dom/morph.ts）。
+    const still = figureMotion?.stillKey(plate, ki) ?? null;
+    if (still === null) {
+      body = build();
+    } else {
+      figureMotion?.keep(plate);
+      body = reuseOrBuild(still, poseKeys[plate.unitId], build) as HTMLElement;
+      nextPoseKeys[plate.unitId] = still;
     }
-    pose.append(shot);
-    figureMotion?.attach(pose, plate);
-    cell.append(pose);
+    cell.append(body);
   }
   // [M-UI-HUD]「防壁の殻」「受け止めの光」回避の後、最大の高さの殻の形の光を一瞬重ねる。描き直しでは続きから光らせる。
   const flash = plate === null ? null : (figureMotion?.blockFlashOf(plate.unitId) ?? null);
@@ -1134,7 +1176,7 @@ function renderColumn(
         shell.style.setProperty('--figure-reach', String(reach));
       }
     }
-    cell.querySelector('.pose, .figure')?.after(...shells);
+    body?.after(...shells);
   }
   const reason = plate === null ? null : (figureMotion?.blockReasonOf(plate.unitId) ?? null);
   if (reason !== null) {
@@ -1166,7 +1208,7 @@ function renderColumn(
   }
   // 「倒れたとき」「重なり」空いたマスでは空の名札の代わりに置き、前へ出たマスターの名札には重ね、仮身の名札には重ねない
   const fallenNode = plate?.isCreature === true ? null : fallenPlateNode(column.posIdx);
-  const plateNode = plate === null && fallenNode !== null ? fallenNode : plateNodeOf(plate, []);
+  const plateNode = plate === null && fallenNode !== null ? fallenNode : stillPlateNode(plate);
   cell.append(plateNode);
   if (fallenNode !== null && fallenNode !== plateNode) {
     fallenNode.classList.add('over');
@@ -1191,7 +1233,7 @@ function renderColumn(
     // 前のフレームと同じ姿のカードは組み直さない（dom/morph.ts）。
     const undone = card.instanceId === undoneInstanceId;
     const awaited = card.instanceId === awaitedInstanceId;
-    const key = `${focused ? 1 : 0}${undone ? 1 : 0}${awaited ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify(card)}`;
+    const key = `${focused ? 1 : 0}${undone ? 1 : 0}${awaited ? 1 : 0}${loss === null ? 0 : loss.amount}${JSON.stringify({ ...card, thoughtProgress: card.thoughtProgress >= 100 })}`;
     list.append(
       reuseOrBuild(key, cardKeys[card.instanceId], () => {
         const node = renderCard(card, pauseFocus, handlers, plate?.side === 'MINE', loss);
@@ -1202,6 +1244,12 @@ function renderColumn(
           node.classList.add('awaited'); // [M-UI-PLAYBACK]「使えるまで進める」
         }
         return node;
+      }, (kept) => {
+        // 思考の蓄積は毎歩進むため、帯の幅だけを書き換える。
+        const band = kept.querySelector<HTMLElement>('.thought-progress-bg');
+        if (band !== null) {
+          band.style.width = `${card.thoughtProgress}%`;
+        }
       }),
     );
     nextCardKeys[card.instanceId] = key;
@@ -1544,16 +1592,25 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   const bar = element('div', 'timebar');
 
   const top = element('div', 'timebar-row-top');
-  const transport = element('div', 'transport');
   // 自動時間停止中は、設定した速度ではなく停止していることを点灯で示す（[M-UI-PLAYBACK]）。
   const lit: PlaybackSpeed = screen.stopped ? 'PAUSE' : screen.speed;
+  top.append(reusePart('transport', `${lit}|${screen.canPickUndo}`, () => renderTransport(lit, screen.canPickUndo, handlers)));
+  top.append(element('span', 'spacer'));
+  top.append(renderRewindCore(screen.rewind));
+  bar.append(top);
+  bar.append(reusePart('timebar-buttons', 'timebar-buttons', () => renderTimebarButtons(handlers)));
+  return bar;
+}
+
+function renderTransport(lit: PlaybackSpeed, canPickUndo: boolean, handlers: BattleScreenHandlers): HTMLElement {
+  const transport = element('div', 'transport');
   const undo = buttonElement('btn-undo', '⟲ 取消');
   undo.title = '直前に技を選べた場面へ戻る';
   onPrimary(undo, () => handlers.onUndo());
   // [M-REWIND-UNDO]「戻る時点を選ぶ」示さない間も場所を空け、隣の再生のボタンを動かさない。
-  const points = buttonElement(screen.canPickUndo ? 'btn-undo-points' : 'btn-undo-points off', '▾');
+  const points = buttonElement(canPickUndo ? 'btn-undo-points' : 'btn-undo-points off', '▾');
   points.title = '戻る時点を選ぶ';
-  points.disabled = !screen.canPickUndo;
+  points.disabled = !canPickUndo;
   onPrimary(points, () => handlers.onOpenUndoPoints());
   transport.append(undo, points);
   for (const speed of PLAYBACK_SPEEDS) {
@@ -1566,11 +1623,10 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
   stepOnce.title = '1歩だけ進める（敵が動き出すたびに止まる）';
   onPrimary(stepOnce, () => handlers.onResume());
   transport.append(stepOnce);
-  top.append(transport);
-  top.append(element('span', 'spacer'));
-  top.append(renderRewindCore(screen.rewind));
-  bar.append(top);
+  return transport;
+}
 
+function renderTimebarButtons(handlers: BattleScreenHandlers): HTMLElement {
   const bottom = element('div', 'timebar-row-bottom');
   const buttons: readonly { readonly className: string; readonly label: string; readonly title: string; readonly onClick: () => void }[] = [
     // [M-META-SAVEDATA]［バトル中の保存を行わない］中断は直近のバトル開始時セーブからの再開とする。
@@ -1585,8 +1641,7 @@ function renderTimebar(screen: BattleScreenState, handlers: BattleScreenHandlers
     onPrimary(node, () => entry.onClick());
     bottom.append(node);
   }
-  bar.append(bottom);
-  return bar;
+  return bottom;
 }
 
 // [M-UI-HUD]「敗北の案内」
@@ -1635,10 +1690,12 @@ export interface BattleScreenState {
 // スクロールのたびに覚え、差し込んだ後に戻す。中央自動スクロール補正は、選択が変わったときに限って行う
 // （描き直しのたびに行うと、プレイヤーのスクロールを戻してしまう）。いずれも画面へ差し込まれた後でなければ効かない。
 const listScroll = new Map<string, number>();
+let scrolledLists = new WeakSet<HTMLElement>(); // 位置を戻し終えた要素
 
 // [M-UI-SCROLL]「スクロール位置の保持」バトルの開始で全列のスクロール位置を先頭へ戻す。
 export function resetActionListScroll(): void {
   listScroll.clear();
+  scrolledLists = new WeakSet<HTMLElement>();
 }
 
 export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState, handlers: BattleScreenHandlers): void {
@@ -1647,7 +1704,11 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   valueChanges?.observe(view.step, view.plates);
   screen.forecastTurns?.observe(view.step, view.stamps, view.plates);
   cardKeys = nextCardKeys;
+  poseKeys = nextPoseKeys;
+  partKeys = nextPartKeys;
   nextCardKeys = {};
+  nextPoseKeys = {};
+  nextPartKeys = {};
   stage.replaceChildren();
   const root = element('div', 'battle');
 
@@ -1736,10 +1797,13 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   };
 
   // 「何も注目していないとき」自軍の発生中の手があれば、その名・見込み・効果説明を示す。
-  const restore = (): void => {
+  const restoreInspector = (): void => {
     live(inspector.name).textContent = runningCard?.name ?? '';
     live(inspector.desc).textContent = runningCard?.description ?? '';
     fillPreview(live(inspector.prev), view.preview, view.previewFireStep, view.step, nameOf, runningCard);
+  };
+  const restore = (): void => {
+    restoreInspector();
     restoreBoard();
   };
 
@@ -1848,7 +1912,9 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   if (focusedColumn !== undefined && focusedCard !== undefined) {
     focusOn(focusedColumn, focusedCard);
   } else {
-    restore();
+    // 組み立てたばかりの時間軸・欄・名札は、注目していないときの姿である。描き直さず、札と下段だけを満たす。
+    restoreInspector();
+    paintStamps(null);
   }
 
   // カードの上にカーソルがある間だけ注目する。再描画で要素が入れ替わっても、次の移動で復帰する。
@@ -1892,6 +1958,11 @@ export function renderBattleScreen(stage: HTMLElement, screen: BattleScreenState
   // 呼び出し側は描き終えた画面を同じ処理の中で差し込むため、マイクロタスクで差し込まれた後に適用する。
   queueMicrotask(() => {
     for (const list of live(board).querySelectorAll<HTMLElement>('.blist[data-pos]')) {
+      // 差分の書き換えで残った要素は位置を保っている。毎フレーム与え直すと、そのたびに配置を計算し直させる。
+      if (scrolledLists.has(list)) {
+        continue;
+      }
+      scrolledLists.add(list);
       const top = listScroll.get(list.dataset.pos ?? '');
       if (top !== undefined) {
         list.scrollTop = top;

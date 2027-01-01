@@ -332,6 +332,7 @@ export class FigureMotion {
   private swapSides = new Set<Side>();
   private departures: Record<number, number> = {}; // 「倒れた者の後への前進」倒れた仮身のマス → 消え終わる実時間
   private slides: Record<string, { readonly start: number; readonly from: number; readonly front: boolean; readonly follows?: boolean }> = {}; // from は画素（ドット）
+  private touched = 0; // 契機と一回の動きが立ち絵に触れた回数（stillKey）
   private hitStopping = false; // 「止めと揺れ」盤面の描画を止めている間
 
   // onPoseChange は最短の表示の段が替わる時刻に呼ぶ。静止中は画面が組み直されないため、入口が描き直す。
@@ -498,6 +499,7 @@ export class FigureMotion {
   // スタン中断は発動の契機を伴わないため、踏み込みを行わない（「スタン中断」）。
   // 倒れの画を持つマスターは、薄れさせずに倒れの画へ替える（「倒れの画」。演出の簡略化でも行う）。
   cue(cue: BattleCue): void {
+    this.touched += 1;
     if (cue.kind === 'VALUE_SET' && cue.key === 'AP' && cue.after > 0) {
       this.raises[cue.unitId] = this.now(); // [M-UI-HUD]「防壁の殻」「張る動き」体勢の展開
     }
@@ -676,6 +678,7 @@ export class FigureMotion {
 
   // 「特殊の示し方」発動の時点に輪郭の光を特殊の色で SPECIAL_FLASH まで灯し、SPECIAL_FLASH_MS で薄れさせる。一回の動きとして扱う。
   private specialFlash(unitId: string): void {
+    this.touched += 1;
     if (typeof document === 'undefined') {
       return;
     }
@@ -716,6 +719,7 @@ export class FigureMotion {
 
   // 「命中の示し方」「スタン」対象の人物を左右に一瞬ぐらつかせる。演出の簡略化では行わない。
   private stunJolt(unitId: string): void {
+    this.touched += 1;
     if (this.simplify() || typeof document === 'undefined') {
       return;
     }
@@ -746,6 +750,7 @@ export class FigureMotion {
     this.applyMotionStop();
     setTimeout(() => {
       this.hitStopping = false;
+      this.touched += 1;
       this.applyMotionStop();
       this.onPoseChange();
       if (this.simplify() || typeof document === 'undefined') {
@@ -779,6 +784,7 @@ export class FigureMotion {
 
   // 「根源の手の示し方」一つの要素の filter を一回の動きとして変える（「止めと揺れ」の止めの間は途中で止める）。
   private filterPulse(node: HTMLElement, keyframes: Keyframe[], duration: number): void {
+    this.touched += 1;
     if (typeof node.animate !== 'function') {
       return;
     }
@@ -918,6 +924,7 @@ export class FigureMotion {
 
   // 呼吸の写しを除き、溜めの光と明るさを解いて、一枚の立ち絵に戻す。
   private settle(pose: HTMLElement, shot: HTMLElement): void {
+    this.touched += 1;
     for (const node of [pose, shot, ...shot.querySelectorAll<HTMLElement>('*')]) {
       if (typeof node.getAnimations === 'function') {
         node.getAnimations().forEach((animation) => animation.cancel());
@@ -1161,6 +1168,7 @@ export class FigureMotion {
   }
 
   clear(): void {
+    this.touched += 1;
     this.blocks = {};
     this.reasons = {};
     this.breaks = {};
@@ -1202,6 +1210,54 @@ export class FigureMotion {
     this.lapses = {};
     this.shown = {};
     this.tails = {};
+  }
+
+  // 動きの途中になく、組み直しても前の描画と同じ姿になる立ち絵の、姿を定める値をすべて並べた鍵。途中にあるときは Null。
+  // 呼吸と溜めの力みは時計に揃えて回り続けるため、時計が止まる・動き出すときと間隔が替わるときだけ組み直せば足りる。
+  // 契機が立ち絵に直に掛ける動き（touched）は、これまでどおり次の描画で組み直す。
+  stillKey(plate: PlateView, ki: KiFill | null): string | null {
+    const unitId = plate.unitId;
+    const now = this.motionNow();
+    if (
+      (this.shots[unitId] ?? []).some((entry) => now - entry.start < shotMs(entry)) ||
+      this.rushes[unitId] !== undefined ||
+      this.slides[unitId] !== undefined ||
+      this.appears[unitId] !== undefined ||
+      this.cells[unitId] !== plate.posIdx ||
+      !this.known.has(unitId) ||
+      (ki !== null && ki.elapsedMs < KI_SHIFT_MS)
+    ) {
+      return null;
+    }
+    const running = plate.running;
+    const simplify = this.simplify();
+    const tension = running?.phase === 'STARTUP' && running.system === 'HEAVY' ? heavyTensionOf(progressOf(running.elapsed, running.required) ?? 0) : null;
+    return JSON.stringify([
+      this.touched,
+      unitId,
+      plate.posIdx,
+      plate.side,
+      plate.isCreature,
+      plate.material,
+      plate.figure,
+      plate.standing,
+      ki?.to ?? null,
+      running === null,
+      running?.muso === true,
+      running?.special === true,
+      poseOf(running, plate.side, simplify),
+      tension === null ? null : trembleIntervalOf(tension),
+      simplify,
+      this.resumedAt === null,
+      this.motionResumedAt === null,
+    ]);
+  }
+
+  // 組み直しを省いた立ち絵についても、描き直しのたびに行う記録と予約の消化は行う。
+  keep(plate: PlateView): void {
+    this.releaseDue();
+    this.wounds.delete(plate.unitId);
+    this.sides[plate.unitId] = plate.side;
   }
 
   // 組み直した立ち絵の器へ、姿勢と動きを掛ける。器は .pose > .shot > 立ち絵 の入れ子とする。

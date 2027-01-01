@@ -1,6 +1,7 @@
 // [M-UI-HUD]「召喚の前触れ」敵のマスターが仮身を召喚できる、または次の心気のあとにできるようになることを示す。
 // 払えるかの判定（[M-PIPE-P8-DECISION]）と心気の後の値（[M-RESOLVE-MIND]）は、戦闘と同じ計算を複製に対して行う。
 
+import { cloneUnit } from '../../engine/clone.js';
 import { isActionExecutable } from '../../engine/decision.js';
 import { effectiveCostAp, effectiveCostHp, effectiveCostPp, effectiveCostVp } from '../../engine/effective.js';
 import { hasFlag } from '../../engine/flags.js';
@@ -23,7 +24,7 @@ function freed(unit: Unit): Unit {
 }
 
 function afterMind(unit: Unit, action: ActionInstance, paid: boolean): Unit {
-  const next = structuredClone(unit);
+  const next = cloneUnit(unit);
   if (!paid) {
     next.hp -= effectiveCostHp(unit, action);
     next.vp -= effectiveCostVp(unit, action);

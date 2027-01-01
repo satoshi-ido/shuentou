@@ -82,6 +82,7 @@ export class AmbientLayer {
   readonly canvas: HTMLCanvasElement;
   private clock = 0;
   private last: number | null = null;
+  private sized: { readonly slot: HTMLElement; readonly width: number; readonly height: number } | null = null;
 
   constructor(private readonly deps: AmbientDeps) {
     this.canvas = document.createElement('canvas');
@@ -128,11 +129,15 @@ export class AmbientLayer {
     if (slot === null) {
       return;
     }
-    const width = slot.clientWidth;
-    const height = slot.clientHeight;
-    if (width === 0 || height === 0) {
-      return;
+    // 大きさを読むと、その場で配置を計算し直させる。置き場の大きさは論理解像度で決まるため、置き場が替わったときだけ読む。
+    if (this.sized?.slot !== slot) {
+      const size = { slot, width: slot.clientWidth, height: slot.clientHeight };
+      if (size.width === 0 || size.height === 0) {
+        return;
+      }
+      this.sized = size;
     }
+    const { width, height } = this.sized;
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;

@@ -70,6 +70,38 @@ describe('立ち位置の入れ替え', () => {
   });
 });
 
+// [V-TEST-NONFUNC] D-01c「更新の省略」組み直しを省くのは、動きの途中にない立ち絵に限る。
+describe('じっとしている立ち絵の鍵（stillKey）', () => {
+  const still = (unitId: string, posIdx: number, change: Partial<PlateView> = {}): PlateView => ({ ...plate(unitId, posIdx), running: null, figure: 'a.png', ...change });
+
+  it('同じ姿のまま歩が進めば同じ鍵を返し、画が替われば違う鍵を返す', () => {
+    let now = 0;
+    const figures = new FigureMotion({} as HTMLElement, () => false, () => undefined, () => now);
+    expect(figures.stillKey(still('U_MASTER', 2), null)).toBeNull(); // まだ描いていない
+    figures.attach(fakePose().pose, plate('U_MASTER', 2));
+    const key = figures.stillKey(still('U_MASTER', 2), null);
+    now = 500;
+    expect(key).not.toBeNull();
+    expect(figures.stillKey(still('U_MASTER', 2), null)).toBe(key);
+    expect(figures.stillKey(still('U_MASTER', 2, { figure: 'b.png' }), null)).not.toBe(key);
+  });
+
+  it('滑りの間は省かず、契機の後は必ず組み直す', () => {
+    let now = 0;
+    const figures = new FigureMotion({} as HTMLElement, () => false, () => undefined, () => now);
+    figures.attach(fakePose().pose, plate('U_MASTER', 2));
+    expect(figures.stillKey(still('U_MASTER', 3), null)).toBeNull(); // マスが替わった
+    figures.attach(fakePose().pose, plate('U_MASTER', 3));
+    expect(figures.stillKey(still('U_MASTER', 3), null)).toBeNull(); // 滑りの途中
+    now = SLIDE_MS;
+    figures.attach(fakePose().pose, plate('U_MASTER', 3));
+    const settled = figures.stillKey(still('U_MASTER', 3), null);
+    expect(settled).not.toBeNull();
+    figures.cue({ kind: 'UNIT_DESTROY', unitId: 'U_OTHER', posIdx: 1 });
+    expect(figures.stillKey(still('U_MASTER', 3), null)).not.toBe(settled);
+  });
+});
+
 describe('倒れた者の後への前進', () => {
   const destroy = { kind: 'UNIT_DESTROY', unitId: 'U_CREATURE', posIdx: 2 } as const;
   const setup = () => {
