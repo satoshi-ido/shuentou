@@ -258,6 +258,58 @@ const MOTIONS = {
   ASSET_TARGA_STANDING_STANCE: { charge: 9, swing: 7, ret: 23 }, // 大槌の柄を胸の前へ引き寄せ、額の前へ横たえて受ける振りの GIF と、その受けからの戻りの GIF（12-31）。大きさや向きの崩れた大槌の頭は、武技の戻りの GIF の頭に置き換えた
   ASSET_TARGA_STANDING_MIND: { charge: 8, swing: 9, ret: 19 }, // 大槌を地面に着けて柄を片手で支え、拳を胸に当ててうつむき、顔を上げて手のひらを掲げる振りの GIF（12-31）。短くなった柄と太くなった頭は直した。その放ちからの戻りの GIF（12-31。手が柄を離れて宙へ伸びる4コマは用いない）
   ASSET_TARGA_STANDING_HEAVY: { charge: 9, swing: 4 }, // 大槌を頭の後ろへ担ぎ上げ、前の地面へ叩きつける大振りの GIF（12-31）。大きくなった頭と短くなった柄は直し、描き込まれた白い弧と土ぼこりは消した
+  ASSET_HOLLOW_ARMOR_STANDING_MARTIAL: { charge: 10, swing: 6 },
+  ASSET_HOLLOW_ARMOR_STANDING_STANCE: { charge: 7, swing: 4 },
+  ASSET_HOLLOW_ARMOR_STANDING_MIND: { charge: 11, swing: 5 },
+  ASSET_HOLLOW_ARMOR_STANDING_HEAVY: { charge: 9, swing: 6 },
+  ASSET_TEODOR_STANDING_MARTIAL: { charge: 7, swing: 6 },
+  ASSET_TEODOR_STANDING_STANCE: { charge: 7, swing: 6 },
+  ASSET_TEODOR_STANDING_MIND: { charge: 9, swing: 7 },
+  ASSET_TEODOR_STANDING_HEAVY: { charge: 9, swing: 6 },
+  ASSET_ACOLYTE_STANDING_MARTIAL: { charge: 7, swing: 6 },
+  ASSET_ACOLYTE_STANDING_STANCE: { charge: 11, swing: 5 },
+  ASSET_ACOLYTE_STANDING_MIND: { charge: 11, swing: 6 },
+  ASSET_ACOLYTE_STANDING_HEAVY: { charge: 11, swing: 5 },
+  ASSET_MAREN_STANDING_MARTIAL: { charge: 6, swing: 5 },
+  ASSET_MAREN_STANDING_STANCE: { charge: 7, swing: 6 },
+  ASSET_MAREN_STANDING_MIND: { charge: 10, swing: 6 },
+  ASSET_MAREN_STANDING_HEAVY: { charge: 9, swing: 7 },
+  ASSET_BLOOD_SCRIBE_STANDING_MARTIAL: { charge: 6, swing: 5 },
+  ASSET_BLOOD_SCRIBE_STANDING_STANCE: { charge: 10, swing: 5 },
+  ASSET_BLOOD_SCRIBE_STANDING_MIND: { charge: 9, swing: 8 },
+  ASSET_BLOOD_SCRIBE_STANDING_HEAVY: { charge: 8, swing: 6 },
+  ASSET_ROUD_STANDING_MARTIAL: { charge: 10, swing: 5 },
+  ASSET_ROUD_STANDING_STANCE: { charge: 7, swing: 5 },
+  ASSET_ROUD_STANDING_MIND: { charge: 7, swing: 10 },
+  ASSET_ROUD_STANDING_HEAVY: { charge: 6, swing: 6 },
+  ASSET_STROKE_SHADOW_STANDING_MARTIAL: { charge: 9, swing: 5 },
+  ASSET_STROKE_SHADOW_STANDING_STANCE: { charge: 8, swing: 6 },
+  ASSET_STROKE_SHADOW_STANDING_MIND: { charge: 7, swing: 10 },
+  ASSET_STROKE_SHADOW_STANDING_HEAVY: { charge: 9, swing: 6 },
+  ASSET_ODERIK_STANDING_MARTIAL: { charge: 9, swing: 5 },
+  ASSET_ODERIK_STANDING_STANCE: { charge: 8, swing: 6 },
+  ASSET_ODERIK_STANDING_MIND: { charge: 6, swing: 7 },
+  ASSET_ODERIK_STANDING_HEAVY: { charge: 9, swing: 5 },
+  ASSET_ROYAL_GUARD_STANDING_MARTIAL: { charge: 7, swing: 5 },
+  ASSET_ROYAL_GUARD_STANDING_STANCE: { charge: 10, swing: 6 },
+  ASSET_ROYAL_GUARD_STANDING_MIND: { charge: 12, swing: 8 },
+  ASSET_ROYAL_GUARD_STANDING_HEAVY: { charge: 7, swing: 5 },
+  ASSET_ZEFAL_STANDING_MARTIAL: { charge: 6, swing: 6 },
+  ASSET_ZEFAL_STANDING_STANCE: { charge: 8, swing: 6 },
+  ASSET_ZEFAL_STANDING_MIND: { charge: 10, swing: 8 },
+  ASSET_ZEFAL_STANDING_HEAVY: { charge: 9, swing: 5 },
+  ASSET_SAINT_IMAGE_1_STANDING_MARTIAL: { charge: 7, swing: 5 },
+  ASSET_SAINT_IMAGE_1_STANDING_STANCE: { charge: 9, swing: 6 },
+  ASSET_SAINT_IMAGE_1_STANDING_MIND: { charge: 11, swing: 6 },
+  ASSET_SAINT_IMAGE_1_STANDING_HEAVY: { charge: 11, swing: 6 },
+  ASSET_SAINT_IMAGE_2_STANDING_MARTIAL: { charge: 8, swing: 5 },
+  ASSET_SAINT_IMAGE_2_STANDING_STANCE: { charge: 9, swing: 6 },
+  ASSET_SAINT_IMAGE_2_STANDING_MIND: { charge: 9, swing: 6 },
+  ASSET_SAINT_IMAGE_2_STANDING_HEAVY: { charge: 14, swing: 6 },
+  ASSET_HERO_STANDING_COAT_ACT3_MARTIAL: { charge: 6, swing: 6 },
+  ASSET_HERO_STANDING_COAT_ACT3_STANCE: { charge: 11, swing: 6 },
+  ASSET_HERO_STANDING_COAT_ACT3_MIND: { charge: 9, swing: 7 },
+  ASSET_HERO_STANDING_COAT_ACT3_HEAVY: { charge: 11, swing: 6 },
 };
 
 // やられの動き（起き上がりのコマ RISE）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ。
@@ -278,6 +330,19 @@ const STAGGER_MOTIONS = {
   ASSET_SHARD_ARM_2_STANDING: { rise: 24 }, // 鉤が砕けた姿から生え直すやられの GIF（119b、12-20）
   ASSET_SHARD_ARM_3_STANDING: { rise: 26 },
   ASSET_TARGA_STANDING: { rise: 16 }, // 立ち絵から後ろへのけぞる GIF を逆順に用いる（12-31）。描き込まれた閃光と火花は消した
+  ASSET_HOLLOW_ARMOR_STANDING: { rise: 16 },
+  ASSET_TEODOR_STANDING: { rise: 12 }, // 立ち絵から後ろへのけぞる GIF を逆順に用いる（01-01）
+  ASSET_ACOLYTE_STANDING: { rise: 14 },
+  ASSET_MAREN_STANDING: { rise: 11 },
+  ASSET_BLOOD_SCRIBE_STANDING: { rise: 13 },
+  ASSET_ROUD_STANDING: { rise: 19 },
+  ASSET_STROKE_SHADOW_STANDING: { rise: 17 },
+  ASSET_ODERIK_STANDING: { rise: 19 },
+  ASSET_ROYAL_GUARD_STANDING: { rise: 13 }, // 立ち絵から後ろへのけぞる GIF を逆順に用いる（01-01）
+  ASSET_ZEFAL_STANDING: { rise: 15 },
+  ASSET_SAINT_IMAGE_1_STANDING: { rise: 11 }, // 立ち絵から後ろへのけぞる GIF を逆順に用いる（01-01）
+  ASSET_SAINT_IMAGE_2_STANDING: { rise: 14 },
+  ASSET_HERO_STANDING_COAT_ACT3: { rise: 17 },
 };
 
 // 崩れ落ち（FALL）を持つ元の立ち絵と、そのコマの数。任意であり、ここに挙げた立ち絵だけが持つ（倒れの画を持つセインと敵マスターに限る）。
@@ -320,7 +385,19 @@ function staggerRecords(base) {
   ];
 }
 
+// [S-LOOK-SEIN]「COAT_ACT3 の構えの画」倒れの画が届くまで、別の外套の倒れの画を指す。
+const DOWN_FROM = { ASSET_HERO_STANDING_COAT_ACT3: 'ASSET_HERO_STANDING_COAT_ACT2' };
+
 function downRecords(base) {
+  const from = BASE_ASSETS.find((record) => record.asset_id === DOWN_FROM[base.asset_id]);
+  if (from !== undefined) {
+    return downRecords(from).map((record) => ({
+      ...record,
+      asset_id: record.asset_id.replace(from.asset_id, base.asset_id),
+      variant: record.variant.replace(from.variant, base.variant),
+      condition: base.condition,
+    }));
+  }
   if (!DOWN_OWNER_KINDS.includes(base.owner_kind)) {
     return [];
   }
@@ -331,19 +408,7 @@ function downRecords(base) {
   ];
 }
 
-// [S-LOOK-SEIN]「COAT_ACT3 の構えの画」構えの画が揃うまで、別の外套の構えの画を指す。
-const POSES_FROM = { ASSET_HERO_STANDING_COAT_ACT3: 'ASSET_HERO_STANDING_COAT_ACT2' };
-
 function poseRecords(base) {
-  const from = BASE_ASSETS.find((record) => record.asset_id === POSES_FROM[base.asset_id]);
-  if (from !== undefined) {
-    return poseRecords(from).map((record) => ({
-      ...record,
-      asset_id: record.asset_id.replace(from.asset_id, base.asset_id),
-      variant: record.variant.replace(from.variant, base.variant),
-      condition: base.condition,
-    }));
-  }
   return [
     ...POSES.flatMap((pose) => [
       ...POSE_PHASES.map(({ phase, suffix }) => poseRecord(base, pose, phase, `${pose}${suffix}`)),
