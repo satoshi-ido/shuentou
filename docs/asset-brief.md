@@ -1484,7 +1484,7 @@ Gemini で、1本ごとに新しい会話で頼む。納刀は、この GIF を�
 
 > 1枚目の人物が、腰の鞘から剣を抜き、2枚目の姿になるアニメーションGIFを作ってください。最初のコマは1枚目、最後のコマは2枚目と同じ姿です。右手で柄を引いて刃を鞘からまっすぐ抜き出し、切っ先を体の前を通して右下へ下ろします。動くのは右腕と剣だけで、顔、足、左手のランタンは動かしません。鞘は腰に残ります。人物の大きさと位置、カメラは固定し、背景は最後まで無地のマゼンタ（#FF00FF）です。ループしません。
 
-**202. アクト3の外套の抜刀の GIF**（`ASSET_HERO_STANDING_COAT_ACT3_DRAW.gif`。2027-01-02、未着）：Gemini の新しい会話で頼む。1枚目 `art-src\sheathed\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`、2枚目 `art-src\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`。文は上と同じとし、201 で軌跡と光のにじみが描き込まれたため、「刃の軌跡、残像、光のにじみは描きません。」を添える。届くまでは、コマを示さず画だけを替える（[S-LOOK-SEIN]「抜刀と納刀」）。
+**202. アクト3の外套の抜刀の GIF**（`ASSET_HERO_STANDING_COAT_ACT3_DRAW.gif`。**取り込み済み（2027-01-02）**）：Gemini の新しい会話で頼む。1枚目 `art-src\sheathed\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`、2枚目 `art-src\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`。文は上と同じとし、201 で軌跡と光のにじみが描き込まれたため、「刃の軌跡、残像、光のにじみは描きません。」を添えた。4〜11・16〜23 番の16コマを挙げた。13・14番は刃が消えたり崩れたりし、15番は刃を立て過ぎて枠を越えるため用いない。
 
 ## 6. 背景
 
