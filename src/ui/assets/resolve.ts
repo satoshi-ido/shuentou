@@ -70,7 +70,8 @@ function recordsOf(
 const ART_FILE_SET: ReadonlySet<string> = new Set(ART_FILES);
 
 // [M-DATA-ASSETMASTER]［構えの選択］「溜め」「中割り」「戻り」「やられの動き」「崩れ落ち」示す溜めの段・中割り・戻り・やられの動き・崩れ落ちのコマの数。順の1から連なるコマを選び、いずれかに
-// 実体が無ければ0とする（欠けたコマを飛ばさない）。
+// 実体が無ければ0とする（欠けたコマを飛ばさない）。コマの組は condition ごとに連なるため、1コマ目と condition の違うコマは数えない
+// （外套の版のコマが基準の版より少ないとき、足りない分に基準の版のコマを続けない）。
 export function frameCount(
   records: Readonly<Record<string, AssetMasterRecord>>,
   ownerKind: AssetOwnerKind,
@@ -80,14 +81,16 @@ export function frameCount(
   phase: 'CHARGE' | 'SWING' | 'RETURN' | 'RISE' | 'FALL',
 ): number {
   let count = 0;
+  let condition: string | null = null;
   for (;;) {
     const record = pickAsset(records, ownerKind, ownerId, 'STANDING', test, { pose, phase, frame: count + 1 });
-    if (record === null) {
+    if (record === null || (count > 0 && (record.condition ?? null) !== condition)) {
       return count;
     }
     if (assetUrl(record) === null) {
       return 0;
     }
+    condition = record.condition ?? null;
     count += 1;
   }
 }
