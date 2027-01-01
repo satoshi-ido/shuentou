@@ -28008,54 +28008,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 15
   },
-  "ASSET_MAREN_STANDING_STANCE_RETURN_16": {
-    "asset_id": "ASSET_MAREN_STANDING_STANCE_RETURN_16",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_MAREN",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/maren-stance-return-16.png",
-    "variant": "STANCE_RETURN_16",
-    "pose": "STANCE",
-    "pose_phase": "RETURN",
-    "frame": 16
-  },
-  "ASSET_MAREN_STANDING_STANCE_RETURN_17": {
-    "asset_id": "ASSET_MAREN_STANDING_STANCE_RETURN_17",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_MAREN",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/maren-stance-return-17.png",
-    "variant": "STANCE_RETURN_17",
-    "pose": "STANCE",
-    "pose_phase": "RETURN",
-    "frame": 17
-  },
-  "ASSET_MAREN_STANDING_STANCE_RETURN_18": {
-    "asset_id": "ASSET_MAREN_STANDING_STANCE_RETURN_18",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_MAREN",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/maren-stance-return-18.png",
-    "variant": "STANCE_RETURN_18",
-    "pose": "STANCE",
-    "pose_phase": "RETURN",
-    "frame": 18
-  },
-  "ASSET_MAREN_STANDING_STANCE_RETURN_19": {
-    "asset_id": "ASSET_MAREN_STANDING_STANCE_RETURN_19",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_MAREN",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/maren-stance-return-19.png",
-    "variant": "STANCE_RETURN_19",
-    "pose": "STANCE",
-    "pose_phase": "RETURN",
-    "frame": 19
-  },
   "ASSET_MAREN_STANDING_STANCE_RETURN_2": {
     "asset_id": "ASSET_MAREN_STANDING_STANCE_RETURN_2",
     "owner_kind": "ENEMY",
@@ -29188,6 +29140,18 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 6
   },
+  "ASSET_ODERIK_STANDING_MIND_CHARGE_7": {
+    "asset_id": "ASSET_ODERIK_STANDING_MIND_CHARGE_7",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ODERIK",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/oderik-mind-charge-7.png",
+    "variant": "MIND_CHARGE_7",
+    "pose": "MIND",
+    "pose_phase": "CHARGE",
+    "frame": 7
+  },
   "ASSET_ODERIK_STANDING_MIND_FOLLOW": {
     "asset_id": "ASSET_ODERIK_STANDING_MIND_FOLLOW",
     "owner_kind": "ENEMY",
@@ -29270,54 +29234,6 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "RETURN",
     "frame": 14
-  },
-  "ASSET_ODERIK_STANDING_MIND_RETURN_15": {
-    "asset_id": "ASSET_ODERIK_STANDING_MIND_RETURN_15",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ODERIK",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/oderik-mind-return-15.png",
-    "variant": "MIND_RETURN_15",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 15
-  },
-  "ASSET_ODERIK_STANDING_MIND_RETURN_16": {
-    "asset_id": "ASSET_ODERIK_STANDING_MIND_RETURN_16",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ODERIK",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/oderik-mind-return-16.png",
-    "variant": "MIND_RETURN_16",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 16
-  },
-  "ASSET_ODERIK_STANDING_MIND_RETURN_17": {
-    "asset_id": "ASSET_ODERIK_STANDING_MIND_RETURN_17",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ODERIK",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/oderik-mind-return-17.png",
-    "variant": "MIND_RETURN_17",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 17
-  },
-  "ASSET_ODERIK_STANDING_MIND_RETURN_18": {
-    "asset_id": "ASSET_ODERIK_STANDING_MIND_RETURN_18",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ODERIK",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/oderik-mind-return-18.png",
-    "variant": "MIND_RETURN_18",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 18
   },
   "ASSET_ODERIK_STANDING_MIND_RETURN_2": {
     "asset_id": "ASSET_ODERIK_STANDING_MIND_RETURN_2",
@@ -29427,6 +29343,18 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 1
   },
+  "ASSET_ODERIK_STANDING_MIND_SWING_10": {
+    "asset_id": "ASSET_ODERIK_STANDING_MIND_SWING_10",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ODERIK",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/oderik-mind-swing-10.png",
+    "variant": "MIND_SWING_10",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 10
+  },
   "ASSET_ODERIK_STANDING_MIND_SWING_2": {
     "asset_id": "ASSET_ODERIK_STANDING_MIND_SWING_2",
     "owner_kind": "ENEMY",
@@ -29498,6 +29426,30 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "SWING",
     "frame": 7
+  },
+  "ASSET_ODERIK_STANDING_MIND_SWING_8": {
+    "asset_id": "ASSET_ODERIK_STANDING_MIND_SWING_8",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ODERIK",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/oderik-mind-swing-8.png",
+    "variant": "MIND_SWING_8",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 8
+  },
+  "ASSET_ODERIK_STANDING_MIND_SWING_9": {
+    "asset_id": "ASSET_ODERIK_STANDING_MIND_SWING_9",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ODERIK",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/oderik-mind-swing-9.png",
+    "variant": "MIND_SWING_9",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 9
   },
   "ASSET_ODERIK_STANDING_STAGGER": {
     "asset_id": "ASSET_ODERIK_STANDING_STAGGER",
@@ -34888,30 +34840,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 17
   },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_18": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_18",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-18.png",
-    "variant": "MIND_RETURN_18",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 18
-  },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_19": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_19",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-19.png",
-    "variant": "MIND_RETURN_19",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 19
-  },
   "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_2": {
     "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_2",
     "owner_kind": "CREATURE",
@@ -34923,54 +34851,6 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "RETURN",
     "frame": 2
-  },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_20": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_20",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-20.png",
-    "variant": "MIND_RETURN_20",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 20
-  },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_21": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_21",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-21.png",
-    "variant": "MIND_RETURN_21",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 21
-  },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_22": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_22",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-22.png",
-    "variant": "MIND_RETURN_22",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 22
-  },
-  "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_23": {
-    "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_23",
-    "owner_kind": "CREATURE",
-    "owner_id": "CREATURE_ROYAL_GUARD",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/royal-guard-mind-return-23.png",
-    "variant": "MIND_RETURN_23",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 23
   },
   "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_3": {
     "asset_id": "ASSET_ROYAL_GUARD_STANDING_MIND_RETURN_3",
@@ -57093,18 +56973,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 1
   },
-  "ASSET_ZEFAL_STANDING_MIND_CHARGE_10": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_CHARGE_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-charge-10.png",
-    "variant": "MIND_CHARGE_10",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 10
-  },
   "ASSET_ZEFAL_STANDING_MIND_CHARGE_2": {
     "asset_id": "ASSET_ZEFAL_STANDING_MIND_CHARGE_2",
     "owner_kind": "ENEMY",
@@ -57177,30 +57045,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "CHARGE",
     "frame": 7
   },
-  "ASSET_ZEFAL_STANDING_MIND_CHARGE_8": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_CHARGE_8",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-charge-8.png",
-    "variant": "MIND_CHARGE_8",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 8
-  },
-  "ASSET_ZEFAL_STANDING_MIND_CHARGE_9": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_CHARGE_9",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-charge-9.png",
-    "variant": "MIND_CHARGE_9",
-    "pose": "MIND",
-    "pose_phase": "CHARGE",
-    "frame": 9
-  },
   "ASSET_ZEFAL_STANDING_MIND_FOLLOW": {
     "asset_id": "ASSET_ZEFAL_STANDING_MIND_FOLLOW",
     "owner_kind": "ENEMY",
@@ -57224,126 +57068,6 @@ export const ASSET_MASTERS = {
     "pose_phase": "RETURN",
     "frame": 1
   },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_10": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_10",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-10.png",
-    "variant": "MIND_RETURN_10",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 10
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_11": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_11",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-11.png",
-    "variant": "MIND_RETURN_11",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 11
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_12": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_12",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-12.png",
-    "variant": "MIND_RETURN_12",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 12
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_13": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_13",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-13.png",
-    "variant": "MIND_RETURN_13",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 13
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_14": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_14",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-14.png",
-    "variant": "MIND_RETURN_14",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 14
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_15": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_15",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-15.png",
-    "variant": "MIND_RETURN_15",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 15
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_16": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_16",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-16.png",
-    "variant": "MIND_RETURN_16",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 16
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_17": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_17",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-17.png",
-    "variant": "MIND_RETURN_17",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 17
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_18": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_18",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-18.png",
-    "variant": "MIND_RETURN_18",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 18
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_19": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_19",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-19.png",
-    "variant": "MIND_RETURN_19",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 19
-  },
   "ASSET_ZEFAL_STANDING_MIND_RETURN_2": {
     "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_2",
     "owner_kind": "ENEMY",
@@ -57355,18 +57079,6 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "RETURN",
     "frame": 2
-  },
-  "ASSET_ZEFAL_STANDING_MIND_RETURN_20": {
-    "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_20",
-    "owner_kind": "ENEMY",
-    "owner_id": "ENEMY_ZEFAL",
-    "slot": "STANDING",
-    "cue": null,
-    "path": "art/standing/zefal-mind-return-20.png",
-    "variant": "MIND_RETURN_20",
-    "pose": "MIND",
-    "pose_phase": "RETURN",
-    "frame": 20
   },
   "ASSET_ZEFAL_STANDING_MIND_RETURN_3": {
     "asset_id": "ASSET_ZEFAL_STANDING_MIND_RETURN_3",
@@ -57464,6 +57176,30 @@ export const ASSET_MASTERS = {
     "pose_phase": "SWING",
     "frame": 1
   },
+  "ASSET_ZEFAL_STANDING_MIND_SWING_10": {
+    "asset_id": "ASSET_ZEFAL_STANDING_MIND_SWING_10",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ZEFAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/zefal-mind-swing-10.png",
+    "variant": "MIND_SWING_10",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 10
+  },
+  "ASSET_ZEFAL_STANDING_MIND_SWING_11": {
+    "asset_id": "ASSET_ZEFAL_STANDING_MIND_SWING_11",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ZEFAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/zefal-mind-swing-11.png",
+    "variant": "MIND_SWING_11",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 11
+  },
   "ASSET_ZEFAL_STANDING_MIND_SWING_2": {
     "asset_id": "ASSET_ZEFAL_STANDING_MIND_SWING_2",
     "owner_kind": "ENEMY",
@@ -57547,6 +57283,18 @@ export const ASSET_MASTERS = {
     "pose": "MIND",
     "pose_phase": "SWING",
     "frame": 8
+  },
+  "ASSET_ZEFAL_STANDING_MIND_SWING_9": {
+    "asset_id": "ASSET_ZEFAL_STANDING_MIND_SWING_9",
+    "owner_kind": "ENEMY",
+    "owner_id": "ENEMY_ZEFAL",
+    "slot": "STANDING",
+    "cue": null,
+    "path": "art/standing/zefal-mind-swing-9.png",
+    "variant": "MIND_SWING_9",
+    "pose": "MIND",
+    "pose_phase": "SWING",
+    "frame": 9
   },
   "ASSET_ZEFAL_STANDING_STAGGER": {
     "asset_id": "ASSET_ZEFAL_STANDING_STAGGER",
