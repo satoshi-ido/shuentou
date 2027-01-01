@@ -204,6 +204,7 @@
 | `ASSET_LOGO_TITLE`（`ui/logo-title.png`） | 生成AI（作者が生成。`art/import.js` が余白を詰めて幅680pxに縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-29 確認 |
 | `ASSET_LANTERN`（`ui/lantern.png`・`ui/lantern-near.png`） | 生成AI（`docs/asset-brief.md` 6.4 の依頼文。`art/import.js` が背景を抜いて高さ95・150ドットに縮めた。中の燈火・熾・受け口・芯は Claude Code が書いたコードが描く） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-29 確認 |
 | `ASSET_HERO_STANDING_COAT_ACT3` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
+| `ASSET_HERO_STANDING_COAT_ACT3_SHEATHED` | 生成AI（`docs/asset-brief.md` 5.11 の依頼文。`ASSET_HERO_STANDING_COAT_ACT3` と、剣を納めた姿の `ASSET_HERO_STANDING_COAT_ACT2` を添付して生成し、`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2027-01-02 確認 |
 | `ASSET_BALDES_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_YUNA_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |
 | `ASSET_ORFE_STANDING` | 生成AI（`docs/asset-brief.md` 9.3 の依頼文。`art/import.js` が背景を抜いて人物ごとの背丈に縮めた） | ChatGPT（OpenAI） | OpenAI 利用規約（2026-01-01 発効）が、出力の所有を利用者に認め、権利を譲渡する（プランによる区別の記載なし）。2026-12-26 確認 |

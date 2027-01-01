@@ -1464,7 +1464,7 @@ ChatGPT の新しい会話で、参照の一文（5.1）の画像の代わりに
 
 **199. `ASSET_HERO_STANDING_COAT_ACT3_SHEATHED`**（セイン（アクト3の外套・納刀））
 
-ChatGPT の新しい会話で頼む。添付：1枚目 `art-src\ASSET_HERO_STANDING_COAT_ACT3.png`、2枚目 `art-src\sheathed\ASSET_HERO_STANDING_COAT_ACT2.png`。届くまで、アクト3では抜刀の画を用いる。
+ChatGPT の新しい会話で頼む。添付：1枚目 `art-src\ASSET_HERO_STANDING_COAT_ACT3.png`、2枚目 `art-src\sheathed\ASSET_HERO_STANDING_COAT_ACT2.png`。**2027-01-02：受け取り、取り込み済み**。背丈・足元・燈の位置が、抜刀の画とそろう。
 
 > 1枚目の青年を、同じ姿勢・同じ画風・同じ大きさで描き直してください。変えるのは剣と右腕だけです。剣を左腰の鞘に納め、右手を柄に添えます。納めた剣と右腕の形は、2枚目と同じにします。顔、髪、灰の汚れた外套、火の灯ったランタン、立ち方は1枚目のままです。
 > （5.1 の共通の一文）
@@ -1483,6 +1483,8 @@ Gemini で、1本ごとに新しい会話で頼む。納刀は、この GIF を�
 | 201 | `ASSET_HERO_STANDING_COAT_ACT2_DRAW.gif` | `art-src\sheathed\keys\ASSET_HERO_STANDING_COAT_ACT2_STAGE.png` | `art-src\keys\ASSET_HERO_STANDING_COAT_ACT2_STAGE.png` |
 
 > 1枚目の人物が、腰の鞘から剣を抜き、2枚目の姿になるアニメーションGIFを作ってください。最初のコマは1枚目、最後のコマは2枚目と同じ姿です。右手で柄を引いて刃を鞘からまっすぐ抜き出し、切っ先を体の前を通して右下へ下ろします。動くのは右腕と剣だけで、顔、足、左手のランタンは動かしません。鞘は腰に残ります。人物の大きさと位置、カメラは固定し、背景は最後まで無地のマゼンタ（#FF00FF）です。ループしません。
+
+**202. アクト3の外套の抜刀の GIF**（`ASSET_HERO_STANDING_COAT_ACT3_DRAW.gif`。2027-01-02、未着）：Gemini の新しい会話で頼む。1枚目 `art-src\sheathed\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`、2枚目 `art-src\keys\ASSET_HERO_STANDING_COAT_ACT3_STAGE.png`。文は上と同じとし、201 で軌跡と光のにじみが描き込まれたため、「刃の軌跡、残像、光のにじみは描きません。」を添える。届くまでは、コマを示さず画だけを替える（[S-LOOK-SEIN]「抜刀と納刀」）。
 
 ## 6. 背景
 
