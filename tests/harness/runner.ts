@@ -5,17 +5,19 @@
 // 戦闘そのものは敵AIと同一の探索器を陣営を反転して用いる（[V-TEST-REFAI]「別実装を作らない」）。
 // 方針が定めるのは継承の選択規則と従者構成であり、探索の設定は depth 3 / node 10,000 で共通である。
 
+import { createHash } from 'node:crypto';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
+import { ECHO_MASTERS } from '../../src/data/generated/echo-masters.js';
 import { AI_PROFILE_MASTERS } from '../../src/data/generated/ai-profile-masters.js';
 import { ATTENDANT_MASTERS } from '../../src/data/generated/attendant-masters.js';
 import { BREAKERS } from '../../src/data/generated/breaker-masters.js';
 import { BOOK_MASTERS } from '../../src/data/generated/book-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import { SCENE_MASTERS } from '../../src/data/generated/scene-masters.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
-import { executableActions, type DecisionProvider } from '../../src/engine/decision.js';
+import { executableActions, type Decision, type DecisionProvider } from '../../src/engine/decision.js';
 import {
   instruct,
   resumeBattle,
@@ -27,6 +29,7 @@ import {
 import { confirmInherit, confirmRefill, confirmSacrifice, enterTransition, settleIntermission } from '../../src/engine/game/intermission.js';
 import { evalCallCount, resetEvalCallCount } from '../../src/ai/evaluate.js';
 import { newGameSession } from '../../src/engine/game/save.js';
+import { audit } from '../../tools/audit/lib.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import type { SaveData } from '../../src/engine/meta/types.js';
 import { inheritPool, previewInherit, type InheritTarget } from '../../src/engine/progress/inherit.js';
@@ -38,6 +41,7 @@ import type { StepDeps } from '../../src/engine/pipeline/step.js';
 import type { ActionParams } from '../../src/data/types.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createAiDecisionProvider } from '../../src/ai/decision.js';
+import { BONUS_REFAI_PASS_IDLE, REFAI_IDLE_LIMIT } from '../../src/ai/constants.js';
 import { buildEffectiveProfile, referenceProfile, type EffectiveProfile } from '../../src/ai/profile.js';
 import { ROLE_HP_STALE_INTERMISSIONS } from '../../src/ai/refai.js';
 import { roundDiv } from '../../src/num/helpers.js';
@@ -51,8 +55,9 @@ export const MASTERS: GameMasters = {
   creatures: CREATURE_MASTERS,
   attendants: ATTENDANT_MASTERS,
   heroInitActions: HERO_INIT_ACTIONS,
+  heroInitUses: HERO_INIT_USES,
   crossIds: [],
-  echoIds: [],
+  echoes: ECHO_MASTERS,
   helpIds: [],
 };
 
@@ -73,6 +78,57 @@ const PARTY_PREFERENCE: Readonly<Record<RefPolicy, readonly string[]>> = {
 
 function instructableMine(state: BattleState): Unit[] {
   return state.units.filter((unit): unit is Unit => unit !== null && unit.side === 'MINE' && unit.state === 'THOUGHT');
+}
+
+// [V-TEST-NONFUNC] D-01b の計時の受け口。観測子を設けたときに限り、敵軍AIの各決定の所要時間を渡す。
+// 実時刻は計時にのみ用い、決定そのもの（[A-CORE-DETERMINISM]）には関与しない。
+export type FoeDecisionTimer = (sceneId: string, state: BattleState, unit: Unit, elapsedMs: number) => void;
+export const foeDecisionTiming: { observer: FoeDecisionTimer | null } = { observer: null };
+
+// [V-TEST-REFAI]［供犠の誘いの検証］主人公側を脚本の代理で操作する受け口。設けたときに限り、参照プレイヤーAIの
+// 探索に代えて各決定点の手を決める。
+export const playerDecisionOverride: { provider: DecisionProvider | null } = { provider: null };
+
+// [V-TEST-REFAI]［削る打撃の検証］既知の代理。設けたときに限り、参照プレイヤーAIの手（reference）に割り込み、手を決める。
+export const playerDecisionInterrupt: {
+  rule: ((state: BattleState, unit: Unit, reference: DecisionProvider) => Decision) | null;
+} = { rule: null };
+
+// [V-TEST-REFAI]［再挑戦の測定］同じ局面の決定を使い回す記憶。設けたときに限り、両軍の探索の結果を局面ごとに覚える。
+// 同じ局面には同じ決定が返る（[A-CORE-DETERMINISM]#1）ため、展開は変わらず、挑み直しの差し替え前の区間の探索だけを省く。
+export const decisionMemo: { cache: Map<string, { decision: Decision; changed: Record<string, string> }> | null } = { cache: null };
+
+function memoized(label: string, provider: DecisionProvider): DecisionProvider {
+  const cache = decisionMemo.cache;
+  if (cache === null) {
+    return provider;
+  }
+  return (state, unit) => {
+    const fields = state as unknown as Record<string, unknown>;
+    const before = Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, JSON.stringify(value) ?? '']));
+    const key = createHash('sha256').update(JSON.stringify([label, unit.unit_id, before])).digest('base64');
+    const known = cache.get(key);
+    if (known !== undefined) {
+      for (const [name, value] of Object.entries(known.changed)) {
+        fields[name] = JSON.parse(value);
+      }
+      return known.decision;
+    }
+    const decision = provider(state, unit);
+    // 決定が局面に書き残すもの（定跡の進行・再探索抑制の記録など）も覚える。
+    const changed: Record<string, string> = {};
+    for (const [name, value] of Object.entries(fields)) {
+      const after = JSON.stringify(value) ?? '';
+      if (after !== before[name]) {
+        if (name === 'units') {
+          throw new Error('決定がユニットを書き換えた');
+        }
+        changed[name] = after;
+      }
+    }
+    cache.set(key, { decision, changed });
+    return decision;
+  };
 }
 
 // [A-PROFILE-RESOLVE] 敵軍の実効プロファイルは進行中のシーンから構築する。
@@ -107,7 +163,14 @@ function createFoeDecision(currentSession: () => GameSession): DecisionProvider 
         cache[sceneId] = provider;
       }
     }
-    return provider(state, unit);
+    const observer = foeDecisionTiming.observer;
+    if (observer === null) {
+      return memoized(sceneId, provider)(state, unit);
+    }
+    const started = performance.now();
+    const decision = provider(state, unit);
+    observer(sceneId, state, unit, performance.now() - started);
+    return decision;
   };
 }
 
@@ -154,7 +217,19 @@ export function decisionLimit(expectedLength: number | null): number {
 }
 
 // ステップ境界ごとの観測点。[V-TEST-NONFUNC] D-09 の命中機会窓はここで採る。
-export type StepObserver = (state: BattleState) => void;
+// 'REWOUND' を返すと、観測の中で局面を巻き戻したものとして、戻った時間停止から操作を選び直す。
+export type StepObserver = (state: BattleState) => void | 'REWOUND';
+
+// [V-TEST-REFAI]「着手の無い区間の減点」着手できたのに着手しなかった決定点の連続数。バトルの開始・巻き戻しで0から数える。
+export interface IdleCounter {
+  run: number;
+}
+
+export function idleProfileFor(idle: IdleCounter, profile: EffectiveProfile): EffectiveProfile {
+  return idle.run >= REFAI_IDLE_LIMIT
+    ? { ...profile, actionBonus: { ...profile.actionBonus, PASS: BONUS_REFAI_PASS_IDLE } }
+    : profile;
+}
 
 // 時間停止中の1手。参照プレイヤーAI（[V-TEST-REFAI] depth 3 / node 10,000 / best_reply）が決める。
 function playOneOperation(
@@ -163,6 +238,7 @@ function playOneOperation(
   policy: RefPolicy,
   options: AdvanceOptions,
   playerProfile: EffectiveProfile,
+  idle: IdleCounter,
 ): BattleResult {
   const state = session.data.run.battle_state;
   if (state === null) {
@@ -174,16 +250,27 @@ function playOneOperation(
   // [V-TEST-REFAI]［決定点］参照プレイヤーAIは敵軍AIと同じく、行動を確定できるステップごとに決定する。
   // 次のステップに手動停止（[M-PIPE-PAUSE-TRIGGER]#4）を要求し、停止条件の成立を待たずに決定点を得る。
   const next: AdvanceOptions = { ...options, stopAtStep: state.step + 1 };
-  const provider = createAiDecisionProvider(playerProfile, STEP_DEPS);
+  const reference =
+    playerDecisionOverride.provider ??
+    memoized(`${policy}${idle.run >= REFAI_IDLE_LIMIT ? ':IDLE' : ''}`, createAiDecisionProvider(idleProfileFor(idle, playerProfile), STEP_DEPS));
+  const interrupt = playerDecisionInterrupt.rule;
+  const provider: DecisionProvider =
+    interrupt === null ? reference : (s, u) => interrupt(s, u, reference);
+  let couldAct = false;
   for (const unit of instructableMine(state)) {
     // 実行可能なアクションが無い間はパスしか選べないため、探索を行わない。
     if (executableActions(state, unit).length === 0) {
       continue;
     }
+    couldAct = true;
     const decision = provider(state, unit);
     if (decision.kind === 'ACT') {
+      idle.run = 0;
       return instruct(session, ctx, unit.unit_id, decision.instanceId, next);
     }
+  }
+  if (couldAct) {
+    idle.run += 1;
   }
   return resumeTime(session, ctx, next);
 }
@@ -225,6 +312,7 @@ export function driveBattle(
   const battleProfile = battleProfileFor(policy, playerProfile);
   const profile: EffectiveProfile = scene.deferred_decision ? { ...battleProfile, deferredDecision: true } : battleProfile;
 
+  const idle: IdleCounter = { run: 0 };
   let result = initial;
   // [V-TEST-NONFUNC]［測定の打ち切り］シーンごとに計数を始める。
   resetEvalCallCount();
@@ -232,23 +320,30 @@ export function driveBattle(
   // 決着ステップを取り違えないよう現在値から数え始める。
   let steps = session.data.run.battle_state?.step ?? 0;
   while (result === 'PAUSED' || result === 'RUNNING') {
-    const state = session.data.run.battle_state;
-    if (state !== null && observe !== undefined) {
-      observe(state);
+    const state: BattleState | null = session.data.run.battle_state;
+    if (state !== null && observe !== undefined && observe(state) === 'REWOUND') {
+      idle.run = 0;
+      result = 'PAUSED';
+      steps = session.data.run.battle_state?.step ?? steps;
+      continue;
     }
     steps = state?.step ?? steps;
-    if (steps > abortStep) {
+    // [V-TEST-NONFUNC]［決着上限の打ち切り］上限のステップを終えた時点からは、次のステップへ進むため打ち切る。
+    if (steps >= abortStep) {
       return { scene_id: sceneId, result, steps, limit, within: false, measured: true };
     }
     if (evalCallCount() > evalLimit) {
       // 測定不能。勝敗を確定させずに打ち切る（[V-TEST-NONFUNC]［測定の打ち切り］）。
       return { scene_id: sceneId, result, steps, limit, within: false, measured: false };
     }
+    // 上限のステップの処理を終えた時点で必ず戻り、上限を超えた決着を通さない。
+    const remaining = abortStep - steps;
+    const bounded: AdvanceOptions = { ...options, maxSteps: Math.min(options.maxSteps ?? Number.MAX_SAFE_INTEGER, remaining) };
     result =
       result === 'RUNNING'
         ? // 観測時の1歩進行（maxSteps）から再開する場合も、同じステップの手動停止要求を引き継ぐ。
-          resumeBattle(session, ctx, policy === 'PASSIVE' || state === null ? options : { ...options, stopAtStep: state.step })
-        : playOneOperation(session, ctx, policy, options, profile);
+          resumeBattle(session, ctx, policy === 'PASSIVE' || state === null ? bounded : { ...bounded, stopAtStep: state.step })
+        : playOneOperation(session, ctx, policy, bounded, profile, idle);
     // 勝利時はバトルクリア共通決済（[M-PROG-CLEAR]）が run.battle_state を破棄する。進行は同じ
     // BattleState を更新し続けるため、呼び出し前に保持した参照から決着ステップを読む（破棄後の
     // run.battle_state を引くと、時間停止を挟まず決着した区間が数えられず、最後の停止位置になる）。
@@ -264,6 +359,10 @@ export function driveBattle(
   };
 }
 
+// 全シーンの各ステップの局面を、打ち手の観測とは別に見る口（[M-TMPL-ENEMY-SPECIAL]「働かない手を置かない」の発動の計数）。
+// 進行と決定を変えない。巻き戻した流れの局面も渡す。
+export const stepWatcher: { see: ((state: BattleState, sceneId: string) => void) | null } = { see: null };
+
 // 1シーンをバトル開始から決着まで進める。
 export function playScene(
   session: GameSession,
@@ -275,8 +374,17 @@ export function playScene(
   abortAt?: number,
   evalLimit?: number,
 ): SceneOutcome {
-  const started = startBattle(session, ctx, advanceOptionsFor(observe));
-  return driveBattle(session, ctx, policy, playerProfile, started, observe, abortAt, evalLimit);
+  const see = stepWatcher.see;
+  const sceneId = session.data.run.current_scene_id;
+  const watched: StepObserver | undefined =
+    see === null
+      ? observe
+      : (state) => {
+          see(state, sceneId);
+          return observe?.(state);
+        };
+  const started = startBattle(session, ctx, advanceOptionsFor(watched));
+  return driveBattle(session, ctx, policy, playerProfile, started, watched, abortAt, evalLimit);
 }
 
 // [V-TEST-REFAI]「継承の選択規則」。
@@ -404,6 +512,79 @@ export function missingBreaker(run: BreakerRun): string | null {
   return held ? null : breakerId;
 }
 
+// [V-TEST-REFAI]［壁割りの維持］初期キットの区間（担当のない 1-01〜3-06）の判定に用いる残り使用回数。
+// 担当より安く撃てる武技（重撃）は1シーンで2〜4回費やされるため、担当の2より多く持つ。
+export const KIT_BREAKER_USES = 3;
+
+// 次に挑むシーンの実効壁（[M-GUARD-ASYM]）と worst_distance（[M-GUARD-REACH]）。静的監査（[V-AUDIT-SCRIPT]）の行による。
+let auditRows: ReadonlyMap<string, { readonly wall: number; readonly reach: number }> | null = null;
+export function kitRequirement(sceneId: string): { readonly wall: number; readonly reach: number } | null {
+  auditRows ??= new Map(
+    (audit().rows as { scene_id: string; effective_wall: number; worst_distance: number }[]).map((row) => [
+      row.scene_id,
+      { wall: row.effective_wall, reach: row.worst_distance },
+    ]),
+  );
+  return auditRows.get(sceneId) ?? null;
+}
+
+// 初期キットの区間で次に挑むシーンの壁を割れる武技：マスター根源武技を除き、HPダメージを与え、基礎攻撃力が
+// 実効壁以上で、射程が worst_distance 以上のもの。拍止め（HPダメージ0）は敵マスターを削らないため数えない。
+function isKitBreaker(record: ActionRecord, sceneId: string): boolean {
+  const required = kitRequirement(sceneId);
+  return (
+    required !== null &&
+    !record.is_root &&
+    record.params.dmg_hp > 0 &&
+    record.params.atk >= required.wall &&
+    record.params.range >= required.reach
+  );
+}
+
+// [V-TEST-REFAI]［壁割りの維持］初期キットの区間で、次に挑むシーンの壁を割れる武技を残り使用回数の合計
+// KIT_BREAKER_USES 以上で保持していないとき真。
+export function missingKitBreaker(run: BreakerRun): boolean {
+  if (breakerForScene(run.current_scene_id) !== null) {
+    return false;
+  }
+  let total = 0;
+  for (const act of run.hero_acts) {
+    const record = recordOf(act.master_ref);
+    if (record === undefined || !isKitBreaker(record, run.current_scene_id)) {
+      continue;
+    }
+    if (act.uses_left === INFINITE_USES) {
+      return false;
+    }
+    total += act.uses_left;
+  }
+  return total < KIT_BREAKER_USES;
+}
+
+// [V-TEST-REFAI]［壁割りの維持］維持の対象となるプールの項目。担当があれば当該アクション、初期キットの区間では
+// 次に挑むシーンの壁を割れる武技のうち基礎攻撃力が最大のもの（同値はプールの走査順で最初のもの）。
+export function breakerInPool(
+  breakerId: string | null,
+  kit: boolean,
+  pool: readonly InheritTarget[],
+  sceneId: string,
+): InheritTarget | null {
+  let best: { entry: InheritTarget; atk: number } | null = null;
+  for (const entry of pool) {
+    if (entry.kind !== 'ACTION') {
+      continue;
+    }
+    if (entry.class_id === breakerId) {
+      return entry;
+    }
+    const record = recordOf(entry.class_id);
+    if (kit && record !== undefined && isKitBreaker(record, sceneId) && (best === null || record.params.atk > best.atk)) {
+      best = { entry, atk: record.params.atk };
+    }
+  }
+  return best?.entry ?? null;
+}
+
 // 反復射程：射程2以上の武技のうち、マスター根源武技と壁割り担当を除くもの。
 function isSustainedRanged(record: ActionRecord): boolean {
   return (
@@ -440,8 +621,7 @@ export function chooseByRole(
   hpStale = false,
 ): InheritTarget | null {
   const actions = pool.filter((entry): entry is { kind: 'ACTION'; class_id: string } => entry.kind === 'ACTION');
-  const breakerId = missingBreaker(run);
-  const breaker = breakerId === null ? undefined : actions.find((entry) => entry.class_id === breakerId);
+  const breaker = breakerInPool(missingBreaker(run), missingKitBreaker(run), pool, run.current_scene_id) ?? undefined;
   // 「5-10 の前の補充」：依代のシーンの直前のシーンに挑むインターミッションでは、壁割りを体力に先立てる。
   if (breaker !== undefined && beforeVesselScene(run)) {
     return breaker;
@@ -521,7 +701,7 @@ export function chooseMindRefill(pool: readonly InheritTarget[]): InheritTarget 
       continue;
     }
     const yieldCenti = mindYieldCenti(target.class_id);
-    if (yieldCenti < 0) {
+    if (yieldCenti <= 0) {
       continue;
     }
     if (best === null || yieldCenti > best.yieldCenti) {
@@ -562,6 +742,47 @@ export function mindShort(
   // 出力が上回るだけの心気まで選ぶと、壁割りに届かない小刻みな更新が継承枠を占め、他の役割が痩せる。
   const offered = mindYieldCenti(offer.class_id);
   return offered > held && roundDiv(offered * MIND_SHORT_USES, 100) >= breaker.params.cost_pp;
+}
+
+// 心気の1歩あたりの PP の比較に用いる、1回の PP（centi）と1回に要する歩数。心気1回の PP を持たないものは null。
+function mindRateOf(classId: string): { yieldCenti: number; steps: number } | null {
+  const yieldCenti = mindYieldCenti(classId);
+  if (yieldCenti < 0) {
+    return null;
+  }
+  const { params } = ACTION_MASTERS[classId as keyof typeof ACTION_MASTERS];
+  return { yieldCenti, steps: params.step_thought + params.step_startup + params.step_recovery };
+}
+
+// [V-TEST-REFAI]［心気の速さ］継承プールの心気（心気1回の PP が最大のもの）の速さが、残り使用回数 ROLE_MIND_USES
+// 以上で保持する心気の最大の速さの MIND_RATE_PCT／100 倍以上であるとき真。該当する心気を保持しないときは、候補があれば真。
+// 攻撃型・防御型に限り用いる。
+const MIND_RATE_PCT = 125;
+export function mindSlow(
+  run: { hero_acts: readonly { master_ref: string; uses_left: number }[] },
+  pool: readonly InheritTarget[],
+): boolean {
+  const offer = chooseMindRefill(pool);
+  const offered = offer !== null && offer.kind === 'ACTION' ? mindRateOf(offer.class_id) : null;
+  if (offered === null) {
+    return false;
+  }
+  // 割り算を避け、両辺に歩数を乗じて比べる。すべての保持する心気に対して成り立てば、最大の速さに対しても成り立つ。
+  return run.hero_acts.every((act) => {
+    const held = hasUses(act.uses_left, ROLE_MIND_USES) ? mindRateOf(act.master_ref) : null;
+    return held === null || offered.yieldCenti * held.steps * 100 >= held.yieldCenti * offered.steps * MIND_RATE_PCT;
+  });
+}
+
+// [V-TEST-REFAI]［リソース生成手段の維持］攻撃型・防御型が心気を補充するか。
+export function needsMindRefill(
+  run: {
+    current_scene_id: string;
+    hero_acts: readonly { master_ref: string; sys_flags: readonly string[]; uses_left: number }[];
+  },
+  pool: readonly InheritTarget[],
+): boolean {
+  return mindUsesLeft(run) < ROLE_MIND_USES || mindShort(run, pool) || mindSlow(run, pool);
 }
 
 // [V-TEST-REFAI]［供犠の実行］対象は同行従者のうち従者01（リナ）以外を従者ID降順に並べた先頭。
@@ -670,7 +891,15 @@ export function chooseAttackDps(
 }
 
 // インターミッションを決済まで進める。継承・補充はいずれも決定論規約（従者ID昇順）に従う。
-export function playIntermission(session: GameSession, ctx: GameContext, policy: RefPolicy, turn: number): void {
+// sacrifice を与えると供犠を規則によらず決める（[V-TEST-REFAI]［供犠の誘いの検証］）：従者IDならその従者を供犠し、
+// null なら供犠しない。省略時は［供犠の実行］の規則による。
+export function playIntermission(
+  session: GameSession,
+  ctx: GameContext,
+  policy: RefPolicy,
+  turn: number,
+  sacrifice?: string | null,
+): void {
   const run = session.data.run;
   if (policy === 'BALANCE') {
     // [V-TEST-REFAI]［役割充足による選択］体力の役割は、最大HP加算の途絶が続くときにも未充足とする。
@@ -700,10 +929,10 @@ export function playIntermission(session: GameSession, ctx: GameContext, policy:
         return master !== undefined && !master.is_root && master.params.range >= 2 && master.params.atk > 0;
       });
     let raiseHp = needsHpRaise(run, policy, hpGainSince(run));
-    let refillMind =
-      (policy === 'ATTACK' || policy === 'DEFENSE') && (mindUsesLeft(run) < ROLE_MIND_USES || mindShort(run, inheritPool(run, MASTERS)));
+    let refillMind = (policy === 'ATTACK' || policy === 'DEFENSE') && needsMindRefill(run, inheritPool(run, MASTERS));
     // [V-TEST-REFAI]［壁割りの維持］体力に次いで優先する（依代のシーンの直前のシーンに挑む回は体力に先立てる）。
     let needBreaker = missingBreaker(run);
+    let needKitBreaker = missingKitBreaker(run);
     for (const member of [...run.party].sort((left, right) => left.attendant_id.localeCompare(right.attendant_id))) {
       if (member.inherit_state !== 'UNUSED') {
         continue;
@@ -711,8 +940,7 @@ export function playIntermission(session: GameSession, ctx: GameContext, policy:
       const pool = usefulPool(run, member.attendant_id);
       // ［壁割りの維持］「5-10 の前の補充」：依代のシーンの直前のシーンに挑むインターミッションでは体力に先立てる。
       const breakerFirst = beforeVesselScene(run);
-      const breakerOf = () =>
-        needBreaker !== null ? (pool.find((entry) => entry.kind === 'ACTION' && entry.class_id === needBreaker) ?? null) : null;
+      const breakerOf = () => breakerInPool(needBreaker, needKitBreaker, pool, run.current_scene_id);
       const early = breakerFirst ? breakerOf() : null;
       const hp = early === null && raiseHp ? (pool.find((entry) => entry.kind === 'MAX_HP') ?? null) : null;
       const breaker = early ?? (hp === null ? breakerOf() : null);
@@ -745,6 +973,7 @@ export function playIntermission(session: GameSession, ctx: GameContext, policy:
         raiseHp = false;
       } else if (breaker !== null) {
         needBreaker = null;
+        needKitBreaker = false;
       } else if (refill !== null) {
         refillMind = false;
       } else if (ranged !== null) {
@@ -757,7 +986,11 @@ export function playIntermission(session: GameSession, ctx: GameContext, policy:
   // [V-TEST-REFAI]［供犠の実行］継承をすべて終えた後に1度だけ判定する。アクト最終シーンのクリア後は
   // アクト移行で全回復するため行わない（[M-PROG-REFILL]）。
   // 「ボス前の供犠」は閾値に依らず発動する。
-  if (
+  if (sacrifice !== undefined) {
+    if (sacrifice !== null) {
+      confirmSacrifice(session, ctx, sacrifice);
+    }
+  } else if (
     policy !== 'PASSIVE' &&
     !isActTransition(run, MASTERS) &&
     (needsSacrifice(run) || needsBossSacrifice(run))

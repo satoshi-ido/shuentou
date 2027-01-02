@@ -3,6 +3,8 @@
 // 通じて供給する。M1 時点では評価器・探索器（M2）が存在しないため、実 AI は未実装とする。
 
 import { effectiveCostAp, effectiveCostHp, effectiveCostPp, effectiveCostVp, effectiveStepThought } from './effective.js';
+import { hasFlag } from './flags.js';
+import { partnerOf } from './resolve/partner.js';
 import type { ActionInstance, BattleState, BookProgress, Unit } from './types.js';
 
 const SEAL_LIMIT_CENTI = 100; // 1.00
@@ -37,6 +39,33 @@ function passesSameStepInstantLimit(state: BattleState, unit: Unit, action: Acti
 }
 
 export function isActionExecutable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  return passesSuicidePolicy(unit, action, effectiveCostHp(unit, action)) && passesExceptHp(state, unit, action);
+}
+
+// [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」HPだけが足りない主人公のアクション。確認を経た指示に限り受け付ける。
+// 実行可能なアクションには数えない（時間停止・監視・敵軍AI・参照プレイヤーAIの対象としない）。
+export function isLifePayable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  return (
+    unit.side === 'MINE' &&
+    unit.unit_kind === 'MASTER' &&
+    !passesSuicidePolicy(unit, action, effectiveCostHp(unit, action)) &&
+    passesExceptHp(state, unit, action)
+  );
+}
+
+// 同「了承したとき」：主人公の撤去の前に、主人公のほかへ及ぶ効果が出るか。発生が1以上の手は発動に至らない。
+export function lifePayTakesEffect(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const flags = action.sys_flags;
+  return (
+    isInstant(action) &&
+    (hasFlag(flags, 'FLAG_MARTIAL') ||
+      hasFlag(flags, 'FLAG_SUMMON') ||
+      hasFlag(flags, 'FLAG_SWAP') ||
+      (action.base_params.target_scope === 'PARTY' && partnerOf(state.units, unit) !== null))
+  );
+}
+
+function passesExceptHp(state: BattleState, unit: Unit, action: ActionInstance): boolean {
   if (unit.state !== 'THOUGHT') {
     return false;
   }
@@ -58,13 +87,29 @@ export function isActionExecutable(state: BattleState, unit: Unit, action: Actio
   if (unit.ap < effectiveCostAp(unit, action)) {
     return false;
   }
-  if (!passesSuicidePolicy(unit, action, effectiveCostHp(unit, action))) {
-    return false;
-  }
   if (!passesSameStepInstantLimit(state, unit, action)) {
     return false;
   }
+  if (!passesSwapCondition(state, unit, action)) {
+    return false;
+  }
   return true;
+}
+
+// [M-RESOLVE-SWAP]#2 実行条件：隊列交代は、相方が盤面に存在し思考中ステートである場合に限る。
+// 召喚コンポーネントを含む複合技は、相方の有無・ステートを問わない（召喚複合技の特例）。
+function passesSwapCondition(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  if (!hasFlag(action.sys_flags, 'FLAG_SWAP') || hasFlag(action.sys_flags, 'FLAG_SUMMON')) {
+    return true;
+  }
+  const partner = partnerOf(state.units, unit);
+  return partner !== null && partner.state === 'THOUGHT';
+}
+
+// [M-UI-PLAYBACK]「使えるまで進める」思考の蓄積だけが足りず、待てば実行できる見込みのアクションか。
+export function isAwaitable(state: BattleState, unit: Unit, action: ActionInstance): boolean {
+  const thought = effectiveStepThought(unit, action);
+  return unit.state === 'THOUGHT' && unit.elapsed_thought < thought && isActionExecutable(state, { ...unit, elapsed_thought: thought }, action);
 }
 
 export function executableActions(state: BattleState, unit: Unit): ActionInstance[] {
@@ -73,7 +118,15 @@ export function executableActions(state: BattleState, unit: Unit): ActionInstanc
 
 // 実行可能なアクションを1件以上持つか（executableActions(...).length > 0 と同値で、最初の1件で打ち切る）。
 export function hasExecutableAction(state: BattleState, unit: Unit): boolean {
-  return unit.state === 'THOUGHT' && unit.acts.some((action) => isActionExecutable(state, unit, action));
+  if (unit.state !== 'THOUGHT') {
+    return false;
+  }
+  for (const action of unit.acts) {
+    if (isActionExecutable(state, unit, action)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // book は定跡を参照した決定主体が返す更新後の定跡進行状態（[A-BOOK-SEMANTICS]）。[M-PIPE-P8-ORDER] の

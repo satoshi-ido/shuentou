@@ -6,16 +6,14 @@
 
 import { executableActions, isInstant, type DecisionProvider } from '../decision.js';
 import { effectiveCostAp, effectiveCostHp, effectiveCostPp, effectiveCostVp, effectiveStepStartup } from '../effective.js';
+import { hasFlag } from '../flags.js';
 import { INFINITE_USES } from '../params.js';
-import type { CreatureFactory } from '../resolve/summon.js';
 import type { ActionInstance, BattleState, LastActionSnapshot, Side, Unit } from '../types.js';
 import { countExecution } from '../mirror.js';
-import { runInstant } from './instant.js';
+import { discardDeadAndCheckVictory, emitLifePaid, runInstant, type InstantDeps } from './instant.js';
 import type { BattleOutcome } from './p5-discard.js';
 
-export interface P8Deps {
-  readonly createCreature: CreatureFactory;
-}
+export type P8Deps = InstantDeps;
 
 // [M-PIPE-P8-ORDER]#1・#3 通常アクション選択時の共通処理：コスト消費・回数減算・last_act 記録・発生中遷移。
 function confirmNormalAction(unit: Unit, action: ActionInstance): void {
@@ -28,7 +26,7 @@ function confirmNormalAction(unit: Unit, action: ActionInstance): void {
     is_copy: action.is_copy,
   };
   unit.last_act = snapshot;
-  unit.hp = unit.hp - effectiveCostHp(unit, action);
+  unit.hp = Math.max(unit.hp - effectiveCostHp(unit, action), 0);
   unit.vp = Math.max(unit.vp - effectiveCostVp(unit, action), 0);
   unit.pp = Math.max(unit.pp - effectiveCostPp(unit, action), 0);
   unit.ap = Math.max(unit.ap - effectiveCostAp(unit, action), 0);
@@ -53,7 +51,12 @@ export function executeAction(state: BattleState, unit: Unit, action: ActionInst
     return runInstant(state, unit, action, deps);
   }
   confirmNormalAction(unit, action);
-  return 'NONE';
+  // [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」発生が1以上の手では、発動の前に主人公を撤去する。
+  if (unit.hp > 0) {
+    return 'NONE';
+  }
+  emitLifePaid(deps, unit);
+  return discardDeadAndCheckVictory(state);
 }
 
 export interface ExecutedAction {
@@ -69,10 +72,21 @@ export interface SideLoopState {
   passed: string[];
   acted: boolean;
   firstExecuted: ExecutedAction | null;
+  firstLoud: ExecutedAction | null; // 静かな手（isQuiet）を除いて最初に実行されたもの
 }
 
 export function newSideLoopState(): SideLoopState {
-  return { passed: [], acted: false, firstExecuted: null };
+  return { passed: [], acted: false, firstExecuted: null, firstLoud: null };
+}
+
+// [M-PIPE-PAUSE-TRIGGER]「再生中の特例」相手へ直接及ばない心気・体勢・隊列交代。
+function isQuiet(action: ActionInstance): boolean {
+  const flags = action.sys_flags;
+  return (
+    (hasFlag(flags, 'FLAG_MIND') || hasFlag(flags, 'FLAG_STANCE') || hasFlag(flags, 'FLAG_SWAP')) &&
+    !hasFlag(flags, 'FLAG_MARTIAL') &&
+    !hasFlag(flags, 'FLAG_SUMMON')
+  );
 }
 
 export interface DecisionLoopResult {
@@ -83,6 +97,8 @@ export interface DecisionLoopResult {
   readonly acted: boolean;
   // [M-DATA-PAUSE-REASON]「同時成立時」：最初に実行されたアクション。
   readonly firstExecuted: ExecutedAction | null;
+  // [M-PIPE-PAUSE-TRIGGER]「再生中の特例」：心気・体勢・隊列交代を除いて最初に実行されたアクション。
+  readonly firstLoud: ExecutedAction | null;
 }
 
 // [M-PIPE-P8-ORDER]#1「評価・行動確定ループ」／#3「プレイヤー指示」を1本の手続きに統一する。
@@ -104,7 +120,7 @@ export function runSideDecisionLoop(
     }
     const decision = decisionFor(state, candidate);
     if (decision.kind === 'AWAIT') {
-      return { outcome: 'NONE', acted: loop.acted, firstExecuted: loop.firstExecuted, awaiting: true };
+      return { outcome: 'NONE', acted: loop.acted, firstExecuted: loop.firstExecuted, firstLoud: loop.firstLoud, awaiting: true };
     }
     if (decision.book !== undefined) {
       state.book_index = decision.book.book_index;
@@ -122,18 +138,22 @@ export function runSideDecisionLoop(
     }
     loop.acted = true;
     const instant = isInstant(action);
-    loop.firstExecuted ??= {
+    const executed: ExecutedAction = {
       unitId: candidate.unit_id,
       instanceId: action.instance_id,
       instant,
       remainingSteps: instant ? 0 : effectiveStepStartup(candidate, action),
     };
+    loop.firstExecuted ??= executed;
+    if (!isQuiet(action)) {
+      loop.firstLoud ??= executed;
+    }
     const outcome = executeAction(state, candidate, action, deps);
     if (outcome !== 'NONE') {
-      return { outcome, acted: loop.acted, firstExecuted: loop.firstExecuted, awaiting: false };
+      return { outcome, acted: loop.acted, firstExecuted: loop.firstExecuted, firstLoud: loop.firstLoud, awaiting: false };
     }
   }
-  return { outcome: 'NONE', acted: loop.acted, firstExecuted: loop.firstExecuted, awaiting: false };
+  return { outcome: 'NONE', acted: loop.acted, firstExecuted: loop.firstExecuted, firstLoud: loop.firstLoud, awaiting: false };
 }
 
 // ヘッドレス実行（探索・検証）用。決定主体は同期に応答する前提であり、AWAIT は扱わない。

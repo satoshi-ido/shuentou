@@ -39,13 +39,14 @@ import {
   beforeVesselScene,
   chooseMindRefill,
   missingBreaker,
+  missingKitBreaker,
+  breakerInPool,
   mindShort,
-  ROLE_MIND_USES,
+  needsMindRefill,
   createRun,
   HARD_STEP_CAP,
   hpGainSince,
   MASTERS,
-  mindUsesLeft,
   needsBossSacrifice,
   needsHpRaise,
   needsSacrifice,
@@ -140,6 +141,13 @@ function isMind(record: ActionRecord): boolean {
   return flagsOf(record).includes('FLAG_MIND');
 }
 
+// 心気の系統だけを持つアクション。他の系統を併せ持つ特殊アクション（[M-BASE-AR-SPECIAL] の系統の複合）は数えない
+// （[V-TEST-BUILD-PROFILES] BP-03）。
+function isPureMind(record: ActionRecord): boolean {
+  const flags = flagsOf(record);
+  return isMind(record) && !flags.some((flag) => flag === 'FLAG_MARTIAL' || flag === 'FLAG_STANCE' || flag === 'FLAG_SUMMON');
+}
+
 function isSummon(record: ActionRecord): boolean {
   return flagsOf(record).includes('FLAG_SUMMON');
 }
@@ -176,6 +184,8 @@ const INCREASING_KEYS: Readonly<Record<string, readonly (keyof ActionParams)[]>>
   chargePpRate: ['charge_pp'],
   purifyRate: ['purify_rate'],
   stripRate: ['strip_rate'],
+  giveSlipRate: ['give_slip'],
+  giveSealRate: ['give_seal'],
 };
 
 function nonZero(value: unknown): boolean {
@@ -266,7 +276,7 @@ export const BUILD_PROFILES: readonly BuildProfile[] = [
     ],
     policy: 'BALANCE',
     allocate: ({ attendantId, pool }) =>
-      attendantId === 'ATTENDANT_02' ? maxHp(pool) : bestBy(pool, isMind, (record) => [record.params.gain_vp]),
+      attendantId === 'ATTENDANT_02' ? maxHp(pool) : bestBy(pool, isPureMind, (record) => [record.params.gain_vp]),
   },
   {
     // 各従者が自身の係数が寄与する項目（心気を除く）を、互いに異なる系統の別スロットへ分散する。
@@ -414,8 +424,10 @@ export function maintenanceRules(run: GameSession['data']['run'], policy: RefPol
   // [V-TEST-REFAI]［体力の維持］攻撃型は途絶（直近の回で最大HP加算なし）も含む。
   let raiseHp = needsHpRaise(run, policy, since) || (hpStale && since >= ROLE_HP_STALE_INTERMISSIONS);
   let needBreaker = missingBreaker(run);
+  let needKitBreaker = missingKitBreaker(run);
   const shortMind = mindShort(run, inheritPool(run, MASTERS));
-  let refillMind = mindUsesLeft(run) < ROLE_MIND_USES || shortMind;
+  // ［心気の速さ］は［体力の維持］「心気の出力の優先」（shortMind）に用いない。
+  let refillMind = needsMindRefill(run, inheritPool(run, MASTERS));
   let needRange = !holds(run, isRanged);
   return {
     next(pool: readonly InheritTarget[]): InheritTarget | null {
@@ -450,11 +462,11 @@ export function maintenanceRules(run: GameSession['data']['run'], policy: RefPol
         }
       }
       // [V-TEST-REFAI]［壁割りの維持］
-      if (needBreaker !== null) {
-        const breakerId = needBreaker;
+      if (needBreaker !== null || needKitBreaker) {
+        const breaker = breakerInPool(needBreaker, needKitBreaker, pool, run.current_scene_id);
         needBreaker = null;
-        const breaker = pool.find((entry) => entry.kind === 'ACTION' && entry.class_id === breakerId);
-        if (breaker !== undefined) {
+        needKitBreaker = false;
+        if (breaker !== null) {
           return breaker;
         }
       }

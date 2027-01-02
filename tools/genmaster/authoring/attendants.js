@@ -71,7 +71,7 @@ export const ATTENDANTS = [
   {
     attendant_id: 'ATTENDANT_09',
     display_name: 'オルフェ',
-    epithet: '充ちの器',
+    epithet: '充ちの身',
     join_act: 4,
     is_fixed: false,
     coeffs: { chargePpRate: '1.50', usesRate: '3.00' },
@@ -122,6 +122,6 @@ export const ATTENDANTS = [
     epithet: '賜りの王弟',
     join_act: 5,
     is_fixed: false,
-    coeffs: { giveBuffRate: '1.50', giveDebuffRate: '1.50', usesRate: '3.00' },
+    coeffs: { giveBuffRate: '1.50', giveDebuffRate: '1.50', giveSlipRate: '1.50', giveSealRate: '1.50', usesRate: '3.00' },
   },
 ];

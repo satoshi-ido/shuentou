@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { ENEMY_MASTERS } from '../../src/data/generated/enemy-masters.js';
-import { HERO_INIT_ACTIONS } from '../../src/data/generated/hero-init.js';
+import { HERO_INIT_ACTIONS, HERO_INIT_USES } from '../../src/data/generated/hero-init.js';
 import type { Decision } from '../../src/engine/decision.js';
 import { advanceStep, type StepDeps } from '../../src/engine/pipeline/step.js';
 import { createScene } from '../../src/engine/setup.js';
@@ -25,6 +25,7 @@ function createLefScene(): BattleState {
     sceneLevel: 3,
     heroMaxHp: 60,
     heroActionOrder: HERO_INIT_ACTIONS,
+    heroInitUses: HERO_INIT_USES,
     enemyRecord: ENEMY_MASTERS.ENEMY_LEF,
     actionMasters: ACTION_MASTERS,
   });

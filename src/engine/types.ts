@@ -50,12 +50,18 @@ export interface Unit {
   readonly unit_id: string;
   readonly side: Side;
   readonly unit_kind: UnitKind;
+  // [M-STATE-UNIT] 実体化の元のクリーチャーマスタのキー。マスターは Null。表示にのみ用い、遷移と解決に用いない。
+  readonly creature_id: string | null;
   pos_idx: number; // 0-3
   hp: number;
   readonly max_hp: number;
   vp: number;
   pp: number;
   ap: number;
+  // [M-STATE-UNIT] 直近に現在APを上書きした展開AP実効値。防壁の殻（[M-UI-HUD]）に限って用い、遷移と解決に用いない。
+  deployed_ap: number;
+  // [M-STATE-UNIT] 直近に現在PPを引き上げた目標PP。身を満たす気（[M-UI-HUD]）に限って用い、遷移と解決に用いない。
+  charged_pp: number;
   state: UnitLifeState;
   elapsed_thought: number;
   elapsed_startup: number;
@@ -69,12 +75,12 @@ export interface Unit {
 }
 
 // [M-UI-WATCH] 監視条件5種。キーの並びは同項「同時成立時の提示順序」③に一致させる。
-export const WATCH_KINDS = ['READY', 'STUN', 'HIT_FRONT', 'HIT_BACK', 'EVADE'] as const;
+export const WATCH_KINDS = ['STUN', 'HIT_FRONT', 'HIT_BACK', 'EVADE_FRONT', 'EVADE_BACK'] as const;
 export type WatchKind = (typeof WATCH_KINDS)[number];
 export type WatchFlags = Record<WatchKind, boolean>;
 
 // [M-DATA-PAUSE-REASON]［停止事由レコード］
-export type PauseReasonCode = 'STEP0_READY' | 'ENEMY_START' | 'ENEMY_IMMEDIATE' | 'WATCH_MET' | 'MANUAL_PAUSE';
+export type PauseReasonCode = 'STEP0_READY' | 'ENEMY_START' | 'ENEMY_IMMEDIATE' | 'AWAIT_LOST' | 'AWAIT_BARRED' | 'WATCH_MET' | 'AWAIT_READY' | 'MANUAL_PAUSE';
 
 export interface PauseReason {
   readonly code: PauseReasonCode;
@@ -82,13 +88,13 @@ export interface PauseReason {
   readonly instance_id: string | null;
   readonly watch_kind: WatchKind | null;
   readonly remaining_steps: number | null;
+  // 同じステップで、ONの監視条件の立ち上がりエッジを生じた自軍アクション（instance_id を除く）。UI は停止の焦点として強調する。
+  readonly watch_also: readonly string[];
 }
 
 // [A-SEARCH-REUSE]［記録と適用］再探索抑制の記録。
 export interface ReuseRecord {
   readonly hash: number; // 盤面ハッシュ（FNV-1a 32bit）
-  readonly until: number; // 惰性の期限ステップ
-  readonly executable: readonly string[]; // 実行可能アクションのインスタンスID昇順配列
 }
 
 // [A-BOOK-SEMANTICS] 定跡の進行状態。lookup の戻り値として更新後の値を返し、呼び出し側が BattleState へ反映する。

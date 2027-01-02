@@ -3,25 +3,6 @@
 import type { BookMasterRecord } from '../types.js';
 
 export const BOOK_MASTERS = {
-  "B-01": {
-    "book_id": "B-01",
-    "steps": [
-      {
-        "kind": "FIXED",
-        "class_id": "ACT_MIND_AR3",
-        "resolver": null,
-        "resolved_by_system": null,
-        "can_wait": true
-      },
-      {
-        "kind": "FIXED",
-        "class_id": "ACT_GUARD_AR6",
-        "resolver": null,
-        "resolved_by_system": null,
-        "can_wait": true
-      }
-    ]
-  },
   "B-02": {
     "book_id": "B-02",
     "steps": [
@@ -34,14 +15,14 @@ export const BOOK_MASTERS = {
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_GUARD_AR4",
+        "class_id": "ACT_GUARD_AR4_DORN",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_RUSH_AR4",
+        "class_id": "ACT_RUSH_AR4_DORN",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true
@@ -60,7 +41,7 @@ export const BOOK_MASTERS = {
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_SUMMON_AR9",
+        "class_id": "ACT_SPEC_SWARM_ASHAL",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true
@@ -79,7 +60,7 @@ export const BOOK_MASTERS = {
       },
       {
         "kind": "FIXED",
-        "class_id": "ACT_SUMMON_AR40",
+        "class_id": "ACT_SUMMON_AR60_ZEFAL",
         "resolver": null,
         "resolved_by_system": null,
         "can_wait": true
@@ -117,7 +98,7 @@ export const BOOK_MASTERS = {
           "MIND": "ACT_MIND_AR67",
           "MARTIAL": "ACT_HEAVY_AR335",
           "STANCE": "ACT_GUARD_AR134",
-          "SUMMON": "ACT_SUMMON_AR67"
+          "SUMMON": "ACT_SUMMON_AR67_MIRROR_SEIN"
         },
         "can_wait": true
       }

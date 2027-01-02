@@ -93,7 +93,7 @@ export const ATTENDANT_MASTERS = {
   "ATTENDANT_09": {
     "attendant_id": "ATTENDANT_09",
     "display_name": "オルフェ",
-    "epithet": "充ちの器",
+    "epithet": "充ちの身",
     "join_act": 4,
     "is_fixed": false,
     "coeffs": {
@@ -166,6 +166,8 @@ export const ATTENDANT_MASTERS = {
     "coeffs": {
       "giveBuffRate": 150,
       "giveDebuffRate": 150,
+      "giveSealRate": 150,
+      "giveSlipRate": 150,
       "usesRate": 300
     }
   },

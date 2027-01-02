@@ -37,7 +37,7 @@ const SYSTEM_ACTIONS = {
   // 全マスター共通の初期所持アクション
   ROOT_MARTIAL: () => ({
     classId: "ACT_ROOT_MARTIAL",
-    n: "終焉の太刀",
+    n: "終の一拍",
     k: "マスター根源武技",
     sys: ["martial"],
     cost: [],

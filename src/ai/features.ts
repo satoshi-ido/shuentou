@@ -68,10 +68,21 @@ export function xTempo(state: BattleState): number {
 }
 
 // [A-EVAL-BOARD]
+// 盤面量：生存ユニット1体を1と数え、マスターでない体には min(2, 最大HP / 同じ側のマスターの最大HP) を足す。
+const BOARD_HP_CAP = 2 * SCALE;
+function boardWeight(state: BattleState, side: Side): number {
+  const master = masterOfSide(state, side);
+  let total = 0;
+  for (const unit of livingUnitsOfSide(state, side)) {
+    total += SCALE;
+    if (unit.unit_kind !== 'MASTER' && master !== undefined) {
+      total += Math.min(BOARD_HP_CAP, floorDiv(unit.max_hp * SCALE, master.max_hp));
+    }
+  }
+  return total;
+}
 export function xBoard(state: BattleState): number {
-  const foe = livingUnitsOfSide(state, 'FOE').length;
-  const mine = livingUnitsOfSide(state, 'MINE').length;
-  return signedRoundDiv((foe - mine) * SCALE, 2);
+  return signedRoundDiv(boardWeight(state, 'FOE') - boardWeight(state, 'MINE'), 2);
 }
 
 function maxMartialRange(state: BattleState, side: Side): number {
@@ -136,6 +147,8 @@ function ceilDivPositive(a: number, b: number): number {
   return floorDiv(a + b - 1, b);
 }
 
+const VP_RESERVE_SHOTS = 3; // [A-EVAL-RESOURCE]［VP の蓄え（3回分）］
+
 // [A-EVAL-RESOURCE] x_vp。召喚コスト（未召喚時のみ）または「目標PPに必要なVP」のいずれか
 // 小さい方を分母とする（本項冒頭の注記を参照）。
 function vpSaturation(state: BattleState, unit: Unit): number {
@@ -151,8 +164,17 @@ function vpSaturation(state: BattleState, unit: Unit): number {
     const bestRate = Math.max(...mindActs.map((a) => effectiveChargePpCenti(unit, a)));
     candidates.push(ceilDivPositive(wantedPpCost * 100, bestRate));
   }
-  const cost = candidates.length === 0 ? 0 : Math.min(...candidates);
-  const ratio = ratioToScale(unit.vp, Math.max(cost, 1), SCALE);
+  // [A-EVAL-RESOURCE]［使い道のない VP］候補がないとき、召喚を持てば（隣の枠が埋まっていても）呼び直しの
+  // 召喚コストを候補とする。召喚も持たなければ値を持たせない。
+  if (candidates.length === 0) {
+    if (summonActs.length === 0) {
+      return 0;
+    }
+    candidates.push(...summonActs.map((a) => effectiveCostVp(unit, a)));
+  }
+  const cost = Math.min(...candidates);
+  // [A-EVAL-RESOURCE]［VP の蓄え（3回分）］次の1回分を超える蓄えにも価値を持たせる。
+  const ratio = ratioToScale(unit.vp, Math.max(cost * VP_RESERVE_SHOTS, 1), SCALE);
   return Math.min(ratio, SCALE);
 }
 

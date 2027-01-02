@@ -1,12 +1,17 @@
 // [M-INHERIT-POOL] [M-INHERIT-MERGE]［UI要件］継承の段の提示内容。
 // 継承プールの各項目について、受け継ぐ前後の見込みを組む。純関数とし、描画層から独立させる。
 
-import { COEFF_LABEL, formatCenti, formatUses, isCoeffGain } from '../format.js';
+import { attendantStrengths, formatUses } from '../format.js';
 import { canInherit, inheritPool, previewInherit, type InheritPreview } from '../../engine/progress/inherit.js';
 import { attendantOf, sceneByOrder, sceneOf, type GameMasters } from '../../engine/run/masters.js';
 import { canSettleIntermission, refillCapacity, refillPool } from '../../engine/progress/refill.js';
+import { sameTarget } from './inherit-plan.js';
+import type { InheritTarget } from '../../engine/progress/inherit.js';
 import type { RunState } from '../../engine/run/state.js';
 import type { ActionParams } from '../../data/types.js';
+import { deriveSysFlags, hasFlag } from '../../engine/flags.js';
+import type { SystemIcon } from '../assets/placeholder.js';
+import { baseDamagesOf, baseEffectsOf, baseGainOf, baseHarmOf, iconOfFlags } from './battle-view.js';
 import {
   HERO_MAX_HP_CHANGE,
   NEW_SLOT_INSTANCE_ID,
@@ -29,8 +34,39 @@ function costsOf(params: ActionParams): { readonly label: string; readonly value
   })).filter((entry) => entry.value !== 0); // ［数値書式］8 既定値の非描画
 }
 
+// [M-UI-HUD]「削る量」次に挑むシーンのレベルで求める。武技でない手と、マスタを渡さない呼び出しでは示さない。
+function nextLevelOf(run: RunState, masters: GameMasters | undefined): number | null {
+  return masters === undefined ? null : sceneOf(masters, run.current_scene_id).level;
+}
+
+function harmOf(params: ActionParams, level: number | null): string | null {
+  return params.range > 0 && level !== null ? baseHarmOf(params, level) : null;
+}
+
+// [M-UI-INTERMISSION]「資質の詳細」系統の印と、説明の帯に示す効果の説明。効き目は行を改めて添える。
+export function actionDetailOf(
+  masters: GameMasters | undefined,
+  classId: string,
+  params: ActionParams,
+  level: number | null,
+): { readonly icon: SystemIcon | null; readonly detail: string | null } {
+  const flags = deriveSysFlags(params);
+  const description = masters?.actions[classId]?.description ?? null;
+  const effects = baseEffectsOf(params, hasFlag(flags, 'FLAG_MARTIAL'), (id) => masters?.creatures[id]?.display_name ?? '─')
+    .map((effect) => `${effect.cap}：${effect.parts.join('・')}`)
+    .join('　');
+  const damages = params.range > 0 && level !== null ? baseDamagesOf(params, level) : [];
+  const damage = damages.length === 0 ? null : `次の戦いで削る量：${damages.join(' ')}`;
+  const values = [damage, effects].filter((part) => part !== null && part !== '').join('　');
+  const text = [description, values].filter((part) => part !== null && part !== '').join('\n');
+  return { icon: iconOfFlags(flags), detail: text === '' ? null : text };
+}
+
+const MAX_HP_DETAIL = '主人公の最大HPに加算する。今のHPは増えない。供犠か、幕が移るときの全回復で、増えた分まで癒える。アクションとしては加わらない。';
+
 // インターミッションでは補正が存在しないため、所持アクションは基礎値をそのまま示す。
-export function heroView(run: RunState, heroName: string, actionName: ActionNaming): HeroView {
+export function heroView(run: RunState, heroName: string, actionName: ActionNaming, masters?: GameMasters): HeroView {
+  const level = nextLevelOf(run, masters);
   return {
     name: heroName,
     hp: run.hero_hp,
@@ -44,7 +80,11 @@ export function heroView(run: RunState, heroName: string, actionName: ActionNami
         costs: costsOf(params),
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
+        harm: harmOf(params, level),
+        gain: baseGainOf(params),
         uses: formatUses(action.uses_left, action.uses_initial),
+        gathers: action.uses_left !== 0 && params.gain_vp > 0 && params.charge_pp > 0,
+        ...actionDetailOf(masters, action.master_ref, params, level),
       };
     }),
   };
@@ -55,6 +95,8 @@ export function heroAfterOf(
   base: HeroView,
   preview: InheritPreview,
   label: string,
+  level: number | null,
+  detail: { readonly icon: SystemIcon | null; readonly detail: string | null } = { icon: null, detail: null },
 ): { readonly hero: HeroView; readonly changedInstanceId: string | null } {
   if (preview.kind === 'MAX_HP') {
     return { hero: { ...base, maxHp: preview.maxHpAfter }, changedInstanceId: HERO_MAX_HP_CHANGE };
@@ -70,8 +112,11 @@ export function heroAfterOf(
     costs: costsOf(params),
     range: params.range > 0 ? params.range : null,
     atk: params.range > 0 ? params.atk : null,
+    harm: harmOf(params, level),
+    gain: baseGainOf(params),
     // 統合後も残り回数は初期値まで戻らないが、見込みでは実効初期使用回数を示す。
     uses: `${preview.usesInitial} / ${preview.usesInitial}`,
+    ...detail,
   };
   if (preview.kind === 'NEW_SLOT') {
     return { hero: { ...base, acts: [...base.acts, view] }, changedInstanceId: view.instanceId };
@@ -83,6 +128,7 @@ export function heroAfterOf(
 }
 
 // 継承プールの各項目を、選択中の従者を介して受け継ぐ場合の見込みとして組む。
+// run には、ほかの従者の予定を実行した後の写しを渡す（[M-INHERIT-POOL]［継承の予定とまとめての確定］）。
 export function inheritOptions(
   run: RunState,
   masters: GameMasters,
@@ -90,18 +136,32 @@ export function inheritOptions(
   heroName: string,
   actionName: ActionNaming,
   noImproveText: (label: string) => string,
+  planned?: InheritTarget,
 ): InheritOptionView[] {
   if (attendantId === null) {
     return [];
   }
-  const base = heroView(run, heroName, actionName);
+  const base = heroView(run, heroName, actionName, masters);
+  const level = nextLevelOf(run, masters);
   return inheritPool(run, masters)
     .filter((target) => canInherit(run, masters, attendantId, target))
     .map((target) => {
       const preview = previewInherit(run, masters, attendantId, target);
       const label = target.kind === 'MAX_HP' ? '最大HP加算' : actionName(target.class_id);
-      const after = heroAfterOf(base, preview, label);
-      const common = { target, label, heroAfter: after.hero, changedInstanceId: after.changedInstanceId, noImproveText: '' };
+      const detail =
+        target.kind === 'MAX_HP' || preview.kind === 'MAX_HP' || preview.kind === 'VANISH'
+          ? { icon: null, detail: target.kind === 'MAX_HP' ? MAX_HP_DETAIL : null }
+          : actionDetailOf(masters, target.class_id, preview.params, level);
+      const after = heroAfterOf(base, preview, label, level, detail);
+      const common = {
+        target,
+        label,
+        heroAfter: after.hero,
+        changedInstanceId: after.changedInstanceId,
+        noImproveText: '',
+        planned: sameTarget(planned, target),
+        ...detail,
+      };
       if (preview.kind === 'MAX_HP') {
         return {
           ...common,
@@ -139,6 +199,8 @@ export function inheritOptions(
         costs: costsOf(params),
         range: params.range > 0 ? params.range : null,
         atk: params.range > 0 ? params.atk : null,
+        harm: harmOf(params, level),
+        gain: baseGainOf(params),
         uses: preview.usesInitial,
         hpAdd: null,
         // 係数による改善は当該の値を強調し、統合による改善は別に示す。値はパラメータIDのまま渡す。
@@ -147,6 +209,17 @@ export function inheritOptions(
         noImproveText: preview.kind === 'MERGE' && preview.improved.length === 0 ? noImproveText(label) : '',
       };
     });
+}
+
+// [M-UI-INTERMISSION]「供犠した従者の場所」「導き方」その幕の並び（従者ID）。同行中の者と、その幕で供犠した者だけを含む。
+export function actLineup(run: RunState, masters: GameMasters): string[] {
+  const act = sceneByOrder(masters, sceneOf(masters, run.current_scene_id).order - 1).act;
+  const parties = run.im_snapshots
+    .filter((snapshot) => sceneByOrder(masters, snapshot.order).act === act)
+    .map((snapshot) => snapshot.state.party);
+  const present = run.party.map((slot) => slot.attendant_id);
+  const ids = [...parties, run.party].flatMap((party) => party.map((slot) => slot.attendant_id));
+  return [...new Set(ids)].filter((id) => present.includes(id) || run.sacrificed.includes(id));
 }
 
 // [M-PROG-REFILL] アクト移行の段（intermission_stage == TRANSITION）の提示内容。
@@ -175,12 +248,7 @@ export function refillView(
   const joined = run.party.filter((slot) => !startParty.includes(slot.attendant_id)).map((slot) => slot.attendant_id);
   const candidate = (attendantId: string, isJoined: boolean): RefillCandidateView => {
     const record = attendantOf(masters, attendantId);
-    const coeffs = Object.entries(record.coeffs).map(([key, centi]) => ({
-      label: COEFF_LABEL[key] ?? key,
-      text: `×${formatCenti(centi)}`,
-      gain: isCoeffGain(key, centi),
-    }));
-    return { ...named(attendantId), coeffs, joined: isJoined };
+    return { ...named(attendantId), strengths: attendantStrengths(record.coeffs), joined: isJoined };
   };
   return {
     fromAct: previous.act,

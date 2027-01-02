@@ -9,12 +9,16 @@ import type { Unit } from './types.js';
 
 const NO_ACTION_EFFICIENCY_CENTI = 100; // 1.00
 
-export function currentDefense(unit: Unit): number {
+// 現在の防御効率（百分率）。発生中・硬直中は実行中アクションの値、それ以外は 1.00。
+export function currentDefenseEfficiencyCenti(unit: Unit): number {
   if (unit.state === 'STARTUP' || unit.state === 'RECOVERY') {
-    const efficiency = unit.last_act?.params.def_efficiency ?? NO_ACTION_EFFICIENCY_CENTI;
-    return defenseFromApAndEfficiency(unit.ap, efficiency);
+    return unit.last_act?.params.def_efficiency ?? NO_ACTION_EFFICIENCY_CENTI;
   }
-  return defenseFromApAndEfficiency(unit.ap, NO_ACTION_EFFICIENCY_CENTI);
+  return NO_ACTION_EFFICIENCY_CENTI;
+}
+
+export function currentDefense(unit: Unit): number {
+  return defenseFromApAndEfficiency(unit.ap, currentDefenseEfficiencyCenti(unit));
 }
 
 // [M-PIPE-P1-FREEZE] 各生存ユニットの当該ステップ開始時点の実効防御力スナップショット。

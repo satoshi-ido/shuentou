@@ -10,10 +10,11 @@ import {
   effectiveDecayApRateCenti,
   effectiveStepRecovery,
 } from '../effective.js';
+import { hasFlag } from '../flags.js';
 import { INFINITE_USES } from '../params.js';
 import { resolveAction } from '../resolve/order.js';
 import type { CueSink } from '../cue.js';
-import { emitDestroyed, emitMartialResult, emitTrigger, pendingDiscardIds } from './cue-emit.js';
+import { emitDecay, emitDestroyed, emitMartialResult, emitValueSets, emitTrigger, pendingDiscardIds } from './cue-emit.js';
 import type { CreatureFactory } from '../resolve/summon.js';
 import type { ActionInstance, BattleState, LastActionSnapshot, Unit } from '../types.js';
 import { removeCreatures, type BattleOutcome } from './p5-discard.js';
@@ -29,7 +30,7 @@ function hasMaster(state: BattleState, side: 'MINE' | 'FOE'): boolean {
 }
 
 // [M-PIPE-INSTANT]#3 即時破棄・自動前進・勝敗判定。
-function discardDeadAndCheckVictory(state: BattleState): BattleOutcome {
+export function discardDeadAndCheckVictory(state: BattleState): BattleOutcome {
   let anyDiscarded = false;
   for (let idx = 0; idx < state.units.length; idx += 1) {
     const unit = state.units[idx];
@@ -48,6 +49,13 @@ function discardDeadAndCheckVictory(state: BattleState): BattleOutcome {
     return mineAlive ? 'WIN' : 'LOSS';
   }
   return 'NONE';
+}
+
+// [M-PIPE-SUICIDE]「命を払い切る指示（主人公）」払い切ったマスターの倒れを、撤去の前に知らせる。
+export function emitLifePaid(deps: InstantDeps, unit: Unit): void {
+  if (unit.unit_kind === 'MASTER' && unit.hp <= 0) {
+    deps.onCue?.({ kind: 'UNIT_DESTROY', unitId: unit.unit_id, posIdx: unit.pos_idx });
+  }
 }
 
 function pushInstantUsed(state: BattleState, unitId: string, classId: string): void {
@@ -75,7 +83,7 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     is_copy: action.is_copy,
   };
   unit.last_act = snapshot;
-  unit.hp = unit.hp - effectiveCostHp(unit, action);
+  unit.hp = Math.max(unit.hp - effectiveCostHp(unit, action), 0); // [M-PIPE-SUICIDE] 現在HPを上限に支払う
   unit.vp = Math.max(unit.vp - effectiveCostVp(unit, action), 0);
   unit.pp = Math.max(unit.pp - effectiveCostPp(unit, action), 0);
   unit.ap = Math.max(unit.ap - effectiveCostAp(unit, action), 0);
@@ -97,9 +105,16 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     appliedInterferenceSides: [],
   });
 
+  // [M-RESOLVE-SWAP]#4 敵陣営のクリーチャーの隊列交代で待機中の敵マスターの経過思考が0へ戻ったときは、
+  // 定跡待機時経過思考を0とする（[A-BOOK-SEMANTICS]「is_permanently_blocked の判定条件」4 をスタンと取り違えない）。
+  if (state.book_wait_elapsed !== null && hasFlag(action.sys_flags, 'FLAG_SWAP') && unit.side === 'FOE' && unit.unit_kind !== 'MASTER') {
+    state.book_wait_elapsed = 0;
+  }
   // [M-DATA-AUDIO-CUE] HIT / MISS：武技の命中判定の確定時。
+  emitValueSets(deps.onCue, state, resolveOutcome);
   emitMartialResult(deps.onCue, state, unit, action, resolveOutcome);
   emitDestroyed(deps.onCue, state, destroyedBefore);
+  emitLifePaid(deps, unit);
 
   // #3 即時破棄・自動前進・勝敗判定。
   const outcomeAfterEffects = discardDeadAndCheckVictory(state);
@@ -131,7 +146,9 @@ export function runInstant(state: BattleState, unit: Unit, action: ActionInstanc
     return 'NONE';
   }
   const decayRate = effectiveDecayApRateCenti(unit, action);
+  const apBefore = unit.ap;
   unit.ap = decayAp(unit.ap, decayRate);
+  emitDecay(deps.onCue, unit, decayRate, apBefore);
   removeSpentActions(unit);
   unit.state = 'THOUGHT';
   unit.elapsed_thought = 0;

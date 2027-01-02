@@ -8,14 +8,15 @@
       "Bash(pnpm id *)",
       "Bash(git add *)",
       "Bash(git commit -m *)",
-      "Bash(git push origin HEAD)"
+      "Bash(git push origin HEAD)",
+      "Bash(gh pr merge *)",
+      "Bash(tasklist:*)"
     ],
     "deny": [
       "Bash(git push origin main)",
       "Bash(git push origin master)",
       "Bash(git merge *)",
       "Bash(git rebase *)",
-      "ReadFile(docs/終焉燈.md)",
       "Bash(*docs/終焉燈.md*)"
     ]
   }

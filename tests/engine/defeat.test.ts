@@ -3,14 +3,15 @@
 
 import { describe, expect, it } from 'vitest';
 import { removeCreatures, runP5Discard } from '../../src/engine/pipeline/p5-discard.js';
+import { executeAction } from '../../src/engine/pipeline/p8-decision.js';
 import { advanceStep } from '../../src/engine/pipeline/step.js';
-import { rollbackBattle, rollbackIntermission, rollbackOrders } from '../../src/engine/game/rewind.js';
-import { resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
+import { rollbackBattle, rollbackIntermission, rollbackOrders, undo } from '../../src/engine/game/rewind.js';
+import { instruct, resumeTime, startBattle, type BattleResult } from '../../src/engine/game/battle.js';
 import { newGameSession } from '../../src/engine/game/save.js';
 import type { GameContext, GameSession } from '../../src/engine/game/session.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
-import { MASTERS, type Recorder } from './game-fixtures.js';
-import { executableActions, type Decision } from '../../src/engine/decision.js';
+import { jsonWithoutKnowledge, MASTERS, type Recorder } from './game-fixtures.js';
+import { executableActions, isLifePayable, lifePayTakesEffect, type Decision } from '../../src/engine/decision.js';
 import { createCreatureFactory } from '../../src/engine/creature.js';
 import { ACTION_MASTERS } from '../../src/data/generated/action-masters.js';
 import { CREATURE_MASTERS } from '../../src/data/generated/creature-masters.js';
@@ -123,7 +124,7 @@ describe('[M-REWIND-ROLLBACK] 敗北からのバトル開始時ロールバッ�
     const { session, ctx } = setup();
     // ステップ0へ復元したうえで最初の時間停止まで進めるため、開幕の局面と一致することを確かめる。
     let result = startBattle(session, ctx);
-    const opening = JSON.stringify(session.data.run);
+    const opening = jsonWithoutKnowledge(session.data.run);
     const openingStep = battleOf(session).step;
     for (let i = 0; i < 4000 && result === 'PAUSED'; i += 1) {
       result = resumeTime(session, ctx);
@@ -132,7 +133,7 @@ describe('[M-REWIND-ROLLBACK] 敗北からのバトル開始時ロールバッ�
     expect(battleOf(session).step).toBeGreaterThan(openingStep);
 
     expect(rollbackBattle(session, ctx)).toBe('PAUSED');
-    expect(JSON.stringify(session.data.run)).toBe(opening);
+    expect(jsonWithoutKnowledge(session.data.run)).toBe(opening);
     const state = battleOf(session);
     expect(state.step).toBe(openingStep);
     const hero = state.units.find((unit): unit is Unit => unit?.side === 'MINE' && unit.unit_kind === 'MASTER');
@@ -166,7 +167,7 @@ describe('[M-REWIND-ROLLBACK] 敗北からのバトル開始時ロールバッ�
     playUntilLoss(session, ctx);
     rollbackBattle(session, ctx);
     expect(recorder.saves.length).toBeGreaterThanOrEqual(before);
-    expect(session.data.save_version).toBe(4);
+    expect(session.data.save_version).toBe(12);
     expect(session.data.run.current_scene_id).toBe('SCENE_1_01');
   });
 
@@ -185,6 +186,47 @@ describe('[M-REWIND-ROLLBACK] 敗北から過去インターミッションへ�
     playUntilLoss(session, ctx);
     // 1-01 の敗北時点ではまだクリア実績がないため、復帰先の候補は存在しない。
     expect(rollbackOrders(session)).toEqual([]);
-    expect(() => rollbackIntermission(session, 1)).toThrow('復帰先のインターミッションがない');
+    expect(() => rollbackIntermission(session, ctx, 1)).toThrow('復帰先のインターミッションがない');
+  });
+});
+
+describe('[M-PIPE-SUICIDE]「命を払い切る指示（主人公）」', () => {
+  it('HPだけが足りない心気は、確認を経た指示に限り実行でき、発動の前に敗北する。取消で戻れる', () => {
+    const { session, ctx } = setup();
+    startBattle(session, ctx);
+    const state = session.data.run.battle_state!;
+    const hero = findUnit(state, 'MINE');
+    const mind = hero.acts.find((action) => action.master_ref === 'ACT_MIND_AR3')!;
+    hero.elapsed_thought = 200;
+    hero.hp = mind.base_params.cost_hp;
+    expect(executableActions(state, hero)).not.toContain(mind);
+    expect(isLifePayable(state, hero, mind)).toBe(true);
+    expect(lifePayTakesEffect(state, hero, mind)).toBe(false);
+    expect(() => instruct(session, ctx, hero.unit_id, mind.instance_id)).toThrow();
+    expect(instruct(session, ctx, hero.unit_id, mind.instance_id, {}, true)).toBe('LOSS');
+    undo(session, ctx);
+    expect(findUnit(session.data.run.battle_state!, 'MINE').hp).toBe(mind.base_params.cost_hp);
+  });
+
+  it('思考が足りない手と、敵の手は対象としない', () => {
+    const PRAY = makeAction('PRAY', { cost_hp: 5, step_thought: 10, step_startup: 0 });
+    const state = createDuel({ heroMaxHp: 5, heroActs: [PRAY], enemyMaxHp: 5, enemyActs: [PRAY] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    foe.elapsed_thought = 10;
+    expect(isLifePayable(state, hero, hero.acts[0])).toBe(false);
+    expect(isLifePayable(state, foe, foe.acts[0])).toBe(false);
+    hero.elapsed_thought = 10;
+    expect(isLifePayable(state, hero, hero.acts[0])).toBe(true);
+  });
+
+  it('発生が0の武技は効果を適用してから倒れ、敵マスターを同時に倒しても敗北とする', () => {
+    const STRIKE = martialAction('STRIKE', { cost_hp: 9, step_thought: 0, step_startup: 0, dmg_hp: 99900, atk: 999, range: 3 });
+    const state = createDuel({ heroMaxHp: 5, heroActs: [STRIKE], enemyMaxHp: 5, enemyActs: [] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    expect(lifePayTakesEffect(state, hero, hero.acts[0])).toBe(true);
+    expect(executeAction(state, hero, hero.acts[0], NO_SUMMON_DEPS)).toBe('LOSS');
+    expect([hero.hp, foe.hp <= 0]).toEqual([0, true]);
   });
 });

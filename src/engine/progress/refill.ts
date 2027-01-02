@@ -1,7 +1,7 @@
 // [M-PROG-REFILL] [M-STATE-RUNSTATE]［補充候補プールの導出］ インターミッションの段・アクト移行・従者補充。
 
 import { sceneByOrder, sceneOf, type GameMasters } from '../run/masters.js';
-import type { RunState } from '../run/state.js';
+import type { PartySlot, RunState } from '../run/state.js';
 import { insertSorted } from './sacrifice.js';
 
 // 直前にクリアしたシーンがアクト最終シーンであるか（次シーンのアクトが進む）。
@@ -29,11 +29,15 @@ export function refillCapacity(run: RunState, masters: GameMasters): number {
   return sceneOf(masters, run.current_scene_id).attendant_capacity - run.party.length;
 }
 
+// [M-INHERIT-POOL]［継承枠の失効］この段から進むと失効する枠。TRANSITION 段で未行使なのは、
+// 補充で加わった従者の枠だけであり、失効せず次のバトルクリア時に行使できる。
+export function forfeitingSlots(run: RunState): PartySlot[] {
+  return run.intermission_stage === 'INHERIT' ? run.party.filter((slot) => slot.inherit_state === 'UNUSED') : [];
+}
+
 function forfeitUnused(run: RunState): void {
-  for (const slot of run.party) {
-    if (slot.inherit_state === 'UNUSED') {
-      slot.inherit_state = 'FORFEITED';
-    }
+  for (const slot of forfeitingSlots(run)) {
+    slot.inherit_state = 'FORFEITED';
   }
 }
 
@@ -59,7 +63,11 @@ export function canRefill(run: RunState, masters: GameMasters, attendantId: stri
 }
 
 // 事前条件は canRefill。enshrine_anchor の更新はメタステートを扱う呼び出し側が行う。
-export function applyRefill(run: RunState, attendantId: string): void {
+// [M-STATE-RUNSTATE]「空芯」空いている新しい芯（定員 − 同行従者 − 空芯）が無ければ、迎え入れる魂は空芯に結ばれる。
+export function applyRefill(run: RunState, masters: GameMasters, attendantId: string): void {
+  if (refillCapacity(run, masters) - run.ash_core_count <= 0) {
+    run.ash_core_count = Math.max(run.ash_core_count - 1, 0);
+  }
   run.party.push({ attendant_id: attendantId, inherit_state: 'UNUSED' });
   run.recruited = insertSorted(run.recruited, attendantId);
   run.enshrined_count += 1; // [M-PROG-SACRIFICE] EnshrinedCount
@@ -74,9 +82,7 @@ export function canSettleIntermission(run: RunState, masters: GameMasters): bool
 
 // インターミッション決済の確定。INHERIT 段での確定は未行使の継承枠を失効させる。
 export function applySettleIntermission(run: RunState): void {
-  if (run.intermission_stage === 'INHERIT') {
-    forfeitUnused(run);
-  }
+  forfeitUnused(run);
   run.phase = 'PRE_BATTLE';
   run.intermission_stage = null;
 }

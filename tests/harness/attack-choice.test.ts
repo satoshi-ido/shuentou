@@ -13,20 +13,20 @@ function held(classId: string, usesLeft: number) {
 }
 
 // 攻撃力は重撃が高いが、発生が長く、1サイクルあたりの与ダメージは急襲が上回る組。
-const POOL = [target('ACT_HEAVY_AR3'), target('ACT_RUSH_AR12')];
+const POOL = [target('ACT_HEAVY_AR4'), target('ACT_RUSH_AR12')];
 
 describe('chooseAttackDps', () => {
   it('最大実効攻撃力ではなく、PPの補充を含む1サイクルあたりの与ダメージが最大の武技を選ぶ', () => {
-    expect(ACTION_MASTERS.ACT_HEAVY_AR3.params.atk).toBeGreaterThan(ACTION_MASTERS.ACT_RUSH_AR12.params.atk);
+    expect(ACTION_MASTERS.ACT_HEAVY_AR4.params.atk).toBeGreaterThan(ACTION_MASTERS.ACT_RUSH_AR12.params.atk);
     const run = { hero_acts: [held('ACT_MIND_AR12', 40)] };
     expect(chooseAttackDps(run, POOL)).toEqual(target('ACT_RUSH_AR12'));
   });
 
   it('残り使用回数0の心気とPPコストを要する心気は補充に用いず、補充の歩数を一律 10^9 とする', () => {
     // 補充の歩数が一律に大きいと、HPダメージの大きい武技が選ばれる。
-    expect(ACTION_MASTERS.ACT_HEAVY_AR3.params.dmg_hp).toBeGreaterThan(ACTION_MASTERS.ACT_RUSH_AR12.params.dmg_hp);
+    expect(ACTION_MASTERS.ACT_HEAVY_AR4.params.dmg_hp).toBeGreaterThan(ACTION_MASTERS.ACT_RUSH_AR12.params.dmg_hp);
     const run = { hero_acts: [held('ACT_MIND_AR12', 0), held('ACT_SPEC_BUFF_STEP_THOUGHT_HAUSEN', 3)] };
-    expect(chooseAttackDps(run, POOL)).toEqual(target('ACT_HEAVY_AR3'));
+    expect(chooseAttackDps(run, POOL)).toEqual(target('ACT_HEAVY_AR4'));
   });
 
   it('武技が無ければ最大HP加算を選び、それも無ければ null を返す', () => {

@@ -10,6 +10,7 @@ import {
   dictionaryEntries,
   firstSightHelps,
   objectiveStringId,
+  OBJECTIVE_KALDEN,
   OBJECTIVE_VEIN,
   OBJECTIVE_VOID_LORD,
   sceneNumberOf,
@@ -42,7 +43,10 @@ describe('[M-UI-SCREENS] 画面の導出', () => {
 
 describe('[M-UI-OBJECTIVE] 目的表示の導出', () => {
   it.each([
-    [2, OBJECTIVE_VOID_LORD],
+    [2, null],
+    [3, OBJECTIVE_KALDEN],
+    [11, OBJECTIVE_KALDEN],
+    [12, OBJECTIVE_VOID_LORD],
     [20, OBJECTIVE_VOID_LORD],
     [21, OBJECTIVE_VEIN],
     [30, OBJECTIVE_VEIN],
@@ -64,8 +68,10 @@ describe('[M-UI-OBJECTIVE] 目的表示の導出', () => {
 describe('[M-DATA-HELPMASTER] 初出の自動提示と辞典', () => {
   it('当該シーンの unlock に対応し、未読の解説だけを自動提示する', () => {
     expect(firstSightHelps(SCENE_MASTERS.SCENE_1_01, HELP_MASTERS, {})).toEqual([]); // 1-01 は unlock なし
-    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, {})).toEqual(['HELP_RUSH']);
-    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, { HELP_RUSH: true })).toEqual([]);
+    // [M-DATA-HELPS]「自動提示を状態に限る理由」急襲（1-02）は辞典専用で、自動提示しない。
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_1_02, HELP_MASTERS, {})).toEqual([]);
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_3_03, HELP_MASTERS, {})).toEqual(['HELP_BUFF']);
+    expect(firstSightHelps(SCENE_MASTERS.SCENE_3_03, HELP_MASTERS, { HELP_BUFF: true })).toEqual([]);
   });
 
   it('辞典は分類順・表示順に並べ、既読状態を持つ', () => {

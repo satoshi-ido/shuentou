@@ -68,7 +68,6 @@ export interface SceneMasterRecord {
   readonly joint_action: boolean;
   readonly deferred_decision: boolean;
   readonly eval_mask: readonly string[] | null;
-  readonly inertia_steps: number | null;
   readonly expected_length: number | null;
 }
 
@@ -89,6 +88,8 @@ export type CoeffKey =
   | 'stripRate'
   | 'giveBuffRate'
   | 'giveDebuffRate'
+  | 'giveSlipRate'
+  | 'giveSealRate'
   | 'usesRate'
   | 'hpAddRate';
 
@@ -131,9 +132,13 @@ export interface EnemyMasterRecord {
 }
 
 // [M-DATA-CREATUREMASTER] 召喚によって実体化するクリーチャー1体分の定義データ。
+// [M-DATA-CREATUREMASTER] 仮身を結んだ材の区分（[M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」）。
+export type CreatureMaterial = 'KI' | 'MIASMA' | 'CORPSE' | 'CRYSTAL' | 'CORE' | 'VESSEL';
+
 export interface CreatureMasterRecord {
   readonly creature_id: string; // 体系は [M-DATA-CREATUREID]
   readonly display_name: string;
+  readonly material: CreatureMaterial;
   readonly max_hp: number;
   readonly acts: readonly string[]; // 配列インデックス0は隊列交代（単体）で固定する
 }
@@ -176,13 +181,29 @@ export interface HelpMasterRecord {
   readonly order: number; // 同一 category 内の並び順
 }
 
+// [S-ECHO-SCHEMA] 残響マスタ。trigger_kind は [M-META-ECHO]［トリガー種別と判定タイミング］の種別。
+export type EchoTriggerKind = 'A' | 'B' | 'C' | 'D';
+
+export interface EchoMasterRecord {
+  readonly echo_id: string; // 体系は [S-ECHO-ID]
+  readonly attendant_id: string;
+  readonly trigger_kind: EchoTriggerKind;
+  readonly trigger_param: string | number | null; // 種別AはシーンID、種別Cは閾値、種別B・Dは Null
+  readonly script_id: string | null; // Null は［本文を持たない開示］
+}
+
 // [M-DATA-ASSETMASTER]
 export type AssetOwnerKind = 'HERO' | 'ATTENDANT' | 'ENEMY' | 'CREATURE' | 'ACTION' | 'SCENE' | 'SCRIPT' | 'GLOBAL';
-export type AssetSlot = 'PORTRAIT' | 'PLATE' | 'ICON' | 'BGM' | 'SE';
+export type AssetSlot = 'PORTRAIT' | 'STANDING' | 'PLATE' | 'ICON' | 'BACKGROUND' | 'BGM' | 'SE';
+export type AssetPose = 'MARTIAL' | 'HEAVY' | 'STANCE' | 'MIND' | 'STAGGER' | 'DOWN' | 'AWAKE';
+export type AssetPosePhase = 'STARTUP' | 'CHARGE' | 'SWING' | 'FOLLOW' | 'RETURN' | 'RISE' | 'FALL';
 // [M-DATA-AUDIO-CUE]
 export type AudioCueKey =
-  | 'BATTLE'
+  | 'PULSE'
   | 'INTERMISSION'
+  | 'CALM'
+  | 'ENSEMBLE'
+  | 'ENDING'
   | 'SCRIPT'
   | 'ACTION_TRIGGER'
   | 'HIT'
@@ -190,7 +211,15 @@ export type AudioCueKey =
   | 'UNIT_DESTROY'
   | 'WATCH_PAUSE'
   | 'UI_CONFIRM'
-  | 'UI_CANCEL';
+  | 'UI_CANCEL'
+  | 'INHERIT'
+  | 'SACRIFICE'
+  | 'RECRUIT'
+  | 'STUN_BREAK'
+  | 'VICTORY'
+  | 'DEFEAT'
+  | 'SWORD_DRAW'
+  | 'SWORD_SHEATHE';
 
 export interface AssetMasterRecord {
   readonly asset_id: string; // ASSET_ を接頭とする
@@ -198,6 +227,13 @@ export interface AssetMasterRecord {
   readonly owner_id: string | null; // owner_kind が HERO・GLOBAL のとき Null
   readonly slot: AssetSlot;
   readonly cue: AudioCueKey | null; // slot が BGM・SE のとき非Null
+  readonly variant?: string | null; // 同じ所有者・スロットの差分を区別する名（UPPER_SNAKE）。基準の画は Null
+  readonly condition?: string | null; // 差分を選ぶ条件式（[S-SCRIPT-CONDITION]）。基準の画は Null
+  readonly elsewhere?: boolean; // 戦闘背景と別の場所を描く演出の画（BACKGROUND の差分に限る。[M-UI-SCRIPT]「勝利の後の二人」）
+  readonly text_below?: boolean; // 足元の線より上に見せるべき物を描き、本文を下に積んで上を明るく敷く画（BACKGROUND の差分に限る。[M-UI-SCRIPT]「物を見せる背景」）
+  readonly pose?: AssetPose | null; // 実行中アクションに応じて示す系統ごとの構えと、スタン中断による硬直のやられ（[M-DATA-ASSETMASTER]［構えの選択］）。従者の供犠の演出で示す目覚めの画（AWAKE。pose_phase は Null）。STANDING に限る
+  readonly pose_phase?: AssetPosePhase | null; // 構えの段。pose が系統の構えのとき非Null（STARTUP 構え／CHARGE 溜め／SWING 中割り／FOLLOW 振り抜き／RETURN 戻り）、STAGGER のとき Null（やられの画）・RISE（起き上がりのコマ）、DOWN のとき Null（倒れの画）・FALL（崩れ落ちのコマ）
+  readonly frame?: number | null; // コマの順。pose_phase が CHARGE（溜めの段）・SWING（中割り）・RETURN（戻りのコマ）・RISE（起き上がりのコマ）・FALL（崩れ落ちのコマ）のとき1以上、それ以外のとき Null
   readonly path: string;
 }
 
@@ -207,9 +243,13 @@ export type ScriptTrigger =
   | 'SCENE_CLEAR'
   | 'INTERMISSION_ENTER'
   | 'SACRIFICE_CONFIRM'
+  | 'SACRIFICE_EXECUTE'
   | 'ACT_TRANSITION'
+  | 'SACRAMENT_AWAKEN'
   | 'ENDING'
   | 'EPILOGUE'
+  | 'BATTLE_DEFEAT'
+  | 'BATTLE_CUE'
   | 'NEWGAME_INTRO';
 
 // [S-SCRIPT-DIRECTIVE] 演出指示の語彙。
@@ -218,7 +258,6 @@ export type ScriptDirective =
   | 'FADE_IN'
   | 'FADE_OUT'
   | 'SILENCE'
-  | 'CAMERA_CLOSEUP'
   | 'PORTRAIT_ROLL'
   | 'BLACKOUT_TO_1_01'
   | 'ACT_TITLE_CARD';
@@ -228,6 +267,17 @@ export interface ScriptLineRecord {
   readonly speaker: string | null; // Null は地の文
   readonly text: string;
   readonly directives: readonly ScriptDirective[];
+  readonly background?: string | null; // BACKGROUND スロットの asset_id。省略した行は直前の背景を保つ
+  readonly figures?: readonly string[] | null; // STANDING スロットの asset_id。描き方は [M-UI-SCRIPT]【画面の構成】「立ち絵」
+  readonly staged?: readonly StagedFigure[] | null; // 背景の決まった位置に置く人物。描き方は同「場面の人物」
+}
+
+// [S-SCRIPT-SCHEMA]「場面の人物」画の下端の中央を置く位置を、背景の画（1280×720）の座標で書く。
+export interface StagedFigure {
+  readonly asset_id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly brightness?: number; // 画の明るさ（％）。省略時は立ち絵と同じ（[M-UI-SCRIPT]「黒い外套の見え方」）
 }
 
 // [S-SCRIPT-SCHEMA] 脚本マスタのレコード。

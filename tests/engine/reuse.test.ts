@@ -20,8 +20,8 @@ describe('[A-SEARCH-REUSE]［盤面ハッシュ］', () => {
     state.step += 1;
     state.watching[enemy.acts[0].instance_id] = allWatchFlags(true);
     state.watch_prev_met[enemy.acts[0].instance_id] = allWatchFlags(true);
-    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null };
-    state.ai_reuse[enemy.unit_id] = { hash: 1, until: 2, executable: [] };
+    state.pause_reason = { code: 'MANUAL_PAUSE', unit_id: null, instance_id: null, watch_kind: null, remaining_steps: null, watch_also: [] };
+    state.ai_reuse[enemy.unit_id] = { hash: 1 };
     expect(boardHash(state)).toBe(before);
   });
 
@@ -33,39 +33,49 @@ describe('[A-SEARCH-REUSE]［盤面ハッシュ］', () => {
   });
 });
 
+// 定義どおりの素朴な計算：キーを辞書順に並べた JSON 文字列の UTF-8 バイト列への FNV-1a（32bit）。
+function plainHash(state: object): number {
+  const sorted = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(sorted)
+      : value !== null && typeof value === 'object'
+        ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted((value as Record<string, unknown>)[key])]))
+        : value;
+  const kept = Object.fromEntries(Object.entries(state).filter(([key]) => !['step', 'watching', 'watch_prev_met', 'pause_reason', 'ai_reuse'].includes(key)));
+  return new TextEncoder().encode(JSON.stringify(sorted(kept))).reduce((hash, byte) => Math.imul(hash ^ byte, 0x01000193), 0x811c9dc5) >>> 0;
+}
+
+describe('[A-SEARCH-REUSE]［盤面ハッシュ］速い計算', () => {
+  it('定義どおりの計算と同じ値を返す（静的パラメータの差し替えの後も）', () => {
+    const { state, enemy } = duel();
+    expect(boardHash(state)).toBe(plainHash(state));
+    enemy.acts[1].base_params = { ...enemy.acts[1].base_params, atk: 9 };
+    enemy.hp -= 1;
+    expect(boardHash(state)).toBe(plainHash(state));
+  });
+});
+
 describe('[A-SEARCH-REUSE]［記録と適用］', () => {
   it('盤面ハッシュが一致する間は抑制が成立する', () => {
     const { state, enemy } = duel();
     expect(isSearchSuppressed(state, enemy)).toBe(false);
-    updateReuse(state, enemy, true, 30);
+    updateReuse(state, enemy, true);
     expect(isSearchSuppressed(state, enemy)).toBe(true);
   });
 
-  it('惰性：期限内かつ実行可能手の集合が同一なら抑制し、集合が変われば解除する', () => {
+  // 惰性は M9 で廃した（[A-SEARCH-REUSE]「惰性の廃止」）。盤面が変われば次の決定点で探索する。
+  it('盤面ハッシュが変われば抑制しない（惰性を持たない）', () => {
     const { state, enemy } = duel();
-    enemy.elapsed_thought = 10; // 心気のみ実行可能
-    updateReuse(state, enemy, true, 30);
-    state.step += 5;
-    enemy.elapsed_thought += 5;
-    expect(isSearchSuppressed(state, enemy)).toBe(true); // ハッシュは変わるが惰性が成立
-    enemy.elapsed_thought = 20; // 武技も実行可能になり集合が変化
-    expect(isSearchSuppressed(state, enemy)).toBe(false);
-  });
-
-  it('惰性は期限を過ぎると解除する', () => {
-    const { state, enemy } = duel();
-    updateReuse(state, enemy, true, 30);
-    state.step += 30;
-    enemy.vp += 1; // 盤面ハッシュは変わるが実行可能手の集合は変わらない
-    expect(isSearchSuppressed(state, enemy)).toBe(true);
+    updateReuse(state, enemy, true);
     state.step += 1;
+    enemy.elapsed_thought += 1;
     expect(isSearchSuppressed(state, enemy)).toBe(false);
   });
 
   it('行動の確定では記録を削除する', () => {
     const { state, enemy } = duel();
-    updateReuse(state, enemy, true, 30);
-    updateReuse(state, enemy, false, 30);
+    updateReuse(state, enemy, true);
+    updateReuse(state, enemy, false);
     expect(state.ai_reuse[enemy.unit_id]).toBeUndefined();
     expect(isSearchSuppressed(state, enemy)).toBe(false);
   });

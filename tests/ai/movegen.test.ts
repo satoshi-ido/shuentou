@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import type { Unit } from '../../src/engine/types.js';
 import { runStepEnd } from '../../src/engine/pipeline/stepend.js';
 import { applyMove } from '../../src/ai/apply.js';
-import { BONUS_DEFAULT_PASS } from '../../src/ai/constants.js';
-import { defaultProfile } from '../../src/ai/profile.js';
-import { generateMoves, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
-import { createDuel, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit } from './fixtures.js';
+import { BONUS_DEFAULT_PASS, MATE_TH } from '../../src/ai/constants.js';
+import { actionBonusOf, defaultProfile } from '../../src/ai/profile.js';
+import { decideActionDetailed } from '../../src/ai/search.js';
+import { generateMoves, isIdleStrip, isReswap, reswapPenaltyOf, tagsOf, type AiMove } from '../../src/ai/movegen.js';
+import { createDuel, makeAction, martialAction, moveUnit, NO_SUMMON_DEPS, placeUnit, setStartup } from './fixtures.js';
 
 function findUnit(state: ReturnType<typeof createDuel>, side: 'MINE' | 'FOE'): Unit {
   const unit = state.units.find((u) => u !== null && u.side === side) ?? null;
@@ -102,6 +103,7 @@ describe('[A-SEARCH-MOVEGEN] 待機手の生成', () => {
   const WAITABLE = martialAction('ACT_WAITABLE', { atk: 40, step_thought: 20, step_startup: 5 });
   const COSTLY = martialAction('ACT_COSTLY', { atk: 40, cost_pp: 9, step_thought: 20, step_startup: 5 });
   const MIND_SLOW = makeAction('ACT_MIND_SLOW', { gain_vp: 1, step_thought: 20, step_startup: 5 });
+  const STANCE_SLOW = makeAction('ACT_STANCE_SLOW', { deploy_ap: 10, step_thought: 20, step_startup: 5 });
 
   function hero(acts: Parameters<typeof createDuel>[0]['heroActs']) {
     const state = createDuel({ heroMaxHp: 10, heroActs: acts, enemyMaxHp: 10, enemyActs: [MIND_SLOW] });
@@ -120,8 +122,8 @@ describe('[A-SEARCH-MOVEGEN] 待機手の生成', () => {
     expect(labels(generateMoves(state, unit))).toEqual(['ACT:ACT_READY', 'PASS']);
   });
 
-  it('コストが未充足の武技、武技以外、マスター根源武技は待機手としない', () => {
-    const { state, unit } = hero([COSTLY, MIND_SLOW]);
+  it('コストが未充足の武技、武技・心気以外、マスター根源武技は待機手としない', () => {
+    const { state, unit } = hero([COSTLY, STANCE_SLOW]);
     unit.pp = 0;
     expect(labels(generateMoves(state, unit, true))).toEqual(['PASS']);
     const root = createDuel({ heroMaxHp: 10, heroActs: [], enemyMaxHp: 10, enemyActs: [MIND_SLOW] });
@@ -152,9 +154,187 @@ describe('[A-SEARCH-MOVEGEN] 待機手の生成', () => {
     expect(labels(generateMoves(state, unit, true))).toEqual(['PASS']);
   });
 
-  it('待機手のボーナスはパスと同じ既定値・上書きに従う', () => {
+  it('PPの不足でPPを要する手をいずれも実行できない間に限り、必要思考のみが未充足の心気を待機手とする', () => {
+    const { state, unit } = hero([MIND_SLOW, COSTLY]);
+    findUnit(state, 'FOE').ap = 100; // 心気の待機手は命中の条件を問わない
+    unit.pp = 0;
+    expect(labels(generateMoves(state, unit, true))).toEqual(['WAIT:ACT_MIND_SLOW', 'PASS']);
+    unit.pp = 9;
+    expect(labels(generateMoves(state, unit, true))).toEqual(['PASS']);
+  });
+
+  it('待機手のボーナスは、WAIT の上書きがなければパスの既定値・上書きに従う', () => {
     const { state, unit } = hero([WAITABLE]);
     const wait = generateMoves(state, unit, true).find((m) => m.kind === 'WAIT')!;
-    expect(tagsOf(wait)).toEqual(['PASS']);
+    expect(tagsOf(wait)).toEqual(['WAIT']);
+    expect(actionBonusOf(defaultProfile(), 'WAIT')).toBe(BONUS_DEFAULT_PASS);
+    expect(actionBonusOf({ ...defaultProfile(), actionBonus: { PASS: -1200 } }, 'WAIT')).toBe(-1200);
+    expect(actionBonusOf({ ...defaultProfile(), actionBonus: { PASS: -1200, WAIT: 0 } }, 'WAIT')).toBe(0);
+  });
+});
+
+describe('[A-SEARCH-MOVEGEN] 拍止め', () => {
+  // isRootAction はアクションマスタの is_root を引くため、主人公の根源武技は実在のクラスIDとする。
+  const ROOT = martialAction('ACT_ROOT_MARTIAL', { atk: 999, range: 2, stun: true, step_thought: 550, step_startup: 1 });
+  const COUNTER = martialAction('ACT_ROOT_COUNTER', { atk: 999, range: 2, stun: true, dmg_hp: 0, step_thought: 300, step_startup: 1 });
+  const SHORT = makeAction('ACT_SHORT', { gain_vp: 1, step_startup: 5 });
+  const LONG = makeAction('ACT_LONG', { gain_vp: 1, step_startup: 150, step_recovery: 50 });
+  const SWAP = makeAction('ACT_SWAP', { is_swap: true, step_startup: 0, step_recovery: 0 });
+  const labels = (moves: readonly AiMove[]) => moves.map((m) => (m.kind === 'PASS' ? 'PASS' : m.action.master_ref));
+
+  // 主人公の経過思考 heroThought、敵マスターの経過思考 foeThought の局面。
+  function duel(heroThought: number, foeThought: number) {
+    const state = createDuel({ heroMaxHp: 10, heroActs: [ROOT], enemyMaxHp: 10, enemyActs: [SHORT, LONG, COUNTER] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    hero.elapsed_thought = heroThought;
+    foe.elapsed_thought = foeThought;
+    return { state, hero, foe };
+  }
+
+  it('相手の根源武技の発動が拍止めの必要思考＋必要発生より近ければ、候補手は拍止めのみとする', () => {
+    const { state, foe } = duel(260, 300); // 残り 291 ≦ 301
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_ROOT_COUNTER']);
+  });
+
+  it('発射の時機でなければ拍止めを含めず、実行すると間に合わなくなる手を除く', () => {
+    const { state, foe } = duel(100, 300); // 残り 451：LONG は 200 + 301 > 451
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'PASS']);
+  });
+
+  it('拍止めの着弾が根源武技の発動と同じステップになる手は、間に合わないものとして扱う', () => {
+    // 残り 501：LONG は 200 + 301 = 501 で根源武技と同じステップに着弾するため除く。
+    const early = duel(50, 300);
+    expect(labels(generateMoves(early.state, early.foe))).toEqual(['ACT_SHORT', 'PASS']);
+    // 残り 301：待っても拍止めは 301 に着弾し、根源武技と同じステップのため温存しない。
+    const late = duel(250, 0);
+    expect(labels(generateMoves(late.state, late.foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'PASS']);
+  });
+
+  it('相手のマスターへ通り、根源武技より前に着弾するスタン付与の武技（通る中断）は温存で除かない', () => {
+    const STUN = martialAction('ACT_STUN', { atk: 10, range: 2, stun: true, step_thought: 0, step_startup: 20, step_recovery: 200 });
+    const state = createDuel({ heroMaxHp: 10, heroActs: [ROOT], enemyMaxHp: 10, enemyActs: [SHORT, LONG, STUN, COUNTER] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    hero.elapsed_thought = 100; // 残り 451：LONG は 200 + 301、STUN は 220 + 301 で、いずれも ≧ 451
+    foe.elapsed_thought = 300;
+    hero.ap = 10; // 攻撃力10 は防御力10 に通る
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_STUN', 'PASS']);
+    hero.ap = 11; // 体勢などで防がれている
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'PASS']);
+  });
+
+  it('待っても間に合わないときは温存しない', () => {
+    const { state, foe } = duel(400, 0); // 残り 151 < 301
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'PASS']);
+  });
+
+  it('待っても間に合わないとき、通る中断があれば候補手を通る中断のみとし、パスを含めない（撃ち切り）', () => {
+    const STUN = martialAction('ACT_STUN', { atk: 10, range: 2, stun: true, step_thought: 0, step_startup: 20, step_recovery: 200 });
+    const state = createDuel({ heroMaxHp: 10, heroActs: [ROOT], enemyMaxHp: 10, enemyActs: [SHORT, LONG, STUN, COUNTER] });
+    const hero = findUnit(state, 'MINE');
+    const foe = findUnit(state, 'FOE');
+    hero.elapsed_thought = 400; // 残り 151 < 301：拍止めは待っても間に合わない
+    foe.elapsed_thought = 0;
+    hero.ap = 10;
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_STUN']);
+    hero.ap = 11; // 通らなければ撃ち切りにせず、通常どおりすべての手を候補とする
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'ACT_STUN', 'PASS']);
+  });
+
+  it('相手のマスターが思考中でなければ拍止めを含めず、温存もしない', () => {
+    const { state, hero, foe } = duel(100, 300);
+    hero.state = 'STARTUP';
+    expect(labels(generateMoves(state, foe))).toEqual(['ACT_SHORT', 'ACT_LONG', 'PASS']);
+  });
+
+  it('相方の拍止めが待てば間に合い、交代で経過思考を失うと間に合わないとき、隊列交代を除く', () => {
+    const { state, foe } = duel(300, 100); // 残り 251：待てば 201、交代すると 301
+    moveUnit(state, foe, 3);
+    const creature = placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 2, maxHp: 10, acts: [SWAP, SHORT], counter: { instance_id_seq: 50 } });
+    expect(labels(generateMoves(state, creature))).toEqual(['ACT_SHORT', 'PASS']);
+    foe.elapsed_thought = 0; // 待っても間に合わない
+    expect(labels(generateMoves(state, creature))).toEqual(['ACT_SWAP', 'ACT_SHORT', 'PASS']);
+  });
+});
+
+describe('[A-PROFILE-BONUS]「特殊の選好の条件」着弾の時点で削る相手のいない手', () => {
+  const SONG = makeAction('ACT_SPEC_SONG_TEST', { range: 2, dmg_vp: 400, gain_vp: 4, step_startup: 10, step_recovery: 5 });
+  const HERO_MIND = makeAction('ACT_HERO_MIND_TEST', { gain_vp: 3, charge_pp: 67, step_startup: 6, step_recovery: 5 });
+  const songMove = (state: ReturnType<typeof createDuel>): AiMove => {
+    const enemy = findUnit(state, 'FOE');
+    return { kind: 'ACT', action: enemy.acts.find((a) => a.master_ref === 'ACT_SPEC_SONG_TEST')! };
+  };
+  const duel = () => createDuel({ heroMaxHp: 60, heroActs: [HERO_MIND], enemyMaxHp: 14, enemyActs: [SONG] });
+
+  it('射程内の相手が VP を持たず、得る見込みもないときは削る相手がいない', () => {
+    const state = duel();
+    findUnit(state, 'MINE').vp = 0;
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+  });
+
+  it('射程内の相手が VP を持つときは削る相手がいる', () => {
+    const state = duel();
+    findUnit(state, 'MINE').vp = 2;
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+  });
+
+  it('相手の VP を得る心気が着弾より前に解決するときは、いま VP が 0 でも削る相手がいる', () => {
+    const state = duel();
+    const hero = findUnit(state, 'MINE');
+    hero.vp = 0;
+    setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 6 ≦ 着弾 10
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(false);
+  });
+
+  it('相手の心気の解決が着弾より後なら、削る相手がいない', () => {
+    const slow = makeAction('ACT_HERO_MIND_TEST', { gain_vp: 3, charge_pp: 67, step_startup: 30, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [slow], enemyMaxHp: 14, enemyActs: [SONG] });
+    const hero = findUnit(state, 'MINE');
+    hero.vp = 0;
+    setStartup(hero, 'ACT_HERO_MIND_TEST', 0); // 残り発生 30 > 着弾 10
+    expect(isIdleStrip(state, findUnit(state, 'FOE'), songMove(state))).toBe(true);
+  });
+
+  const stripDuel = (dmgHp: number) => {
+    const rot = makeAction('ACT_VARIANT_ROT_TEST', { range: 1, dmg_hp: dmgHp, dmg_pp: 300, step_startup: 9, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [HERO_MIND], enemyMaxHp: 14, enemyActs: [rot] });
+    const foe = findUnit(state, 'FOE');
+    return { state, foe, hero: findUnit(state, 'MINE'), move: { kind: 'ACT', action: foe.acts[0]! } as AiMove };
+  };
+
+  it('HPダメージを持たない変則の削る手は、相手が PP を持たないとき、削る相手がいない', () => {
+    const { state, foe, hero, move } = stripDuel(0);
+    hero.pp = 0;
+    expect(isIdleStrip(state, foe, move)).toBe(true);
+    hero.pp = 1;
+    expect(isIdleStrip(state, foe, move)).toBe(false);
+  });
+
+  it('射程内に相手が一人もいないとき、相手が PP を持っていても削る相手がいない', () => {
+    const { state, foe, hero, move } = stripDuel(0);
+    hero.pp = 2;
+    moveUnit(state, foe, 3);
+    expect(isIdleStrip(state, foe, move)).toBe(true);
+  });
+
+  it('HPダメージを持つ変則の手は対象としない', () => {
+    const { state, foe, hero, move } = stripDuel(100);
+    hero.pp = 0;
+    expect(isIdleStrip(state, foe, move)).toBe(false);
+  });
+
+  it('次のステップで倒される局面でも、削る相手のいない手をパスの減点の差で選ばない', () => {
+    const rot = makeAction('ACT_VARIANT_ROT_TEST', { range: 1, dmg_pp: 300, step_startup: 9, step_recovery: 5 });
+    const blow = makeAction('ACT_BLOW_TEST', { range: 2, atk: 99, dmg_hp: 9900, step_startup: 5, step_recovery: 5 });
+    const state = createDuel({ heroMaxHp: 60, heroActs: [blow], enemyMaxHp: 2, enemyActs: [rot] });
+    const foe = findUnit(state, 'FOE');
+    const hero = findUnit(state, 'MINE');
+    moveUnit(state, foe, 3);
+    placeUnit(state, { side: 'FOE', kind: 'CREATURE', pos: 2, maxHp: 99, acts: [], counter: { instance_id_seq: 50 } });
+    setStartup(hero, 'ACT_BLOW_TEST', 4); // 次のステップで倒される
+    const result = decideActionDetailed(state, foe, defaultProfile(), NO_SUMMON_DEPS);
+    expect(result.score).toBeLessThan(-MATE_TH);
+    expect(result.decision.kind).toBe('PASS');
   });
 });

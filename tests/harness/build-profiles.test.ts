@@ -147,11 +147,12 @@ describe('[V-TEST-BUILD-PROFILES]［継承配分規則］', () => {
     );
   });
 
-  it('BP-03 は従者02が最大HP加算、他は加算VPが最大の心気を選ぶ', () => {
-    const pool = [action('ACT_MIND_AR12'), action('ACT_SPEC_BUFF_WALL_SERG'), MAX_HP];
+  it('BP-03 は従者02が最大HP加算、他は加算VPが最大の心気を選ぶ（他の系統を併せ持つ特殊アクションは数えない）', () => {
+    const pool = [action('ACT_MIND_AR12'), action('ACT_SPEC_ENDLESS_SONG_ISH'), MAX_HP];
     const bp = buildProfileOf('BP-03');
     expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_02', pool }))).toEqual(MAX_HP);
-    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_08', pool }))).toEqual(action('ACT_SPEC_BUFF_WALL_SERG'));
+    // 終わらない歌（心気＋武技）は加算VPが大きいが、心気の系統だけを持つ息吹を選ぶ。
+    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_08', pool }))).toEqual(action('ACT_MIND_AR12'));
   });
 
   it('BP-04 は係数が寄与する項目数で選び、同一インターミッションで選ばれた項目と同じ系統を避ける', () => {
@@ -179,13 +180,13 @@ describe('[V-TEST-BUILD-PROFILES]［継承配分規則］', () => {
   });
 
   it('BP-05 は召喚を保持していなければ1枠で召喚を選び、従者10は常に武技、その他はアクト3以降に最大HP加算を選ぶ', () => {
-    const pool = [action('ACT_SUMMON_AR12'), action('ACT_HEAVY_AR12'), MAX_HP];
+    const pool = [action('ACT_SUMMON_AR12_TEODOR'), action('ACT_HEAVY_AR12'), MAX_HP];
     const bp = buildProfileOf('BP-05');
     const held = { holdsStance: false, holdsSummon: true };
     expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_10', pool, act: 3 }))).toEqual(action('ACT_HEAVY_AR12'));
-    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_02', pool }))).toEqual(action('ACT_SUMMON_AR12'));
+    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_02', pool }))).toEqual(action('ACT_SUMMON_AR12_TEODOR'));
     // 同一インターミッションで召喚を選んだ後、および召喚を保持しているときは召喚を選ばない。
-    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_04', pool, picked: [action('ACT_SUMMON_AR12')] }))).toEqual(
+    expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_04', pool, picked: [action('ACT_SUMMON_AR12_TEODOR')] }))).toEqual(
       action('ACT_HEAVY_AR12'),
     );
     expect(bp.allocate(ctx({ attendantId: 'ATTENDANT_02', pool, start: held }))).toEqual(action('ACT_HEAVY_AR12'));
@@ -196,10 +197,10 @@ describe('[V-TEST-BUILD-PROFILES]［継承配分規則］', () => {
 
   it('BP-06 は浄化率・剥奪率を持つアクションを選び、無ければ最大HP加算を選ぶ', () => {
     const bp = buildProfileOf('BP-06');
-    expect(bp.allocate(ctx({ pool: [action('ACT_SUMMON_AR12'), action('ACT_GUARD_AR12'), MAX_HP] }))).toEqual(
+    expect(bp.allocate(ctx({ pool: [action('ACT_SUMMON_AR12_TEODOR'), action('ACT_GUARD_AR12'), MAX_HP] }))).toEqual(
       action('ACT_GUARD_AR12'),
     );
-    expect(bp.allocate(ctx({ pool: [action('ACT_SUMMON_AR12'), MAX_HP] }))).toEqual(MAX_HP);
+    expect(bp.allocate(ctx({ pool: [action('ACT_SUMMON_AR12_TEODOR'), MAX_HP] }))).toEqual(MAX_HP);
   });
 
   it('BP-06 は同一インターミッションで剥奪と浄化を交互に選ぶ（最初の枠は剥奪）', () => {
@@ -213,7 +214,7 @@ describe('[V-TEST-BUILD-PROFILES]［継承配分規則］', () => {
   it('BP-07 は召喚を選び、プールに召喚が無ければ急襲（思考0・防御効率あり）の武技を選ぶ', () => {
     const bp = buildProfileOf('BP-07');
     const martial = [action('ACT_HEAVY_AR117'), action('ACT_SLASH_AR12'), action('ACT_RUSH_AR12')];
-    expect(bp.allocate(ctx({ pool: [...martial, action('ACT_SUMMON_AR12')] }))).toEqual(action('ACT_SUMMON_AR12'));
+    expect(bp.allocate(ctx({ pool: [...martial, action('ACT_SUMMON_AR12_TEODOR')] }))).toEqual(action('ACT_SUMMON_AR12_TEODOR'));
     expect(bp.allocate(ctx({ pool: martial }))).toEqual(action('ACT_RUSH_AR12'));
   });
 });
@@ -224,9 +225,18 @@ describe('[V-TEST-BUILD-PROFILES]［代替と除外］戦闘方針の維持規�
     uses_left: usesLeft,
     sys_flags: sysFlags,
   });
+  // 初期キットの区間で［壁割りの維持］を充足させる射程1の武技（基礎攻撃力38、2-01 の実効壁16・worst_distance 1）。
+  // 射程の維持には数えない。
+  const KIT_BREAKER = held('ACT_SLASH_AR120', 10);
   // 1-02 の後（直前にクリアしたシーンは 1-02）。
   const runOf = (heroMaxHp: number, heroActs: ReturnType<typeof held>[]) =>
-    ({ current_scene_id: 'SCENE_2_01', hero_hp: heroMaxHp, hero_max_hp: heroMaxHp, hero_acts: heroActs, im_snapshots: [] }) as never;
+    ({
+      current_scene_id: 'SCENE_2_01',
+      hero_hp: heroMaxHp,
+      hero_max_hp: heroMaxHp,
+      hero_acts: [...heroActs, KIT_BREAKER],
+      im_snapshots: [],
+    }) as never;
   const RANGED = held('ACT_RUSH_AR20', 3);
   const MIND = held('ACT_MIND_AR12', 5, ['FLAG_MIND']);
   const pool = [action('ACT_HEAVY_AR117'), action('ACT_MIND_AR12'), action('ACT_RUSH_AR117'), MAX_HP];
@@ -257,7 +267,7 @@ describe('[V-TEST-BUILD-PROFILES]［代替と除外］戦闘方針の維持規�
         current_scene_id: 'SCENE_2_01',
         hero_hp: 10_000,
         hero_max_hp: 10_000,
-        hero_acts: [MIND, RANGED],
+        hero_acts: [MIND, RANGED, KIT_BREAKER],
         im_snapshots: Array.from({ length: stale + 1 }, (_, order) => ({ order, state: { hero_max_hp: 10_000 } })),
       }) as never;
     const rules = maintenanceRules(staleRun(ROLE_HP_STALE_INTERMISSIONS), 'ATTACK');
@@ -271,17 +281,17 @@ describe('[V-TEST-BUILD-PROFILES]［代替と除外］戦闘方針の維持規�
   });
 
   it('［体力の維持］「心気の出力の優先」：途絶のみで体力を読み替える回は、心気の出力の不足を先に満たす', () => {
-    // 5-05 の後（次に挑むシーンは 5-06。担当 ACT_SPEC_BREAK_ZOL_VOD の PP コスト51、5-05 の hp_bonus_base は392）。
-    // 保持する ACT_MIND_AR53 は1回で賄えず、プールの ACT_MIND_AR57 は2回で賄える。
+    // 5-05 の後（次に挑むシーンは 5-06。担当 ACT_SPEC_BREAK_ZOL_VOD の PP コスト26、5-05 の hp_bonus_base は392）。
+    // 保持する ACT_MIND_AR34 は1回で賄えず、プールの ACT_MIND_AR57 は2回で賄える。
     const run505 = (heroMaxHp: number) =>
       ({
         current_scene_id: 'SCENE_5_06',
         hero_hp: heroMaxHp,
         hero_max_hp: heroMaxHp,
-        hero_acts: [held('ACT_MIND_AR53', 27, ['FLAG_MIND']), held('ACT_SPEC_BREAK_ZOL_VOD', 3), RANGED],
+        hero_acts: [held('ACT_MIND_AR34', 27, ['FLAG_MIND']), held('ACT_SPEC_BREAK_ZOL_VOD', 3), RANGED],
         im_snapshots: Array.from({ length: ROLE_HP_STALE_INTERMISSIONS + 1 }, (_, order) => ({ order, state: { hero_max_hp: heroMaxHp } })),
       }) as never;
-    const pool505 = [action('ACT_MIND_AR57'), action('ACT_SUMMON_AR57'), MAX_HP];
+    const pool505 = [action('ACT_MIND_AR57'), action('ACT_SUMMON_AR57_ERNA_130'), MAX_HP];
     const rules = maintenanceRules(run505(1339), 'ATTACK');
     expect(rules.next(pool505)).toEqual(action('ACT_MIND_AR57'));
     expect(rules.next(pool505)).toEqual(MAX_HP);
@@ -289,32 +299,43 @@ describe('[V-TEST-BUILD-PROFILES]［代替と除外］戦闘方針の維持規�
     expect(maintenanceRules(run505(300), 'ATTACK').next(pool505)).toEqual(MAX_HP);
   });
 
+  it('［壁割りの維持］初期キットの区間では次のシーンの壁を割れる武技を保持しなければ1枠だけプールの最大のものを選ぶ', () => {
+    // 2-03 の後（次に挑むシーンは 2-04、実効壁24）。射程2の ACT_RUSH_AR20 は基礎攻撃力8であり数えない。
+    const run203 = { current_scene_id: 'SCENE_2_04', hero_hp: 10_000, hero_max_hp: 10_000, hero_acts: [MIND, RANGED], im_snapshots: [] } as never;
+    const rules = maintenanceRules(run203, 'ATTACK');
+    const pool203 = [action('ACT_SLASH_AR8'), action('ACT_HEAVY_AR4'), action('ACT_HEAVY_AR8'), action('ACT_MIND_AR12'), MAX_HP];
+    expect(rules.next(pool203)).toEqual(action('ACT_HEAVY_AR8'));
+    expect(rules.next(pool203)).toBeNull();
+  });
+
   it('維持の必要がなければ選ばず、継承配分規則に委ねる', () => {
     expect(maintenanceRules(runOf(10_000, [MIND, RANGED]), 'DEFENSE').next(pool)).toBeNull();
   });
 
-  // [V-TEST-REFAI]［壁割りの維持］2-01 の後（次に挑むシーンは 2-02。担当は ACT_SPEC_BREAK_VOLG）。
-  const BREAKER = 'ACT_SPEC_BREAK_VOLG';
-  const runBefore202 = (heroMaxHp: number, heroActs: ReturnType<typeof held>[]) =>
-    ({ current_scene_id: 'SCENE_2_02', hero_hp: heroMaxHp, hero_max_hp: heroMaxHp, hero_acts: heroActs, im_snapshots: [] }) as never;
+  // [V-TEST-REFAI]［壁割りの維持］4-01 の後（次に挑むシーンは 4-02。担当は ACT_SPEC_BREAK_ZEFAL）。
+  const BREAKER = 'ACT_SPEC_BREAK_ZEFAL';
+  const runBefore402 = (heroMaxHp: number, heroActs: ReturnType<typeof held>[]) =>
+    ({ current_scene_id: 'SCENE_4_02', hero_hp: heroMaxHp, hero_max_hp: heroMaxHp, hero_acts: heroActs, im_snapshots: [] }) as never;
   const breakerPool = [action('ACT_HEAVY_AR117'), action(BREAKER), action('ACT_MIND_AR12'), MAX_HP];
+  // 担当の PP コスト26を1回で賄う心気（round(25.69) = 26）。［心気の出力］を働かせない。
+  const MIND_HIGH = held('ACT_MIND_AR44', 5, ['FLAG_MIND']);
 
   it('攻撃型・防御型は次のシーンの壁割りを保持しなければ1枠だけ当該アクションを選ぶ', () => {
     for (const policy of ['ATTACK', 'DEFENSE'] as const) {
-      const rules = maintenanceRules(runBefore202(10_000, [MIND, RANGED]), policy);
+      const rules = maintenanceRules(runBefore402(10_000, [MIND_HIGH, RANGED]), policy);
       expect(rules.next(breakerPool)).toEqual(action(BREAKER));
       expect(rules.next(breakerPool)).toBeNull();
     }
   });
 
   it('壁割りの維持は体力の維持に劣後する', () => {
-    const rules = maintenanceRules(runBefore202(60, [MIND, RANGED]), 'ATTACK');
+    const rules = maintenanceRules(runBefore402(60, [MIND_HIGH, RANGED]), 'ATTACK');
     expect(rules.next(breakerPool)).toEqual(MAX_HP);
     expect(rules.next(breakerPool)).toEqual(action(BREAKER));
   });
 
   it('壁割りを残り使用回数2以上で保持していれば選ばず、1回以下なら選ぶ', () => {
-    const withUses = (uses: number) => maintenanceRules(runBefore202(10_000, [MIND, RANGED, held(BREAKER, uses)]), 'ATTACK');
+    const withUses = (uses: number) => maintenanceRules(runBefore402(10_000, [MIND_HIGH, RANGED, held(BREAKER, uses)]), 'ATTACK');
     expect(withUses(2).next(breakerPool)).toBeNull();
     expect(withUses(1).next(breakerPool)).toEqual(action(BREAKER));
   });
@@ -337,7 +358,7 @@ describe('[V-TEST-BUILD-METRICS] merge_max', () => {
 
 describe('[V-TEST-BUILD-METRICS] inherit_ratio', () => {
   it('系統は召喚・体勢・心気・武技の順で最初に持つフラグにより、最大HP加算は独立に数える', () => {
-    expect(inheritSystem(action('ACT_SUMMON_AR12'))).toBe('SUMMON');
+    expect(inheritSystem(action('ACT_SUMMON_AR12_TEODOR'))).toBe('SUMMON');
     expect(inheritSystem(action('ACT_GUARD_AR12'))).toBe('STANCE');
     expect(inheritSystem(action('ACT_MIND_AR12'))).toBe('MIND');
     expect(inheritSystem(action('ACT_HEAVY_AR12'))).toBe('MARTIAL');

@@ -24,8 +24,22 @@
   --ap: #a9b6c6;
   --cut-red: #ff334b;
 
-  --lane-height: 30px;
-  --cell-height: 208px;
+  /* 予兆線のレーンを詰め、空いた高さを戦域へ回す。戦域は立ち絵（高さ 192px）の上に、構えの画が 96 ドットを
+     越えて伸びる余白を持つ（art/import.js の POSE_MAX）。 */
+  --lane-height: 36px; /* 陣ごとに 18px。同じ陣の2体を段に分けても、各段 9px に帯と頭文字が収まる */
+  --cell-height: 240px;
+  /* [I-PLAN-POSES]【盤面の大きさ】「描く倍率」立ち絵の1ドットを描く大きさ。マスターは 2.5px（96 ドットで 240px）、
+     そのほかのユニットはマスターとの比 192:198 を保つ。盤面・脚本・継承の場で同じ値を使い、画面を移っても人物の大きさを変えない。 */
+  --master-dot: 2.5px;
+  --unit-dot: calc(var(--master-dot) * 192 / 198);
+  /* [M-UI-VIEWPORT]「戦域の高さ」戦域はタイムライン（目盛り 16px・レーン・下の線）の下端から y 345 まで。
+     戦域の下端と足元の線（y 325）はタイムラインの高さによらず変えない。 */
+  --battle-field-top: calc(16px + 1px + var(--lane-height) + 1px);
+  --battle-cell-height: calc(345px - var(--battle-field-top));
+  /* 背景の画（1280×720）の上端の画面の y。戦域・脚本・継承の場で揃え、足元の線（画の上から 393px）を y 325 に置く。 */
+  --image-top: -68px;
+  /* [S-BG-INTERMISSION]「画面の上の位置」継承の場の場の上端。戦域と同じ高さとし、見出し（1行）と目的表示の帯をこの高さに収める。 */
+  --im-field-top: var(--battle-field-top);
 }
 
 html,
@@ -91,36 +105,546 @@ body {
 .fx-summon { color: var(--miasma); }
 .fx-swap { color: var(--pp); }
 
-.fx-hit {
-  color: #ffd9a0;
-  font-size: 40px;
-  text-shadow: 0 0 22px var(--ember);
-  animation: fx-hit 0.5s ease-out forwards;
-}
-
-.fx-miss {
-  color: var(--miss);
-  font-size: 26px;
-  animation: fx-miss 0.55s ease-out forwards;
-}
-
 @keyframes fx-trigger {
   0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
   35% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
   100% { transform: translate(-50%, -70%) scale(1.3); opacity: 0; }
 }
 
-@keyframes fx-hit {
-  0% { transform: translate(-50%, -50%) scale(1.6) rotate(-12deg); opacity: 0; }
-  25% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+/* [M-UI-HUD]【立ち絵の動き】「命中の示し方」命中の印。型（基本・大振り・急襲・打ち据えない手）と特殊の印を
+   コードで描く。大きさは重さの段（tier-1〜3）で --s を掛け、向きは攻め手から対象へ（--dir）。値はいずれも暫定値。
+   各部の基の姿は見える形とし、動きは keyframes の始めで隠す（演出の簡略化では動きを外し、その場で薄れさせる）。 */
+.fx-strike {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --s: 1;
+  --c: #ffe2b8;
+  --glow: var(--ember);
+  animation: fx-strike-life 0.85s linear forwards;
+  pointer-events: none;
+}
+.fx-strike.tier-1 { --s: 0.7; }
+.fx-strike.tier-3 { --s: 1.4; }
+.fx-strike::before,
+.fx-strike i {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+@keyframes fx-strike-life {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-@keyframes fx-miss {
-  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
-  30% { transform: translate(-50%, -60%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -95%) scale(1); opacity: 0; }
+/* 基本：細く短い斬り筋を1本 */
+.fx-strike-basic::before {
+  width: calc(90px * var(--s));
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--c) 30%, #fff 55%, var(--c) 80%, transparent);
+  filter: drop-shadow(0 0 5px var(--glow));
+  transform: translate(-50%, -50%) rotate(calc(-35deg * var(--dir, 1)));
+  animation: fx-slash 0.28s ease-out;
 }
+/* 大振り：太く大きな斬り筋と、足元から舞う土煙 */
+.fx-strike-heavy::before {
+  width: calc(150px * var(--s));
+  height: calc(7px * var(--s));
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--c) 25%, #fff 50%, var(--c) 75%, transparent);
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--glow));
+  transform: translate(-50%, -50%) rotate(calc(58deg * var(--dir, 1)));
+  animation: fx-slash 0.36s ease-out;
+}
+.fx-strike-heavy i {
+  width: calc(46px * var(--s));
+  height: calc(20px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150, 128, 104, 0.55), transparent);
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.4);
+  opacity: 0;
+  animation: fx-dust 0.6s ease-out;
+}
+/* 急襲：攻め手の側から横に速く走る突きの線 */
+.fx-strike-rush::before {
+  width: calc(150px * var(--s));
+  height: 3px;
+  background: linear-gradient(calc(90deg * var(--dir, 1)), transparent, var(--c) 60%, #fff);
+  filter: drop-shadow(0 0 5px var(--glow));
+  transform: translate(-50%, -50%);
+  animation: fx-thrust 0.22s ease-out;
+}
+/* 打ち据えない手：斬り筋を出さず、念が届いたことを示す柔らかな輪 */
+.fx-strike-unstruck::before,
+.fx-strike-special::before {
+  width: calc(84px * var(--s));
+  height: calc(84px * var(--s));
+  border-radius: 50%;
+  border: 4px solid #dcc6f6;
+  box-shadow: 0 0 18px rgba(164, 128, 224, 0.95), inset 0 0 14px rgba(164, 128, 224, 0.7);
+  transform: translate(-50%, -50%) scale(1.2);
+  opacity: 0;
+  animation: fx-ring 0.7s ease-out;
+}
+.fx-strike-special::before {
+  border-color: #ff6a78;
+  box-shadow: 0 0 18px rgba(235, 50, 70, 0.9), inset 0 0 14px rgba(235, 50, 70, 0.6);
+}
+
+/* 特殊の印（審査範囲）。色は手の性格に合わせる。 */
+/* 返し刃：跳ね返る弧 */
+.fx-strike-rebound::before {
+  width: calc(84px * var(--s));
+  height: calc(84px * var(--s));
+  border-radius: 50%;
+  border-top: 4px solid #fff;
+  border-right: 2px solid var(--c);
+  box-shadow: 0 -6px 14px -6px var(--glow);
+  transform: translate(-50%, -50%) rotate(calc(-200deg * var(--dir, 1)));
+  animation: fx-rebound 0.42s ease-out;
+}
+/* 断ち割り：縦に深く走る割れ */
+.fx-strike-split::before {
+  width: calc(6px * var(--s));
+  height: calc(170px * var(--s));
+  background: linear-gradient(180deg, #fff, #ff9a8a 50%, rgba(226, 98, 109, 0.2));
+  box-shadow: 0 0 18px #e2626d;
+  transform: translate(-50%, -40%);
+  transform-origin: 50% 0;
+  animation: fx-split 0.32s ease-out;
+}
+/* 終わらない歌：広がる音の波紋（VPの色） */
+.fx-strike-ripple { animation-duration: 1s; }
+.fx-strike-ripple i {
+  width: calc(100px * var(--s));
+  height: calc(100px * var(--s));
+  border-radius: 50%;
+  border: 4px solid var(--vp);
+  box-shadow: 0 0 14px var(--vp), inset 0 0 10px var(--vp);
+  transform: translate(-50%, -50%) scale(1.3);
+  opacity: 0;
+  animation: fx-ring 0.6s ease-out;
+  animation-delay: calc(var(--k) * 0.12s);
+}
+/* 腐る術式：回る術式の円（PPの色） */
+.fx-strike-rune::before {
+  width: calc(78px * var(--s));
+  height: calc(78px * var(--s));
+  border-radius: 50%;
+  border: 2px dashed var(--pp);
+  outline: 1px solid rgba(255, 198, 90, 0.35);
+  outline-offset: 5px;
+  box-shadow: 0 0 14px rgba(255, 198, 90, 0.45);
+  transform: translate(-50%, -50%) rotate(180deg);
+  animation: fx-rune 0.6s ease-out;
+}
+/* 聞き咎め：頭へ寄る囁きの細い弧（弱体の色） */
+.fx-strike-whisper i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border-left: 3px solid #e4d2f8;
+  filter: drop-shadow(0 0 5px rgba(196, 166, 228, 0.9));
+  transform: translate(-50%, calc(-50% - 50px));
+  opacity: 0;
+  animation: fx-whisper 0.5s ease-in;
+  animation-delay: calc(var(--k) * 0.06s);
+}
+/* 腐れの澱み：足元へ広がる暗い澱み */
+.fx-strike-mire::before {
+  width: calc(130px * var(--s));
+  height: calc(26px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 20, 40, 0.95), rgba(144, 112, 200, 0.75) 70%, transparent);
+  box-shadow: 0 0 18px rgba(176, 140, 216, 0.8);
+  transform: translate(-50%, calc(-50% + 108px));
+  animation: fx-mire 0.6s ease-out;
+}
+/* 骸の念撒き：外へ散る骨片（くすんだ骨の色。念の暗い縁取り） */
+.fx-strike-bones i {
+  width: 7px;
+  height: 17px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #f2ead6, #c9b993);
+  box-shadow: 0 0 5px rgba(40, 30, 36, 0.9);
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot, 0deg));
+  opacity: 0;
+  animation: fx-bone 0.75s ease-out;
+}
+/* 鉤の念引き：攻め手の側へ引く鉤の線 */
+.fx-strike-hook::before {
+  width: calc(110px * var(--s));
+  height: 14px;
+  border-bottom: 2px solid #c4a6e4;
+  border-right: 2px solid #c4a6e4;
+  border-bottom-right-radius: 10px;
+  box-shadow: 4px 4px 10px -4px rgba(144, 112, 200, 0.8);
+  transform: translate(calc(-50% - 40px * var(--dir, 1)), -50%) scaleX(var(--dir, 1));
+  animation: fx-hook 0.45s ease-in;
+}
+/* 結晶の重圧・結晶の雪崩：上から落ちて砕ける結晶。::before が砕けて散る欠片 */
+.fx-strike-crystal { animation-duration: 1s; }
+.fx-strike-crystal::before {
+  width: 7px;
+  height: 7px;
+  color: #cfe6fa;
+  background: #fff;
+  box-shadow: -46px -20px 0 0 currentColor, -30px 26px 0 -1px #9fc6e8, -14px -40px 0 -1px currentColor, 16px -36px 0 0 #9fc6e8,
+    44px -14px 0 -1px currentColor, 34px 24px 0 0 currentColor, 4px 40px 0 -1px #9fc6e8, -56px 6px 0 -2px #fff, 58px 8px 0 -2px #fff;
+  filter: drop-shadow(0 0 4px #9fc6e8);
+  transform: translate(-50%, -50%);
+  animation: fx-crystal-burst 0.5s ease-out 0.38s backwards;
+}
+.fx-strike-crystal i {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+  background: linear-gradient(135deg, #fff, #9fc6e8 60%, #6b8fb4);
+  box-shadow: 0 0 8px #9fc6e8;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.4);
+  opacity: 0;
+  animation: fx-crystal 0.55s ease-in;
+  animation-delay: calc(var(--k) * 0.04s);
+}
+
+/* [M-UI-HUD]「根源の手の示し方」拍止め：頭上から足元へ落ちる白い楔の線と、外から内へ縮む拍の輪 */
+.fx-strike-root-counter::before {
+  width: 10px;
+  height: 232px;
+  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.85) 60%, rgba(220, 232, 255, 0.2));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 0 6px #fff);
+  transform: translate(-50%, -124px); /* 頭上（胸の高さから 124px 上）から足元（108px 下）まで */
+  animation: fx-wedge 0.22s ease-in;
+}
+.fx-strike-root-counter i {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(200, 220, 255, 0.7), inset 0 0 12px rgba(200, 220, 255, 0.5);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: fx-pulse-in 0.45s ease-in;
+}
+/* 終の一拍：燈火の色から白へ移る太い一閃と、足元から立つ燈火の火の粉 */
+.fx-strike-root-martial {
+  animation-duration: 1.1s;
+}
+.fx-strike-root-martial::before {
+  width: 240px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--ember) 18%, #ffd9a0 45%, #fff 70%, transparent);
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px var(--ember));
+  transform: translate(-50%, -50%) rotate(calc(-35deg * var(--dir, 1)));
+  animation: fx-slash 0.32s ease-out;
+}
+.fx-strike-root-martial.rev:not(.simple)::before { animation-name: fx-slash-rev; }
+.fx-strike-root-martial i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd08a;
+  box-shadow: 0 0 6px var(--ember);
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  opacity: 0;
+  animation: fx-ember 0.9s ease-out;
+  animation-delay: calc(0.12s + var(--k) * 0.05s);
+}
+@keyframes fx-wedge {
+  0% { clip-path: polygon(0 0, 100% 0, 50% 0); }
+  100% { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+}
+@keyframes fx-pulse-in {
+  0% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+}
+@keyframes fx-ember {
+  0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx) * 1.2), calc(-50% + var(--dy) - 70px)); opacity: 0; }
+}
+
+/* 「スタン」白く短い崩しの閃き */
+.fx-break {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2) 55%, transparent);
+  transform: translate(-50%, -50%) scale(1.3);
+  opacity: 0;
+  animation: fx-break 0.18s ease-out;
+  pointer-events: none;
+}
+
+/* 演出の簡略化：動きを外し、その場で薄れさせる */
+.fx-strike.simple::before,
+.fx-strike.simple i {
+  animation: none;
+  opacity: 1;
+}
+.fx-strike.simple i { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); }
+.fx-strike-ripple.simple i { transform: translate(-50%, -50%) scale(calc(0.45 + var(--k) * 0.4)); } /* 三重の輪が重ならないようにする */
+.fx-break.simple { animation: fx-strike-life 0.18s linear forwards; opacity: 1; transform: translate(-50%, -50%); }
+
+/* 斬り筋は攻め手の側（後ろ）の端から伸ばす（[M-UI-HUD]「系統の向き」：基本は後ろ下から前上、大振りは後ろ上から前下）。
+   敵が打つ（--dir が -1、.rev）ときは右の端から伸ばす。 */
+.fx-strike-basic.rev:not(.simple)::before,
+.fx-strike-heavy.rev:not(.simple)::before { animation-name: fx-slash-rev; }
+/* 切り抜きは縁の外へ 40px 広げ、伸びる間も周りの光を残す */
+@keyframes fx-slash {
+  0% { clip-path: inset(-40px 100% -40px -40px); }
+  100% { clip-path: inset(-40px); }
+}
+@keyframes fx-slash-rev {
+  0% { clip-path: inset(-40px -40px -40px 100%); }
+  100% { clip-path: inset(-40px); }
+}
+@keyframes fx-thrust {
+  0% { transform: translate(calc(-50% - 120px * var(--dir, 1)), -50%); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translate(-50%, -50%); }
+}
+@keyframes fx-dust {
+  0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(calc(-50% + var(--dx) * 1.3), calc(-50% + var(--dy) - 18px)) scale(1.4); opacity: 0; }
+}
+@keyframes fx-ring {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+}
+@keyframes fx-rebound {
+  0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(calc(-200deg * var(--dir, 1))); }
+}
+@keyframes fx-split {
+  0% { transform: translate(-50%, -40%) scaleY(0); }
+  100% { transform: translate(-50%, -40%) scaleY(1); }
+}
+@keyframes fx-rune {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.5); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(180deg) scale(1); }
+}
+@keyframes fx-whisper {
+  0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate(-50%, calc(-50% - 50px)); opacity: 0; }
+}
+@keyframes fx-mire {
+  0% { transform: translate(-50%, calc(-50% + 108px)) scaleX(0.2); opacity: 0; }
+  100% { transform: translate(-50%, calc(-50% + 108px)) scaleX(1); opacity: 1; }
+}
+@keyframes fx-bone {
+  0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(200deg); opacity: 0; }
+}
+@keyframes fx-hook {
+  0% { transform: translate(-50%, -50%) scaleX(var(--dir, 1)); opacity: 1; }
+  100% { transform: translate(calc(-50% - 40px * var(--dir, 1)), -50%) scaleX(var(--dir, 1)); opacity: 0.6; }
+}
+@keyframes fx-crystal {
+  0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(45deg) scale(1); opacity: 1; }
+  70% { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(45deg) scale(0.4); opacity: 0; }
+}
+@keyframes fx-crystal-burst {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  10% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-50%, -30%) scale(1.15); opacity: 0; }
+}
+@keyframes fx-break {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+}
+
+/* [M-UI-HUD]【立ち絵の動き】「効果の印」命中した対象のマスに、HP以外の効果の種類ごとの印を一度出す。
+   色は名札の値と同じ。粒（i）は --dx・--dy へ散る。.simple（演出の簡略化）は動かさずにその場で薄れさせる。 */
+.fx-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --mark-c: var(--ink);
+  color: var(--mark-c);
+  animation: fx-mark-life 0.7s linear forwards;
+}
+.fx-mark-vp { --mark-c: var(--vp); }
+.fx-mark-pp { --mark-c: var(--pp); }
+.fx-mark-ap { --mark-c: var(--ap); }
+.fx-mark-debuff { --mark-c: var(--miasma); }
+.fx-mark-slip { --mark-c: var(--ember); }
+.fx-mark-seal { --mark-c: #e2626d; }
+.fx-mark i {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mark-c);
+  box-shadow: 0 0 8px var(--mark-c), 0 0 3px #fff;
+  animation: fx-mark-spark 0.7s ease-out forwards;
+}
+.fx-mark-ap i {
+  width: 11px;
+  height: 7px;
+  border-radius: 1px;
+  box-shadow: 0 0 5px var(--mark-c);
+  animation: fx-mark-shard 0.7s ease-out forwards;
+}
+.fx-mark-slip i {
+  width: 6px;
+  height: 6px;
+}
+.fx-mark-debuff::before {
+  content: '';
+  position: absolute;
+  left: -56px;
+  top: -12px;
+  width: 112px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--mark-c);
+  box-shadow: 0 0 12px var(--mark-c);
+  animation: fx-mark-bind 0.6s ease-in forwards;
+}
+.fx-mark-seal {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1;
+  text-shadow: 0 0 14px var(--mark-c);
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: auto;
+}
+.fx-mark.simple i,
+.fx-mark.simple::before {
+  animation: none;
+  transform: translate(calc(var(--dx, 0px) * 0.8), calc(var(--dy, 0px) * 0.8));
+}
+
+@keyframes fx-mark-life {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes fx-mark-spark {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; }
+}
+@keyframes fx-mark-shard {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(160deg); opacity: 0; }
+}
+@keyframes fx-mark-bind {
+  0% { transform: scale(1.5); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+
+/* [M-UI-HUD]【立ち絵の動き】「効果の印」「続く間の印」弱体は瘴気の色の薄い輪、スリップは燈火の色の燻りを足元に残す。
+   「溜めの予告」発生中のアクションが持つ効果の種類を、足元に色の点と短い字で並べる。 */
+.aura {
+  position: absolute;
+  inset: -3px -6px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.aura-debuff {
+  border: 2px solid rgba(144, 112, 200, 0.55);
+  box-shadow: 0 0 10px rgba(144, 112, 200, 0.45);
+  animation: aura-pulse 1.6s ease-in-out infinite;
+}
+.aura-slip {
+  background: radial-gradient(ellipse at center, rgba(255, 138, 43, 0.45), transparent 70%);
+  animation: aura-pulse 1.1s ease-in-out infinite;
+}
+.simplify-effects .aura { animation: none; }
+/* [M-UI-HUD]「終の一拍の前触れ」敵のマスターの足元から立ち上る瘴気の色の光。--omen（0.1〜1）で高さと濃さが増す。 */
+.root-omen {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  width: calc(110px + var(--omen) * 50px);
+  height: calc(50px + var(--omen) * 170px);
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 50% 16px at 50% 100%, rgba(226, 204, 255, 0.95), transparent 100%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(186, 138, 255, 0.9), rgba(144, 96, 224, 0.45) 45%, transparent 100%);
+  opacity: calc(0.3 + var(--omen) * 0.65);
+  pointer-events: none;
+}
+.root-omen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  animation: aura-pulse 0.9s ease-in-out infinite;
+}
+.root-omen.mine { /* 「セインの側」燈火の色で、敵の光より低く薄く */
+  height: calc((50px + var(--omen) * 170px) * 0.7);
+  background:
+    radial-gradient(ellipse 50% 16px at 50% 100%, rgba(255, 224, 176, 0.95), transparent 100%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(255, 158, 74, 0.9), rgba(224, 108, 32, 0.45) 45%, transparent 100%);
+  opacity: calc((0.3 + var(--omen) * 0.65) * 0.6);
+}
+.action-card.root-imminent { animation: root-imminent 0.7s ease-in-out infinite; }
+@keyframes root-imminent {
+  0%, 100% { border-color: rgba(196, 160, 255, 0.5); box-shadow: 0 0 0 1px rgba(196, 160, 255, 0.2) inset; }
+  50% { border-color: #e2ccff; box-shadow: 0 0 14px rgba(196, 160, 255, 0.85), 0 0 18px rgba(196, 160, 255, 0.4) inset; }
+}
+.simplify-effects .root-omen::after { animation: none; }
+.simplify-effects .action-card.root-imminent { animation: none; border-color: #e2ccff; }
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.fx-omen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.fx-omen-mark {
+  --mark-c: var(--ink);
+  font-size: 11px;
+  line-height: 1;
+  padding: 1px 4px 1px 3px;
+  border-radius: 6px;
+  color: var(--mark-c);
+  background: rgba(14, 12, 19, 0.85);
+  border: 1px solid var(--mark-c);
+  white-space: nowrap;
+}
+.fx-omen-mark::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--mark-c);
+  vertical-align: 1px;
+}
+.fx-omen-vp { --mark-c: var(--vp); }
+.fx-omen-pp { --mark-c: var(--pp); }
+.fx-omen-ap { --mark-c: var(--ap); }
+.fx-omen-debuff { --mark-c: var(--miasma); }
+.fx-omen-slip { --mark-c: var(--ember); }
+.fx-omen-seal { --mark-c: #e2626d; }
 
 /* 画面を包む器。高さの百分率が途切れると画面下端（下段の帯）が枠外へ押し出されるため、
    ステージの高さをそのまま伝える。 */
@@ -170,23 +694,31 @@ button:focus-visible {
   background: #0d0b11;
 }
 
-.lane-labels > div {
+.lane-labels .hd {
+  height: 16px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
+}
+
+.lane-sides {
   height: var(--lane-height);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.lane-label {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  font-size: 11px;
-  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.lane-labels .hd {
-  height: 18px;
-  font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  white-space: nowrap;
   color: var(--muted);
 }
 
@@ -199,7 +731,6 @@ button:focus-visible {
 
 .lane-label-mine .lane-dot { background: var(--ember); }
 .lane-label-foe .lane-dot { background: var(--miasma); }
-.lane-label-empty { opacity: 0.4; }
 
 .grid {
   position: relative;
@@ -207,20 +738,21 @@ button:focus-visible {
 }
 
 .ruler {
-  height: 18px;
+  height: 16px;
   display: grid;
   border-bottom: 1px solid rgba(43, 39, 51, 0.55);
 }
 
 .ruler span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   color: #a8a0b5;
   display: flex;
   align-items: center;
   justify-content: center;
   border-right: 1px solid rgba(43, 39, 51, 0.4);
-  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .ruler span.now {
@@ -228,81 +760,92 @@ button:focus-visible {
   font-weight: 700;
 }
 
+/* [M-UI-TIMELINE]「レーン」1本のレーン。上半分を自軍、下半分を敵軍とする。 */
 .lane {
   height: var(--lane-height);
-  position: relative;
-  border-bottom: 1px solid rgba(43, 39, 51, 0.55);
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.lane-half { position: relative; }
+.lane-half-mine { border-bottom: 1px solid rgba(43, 39, 51, 0.7); --side-rgb: 255, 138, 43; --side-ink: #ffc28a; }
+.lane-half-foe { --side-rgb: 176, 140, 216; --side-ink: #d6bdf2; }
+
+/* 硬直期間の帯 */
+.tl-band {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 3px 0;
+  background-clip: content-box;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(var(--side-rgb), 0.38),
+    rgba(var(--side-rgb), 0.38) 3px,
+    rgba(var(--side-rgb), 0.12) 3px,
+    rgba(var(--side-rgb), 0.12) 6px
+  );
+  min-width: 2px;
 }
 
-.lane-empty { opacity: 0.35; }
-
-.seg {
+/* 発動の印：発動するステップの枠に、陣の色の縦線とユニットの頭文字を置く。 */
+.tl-mark {
   position: absolute;
-  top: 6px;
-  height: 17px;
   display: flex;
   align-items: center;
-  padding: 0 4px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 4px;
-  border: 1px solid;
+  justify-content: center;
+  z-index: 1;
+}
+.tl-mark::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgb(var(--side-rgb));
+  box-shadow: 0 0 6px rgba(var(--side-rgb), 0.8);
+}
+.tl-mark-name {
+  position: relative;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 0 2px;
+  color: #120e16;
+  background: rgb(var(--side-rgb));
   border-radius: 2px;
+  font-weight: 700;
 }
+/* 同じ陣を段に分けたとき：帯の上下の余白と頭文字を詰め、9px の段に収める。 */
+.lane-half.split .tl-band { padding: 2px 0; }
+.lane-half.split .tl-mark-name { font-size: 8px; padding: 0 1px; }
+.lane-half.split .tl-mark.beyond::after { font-size: 8px; }
 
-.seg-startup {
-  background: rgba(255, 138, 43, 0.16);
-  border-color: rgba(255, 138, 43, 0.6);
-  color: #ffc28a;
-}
-
-.seg-recovery {
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(144, 112, 200, 0.15),
-    rgba(144, 112, 200, 0.15) 3px,
-    rgba(40, 32, 54, 0.4) 3px,
-    rgba(40, 32, 54, 0.4) 6px
-  );
-  border-color: rgba(176, 140, 216, 0.45);
-  color: #cdb1ed;
-}
-
-.seg-thought {
-  background: linear-gradient(90deg, rgba(127, 168, 216, 0.2) 0%, rgba(127, 168, 216, 0.05) 100%);
-  border-color: rgba(127, 168, 216, 0.45);
-  color: #a9c8ea;
-}
-
-.seg.overflow-right {
-  border-right: 1px dashed rgba(255, 255, 255, 0.4);
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.seg.overflow-right::after {
+/* 発動が表示枠の末尾より後：枠の右端に、外へ続く印を置く。 */
+.tl-mark.beyond::before { left: auto; right: 0; opacity: 0.5; }
+.tl-mark.beyond::after {
   content: '»';
   position: absolute;
-  right: 2px;
-  font-size: 9px;
+  right: 3px;
+  font-size: 10px;
   font-weight: 700;
-  color: var(--ink);
-  opacity: 0.85;
+  color: var(--side-ink);
 }
+.tl-mark.beyond .tl-mark-name { opacity: 0.6; margin-right: 8px; }
 
-/* [M-UI-TIMELINE]「注目中のアクションの仮定展開」差分のある区間を際立たせ、変わらないレーンは沈める。 */
-.timeline.has-plan .lane:not(.has-diff) .seg { opacity: 0.5; }
+/* [M-UI-TIMELINE]「ユニットの強調」 */
+.tl-mark.dim, .tl-band.dim { opacity: 0.3; }
+.tl-band.hl { filter: brightness(1.5); }
+.tl-mark.hl .tl-mark-name { box-shadow: 0 0 0 1px #fff; }
 
-.seg-new {
-  border-color: var(--ember);
-  color: #ffd9a0;
-  box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.5) inset, 0 0 10px -3px var(--ember);
-  z-index: 2;
-}
+/* [M-UI-TIMELINE]「注目中のアクションの仮定展開」差分を際立たせ、変わらない印と帯は沈める。 */
+.timeline.has-plan .tl-mark:not(.tl-new):not(.tl-gone),
+.timeline.has-plan .tl-band:not(.tl-new) { opacity: 0.45; }
+.tl-band.tl-new { outline: 1px solid var(--ember); outline-offset: -3px; box-shadow: 0 0 10px -3px var(--ember); }
+.tl-mark.tl-new .tl-mark-name { box-shadow: 0 0 0 1px var(--ember), 0 0 8px var(--ember); }
+.tl-mark.tl-gone { opacity: 0.9; z-index: 2; }
+.tl-mark.tl-gone::before { background: repeating-linear-gradient(180deg, rgb(var(--side-rgb)) 0 2px, transparent 2px 4px); box-shadow: none; }
+/* 帯の上でも読めるよう、暗い地に陣の色の破線の縁と打ち消し線で示す。 */
+.tl-mark.tl-gone.beyond .tl-mark-name { opacity: 1; }
+.tl-mark.tl-gone .tl-mark-name { background: #120e16; color: var(--side-ink); text-decoration: line-through; text-decoration-thickness: 1.5px; outline: 1px dashed rgb(var(--side-rgb)); outline-offset: 0; }
 
 .nowline {
   position: absolute;
@@ -325,7 +868,7 @@ button:focus-visible {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--cell-height);
+  height: var(--battle-cell-height);
   pointer-events: none;
   overflow: hidden;
   background: radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.14), transparent 70%),
@@ -342,35 +885,19 @@ button:focus-visible {
     radial-gradient(1px 1px at 38% 66%, rgba(220, 214, 201, 0.1), transparent);
 }
 
-.field-bg .horizon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 72%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--iron) 12%, var(--iron) 88%, transparent);
-}
-
-.field-bg .border-mark {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(180deg, transparent 0%, rgba(196, 204, 216, 0.28) 40%, rgba(196, 204, 216, 0.45) 72%, rgba(196, 204, 216, 0.15) 100%);
-}
-
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 100%;
   min-height: 0;
 }
 
 .bcol {
   display: grid;
-  grid-template-rows: var(--cell-height) 26px 1fr;
+  /* 立ち絵をマスの縁で切らないため、画の幅がマスの幅を押し広げないよう列の幅を固定する */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--battle-cell-height) 26px 1fr;
   min-height: 0;
   min-width: 0;
 }
@@ -380,14 +907,26 @@ button:focus-visible {
   border-right: 1px solid var(--line);
 }
 
-.bcol-empty .figure {
+/* 空きマスの人形は薄く描く。撤去されたマスターの倒れの画（[M-UI-HUD]「倒れの画」）は元の明るさのまま示すため除く。 */
+.bcol-empty .figure:not(.figure-downed) {
   opacity: 0.18;
   filter: grayscale(1);
 }
 
-.bcol-empty .dock-slot,
-.bcol-empty .blist {
-  opacity: 0.35;
+/* [M-UI-VIEWPORT]「空いた列の背景」枠と地を描かず、下の .column-bg を見せる。 */
+.bcol.bcol-empty .dock-slot,
+.bcol.bcol-empty .blist {
+  background: none;
+  border-color: transparent;
+}
+.column-bg {
+  position: absolute;
+  top: var(--battle-cell-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 
 .cell {
@@ -396,26 +935,38 @@ button:focus-visible {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-bottom: 44px;
-  overflow: hidden;
+  padding-bottom: 4px;
+  overflow: visible;
 }
+/* [M-UI-HUD]［立ち絵の動き］「マスの縁で切らない」立ち絵はマスの縁で切らず、隣のマスへ重ねて描く。
+   重なりは、中割りの画、倒れと崩れ落ちの画、発生中・硬直中のユニット、思考中のユニットの順に手前とする。 */
+.cell.acting { z-index: 1; }
+.cell:has(img.figure-img[src*="-down"]) { z-index: 2; }
+.cell:has(.figure-swing) { z-index: 3; }
 
-/* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。 */
+/* ［判定プレビュー］戦域へ重ねる着弾予測。発生中アクションの見込みを対象マスに示す。
+   「札の置き方」人物を隠さないよう、マスの端のうち人物の背中の側へ寄せる。 */
 .stamps {
   position: absolute;
   top: 6px;
-  left: 4px;
-  right: 4px;
+  left: 6px;
+  right: 6px;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 8px;
   pointer-events: none;
 }
 
+/* 停止事由の帯（.why）を示す間は、帯の下へずらす。 */
+.battle-board-wrap.has-status .stamps { top: 36px; }
+
+.stamps.at-right { align-items: flex-end; }
+.stamps.at-right .stamp { text-align: right; }
+
 .stamp {
-  text-align: center;
+  text-align: left;
   white-space: nowrap;
   max-width: 100%;
 }
@@ -441,19 +992,91 @@ button:focus-visible {
 }
 
 .stamp .sub {
-  font-size: 9.5px;
+  width: fit-content;
+  max-width: 100%;
+  /* [M-UI-HUD]［判定プレビュー］札の小さな行は暗い地に載せ、立ち絵に重なっても読めるようにする。 */
+  padding: 0 5px;
+  background: rgba(10, 8, 13, 0.78);
+  font-size: 10px;
   color: #c79a6a;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.stamps.at-right :is(.sub, .stamp-vanish .n) { margin-left: auto; }
+
+/* 召喚される者の名は長いため、人物に届かない大きさにする */
+.stamp .n.name { font-size: 13px; }
+
+/* 3枚以上重なるときは、名札に届かないよう小さな行を横に並べて低くする */
+.stamps:has(.stamp:nth-child(3)) { gap: 3px; }
+.stamps:has(.stamp:nth-child(3)) .sub { display: inline-block; margin-left: 0; vertical-align: top; }
+
 .stamp-foe .s { border-color: var(--miasma); color: #c4a6e4; background: rgba(18, 12, 26, 0.95); }
 .stamp-foe .n { color: #d9c4f2; text-shadow: 0 0 16px rgba(144, 112, 200, 0.5); }
 .stamp-foe .sub { color: #9f92b8; }
 
+/* 「終の一拍に間に合わない手」敵が出すとは限らないため、瘴気の色の破線で囲む */
+.stamp-late { padding: 3px 6px 4px; border: 2px dashed #c4a6e4; background: rgba(18, 12, 26, 0.88); box-shadow: 0 0 14px rgba(144, 96, 224, 0.6); }
+.stamp-late .s { border: none; padding: 0; background: none; color: #e2ccff; font-size: 12px; }
+.stamp-late .n { color: #ff8a92; }
+
+/* 「召喚の前触れ」次の心気のあとに召喚できる間は控えめな破線、もう召喚できる間は光る実線で囲む */
+/* 背の高い仮身の頭に掛からないよう、行の間を詰めて低くする */
+.stamp-omen { padding: 2px 6px 3px; border: 1px dashed #8d76ad; background: rgba(18, 12, 26, 0.8); }
+.stamp-omen .s { display: block; border: none; padding: 0; background: none; color: #b9a3d6; font-size: 12px; }
+.stamp-omen .n.name { color: #cdb8e8; }
+.stamp-omen :is(.s, .n.name, .sub) { line-height: 1.15; }
+.stamp-omen.omen-ready { border: 2px solid #c4a6e4; background: rgba(18, 12, 26, 0.95); box-shadow: 0 0 14px rgba(144, 96, 224, 0.7); }
+.stamp-omen.omen-ready :is(.s, .n.name) { color: #f0e2ff; }
+
+/* 「注目中の仮定を映す札」素の見込みから変わった札は縁を明るくする */
+.stamp-changed .s { box-shadow: 0 0 0 1px currentColor, 0 0 8px currentColor; }
+
+/* 「通らなくなった手」命中から回避に変わった手。赤で描き、変わった直後の 1.6 秒は縁を強く光らせる */
+.stamp-turned .s { border-color: #ff8a92; color: #ff8a92; font-size: 12px; background: rgba(28, 8, 12, 0.95); animation: stamp-turned 1.6s ease-out both; }
+.stamp-turned .n,
+.block-reason { width: fit-content; padding: 2px 6px; background: rgba(10, 8, 13, 0.88); font-size: 17px; line-height: 1.1; }
+.stamp-turned .n { margin-top: 3px; color: #ffc4c9; text-shadow: 0 0 10px rgba(255, 90, 102, 0.6); }
+.stamps.at-right .stamp-turned .n { margin-left: auto; }
+@keyframes stamp-turned {
+  0% { box-shadow: 0 0 0 3px #ffd9dc, 0 0 22px 8px #ff5a66; color: #fff; }
+  60% { box-shadow: 0 0 0 1px #ff8a92, 0 0 14px 3px #ff5a66; }
+  100% { box-shadow: none; }
+}
+/* 「防がれた理由」受け止めた敵の頭上の、相手の側の端に浮かべる（BLOCK_REASON_MS） */
+.block-reason {
+  position: absolute;
+  top: 36px;
+  left: 8px;
+  z-index: 3;
+  font-weight: 700;
+  color: #efe4ff;
+  text-shadow: 0 0 8px rgba(160, 128, 220, 0.9);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: block-reason 1.2s ease-out both;
+}
+@keyframes block-reason {
+  0% { opacity: 0; transform: translateY(4px); }
+  10%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
 .stamp-no .s { border-color: var(--miss); color: var(--miss); background: rgba(14, 13, 17, 0.95); }
 .stamp-no .n { color: var(--miss); font-size: 11px; text-shadow: none; }
 .stamp-no .sub { color: var(--miss); }
+
+/* 「まだ出していない手の見込み」見出しの枠を破線に、数字を縁取りだけにする */
+.stamp-planned .s { border-style: dashed; }
+.stamp-planned .n.num { color: transparent; -webkit-text-stroke: 1px #ffb765; text-shadow: none; }
+.stamp-planned.stamp-foe .n.num { -webkit-text-stroke-color: #c4a6e4; }
+
+/* 「召喚と隊列交代の札」消える仮身と失う思考。失うことを示すため、減りと同じ赤とする */
+.stamp .sub.lost { color: #ff8a92; font-size: 12px; }
+.stamp .sub.lost-foe { color: #c8a5ff; }
+.stamp-vanish .s { border-color: #e0525f; color: #ff8a92; background: rgba(28, 8, 12, 0.95); }
+.stamp-vanish .n { width: fit-content; padding: 0 5px; background: rgba(10, 8, 13, 0.78); color: #ff8a92; font-size: 13px; text-shadow: none; }
 
 .figure {
   position: relative;
@@ -503,6 +1126,7 @@ button:focus-visible {
 }
 
 .ground {
+  position: relative;
   width: 96px;
   height: 14px;
   margin-top: 2px;
@@ -529,15 +1153,237 @@ button:focus-visible {
   border-bottom: 1px solid var(--line);
 }
 
+/* [M-UI-HUD]「倒れたとき」倒れた者のHP 0 の名札。地ごと薄れさせる。
+   前へ出た者の名札に重ねるとき（.over）は、地を塗って下の文字を隠す */
+.plate-fallen.over { z-index: 3; background: var(--bg-deep); }
+.plate-fallen.fading { animation: plate-fallen-fade 0.8s linear both; animation-delay: var(--fallen-animation-delay, 0s); }
+@keyframes plate-fallen-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 立ち絵の足元はプレートの中央（表示名の右・リソースの左の空き）まで下ろす。
+   重なりは プレートの地 → 立ち絵と足元の光 → プレートの文字 の順とする（.plate は重なりの文脈を作らない）。 */
+.cell > .figure,
+.cell > .pose,
+.cell > .ground { position: relative; z-index: 1; }
+
+/* [M-UI-HUD]「身を満たす気」いま示している画の写しを立ち絵の奥に置き、輪郭にPPの色の細い光を沿わせる。
+   --ki は光が届く高さ（人物の背丈に対する割合）で、それより上は隠す。「増減の動き」は --ki を動かす（dom/figure-motion.ts）。 */
+@property --ki {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.cell .shot { position: relative; }
+.ki-rim {
+  --ki-dot: var(--unit-dot);
+  --ki-level: calc(var(--ki) * (var(--ki-body, 92) * var(--ki-dot) + 14px));
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -14px;
+  width: 400px;
+  margin-left: -200px;
+  height: 320px;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, #000 calc(var(--ki-level) - 8px), transparent calc(var(--ki-level) + 4px));
+}
+.bcol.master .ki-rim { --ki-dot: var(--master-dot); }
+/* 「ほかの光との見分け」自軍は発生中の光の色（--pose-glow、0〜1）と近いため、強まるにつれて薄くする */
+.bcol-mine .ki-rim { opacity: calc(1 - var(--pose-glow, 0) * 0.85); }
+.ki-rim > img {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  height: calc(var(--figure-dots, 96) * var(--ki-dot));
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 2px #ffd878) drop-shadow(0 0 5px var(--pp));
+}
+.ki-rim.mirrored > img { transform: translateX(-50%) scaleX(-1); }
+
+/* [M-UI-HUD]「防壁の殻」APの壁。立ち絵の相手陣営の側に、全ユニット共通の高さ（--shell-c）を上下の中心として立ち、
+   相手へ膨らむ三日月の殻。
+   「高さ」最大の高さ（--shell-max）は、人物の大きさによらず一定とする。満ちた殻の下端がプレートの上端（48px）に揃う。その割合 --wall-h の高さを中心から上下へ等しく伸ばす。膨らみ（幅）は高さに比例させる。
+   「位置」最も膨らんだ点（頂点。図形の右端）を、最大の高さの殻（幅 --shell-w-max）の内側の端が元の立ち絵の相手側の端
+   （--figure-reach ドット）から --wall-gap 離れる位置（--shell-apex）に固定し、高さが変わっても動かさない。頂点がマスに
+   収まらなければマスの端に寄せる。受け止めの光（最大の高さの形）も同じ頂点に揃う。
+   1ドットの大きさ（--dot）はマスターの立ち絵の倍率に合わせる。
+   「重なり」立ち絵と同じ層（z-index 1）で立ち絵より後に置き、立ち絵の手前・プレートの文字（z-index 2）の奥に描く。 */
+.wall-shell {
+  --dot: var(--unit-dot);
+  --wall-gap: 6px;
+  --wall-rgb: 255, 138, 43;
+  --shell-c: 135px;
+  --shell-max: 174px;
+  --shell-h: calc(var(--wall-h) * var(--shell-max));
+  --shell-w: clamp(6px, calc(var(--shell-h) * 0.16), 30px);
+  --shell-w-max: clamp(6px, calc(var(--shell-max) * 0.16), 30px);
+  --shell-apex: min(calc(50% + var(--figure-reach, 13) * var(--dot) + var(--wall-gap) + var(--shell-w-max)), calc(100% - 2px));
+  --shell-at: calc(var(--shell-apex) - var(--shell-w));
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--shell-c) - var(--shell-h) / 2);
+  left: var(--shell-at);
+  width: var(--shell-w);
+  height: var(--shell-h);
+  overflow: visible;
+  pointer-events: none;
+  /* 輪郭の線を持たない光の層。相手の側の縁（外側の弧）を最も明るくし、ぼかしと光の滲みで内と外へ薄れさせる。
+     最も明るい所でも背景が透ける濃さに留める。 */
+  filter: blur(1.2px) drop-shadow(0 0 5px rgba(var(--wall-rgb), 0.5)) drop-shadow(0 0 12px rgba(var(--wall-rgb), 0.25));
+}
+.bcol.master .wall-shell { --dot: var(--master-dot); } /* マスターの立ち絵の倍率（.bcol.master .figure-img） */
+.bcol-foe .wall-shell {
+  --wall-rgb: 160, 128, 220;
+  left: auto;
+  right: var(--shell-at);
+  transform: scaleX(-1);
+}
+/* 「受け止めの光」最大の高さの殻の形で、縁の芯を白くして光り、明るいまま素早く相手の側へ膨らんでから消える（0.45秒。BLOCK_FLASH_MS）。
+   描き直した殻では負の animation-delay で続きから流す。簡略化（.simple）では膨らませず明るさだけで示す。 */
+.wall-flash {
+  animation: wall-flash 450ms linear forwards;
+  filter: blur(0.5px) drop-shadow(0 0 4px rgb(var(--wall-rgb))) drop-shadow(0 0 14px rgba(var(--wall-rgb), 0.9));
+}
+.bcol-foe .wall-flash { animation-name: wall-flash-foe; }
+.wall-flash.simple,
+.bcol-foe .wall-flash.simple { animation-name: wall-flash-simple; }
+.wall-flash .wall-shell-body { fill: rgba(var(--wall-rgb), 0.45); }
+.wall-flash .wall-shell-rim { stroke: #fffaf0; stroke-width: 4px; }
+@keyframes wall-flash {
+  0% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+  25% { opacity: 1; transform: translateX(8px) scale(1.12); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(12px) scale(1.18); }
+}
+@keyframes wall-flash-foe {
+  0% { opacity: 1; transform: scale(-1, 1); animation-timing-function: ease-out; }
+  25% { opacity: 1; transform: translateX(-8px) scale(-1.12, 1.12); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(-12px) scale(-1.18, 1.18); }
+}
+@keyframes wall-flash-simple {
+  0%, 25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.bcol-foe .wall-flash.simple { transform: scaleX(-1); }
+.wall-shell-body { fill: rgba(var(--wall-rgb), 0.14); }
+.wall-shell-rim {
+  fill: none;
+  stroke: rgba(var(--wall-rgb), 0.5);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+/* 「縮む動き」減った後の殻を、前の高さ（--shrink-from）から減速しながら縮める（KI_SHIFT_MS。曲線は easing.ts の EASE_OUT）。 */
+@property --wall-h {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.wall-shrink { animation: wall-shrink 450ms cubic-bezier(0.333333, 1, 0.666667, 1) var(--shrink-animation-at, 0ms) both; }
+@keyframes wall-shrink { from { --wall-h: var(--shrink-from); } }
+/* 「砕ける破片」縮む間は残る殻の縁を白く灯し、失われた端の破片を相手の側へ散らして落とす（WALL_BREAK_MS）。 */
+.wall-shrink .wall-shell-rim { animation: wall-shrink-rim 450ms ease-out var(--shrink-animation-at, 0ms) both; }
+@keyframes wall-shrink-rim { 0%, 30% { stroke: #fffaf0; stroke-width: 4px; } }
+.wall-break { filter: drop-shadow(0 0 4px rgb(var(--wall-rgb))); }
+.wall-shard {
+  position: absolute;
+  width: 6px;
+  height: 12px;
+  margin: -6px 0 0 -3px;
+  clip-path: polygon(20% 0, 100% 30%, 70% 100%, 0 70%);
+  background: linear-gradient(#fffaf0, rgb(var(--wall-rgb)));
+  animation: wall-shard 600ms cubic-bezier(0.2, 0.6, 0.6, 1) var(--break-animation-at, 0ms) both;
+}
+@keyframes wall-shard {
+  0% { opacity: 1; transform: scale(var(--shard-s)); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-r)) scale(calc(var(--shard-s) * 0.6)); }
+}
+/* 「張る動き」体勢でAPを得た殻を、上下の中心から 0.25 秒で伸ばし、伸び切った時点（42%）で縁を灯して普段の濃さへ戻す
+   （合わせて 0.6 秒。WALL_RAISE_MS）。描き直した殻では負の遅れ（--raise-animation-at）で続きから流す。簡略化（.simple）では伸ばさない。 */
+.wall-raise { animation: wall-raise 600ms linear var(--raise-animation-at, 0ms) both; }
+.bcol-foe .wall-raise { animation-name: wall-raise-foe; }
+.wall-raise.simple,
+.bcol-foe .wall-raise.simple { animation: none; }
+.wall-raise .wall-shell-body { animation: wall-raise-body 600ms linear var(--raise-animation-at, 0ms) both; }
+.wall-raise .wall-shell-rim { animation: wall-raise-rim 600ms linear var(--raise-animation-at, 0ms) both; }
+@keyframes wall-raise {
+  0% { transform: scaleY(0.04); animation-timing-function: ease-out; }
+  42%, 100% { transform: scaleY(1); }
+}
+@keyframes wall-raise-foe {
+  0% { transform: scale(-1, 0.04); animation-timing-function: ease-out; }
+  42%, 100% { transform: scale(-1, 1); }
+}
+@keyframes wall-raise-body {
+  0%, 60% { fill: rgba(var(--wall-rgb), 0.45); }
+  100% { fill: rgba(var(--wall-rgb), 0.14); }
+}
+@keyframes wall-raise-rim {
+  0% { stroke: rgba(var(--wall-rgb), 0.8); stroke-width: 2px; }
+  42%, 60% { stroke: #fffaf0; stroke-width: 4px; }
+  100% { stroke: rgba(var(--wall-rgb), 0.5); stroke-width: 2px; }
+}
+
+/* [M-UI-HUD]［立ち絵の動き］発生中・硬直中の進捗を写した姿勢（左右の位置・明るさ・輪郭の光）。値は入口が画素に揃えて与える。
+   足元を地面から離さないため、上下には動かさない。一回の動き（.shot）は Web Animations で掛け、ここでは器の並びだけを定める。 */
+.pose,
+.shot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pose {
+  --glow-rgb: 255, 176, 96;
+  transform: translateX(var(--pose-x, 0px));
+  filter: brightness(var(--pose-bright, 1)) saturate(var(--pose-sat, 1))
+    drop-shadow(0 0 calc(var(--pose-glow, 0) * 10px) rgba(var(--glow-rgb), calc(var(--pose-glow, 0) * 0.9)));
+}
+.bcol-foe .pose { --glow-rgb: 196, 160, 255; }
+/* 思考中の呼吸と、体勢・心気の上下の動き（「系統の向き」）。腰の高さ（人物の背丈 --figure-body の下から55%）で分け、
+   上の側の写し（.breath-upper）だけを動かす。下の側は境から --seam（持ち上げる画素の分）上まで描き、持ち上げで空く行を埋める。
+   境は立ち絵の画素に揃える。 */
+.shot > * {
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--unit-dot));
+}
+.bcol.master .shot > * {
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--master-dot));
+}
+.shot.breathing { position: relative; }
+.breath-lower { clip-path: inset(calc(var(--breath-cut) - var(--seam, 2px)) 0 0 0); }
+/* 仮身の器（.figure-wrap.mine-creature の position: relative）より強くし、写しを常に元の画の上へ重ねる。
+   盤面の外（脚本・継承の場など）の立ち姿の呼吸は .idle-shot で分ける（ambient.ts）。 */
+.shot.breathing > .breath-upper,
+.idle-shot > .breath-upper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip-path: inset(0 0 calc(100% - var(--breath-cut)) 0);
+}
+/* 「倒れの画」勝利の決着で倒れた姿を示す間、盤面の操作を受け止め、クリックで撃破後へ移る透明な層。 */
+.fallen-hold { position: absolute; inset: 0; z-index: 50; }
+/* 消滅猶予の残像。演出層に、撤去前の立ち絵の位置と大きさで置く。 */
+.figure-ghost { position: absolute; pointer-events: none; }
+/* 「決着のとき」振り切るまで動きを続ける仮身の写し。マスごと写し、立ち絵の大きさと揃えを盤面と同じにする。 */
+.figure-stand-in { position: absolute; display: block; pointer-events: none; }
+/* [M-UI-HUD]【立ち絵の動き】「大振りの重さ」「土煙」打撃の時点に足元から散る灰色の粒（1粒は立ち絵の実体の4画素四方）。 */
+.dust-grain { position: absolute; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: #8a8178; pointer-events: none; }
+.dust-grain-light { background: #b3aba1; }
+.plate > .pname,
+.plate > .pinfo { position: relative; z-index: 2; text-shadow: 0 0 3px var(--bg-deep), 0 0 6px var(--bg-deep); }
+
+/* [M-UI-HUD]「立ち絵とユニットプレートの重なり」文字の下だけに暗い地を敷き、立ち絵が重なっても読めるようにする。 */
+.plate > .pname > *,
+.plate > .pinfo > .hp { background-color: rgba(14, 12, 19, 0.8); box-shadow: 0 0 0 2px rgba(14, 12, 19, 0.8); }
+
 .bcol-mine .plate { border-bottom: 2px solid var(--ember); }
 .bcol-foe .plate { border-bottom: 2px solid var(--miasma); }
 
-.plate-empty {
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  color: var(--miss);
-  padding-bottom: 6px;
+/* [M-UI-HUD]「ユニットのいないマス」文字も地も描かず、背景を見せる。 */
+.bcol .plate-empty {
+  height: 30px;
+  background: none;
+  border-bottom-color: transparent;
 }
 
 .pname {
@@ -548,7 +1394,7 @@ button:focus-visible {
   min-width: 0;
 }
 
-.pname b {
+.pname > b {
   font-family: var(--font-serif);
   font-size: 13px;
   letter-spacing: 0.05em;
@@ -571,7 +1417,7 @@ button:focus-visible {
   background: rgba(144, 112, 200, 0.08);
 }
 
-.pname .hp {
+.pinfo .hp {
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--hp);
@@ -596,7 +1442,7 @@ button:focus-visible {
 }
 
 .chip {
-  font-size: 9.5px;
+  font-size: 11px;
   padding: 0 4px;
   border: 1px solid;
   white-space: nowrap;
@@ -606,13 +1452,13 @@ button:focus-visible {
 .chip.down { color: #d2707a; border-color: #5b3b3f; background: #1b1416; }
 .chip.slip { color: #ff8e99; border-color: #7a353d; background: #200d12; font-weight: 700; }
 
-.pinfo .res {
+.pname .res {
   display: flex;
   gap: 6px;
   margin-left: auto;
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -622,14 +1468,86 @@ button:focus-visible {
 .plate .chg { font-weight: 700; }
 .plate .chg-self { color: var(--ember); }
 .plate .chg-damage { color: var(--hp); }
-.pname .hp .chg-self { color: var(--ember); }
+.pinfo .hp .chg-self { color: var(--ember); }
 
-.pinfo .res b { font-size: 11px; }
-.pinfo .res .vp b { color: var(--vp); }
-.pinfo .res .pp b { color: var(--pp); }
-.pinfo .res .ap b { color: var(--ap); }
-.pinfo .res b.chg-self { color: var(--ember); }
-.pinfo .res b.chg-damage { color: var(--hp); }
+.pname .res b { font-size: 11px; }
+.pname .res .vp b { color: var(--vp); }
+.pname .res .pp b { color: var(--pp); }
+.pname .res .ap b { color: var(--ap); }
+.pname .res b.chg-self { color: var(--ember); }
+.pname .res b.chg-damage { color: var(--hp); }
+/* [M-UI-HUD]「値の変化の示し方」変わった数字を一瞬明るくし（0.5 秒）、増減を上に浮かべて消す（0.8 秒）。
+   減りはダメージの色、増えはその値の色（HP と防御力は明るい白）。描き直しても続きから示すよう、経過を負の遅れで与える。 */
+.val-chg { position: relative; --val-c: #f4efe6; }
+.val-chg.up.vp { --val-c: var(--vp); }
+.val-chg.up.pp { --val-c: var(--pp); }
+.val-chg.up.ap { --val-c: var(--ap); }
+.val-chg.down { --val-c: var(--hp); }
+.val-chg > b,
+.val-chg.hp,
+.think-slot .def-val.val-chg { animation: val-chg-glow 0.5s ease-out var(--val-chg-delay, 0ms) both; }
+.val-float {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 2;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(8, 7, 11, 0.82);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--val-c);
+  animation: val-float 0.8s ease-out var(--val-chg-delay, 0ms) both;
+}
+/* 「壁が減ったとき」防御力の前後の値を、防御力の欄に重ねて大きく示す（DEFENSE_DROP_MS）。 */
+.val-float.val-drop { bottom: auto; top: 50%; margin-top: -11px; right: -4px; padding: 3px 6px; background: #0a080d; font-size: 17px; color: #ffd9a0; text-shadow: 0 0 10px rgba(255, 138, 43, 0.8); animation-name: val-drop; animation-duration: 1.2s; }
+.val-float.val-renew { color: #ffd9a0; text-shadow: 0 0 8px rgba(255, 138, 43, 0.8); animation-duration: 1.2s; } /* 「召喚による置き換え」前後のHP */
+@keyframes val-drop { 0% { opacity: 0; transform: scale(1.3); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* 「発生中・硬直中」行の中に並べた前の値。示し終えたら場所ごと消す（静止中は描き直されないため、動きの終わりで消す）。 */
+.def-from { font-style: normal; font-weight: 700; color: #ffd9a0; text-shadow: 0 0 8px rgba(255, 138, 43, 0.8); white-space: pre; animation: def-from 1.2s linear both; }
+@keyframes def-from { 0%, 99% { font-size: 11px; } 100% { font-size: 0; } }
+.simplify-effects .def-from { display: none; }
+/* 「HPの増減の位置」上の行の数字と重ならないよう、HPの左に浮かべる。 */
+.pinfo .hp > .val-float { right: calc(100% + 6px); bottom: 0; }
+/* 「リソースの行の示し方」VP・PP・AP の変化は1行にまとめ、行の上に右端から左へ伸ばし、値の名ごとにその色を付ける。 */
+.val-part { --val-c: #f4efe6; color: var(--val-c); }
+.val-part.up.vp { --val-c: var(--vp); }
+.val-part.up.pp { --val-c: var(--pp); }
+.val-part.up.ap { --val-c: var(--ap); }
+.val-part.down { --val-c: var(--hp); }
+@keyframes val-chg-glow {
+  from { color: var(--val-c); text-shadow: 0 0 6px var(--val-c), 0 0 12px var(--val-c); }
+}
+@keyframes val-float-res {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes val-float {
+  0% { opacity: 0; transform: translateY(2px); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+/* [M-UI-HUD]「勝敗を決めるHPの帯」主人公と敵マスターの名札の下の端に置く。 */
+.hp-bar { position: absolute; left: 0; right: 2px; bottom: 0; height: 4px; z-index: 2; background: rgba(20, 14, 20, 0.85); pointer-events: none; }
+.hp-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+/* 「左右対称」敵陣は右端にそろえ、右へ縮める。相手の陣に近い側の端を空ける。 */
+.bcol-foe .hp-bar { left: 2px; right: 0; }
+.bcol-foe .hp-bar i { left: auto; right: 0; }
+.hp-bar .now { min-width: 1px; background: linear-gradient(180deg, #ff7a86, #c8384c); }
+.hp-bar .lost { width: var(--to); background: #ffe2d8; animation: hp-bar-lost 0.4s ease-in-out both; }
+@keyframes hp-bar-lost { from { width: var(--from); } to { width: var(--to); } }
+.simplify-effects .hp-bar .lost { display: none; }
+/* 演出の簡略化：増減を浮かべず、数字を明るくするだけで示す。 */
+.simplify-effects .val-float:not(.val-renew) { display: none; }
+.simplify-effects .val-float.val-renew { animation-name: val-renew-still; } /* 「召喚による置き換え」前後のHPは、動かさずに示す */
+@keyframes val-renew-still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ［実行中カード］1行のドックスロット */
 .dock-slot {
@@ -655,6 +1573,10 @@ button:focus-visible {
 
 .think-slot .state-lbl b { color: var(--ink); }
 .think-slot .def-val { color: var(--ap); font-weight: 700; }
+/* 「名札への反映」その場で失う経過思考と、召喚で現れるクリーチャー */
+.think-slot .state-lbl b.lost { color: #ff8a92; }
+.plate-arrival .pname > b,
+.plate-arrival .pinfo .hp { color: var(--ember); }
 
 .acting-card-dock {
   position: relative;
@@ -702,7 +1624,7 @@ button:focus-visible {
 .acting-card-dock .dock-inline-right {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -729,6 +1651,7 @@ button:focus-visible {
   border-style: dashed;
 }
 
+.acting-card-dock.preview .phase-tag { border-style: dashed; }
 .acting-card-dock.preview .dock-nm { color: var(--ember); }
 .acting-card-dock.preview.phase-recovery .dock-nm { color: #c4a6e4; }
 
@@ -755,10 +1678,10 @@ button:focus-visible {
 .blist {
   overflow-y: auto; /* 所持アクション数が表示枠を超えた場合に縦スクロールを有効化する */
   background: var(--bg-deep);
-  padding: 4px;
+  padding: 3px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-height: 0;
 }
 
@@ -776,17 +1699,17 @@ button:focus-visible {
   position: relative;
   border: 1px solid var(--line);
   background: linear-gradient(180deg, #17141d, #121017);
-  padding: 4px 6px;
+  padding: 3px 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   cursor: pointer;
   overflow: hidden;
   /* 表示枠が縮んでもカードを押し潰さず、[M-UI-SCROLL] の縦スクロールへ回す。 */
   flex: 0 0 auto;
 }
 
-.action-card > *:not(.thought-progress-bg) {
+.action-card > *:not(.thought-progress-bg, .thought-lost, .await-mark) {
   position: relative;
   z-index: 1;
 }
@@ -803,20 +1726,82 @@ button:focus-visible {
 .thought-progress-bg.full {
   background: rgba(255, 138, 43, 0.18);
 }
+/* [M-UI-HUD]「思考を失う被弾」命中で失う蓄積に斜線を重ねる。自軍は赤、敵軍は薄紫。満ちたカードには重ねない。 */
+.bcol { --losing: 224, 82, 95; }
+.bcol-foe { --losing: 200, 165, 255; }
+.bcol.losing-thought .thought-progress-bg:not(.full) {
+  background: repeating-linear-gradient(135deg, rgba(var(--losing), 0.36) 0 5px, rgba(var(--losing), 0.1) 5px 11px);
+  border-right-color: rgb(var(--losing));
+}
+/* 「発生を失う見込み」中断される手の発生の帯。色は思考と同じ。 */
+.bcol.losing-startup .acting-card-dock.phase-startup .gauge-bar-bg > i {
+  box-sizing: border-box;
+  background: repeating-linear-gradient(135deg, rgba(var(--losing), 0.36) 0 5px, rgba(var(--losing), 0.1) 5px 11px);
+  border-right: 1px solid rgb(var(--losing));
+}
+
+/* [M-UI-HUD]「蓄積の失われ方」失った蓄積の帯。光ってから欠片に割れて落ちる。 */
+.thought-lost {
+  --lost: 255, 170, 90;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.bcol-foe .thought-lost { --lost: 190, 150, 255; }
+.thought-lost i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(var(--lost), 0.6);
+  animation: thought-shatter 0.7s ease-in both;
+}
+@keyframes thought-shatter {
+  0% { transform: none; opacity: 1; background: rgba(var(--lost), 0.62); box-shadow: 0 0 8px rgba(var(--lost), 0.6); }
+  30% { transform: none; opacity: 1; background: rgba(var(--lost), 0.42); }
+  100% { transform: translateY(46px) rotate(var(--turn)); opacity: 0; background: rgba(var(--lost), 0.3); }
+}
+.acting-card-dock .gauge-bar-bg .thought-lost i { display: block; height: auto; background: rgba(var(--lost), 0.6); }
+.phase-tag { position: relative; }
+.cut-tag {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #a5303c;
+  animation: cut-hold 0.8s linear both;
+}
+.dock-nm.cut-name { text-decoration: line-through transparent; animation: cut-strike 0.8s linear both; }
+.cut-loss { padding: 0 3px; border-radius: 2px; background: rgba(8, 7, 11, 0.82); font-style: normal; font-weight: 700; color: var(--hp); animation: cut-hold 0.8s linear both; }
+@keyframes cut-hold { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cut-strike { 0%, 85% { text-decoration-color: var(--hp); } 100% { text-decoration-color: transparent; } }
+.simplify-effects .thought-lost i { animation-name: thought-lost-fade; }
+@keyframes thought-lost-fade { from { opacity: 0.8; } to { opacity: 0; } }
+.think-slot .state-lbl { position: relative; }
+.think-slot .think-loss { --val-c: var(--hp); top: -2px; right: auto; bottom: auto; left: calc(100% + 6px); animation-name: val-float-res; }
 
 .bcol-foe .thought-progress-bg {
   background: rgba(144, 112, 200, 0.12);
   border-right-color: rgba(144, 112, 200, 0.35);
 }
 
+.bcol-foe .thought-progress-bg.full {
+  background: rgba(144, 112, 200, 0.22);
+}
+
 .action-card:hover { border-color: var(--ember-dim); }
 .bcol-foe .action-card:hover { border-color: var(--miasma-dim); }
-.action-card.sel { border-color: var(--ember); box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.22) inset; }
-.bcol-foe .action-card.sel { border-color: var(--miasma); box-shadow: 0 0 0 1px rgba(144, 112, 200, 0.3) inset; }
 .action-card.in-use { border-color: var(--ember-dim); background: #1b1309; }
 .action-card.dim { opacity: 0.62; }
+.action-card.waiting-thought:not(:hover, .pause-focus, .undone, .awaited),
+.action-card.idle-mind:not(:hover, .undone) { opacity: 0.8; }
 .action-card.inert { cursor: default; }
 .action-card.inert:hover { border-color: var(--line); }
+/* [M-UI-PLAYBACK]「使えるまで進める」待つ手。止まっている間の縁の明滅と見分けるため、光らせ続ける。 */
+.action-card.awaited,
+.action-card.awaited:hover { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember) inset, 0 0 12px -2px var(--ember); }
 .action-card.sealed { border-color: #5b2b35; background: #170e12; cursor: not-allowed; }
 /* [M-DATA-PAUSE-REASON] 時間停止の事由が指すアクション。停止の原因を一覧の中で見分ける。
    事由は停止中にのみ記録されるため（解除時に Null へ戻す）、明滅は静止している間だけ続く。
@@ -899,7 +1884,7 @@ button:focus-visible {
 .action-header .uses {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -925,7 +1910,7 @@ button:focus-visible {
   gap: 4px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px; /* [M-UI-VIEWPORT]「読み取る数値の字の大きさ」 */
   color: var(--muted);
   line-height: 1.2;
 }
@@ -945,28 +1930,47 @@ button:focus-visible {
 .action-metrics .cst-vp { color: var(--vp); }
 .action-metrics .cst-pp { color: var(--pp); }
 .action-metrics .cst-ap { color: var(--ap); }
-.action-metrics .cst.cst-short {
-  color: var(--miss);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
+.action-metrics .cst.cst-short,
+.action-metrics .cause {
+  color: #ff8e99;
+  background: #200d12;
+  outline: 1px solid #7a353d;
 }
 
-.action-metrics .atk-val { color: #ffb27a; }
+.action-metrics .atk-val:not(.cause) { color: #ffb27a; }
+.gain-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「得る気」 */
+.action-metrics .harm-val { color: var(--ink); white-space: nowrap; } /* [M-UI-HUD]「削る量」 */
+.action-metrics .harm-val.blocked { opacity: 0.5; text-decoration: line-through; } /* 「防がれる手」「届かない手」 */
 .action-metrics .seal-val { color: #e2626d; }
 
 /* [M-UI-WATCH] 監視トグル。5条件それぞれの充足状態と監視ON/OFF。 */
 .watch {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+/* [M-UI-HUD]「監視トグルを出すカード」印の場所は常に空けておき、出し入れで残り使用回数を動かさない。 */
+.watch:not(:hover, .watch-changed) .watch-toggle { display: none; }
+.action-card:not(:hover) .watch:not(.watch-changed) .watch-mark { visibility: hidden; }
+
+/* [M-UI-HUD]「監視トグルの見出しの印」 */
+.watch-mark {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+  border: 1px solid var(--iron);
+  padding: 1px 4px;
+  cursor: default;
 }
 
 .watch-toggle {
   font-size: 9.5px;
-  line-height: 1.4;
+  line-height: 12px;
   color: var(--muted);
   background: var(--bg-sunken);
   border: 1px solid var(--iron);
-  padding: 0 4px;
+  padding: 0 2px;
   cursor: pointer;
 }
 
@@ -975,8 +1979,11 @@ button:focus-visible {
 .watching { border-color: var(--ember); box-shadow: 0 0 6px -2px var(--ember); } /* 監視ON：枠のみ点灯 */
 /* 対象外・非対象状態はラベルを沈めて示す。要素全体を減光すると監視ONの枠まで消えるため、
    不透明度は用いない。 */
-.watch-na { color: #4a4553; cursor: default; }
-.watch-idle { color: #6b6478; }
+.watch-na { color: #6b6478; cursor: default; }
+.watch-idle { color: #8a8298; }
+/* いま満たされようのない条件は、監視ONの枠も沈めて示す（監視OFFの枠とは色で分ける）。 */
+.watch-na.watching,
+.watch-idle.watching { border-color: var(--ember-dim); box-shadow: none; }
 
 /* ── 判定プレビューと再生操作 ── */
 /* 判定プレビューを左に広く、再生操作の帯を右下の一角に置く（UIプロトタイプの2分割）。 */
@@ -1021,7 +2028,7 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-/* 判定欄の下段：効果説明（左・可変幅）と自動時間停止の事由（右）。行の高さは内容によらず一定。 */
+/* 判定欄の下段：効果説明。行の高さは内容によらず一定。停止事由は盤面の上端に示す。 */
 .ibox-foot {
   display: flex;
   align-items: center;
@@ -1029,23 +2036,31 @@ button:focus-visible {
   min-width: 0;
 }
 
-/* [M-STATE-ACTIONMASTER] 効果説明。空いた幅いっぱいを使い、あふれる分は省略する。 */
+/* [M-STATE-ACTIONMASTER] 効果説明。2行まで折り返す（[M-UI-HUD]「効き目の示し方」「置き場所」）。 */
+.ibox-foot .act-desc:empty::before {
+  /* [M-UI-HUD]［判定プレビュー］「何も注目していないとき」 */
+  content: 'カードに乗せると、発動の見込みと効果の説明が出る';
+  color: var(--muted);
+  opacity: 0.6;
+}
+
 .ibox-foot .act-desc {
   flex: 1 1 auto;
   min-width: 0;
+  height: 28px; /* 2行ぶん。文の長さで行の高さを変えない */
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 11px;
+  line-height: 14px;
   color: var(--muted);
 }
-
-.ibox-foot .why { max-width: 46%; }
 
 .ibox .ttl .ttl-step {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -1064,7 +2079,7 @@ button:focus-visible {
   align-items: baseline;
   gap: 6px;
   flex: 0 0 auto;
-  padding: 0 10px;
+  padding: 0 7px;
   border-right: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -1078,15 +2093,21 @@ button:focus-visible {
   color: var(--muted);
 }
 
+/* [M-UI-PLAYBACK]「待てるカードの見出し」 */
+.pg .cap.inviting { font-size: 11px; letter-spacing: 0; color: var(--ember); }
+.pg .cap.life { font-size: 11px; letter-spacing: 0; color: #ff8e99; } /* [M-PIPE-SUICIDE]「見出し」 */
+
 /* 1件の行は「見出し 値」を横に並べる（縦積みをやめて高さを節約する）。 */
 .row {
   display: flex;
   align-items: baseline;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 .row .k { color: var(--muted); }
+/* [M-UI-HUD]［判定プレビュー］「結果を先に示す」成否の根拠となる式は、値の後ろに小さく添える。 */
+.row .f { font-size: 11px; color: var(--miss); margin-left: 2px; }
 .row.hit .v { color: var(--ember); font-weight: 700; }
 .row.no .v { color: var(--miss); }
 .row.stop .v { color: #d2707a; font-weight: 700; }
@@ -1121,10 +2142,49 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-.rewind-core .lamp { font-size: 12px; color: var(--ember); }
+.lantern-mark { width: 11px; height: 14px; flex-shrink: 0; color: var(--ember); } /* 燈の印。画の1画素を 1px で描く */
 .rewind-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ember); font-weight: 700; }
+/* [M-UI-HUD]「回帰の数の増加」数字を大きく光らせて緩めて戻し、「+1」を浮かべて消す（全体 1.6 秒）。
+   描き直すたびに組み直すため、増えてからの経過（battle-screen.ts の --bump-animation-elapsed）の分だけ進めて続ける。 */
+.rewind-core { position: relative; }
+.rewind-core.bump { animation: rewind-core-bump 1.6s ease-out both; animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1); }
+.rewind-core.bump .rewind-count {
+  display: inline-block;
+  animation: rewind-count-bump 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1);
+}
+.rewind-plus {
+  position: absolute;
+  right: 2px;
+  top: -2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffd9a8;
+  text-shadow: 0 0 6px rgba(255, 138, 43, 0.9);
+  pointer-events: none;
+  animation: rewind-plus-rise 1.6s ease-out both;
+  animation-delay: calc(var(--bump-animation-elapsed, 0ms) * -1);
+}
+.simplify-effects .rewind-plus { display: none; }
+@keyframes rewind-count-bump {
+  0% { transform: scale(1); color: var(--ember); text-shadow: none; }
+  15% { transform: scale(2.1); color: #fff3d6; text-shadow: 0 0 10px rgba(255, 176, 96, 1), 0 0 18px rgba(255, 138, 43, 0.8); }
+  45% { transform: scale(1.7); color: #ffd9a8; text-shadow: 0 0 8px rgba(255, 138, 43, 0.9); }
+  100% { transform: scale(1); color: var(--ember); text-shadow: none; }
+}
+@keyframes rewind-core-bump {
+  0%, 100% { box-shadow: none; }
+  20% { box-shadow: 0 0 14px 2px rgba(255, 138, 43, 0.65); border-color: var(--ember); background: rgba(255, 138, 43, 0.22); }
+}
+@keyframes rewind-plus-rise {
+  0% { opacity: 0; transform: translateY(4px); }
+  15% { opacity: 1; transform: translateY(-6px); }
+  70% { opacity: 1; transform: translateY(-14px); }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
 .rewind-core.pending { border-style: dashed; border-color: var(--iron); background: transparent; }
-.rewind-core.pending .lamp,
+.rewind-core.pending .lantern-mark { color: #7a6a63; --lamp-flame: #7a6a63; }
 .rewind-core.pending .rewind-count { color: #7a6a63; }
 
 .transport { display: flex; gap: 1px; }
@@ -1143,26 +2203,44 @@ button:focus-visible {
 .transport button.on { color: var(--ember); border-color: var(--ember); background: #20140a; }
 .transport button.step-once { margin-left: 6px; font-family: var(--font-ui); }
 
-/* [M-DATA-PAUSE-REASON] 自動時間停止の事由表示。 */
+/* [M-DATA-PAUSE-REASON] 自動時間停止の事由表示。盤面の上端の中央に帯として重ねる（[M-UI-VIEWPORT]［画面の区画］）。
+   クリックは受け止めず、余白のクリックによる再開（[M-UI-PLAYBACK]）へ通す。 */
 .why {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 0 0 auto; /* 停止事由の有無で帯の高さを動かさない */
-  min-width: 0;
+  max-width: 72%;
   border: 1px solid var(--ember-dim);
-  background: rgba(255, 138, 43, 0.06);
-  padding: 1px 8px;
-  font-size: 10.5px;
+  background: rgba(16, 12, 10, 0.82);
+  padding: 2px 10px;
 }
 
 .why-idle { visibility: hidden; }
 
 /* 事由以外のシステム文言（提示は一度きり）。 */
 /* [M-PIPE-P5-DISCARD] 決着の提示。停止事由より強く示す。 */
-.why-result { border-color: var(--hp); background: rgba(210, 67, 79, 0.12); }
+.why-result { border-color: var(--hp); background: rgba(34, 11, 15, 0.92); }
 .why-result .dot { background: var(--hp); box-shadow: 0 0 10px rgba(210, 67, 79, 0.8); }
-.why-result .t { color: var(--ink); font-weight: 700; }
+.why.why-win .t,
+.why.why-result .t { color: var(--ink); font-weight: 700; }
+
+.why-action {
+  pointer-events: auto;
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: #20140a;
+  border: 1px solid var(--ember);
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.why-action:hover { color: #fff; background: #3a2410; }
 
 .why-notice { border-color: var(--iron); background: transparent; }
 .why-notice .dot { background: var(--muted); box-shadow: none; }
@@ -1178,7 +2256,7 @@ button:focus-visible {
 }
 
 .why .t {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--ember);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1200,7 +2278,9 @@ button:focus-visible {
 
 .rbtn:hover { border-color: var(--ember); color: #fff; }
 .rbtn.util { color: var(--muted); }
-.transport .btn-undo { border-color: var(--ember-dim); color: var(--ember); margin-right: 8px; }
+.transport .btn-undo { border-color: var(--ember-dim); color: var(--ember); }
+.transport .btn-undo-points { border-color: var(--ember-dim); color: var(--ember); margin-right: 8px; padding-inline: 5px; }
+.transport .btn-undo-points.off { visibility: hidden; }
 
 .rollback-target {
   font-size: 12.5px;
@@ -1213,12 +2293,18 @@ button:focus-visible {
   cursor: pointer;
 }
 
+.undo-point { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: baseline; }
+.undo-point .up-step { color: var(--muted); }
+.undo-point .up-hp { font-size: 11.5px; color: var(--muted); }
+
 .rollback-target:hover { border-color: var(--ember); border-left-color: var(--ember); color: #fff; }
 
 /* ── インターミッション（[M-INHERIT-POOL]・[M-UI-OBJECTIVE]）。UIプロトタイプの構成に倣う ── */
 .screen.screen-intermission {
   display: grid;
-  grid-template-rows: auto auto 200px 1fr;
+  /* 場はバトル画面の戦域と同じ高さで、画面の上でも戦域と同じ位置から描く（[S-BG-INTERMISSION]「画面の上の位置」）。
+     見出しと目的表示（25px）の帯を合わせて --im-field-top に収める。その下に名札の帯。 */
+  grid-template-rows: calc(var(--im-field-top) - 25px) 25px calc(345px - var(--im-field-top)) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
@@ -1227,9 +2313,11 @@ button:focus-visible {
 
 .imhead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 10px 18px;
+  padding: 0 18px;
+  min-height: 0;
+  overflow: hidden;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -1253,6 +2341,7 @@ button:focus-visible {
   background: rgba(255, 138, 43, 0.05);
   border-bottom: 1px solid var(--line);
   min-height: 24px;
+  height: 25px;
 }
 
 .objbar-idle { color: transparent; }
@@ -1265,23 +2354,44 @@ button:focus-visible {
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
 }
 
+/* [M-UI-INTERMISSION]「並び」セインと倒れた敵を決着の時点のマスの中心（描画側が left を与える）に手前に置き、
+   従者は場の横幅を等分してその奥に並べる。 */
 .imstage {
-  display: grid;
-  grid-template-columns: 1fr 1px 240px;
-  align-items: end;
+  position: relative;
   height: 100%;
-  padding: 12px 24px;
 }
 
-.party {
+/* セインと倒れた敵は、盤面のマスターと同じ倍率で、盤面と同じ足元の高さ（戦域の下端から 20px）に置く。 */
+.im-hero,
+.im-fallen-foe {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  z-index: 1;
+  transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
-  justify-content: space-around;
-  gap: 10px;
-  height: 100%;
+  justify-content: center;
+  pointer-events: none;
+}
+.im-hero .figure-img,
+.im-fallen-foe .figure-img {
+  height: calc(var(--figure-dots, 96) * var(--master-dot));
+  max-width: none;
+  margin-bottom: 16px;
+}
+.im-hero .figure-img { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
+
+/* [M-UI-INTERMISSION]「並び」「従者」従者の立ち絵と名札は、描画側が与える同じ x を中心に置き、名札を立ち絵の真下に揃える。 */
+.party {
+  position: absolute;
+  inset: 0 0 4px;
 }
 
 .pm {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1292,44 +2402,69 @@ button:focus-visible {
 .pm.sel .figure .head,
 .pm.sel .figure .body { border-color: var(--ember); box-shadow: 0 0 26px -6px rgba(255, 138, 43, 0.75); }
 
-.pm .pmp {
+/* [M-UI-INTERMISSION]「名札」場のすぐ下の帯。各従者の立ち絵の真下へ並べる。 */
+.implates {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-sunken);
+}
+.implates-party {
+  position: relative;
+  height: 43px;
+}
+.implates-party > .pmp {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.implates .pmp {
   border: 1px solid var(--line);
   background: rgba(13, 11, 17, 0.88);
   padding: 3px 8px;
   text-align: center;
   min-width: 108px;
+  cursor: pointer;
 }
 
-.pm.sel .pmp { border-color: var(--ember); background: #1b1309; }
-.pm .pmn { font-family: var(--font-serif); font-size: 12.5px; letter-spacing: 0.04em; }
-.pm .pmt { font-size: 10.5px; color: var(--muted); }
-.pm .pms { font-family: var(--font-mono); font-size: 10.5px; color: var(--ember); }
+/* [M-UI-INTERMISSION]「名札」従者が4人以上のときは、名札を細くし、二つ名を名の下の行に分ける。 */
+.implates-party.tight { height: 57px; }
+.implates-party.tight > .pmp { min-width: 96px; padding: 3px 2px; }
+.implates-party.tight .pmt { display: block; }
 
-.pm.fallen { cursor: default; opacity: 0.55; }
-.pm.fallen .figure { filter: grayscale(1); }
-.pm.fallen .pmn { color: var(--muted); }
+.implates .pmp.sel { border-color: var(--ember); background: #1b1309; }
+.implates .pmn { font-family: var(--font-serif); font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
+.implates .pmt { font-family: var(--font-ui); font-size: 10.5px; letter-spacing: 0; color: var(--muted); }
+.implates .pms { font-family: var(--font-mono); font-size: 10.5px; color: var(--ember); }
+
+
+/* [M-UI-INTERMISSION]「供犠した従者の場所」 */
+.pm-lost {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.5;
+}
+.pm-lost .pmn,
+.pm-lost .pmt { color: var(--muted); }
 
 .pm-empty {
-  align-self: center;
+  position: absolute;
+  left: 720px;
+  right: 0;
+  text-align: center;
+  line-height: 43px;
   font-size: 12px;
   color: var(--miss);
 }
 
-.imdiv {
-  background: linear-gradient(180deg, transparent, rgba(196, 204, 216, 0.28), rgba(196, 204, 216, 0.04));
-  height: 82%;
-  align-self: end;
-}
-
-.fallenwrap {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8px;
-  height: 100%;
-  padding-left: 20px;
-  overflow: hidden;
-}
+/* [S-BG-INTERMISSION]「倒れた敵」背景の敵陣の側に、バトル画面の倒れの画（.figure-downed.foe）と同じ明るさと縁の光で置く。 */
+.im-fallen-foe .figure-img { filter: drop-shadow(0 0 10px rgba(144, 112, 200, 0.4)); }
 
 .imgrid {
   display: grid;
@@ -1355,11 +2490,14 @@ button:focus-visible {
   font-weight: 500;
 }
 
+/* [M-UI-SCROLL]「継承の一覧の位置」一覧を下へ送っても、見出しと継承のボタンを上に残す。 */
+.imcol .plan-bar { position: sticky; top: -12px; z-index: 2; margin: -12px -16px 0; padding: 12px 16px 6px; background: var(--bg-deep); }
+
 /* 資質一覧は3列に並べる（固定レイアウト・[M-UI-VIEWPORT]）。 */
 .pool {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px 6px;
   align-content: start;
 }
 
@@ -1368,10 +2506,10 @@ button:focus-visible {
   border: 1px solid var(--line);
   border-left: 2px solid var(--ember-dim);
   background: linear-gradient(180deg, #17141d, #121017);
-  padding: 6px 8px;
+  padding: 3px 8px 4px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   cursor: pointer;
 }
 
@@ -1389,14 +2527,14 @@ button:focus-visible {
   white-space: nowrap;
   min-width: 0;
 }
-.inherit-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.inherit-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
 .inherit-metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -1419,6 +2557,7 @@ button:focus-visible {
 
 .inherit-outcome { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 10.5px; min-width: 0; }
 .inherit-outcome .kind { color: var(--muted); white-space: nowrap; }
+.inherit-outcome .kind.no-heal { color: #ef8a92; }
 .inherit-outcome .improve { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .inherit-outcome .improve.none { color: var(--miss); }
 
@@ -1438,6 +2577,7 @@ button:focus-visible {
 
 /* 主人公の所持アクション一覧（継承の結果を確かめる欄）。 */
 .hero-acts { display: grid; gap: 4px; margin-bottom: 12px; }
+.hero-acts:last-child { margin-bottom: 0; } /* 欄の末尾の余白で、場の高さの分だけ欄があふれないようにする */
 
 .hero-act {
   border: 1px solid var(--line);
@@ -1454,14 +2594,14 @@ button:focus-visible {
   white-space: nowrap;
   min-width: 0;
 }
-.hero-act-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.hero-act-head .uses { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
 .hero-act-metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -1474,6 +2614,28 @@ button:focus-visible {
 }
 
 .imrow.changed .v { color: var(--ember); font-weight: 700; }
+
+/* 「払えない手」赤い枠の数字は暗くしない（バトルのカードの払えないコストと同じ見せ方） */
+.hero-act.unpayable :is(.hero-act-head, .st-flow, .gain-val, .rng, .cst:not(.cst-short)) { opacity: 0.5; }
+.cst-short { color: #ff8e99; background: #200d12; outline: 1px solid #7a353d; }
+
+/* 「確認でのHPの提示」 */
+.confirm-hp { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid #8e3a44; background: #1a0d12; font-size: 12px; }
+.confirm-hp-line { display: flex; align-items: center; gap: 10px; color: #ff7a88; }
+.confirm-hp-line .hp-carry-bar { flex: 1; height: 7px; border-color: #8e3a44; }
+.confirm-hp-acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.confirm-hp-dry { margin: 0; color: #ff7a88; font-family: var(--font-serif); font-size: 14px; }
+.confirm-hp-acts .k { color: var(--muted); }
+.confirm-hp-acts .act { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--font-serif); }
+.confirm-hp-acts .cst { padding: 0 4px; font-family: var(--font-mono); font-size: 11px; }
+
+/* [M-UI-INTERMISSION]「HPの持ち越し」 */
+.hp-carry { display: grid; gap: 3px; padding: 2px 0 5px; font-size: 11px; color: var(--muted); }
+.hp-carry-bar { height: 5px; border: 1px solid var(--line); background: #0d0b11; }
+.hp-carry-bar i { display: block; height: 100%; background: #c2566b; }
+.hp-carry.low { color: #ff7a88; }
+.hp-carry.low .hp-carry-bar { border-color: #8e3a44; }
+.hp-carry-sac { color: #e8c98a; }
 
 /* [M-PROG-SACRIFICE] 供犠。取り返しのつかない決済であることを配色で示す。 */
 /* [M-PROG-SACRIFICE] 継承を終えた後、資質一覧に代えて左欄へ置く。欄の幅いっぱいには広げない。 */
@@ -1490,6 +2652,8 @@ button:focus-visible {
 
 .sac h3 { color: #e2626d; margin: 0 0 6px; font-size: 12.5px; letter-spacing: 0.08em; }
 .sac p { font-size: 11.5px; color: #c4bcb2; margin: 0 0 8px; line-height: 1.5; }
+.sac p.sac-free { color: var(--ember); }
+.sac p.sac-loss { color: #ef8a92; }
 
 .sacbtn {
   width: 100%;
@@ -1527,11 +2691,32 @@ button:focus-visible {
   letter-spacing: 0.1em;
 }
 
+/* 題字と操作は左に置き、祠の描かれた右側を空ける（[S-BG-TITLE]）。 */
+.screen-title {
+  align-items: flex-start;
+  padding-left: 112px;
+}
+.screen.screen-title {
+  background:
+    linear-gradient(90deg, rgba(8, 7, 11, 0.6), rgba(8, 7, 11, 0) 60%),
+    var(--screen-image, none) center / cover no-repeat;
+}
+.screen-title .overlay-bar { position: absolute; left: 112px; bottom: 36px; }
+
 .screen-title h1 {
-  font-size: 44px;
-  letter-spacing: 0.34em;
-  color: var(--ink);
-  text-shadow: 0 0 26px rgba(255, 138, 43, 0.35);
+  padding: 0; /* 見出しも screen-title を名乗るため、画面の余白を打ち消す */
+  position: relative;
+  width: 340px;
+  height: 96px; /* ロゴは上へはみ出して描き、下に並ぶ操作の位置を画の高さによらず保つ */
+  margin-bottom: 20px;
+}
+/* [S-BG-TITLE]「題字のロゴ」 */
+.title-logo {
+  position: absolute;
+  left: -6px;
+  bottom: -8px;
+  width: 340px;
+  height: auto;
 }
 
 .notice { opacity: 0.75; font-size: 13px; margin: 0; color: var(--muted); }
@@ -1560,7 +2745,6 @@ button:focus-visible {
 button:disabled { opacity: 0.4; cursor: default; }
 .overlay-bar { margin-top: auto; display: flex; gap: 8px; }
 
-.party { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
 .party-slot {
   display: flex;
@@ -1575,78 +2759,36 @@ button:disabled { opacity: 0.4; cursor: default; }
 .attendant-name { font-family: var(--font-serif); font-size: 14px; }
 .inherit-state { font-size: 11px; color: var(--muted); }
 .inherit-pool,
-.im-actions,
-.first-sight { display: flex; gap: 6px; flex-wrap: wrap; }
+.im-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ── 従者補充画面（[M-PROG-REFILL]）。見出し・壇・（移行の決済／補充候補）の3段。 ── */
 .screen.screen-refill {
   display: grid;
-  grid-template-rows: auto 200px 1fr;
+  /* [M-UI-INTERMISSION]「従者の補充の場」継承の場と同じ段の組み（見出し・帯・場・名札・下の欄）とする。 */
+  grid-template-rows: calc(var(--im-field-top) - 25px) 25px calc(345px - var(--im-field-top)) auto 1fr;
   gap: 0;
   padding: 0;
   height: 100%;
   align-items: stretch; /* .screen の flex-start を打ち消し、各段に行の高さを与える */
 }
 
-.refill-field {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.1), transparent 70%),
-    radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.06), transparent 70%),
-    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
+/* 空いた遺芯の枠（残りの補充可能数）：人物を描かず、足元の燈火の色の淡い光で示す。 */
+.rf-core {
+  width: 96px;
+  height: 22px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 138, 43, 0.34), rgba(255, 138, 43, 0.08) 70%, transparent);
 }
-
-.refill-stage {
-  position: relative;
-  height: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1px minmax(0, 1.15fr);
-  align-items: end;
-  padding: 10px 24px 12px;
-}
-
-.rstage-col {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 14px;
-  height: 100%;
-  padding: 0 14px;
-  min-width: 0;
-  overflow-x: auto;
-}
-
-.rfig { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-.rfig .figure { width: 40px; height: 66px; margin-bottom: 5px; }
-.rfig .rlabel { font-family: var(--font-serif); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
-.rfig .rtag { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--miss); }
-
-/* 主人公 */
-.rfig.master .figure { width: 50px; height: 84px; }
-.rfig.master .figure .head,
-.rfig.master .figure .body { border-color: #7a4a20; box-shadow: 0 0 20px -3px rgba(255, 138, 43, 0.65); }
-.rfig.master .rlabel { color: var(--ink); }
-
-/* 継続する生存従者：点灯したまま引き継がれる */
-.rfig.alive .figure .head,
-.rfig.alive .figure .body { border-color: var(--ember-dim); box-shadow: 0 0 18px -4px rgba(255, 138, 43, 0.45); }
-.rfig.alive .rtag { color: var(--vp); }
-
-/* 空きの遺芯枠（残りの補充可能数） */
-.rfig.slot { opacity: 0.5; }
-.rfig.slot .ghost { width: 40px; height: 66px; margin-bottom: 5px; border: 1px dashed var(--iron); background: rgba(255, 255, 255, 0.01); }
-
-/* 補充候補：直前のアクトの戦死者 */
-.rfig.dead .figure { filter: grayscale(1); opacity: 0.34; }
-.rfig.dead.hl .figure { filter: grayscale(0.35); opacity: 0.78; }
-
-/* 迎え入れた＝遺芯へ結ばれた */
-.rfig.dead.picked .figure { filter: none; opacity: 1; }
-.rfig.dead.picked .figure .head,
-.rfig.dead.picked .figure .body { border-color: var(--ember); box-shadow: 0 0 26px -6px rgba(255, 138, 43, 0.75); }
-.rfig.dead.picked .rlabel { color: var(--ink); }
-.rfig.dead.picked .rtag { color: var(--ember); }
+.rfig.slot { cursor: default; }
+.rf .pm { cursor: default; }
+.implates .rfig-plate { cursor: default; }
+.implates .rfig-plate.dead .pms { color: var(--miss); }
+.implates .rfig-plate.alive .pms { color: var(--vp); }
+.implates .rfig-plate.picked .pms { color: var(--ember); }
+.implates .rfig-plate.slot { opacity: 0.6; }
+.implates .rfig-plate.slot .pms { color: var(--muted); }
+.implates .rfig-plate.hl { border-color: var(--ember); }
 
 .refill-body { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
 .refill-side { border-right: 1px solid var(--line); background: #100e15; padding: 12px 14px; overflow-y: auto; }
@@ -1707,17 +2849,18 @@ button:disabled { opacity: 0.4; cursor: default; }
 .cand .mk { float: right; font-family: var(--font-mono); font-size: 10.5px; color: var(--ember); }
 .cand .nm { font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; }
 .cand .ttl { font-size: 11px; color: var(--muted); margin-top: 1px; }
-.cand .cf { display: flex; flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+.cand .cf { display: flex; flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 5px; }
 .cand .cf .cgain { color: var(--vp); }
 
 /* ── 重畳する要素（設定・辞典・確認ダイアログ）。同時に開くのは1件に限る ── */
 .overlay {
   position: absolute;
-  top: 56px;
-  left: 140px;
-  width: 1000px;
+  z-index: 20; /* 画面の要素（壇・盤面など）より常に上に重ねる */
+  inset: 0;
+  margin: auto;
+  width: 640px;
+  height: fit-content;
   max-height: 608px;
-  overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--iron);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 138, 43, 0.15);
@@ -1727,8 +2870,32 @@ button:disabled { opacity: 0.4; cursor: default; }
   gap: 10px;
 }
 
+/* [M-UI-SCREENS]［重畳する要素］「幅」「枠の構成」。中身だけを縦に動かす。 */
+.overlay-confirm { width: 480px; }
+.overlay-dictionary,
+.overlay-scene-select,
+.overlay-scenario-review { width: 1000px; }
+.overlay-body { position: relative; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.overlay-body > * { flex-shrink: 0; }
+.overlay-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+/* 「下の画面を操作できないこと」 */
+.overlay-scrim { position: absolute; inset: 0; z-index: 19; background: rgba(5, 4, 8, 0.6); }
+
 .overlay-title { margin: 0; font-family: var(--font-serif); font-size: 17px; letter-spacing: 0.08em; }
 .config-row { display: flex; gap: 8px; align-items: center; }
+.config-row input[type='range'] {
+  appearance: none;
+  width: 130px;
+  height: 4px;
+  background: var(--iron);
+  cursor: pointer;
+}
+.config-row input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  background: var(--ember);
+}
 .config-label { width: 200px; font-size: 13px; color: var(--muted); }
 .config-value { font-family: var(--font-mono); font-size: 12px; }
 .config-on { border-color: var(--ember); color: var(--ember); }
@@ -1737,10 +2904,706 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dict-title { font-size: 12.5px; font-weight: 700; }
 .dict-body { font-size: 12px; color: var(--muted); }
 .confirm-body,
-.confirm-row { margin: 0; font-size: 12.5px; }
+.confirm-row { margin: 0; font-size: 12.5px; line-height: 1.7; }
+.confirm-row { border-left: 2px solid var(--iron); padding-left: 10px; color: var(--muted); }
+.dict-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.dict-nav .config-choice { padding: 3px 12px; font-size: 11.5px; }
 
 /* [M-DATA-HELPMASTER] 解説の初出自動提示。 */
 .overlay-first-sight { border-color: var(--ember-dim); }
 .first-sight-lead { margin: 0; font-size: 11.5px; letter-spacing: 0.1em; color: var(--ember); }
 .help-body { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-.confirm-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+/* [M-UI-SCRIPT] 脚本の提示。暗くした背景の中央に本文を行ごとに積む。 */
+.script-screen {
+  /* 【画面の構成】「画面の上の位置」背景と立ち絵を戦域と同じ画面の上の高さに描く。画の上端を 68px 上へはみ出させる。 */
+  --script-shift: var(--image-top);
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.script-bg {
+  position: absolute;
+  inset: 0;
+  /* 表示アセットの実体が入るまでのプレースホルダ（[I-PLAN-ASSETS]）。色相はシーンから定める。 */
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.72)),
+    radial-gradient(ellipse at 50% 70%, hsl(var(--script-hue) 30% 26%), hsl(var(--script-hue) 24% 9%) 70%);
+}
+.script-screen.lantern .script-bg {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.8)),
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat, /* 「残響の画」画の無い行では none */
+    radial-gradient(ellipse at 50% 55%, rgba(255, 138, 43, 0.22), transparent 60%),
+    #050406; /* 背後の画面を透かさない */
+}
+.script-page {
+  position: absolute;
+  top: 120px;
+  left: 240px;
+  width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.script-line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.script-speaker { margin-right: 0.15em; color: var(--muted); }
+/* [M-UI-SCRIPT]【燈の中の声】〈目覚め〉の寄りの燈。本文に重ねないよう右に置き、長い行は燈の手前で折り返す。 */
+.script-lantern ~ .script-page { width: 560px; }
+.script-lantern {
+  position: absolute;
+  left: 940px;
+  top: 50%;
+  width: calc(97 * var(--master-dot)); /* 人物と同じ大きさのドットのまま、細かい画で寄る */
+  height: calc(150 * var(--master-dot));
+  overflow: visible; /* 光の滲みは画の外へ広がる */
+  transform: translate(-50%, -50%);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.script-screen.lantern .script-line { color: var(--ember); }
+.script-screen.lantern .script-speaker { color: var(--ember); }
+.script-speaker .lantern-mark { display: inline-block; vertical-align: -1px; margin-right: 0.15em; }
+.script-title-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  letter-spacing: 0.3em;
+  color: var(--ink);
+}
+.script-wait {
+  position: absolute;
+  right: 240px;
+  bottom: 96px;
+  color: var(--ember);
+  animation: script-wait-blink 1.2s steps(2, start) infinite;
+}
+.script-skip {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  padding: 4px 14px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--muted);
+  background: rgba(20, 18, 26, 0.7);
+  border: 1px solid var(--iron);
+  cursor: pointer;
+}
+.script-screen.fade-in .script-page,
+.script-screen.fade-in .script-title-card {
+  animation: script-fade-in 0.8s ease-out;
+  /* 描画フレームごとに組み直すため、示し始めてからの経過（main.ts の --fade-elapsed）の分だけ進めて続ける */
+  animation-delay: calc(var(--fade-elapsed, 0ms) * -1);
+}
+@keyframes script-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes script-wait-blink { to { visibility: hidden; } }
+/* [M-UI-SCREENS]［バトル開始前の画面を置かない］「脚本からのつなぎ」（全体 0.6 秒）。本文を消し、背景と立ち絵を
+   背景の暗さを戦域の明るさ（ステップ0で時間停止したときは静止中の演出を含む）へ戻してから溶かす。背景と立ち絵は戦域と同じ位置にあり、動かさない。
+   明るさは、脚本の暗さ（およそ 0.33 倍）を戦域の暗さと静止中の演出（およそ 0.64 倍）へ寄せる値とする。 */
+/* 盤面のプレート・カード・重ねて開いた解説（z-index 20）と脚本の層（30）より上の層（.bridge-root）に置き、溶けるまで覆う。 */
+.bridge-root { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.bridge-root > * { pointer-events: none !important; }
+.bridge-root > .script-screen.to-battle { cursor: default; animation: script-bridge-out 0.6s linear forwards; }
+/* ［バトルからインターミッションへのつなぎ］決着の盤面の写しは、そのまま溶かす。 */
+.bridge-root > .bridge-board { position: absolute; inset: 0; animation: bridge-board-out 0.6s linear forwards; }
+/* [M-UI-SCREENS]［継承の場から従者の補充へのつなぎ］継承の場の写しは、補充の場に描き続ける背景・セイン・従者・粒を除いて溶かす。
+   補充の画面で新しく現れる人物・燈・名札は、同じ長さで溶けて現れる。 */
+.bridge-root > .bridge-im-out { position: absolute; inset: 0; animation: bridge-board-out 0.6s linear forwards; }
+.bridge-im-out .imfield { background: none; }
+.bridge-im-out .im-hero,
+.bridge-im-out .party,
+.bridge-im-out .ambient-slot { visibility: hidden; }
+.rf-arrive .rfig.dead,
+.rf-arrive .rfig.slot,
+.rf-arrive .im-lantern,
+.rf-arrive .implates { animation: rf-arrive 0.6s linear both; }
+@keyframes rf-arrive { from { opacity: 0; } }
+@keyframes bridge-board-out { to { opacity: 0; } }
+/* 継承の場へ移るとき、ステップ0で時間停止せず進み始めたバトルへ移るときは、静止中の演出を持たず、
+   戦域の明るさ（およそ 0.75 倍）へ寄せる。 */
+.script-screen.to-battle.to-scene .script-bg,
+.script-screen.to-battle.to-running .script-bg { animation-name: script-bridge-light-scene; }
+@keyframes script-bridge-light-scene { to { filter: brightness(2.3); } }
+.script-screen.to-battle .script-page,
+.script-screen.to-battle .script-title-card,
+.script-screen.to-battle .script-wait,
+.script-screen.to-battle .script-skip,
+.script-screen.to-battle .script-ground-shade { animation: script-bridge-text 0.15s linear forwards; }
+.script-screen.to-battle .script-bg { animation: script-bridge-light 0.4s ease-in-out forwards; }
+/* [S-LOOK-SEIN]「抜刀と納刀」剣を抜くときは、抜き終える（main.ts drawSword）まで溶かさない。 */
+.bridge-root > .script-screen.to-battle.draws-sword { animation: none; }
+.bridge-root > .script-screen.to-battle.draws-sword.drew-sword { animation: bridge-board-out 0.24s linear forwards; }
+@keyframes script-bridge-out { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes script-bridge-text { to { opacity: 0; } }
+@keyframes script-bridge-light { to { filter: grayscale(0.6) brightness(1.9); } }
+/* 脚本の層は空のときクリックを遮らない。提示中は .script-screen が入力を受ける。 */
+/* 脚本は盤面のプレート・カード・重ねて開いた解説（z-index 20）より手前に重ねる（[M-UI-SCRIPT]）。 */
+.script-root { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.script-root > * { pointer-events: auto; }
+
+/* ── [I-PLAN-ASSETS]【実体の投入】表示アセットの実体 ──
+   背景は入口が画面の根に --screen-image（脚本は --script-image）を与える。実体の無い間は none となり、
+   下に重ねたプレースホルダの層がそのまま見える。立ち絵は .figure-img（読み込めなければ人形に戻る）。
+   実体は共通のドットの格子（論理解像度の2画素を1ドット）で書き出してあり、拡大は最近傍で行う（ドットを滲ませない）。
+   戦闘の立ち絵は 96 ドットの高さを 192px で描く。立ち絵は画の高さ（ドット、--figure-dots）に比例して描き、
+   人物ごとの表示の大きさ（[S-LOOK-PRINCIPLE]【盤面の大きさ】）と、96 ドットを越える画を、どの画面でも同じ比で示す。 */
+.figure-img,
+.field-bg,
+.screen-title,
+.screen-pre-battle,
+.imfield,
+.screen-refill,
+.script-bg {
+  image-rendering: pixelated;
+}
+.figure-img {
+  display: block;
+  width: auto;
+  height: calc(var(--figure-dots, 96) * var(--unit-dot));
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+.bcol.master .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); transform: none; }
+/* 盤面の立ち絵は、96 ドットを越える構えの画も元の立ち絵と同じ倍率で上へ伸び、足元は揃う（art.ts が目録の高さを与える）。 */
+.cell .figure-img { max-width: none; }
+.bcol-mine .figure-img { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
+.bcol-foe .figure-img { filter: drop-shadow(0 0 10px rgba(144, 112, 200, 0.4)); }
+/* [M-UI-HUD]［立ち絵の動き］「倒れの画」撤去の後の空いたマスにも置くため、マスターの倍率と陣営の縁の光を画に持たせる。 */
+.cell .figure-img.figure-downed { height: calc(var(--figure-dots, 96) * var(--master-dot)); transform: none; }
+.figure-img.figure-downed.mine { filter: drop-shadow(0 0 10px rgba(255, 138, 43, 0.35)); }
+.figure-img.figure-downed.foe { filter: drop-shadow(0 0 10px rgba(144, 112, 200, 0.4)); }
+/* 従者はマスターと同じ倍率で、足元をマスターより 12px 奥へ上げ、後ろの列として並べる（[S-BG-INTERMISSION]「並び」）。 */
+.pm .figure-img { width: auto; height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; margin-bottom: 28px; }
+/* [S-BG-INTERMISSION]「同行の従者」壇の従者の立ち絵は燈に宿る魂として半透明で描く。名札は不透明のまま。 */
+.pm .figure-img { opacity: 0.6; }
+.pm.sel .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
+/* [M-UI-INTERMISSION]「従者の補充の場」補充の候補は命を落とした者として、色を抜き、生き残った従者より薄く透かす。 */
+.rfig.dead .figure-img { filter: grayscale(1); opacity: 0.34; }
+.rfig.dead.hl .figure-img { filter: grayscale(0.35); opacity: 0.78; }
+.rfig.alive.hl .figure-img { filter: drop-shadow(0 0 12px rgba(255, 138, 43, 0.75)); }
+
+/* [M-UI-PLAYBACK]【静止中の演出】バトルの時間が進んでいない間、戦闘背景の彩度と明るさを落とす。立ち絵の色は残す。
+   切り替えは一瞬で行う。画面は描画のたびに作り直すため、度合いを常設の器（.screen-root）のカスタムプロパティに持たせる。 */
+@property --time-stop {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.screen-root.time-stopped { --time-stop: 1; }
+.battle .field-bg,
+.battle .column-bg {
+  filter: grayscale(calc(var(--time-stop) * 0.6)) brightness(calc(1 - var(--time-stop) * 0.2));
+}
+/* 盤面の立ち絵には陣営の色の縁の光を付けない（縁の光は「身を満たす気」と溜めの光に使う）。
+   足元の光や殻の輪郭と同じ段で重ね、置いた順のとおりに描く。 */
+.battle .bcol:not(.bcol-empty) .shot > .figure,
+.battle .shot > .figure-wrap {
+  filter: none;
+  isolation: isolate;
+}
+
+/* 戦闘背景は 1280×720 の画を、地面の帯（[S-BG-PRINCIPLE]、y 336〜456）が立ち絵の足元に来る位置に置く。
+   足元は戦域の下端から測って定まるため、戦域の高さを変えたら縦の位置も同じだけ動かす。 */
+.field-bg {
+  background:
+    linear-gradient(180deg, rgba(8, 7, 11, 0.25) 0%, rgba(8, 7, 11, 0.15) 60%, rgba(8, 7, 11, 0.55) 100%),
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top)) / 1280px 720px no-repeat,
+    radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.14), transparent 70%),
+    radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
+}
+
+/* 戦域（.field-bg）の下端の暗さから続け、下へ行くほど暗くする。 */
+.column-bg {
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.55), rgba(8, 7, 11, 0.74) 60px, rgba(8, 7, 11, 0.88)),
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top) - var(--battle-cell-height)) / 1280px 720px no-repeat,
+    #050406;
+}
+
+.screen-title,
+.screen-pre-battle { position: relative; }
+
+.screen-pre-battle {
+  background:
+    linear-gradient(180deg, rgba(8, 7, 11, 0.35), rgba(8, 7, 11, 0.7)),
+    var(--screen-image, none) center / cover no-repeat;
+}
+
+/* インターミッションは、直前のシーンの戦闘背景をバトル画面（.field-bg）と同じ明るさで敷く（[S-BG-INTERMISSION]）。 */
+.imfield {
+  background:
+    linear-gradient(180deg, rgba(8, 7, 11, 0.25) 0%, rgba(8, 7, 11, 0.15) 60%, rgba(8, 7, 11, 0.55) 100%),
+    var(--screen-image, none) center calc(var(--image-top) - var(--im-field-top)) / 1280px 720px no-repeat, /* 戦域（.field-bg）と同じ画面の上の高さ */
+    radial-gradient(700px 200px at 22% 85%, rgba(255, 138, 43, 0.1), transparent 70%),
+    radial-gradient(700px 200px at 78% 85%, rgba(144, 112, 200, 0.12), transparent 70%),
+    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-sunken) 62%, #08070b 100%);
+}
+
+.script-bg {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.72)),
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat,
+    linear-gradient(transparent calc(100% + var(--script-shift)), #050406 0), /* はみ出した分の下端は暗い地とする */
+    radial-gradient(ellipse at 50% 70%, hsl(var(--script-hue) 30% 26%), hsl(var(--script-hue) 24% 9%) 70%);
+}
+/* [M-UI-SCRIPT]「物を見せる背景」背景と一枚に描いた物が沈まないよう、足元の線より上を明るく敷き、下は本文を読める濃さまで暗くする。 */
+.script-screen.shows-object .script-bg {
+  --object-shade: 0.2;
+  --object-shade-low: 0.25;
+  background:
+    linear-gradient(
+      rgba(0, 0, 0, var(--object-shade)),
+      rgba(0, 0, 0, var(--object-shade-low)) calc(378px + var(--script-shift)),
+      rgba(0, 0, 0, 0.72) calc(438px + var(--script-shift)),
+      rgba(0, 0, 0, 0.8)
+    ),
+    var(--script-image, none) center var(--script-shift) / 1280px 720px no-repeat,
+    #050406;
+}
+.script-screen.shows-object.lantern .script-bg { --object-shade: 0.45; --object-shade-low: 0.45; } /* 「残響の画」の暗さに寄せる */
+
+/* [I-PLAN-ASSETS] 系統アイコン（art/icons.svg のシンボル）。色は系統の色（currentColor）を受ける。 */
+.sys-icon { width: 100%; height: 100%; display: block; }
+.action-header .sys b .sys-icon { width: 11px; height: 11px; }
+.fx .sys-icon { width: 34px; height: 34px; filter: drop-shadow(0 0 10px currentColor); }
+
+/* [S-BG-INTERMISSION]「寄りの燈」補充の画面では、燈を背景の上・人物の下の層として、場の中央に寄りで置く。 */
+.refill-field .im-lantern {
+  position: absolute;
+  left: 640px; /* 左右の並びの間（[M-UI-INTERMISSION]「従者の補充の場」「寄りの燈」） */
+  top: 50%;
+  width: calc(62 * var(--master-dot)); /* 人物と同じ大きさのドットで描く */
+  height: calc(95 * var(--master-dot));
+  overflow: visible; /* 光の滲みは画の外へ広がる */
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* 壇は燈より後に置くため、重なりの順位を与えずに燈の上へ描かれる。順位を与えると、画面の上に重ねる
+   確認ダイアログより上に出て、ダイアログのボタンを覆う。 */
+.imfield .imstage { position: relative; }
+
+/* [S-LOOK-SUMMON-COMMON] セインの仮身：画を反転し、輪郭に燈火の色を帯びさせ、胸元に芯の火ほどの火を灯す。 */
+.figure-wrap.mine-creature { position: relative; display: block; }
+.mine-creature .figure-img {
+  transform: scaleX(-1);
+  filter: drop-shadow(0 0 2px rgba(255, 158, 64, 0.95)) drop-shadow(0 0 10px rgba(255, 138, 43, 0.55)) sepia(0.25);
+}
+.mine-creature .chest-flame {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 7px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 70%, #fff3c4 0%, #ffb054 45%, rgba(255, 120, 30, 0) 80%);
+  box-shadow: 0 0 10px 3px rgba(255, 138, 43, 0.6);
+  pointer-events: none;
+}
+
+/* [M-UI-SCREENS]［開発用のシーン選択］ */
+.dev-scene-select { margin-top: 12px; opacity: 0.7; }
+.scene-select-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+.scene-select-item { text-align: left; padding: 6px 10px; }
+.scenario-review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.scenario-review-label { width: 170px; font-size: 13px; }
+.scenario-review-bar { position: absolute; top: 16px; left: 20px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+.scenario-review-bar .script-skip { position: static; }
+.scene-select-toggle { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+
+/* [M-UI-HUD]【立ち絵の動き】「仮身の結びとほどけ」材の粒（大きさと色は figure-motion.ts が与える）。 */
+.mote { position: absolute; pointer-events: none; }
+
+/* [M-UI-INTERMISSION]「継承の演出」「供犠の演出」場の上に重ねる層。光の糸と粒を描く（src/ui/dom/intermission-fx.ts）。 */
+.im-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.im-fx-catch { position: fixed; inset: 0; z-index: 900; cursor: pointer; }
+.im-thread {
+  position: absolute;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: #ffd08a;
+  box-shadow: 0 0 6px 1px rgba(255, 138, 43, 0.85);
+}
+.im-mote { position: absolute; background: #ffd08a; box-shadow: 0 0 4px rgba(255, 138, 43, 0.9); }
+.im-burn-edge {
+  position: absolute;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #ff8a2b 25%, #ffd08a 50%, #ff8a2b 75%, transparent);
+  box-shadow: 0 0 8px 2px rgba(255, 138, 43, 0.6);
+}
+
+/* [M-UI-HUD]［立ち絵の動き］「立ち位置の入れ替え」滑る間はマスの縁で切らず、前へ出る者を手前に、下がる者を奥に描く。 */
+.cell:has(> .pose.pose-slide-front) { overflow: visible; z-index: 5; }
+.cell:has(> .pose.pose-slide-back) { overflow: visible; z-index: 4; }
+/* 「繋がりの糸」隊列交代で入れ替わる両者の胸元を結ぶ光の糸（主人公の陣は燈火の色、敵陣は敵陣の色）。 */
+.swap-thread { position: absolute; height: 2px; pointer-events: none; }
+.swap-thread-mine { background: #ffd08a; box-shadow: 0 0 6px 1px rgba(255, 138, 43, 0.85); }
+.swap-thread-foe { background: #d8c4ff; box-shadow: 0 0 6px 1px rgba(196, 160, 255, 0.85); }
+
+/* [M-UI-SCRIPT]【画面の構成】「立ち絵」背景の上、本文の背後に、盤面と同じ倍率で、足元を盤面の地面の帯の高さに置く
+   （背景の画の上端を画面の上端から 68px 上へはみ出させて置き、足元は画の上から 393px、画面では y 325）。背景ほど暗くしない。 */
+.script-figures { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; }
+.script-figure { position: absolute; top: 0; height: calc(var(--ground, 393px) + var(--script-shift)); transform: translateX(-50%); display: flex; align-items: flex-end; }
+.script-figure.turned { transform: translateX(-50%) scaleX(-1); } /* 「味方と向き合う」 */
+.script-figure .figure-img { height: calc(var(--figure-dots, 96) * var(--master-dot)); max-width: none; filter: brightness(var(--figure-bright, 0.85)); }
+.script-screen.lantern .script-figure .figure-img { filter: brightness(0.6); } /* 「残響の画」記憶の中の人物は、他の提示の人物より暗くする */
+
+/* [M-UI-SCRIPT]【画面の構成】「本文の位置」立ち絵のある提示では、本文を足元の線（y 325）より下に積み、
+   足元の線から下へ背景をさらに暗くする。枠は描かない。1頁は6行まで（script-player.ts）。 */
+.script-ground-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(393px + var(--script-shift));
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55) 40px, rgba(0, 0, 0, 0.7));
+}
+.script-screen.lowered .script-page { top: calc(420px + var(--script-shift)); gap: 8px; }
+.script-screen.lowered .script-wait { bottom: 18px; }
+/* ［戦闘中の提示］戦闘の UI を消し、戦闘背景・立ち絵・粒だけを残す。UI のあった所には背景の続きを描き、本文の下を暗くする。
+   脚本の層は描画フレームごとに組み直すため、移り変わりを持つものはバトル画面の側に置く。 */
+.battle { position: relative; }
+.battle::before,
+.battle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+.battle::before {
+  top: 0;
+  height: calc(var(--battle-field-top) - 1px); /* 戦域は区画の境の線の分だけ 1px 上から始まる */
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.25), rgba(8, 7, 11, 0.25)),
+    var(--screen-image, none) center calc(var(--image-top) - 1px) / 1280px 720px no-repeat,
+    var(--bg-deep);
+}
+.battle::after {
+  top: calc(var(--battle-field-top) + var(--battle-cell-height) - 1px);
+  bottom: 0;
+  background:
+    linear-gradient(rgba(8, 7, 11, 0.55), rgba(8, 7, 11, 0.76) 40px, rgba(8, 7, 11, 0.85)),
+    var(--screen-image, none) center calc(var(--image-top) - var(--battle-field-top) - var(--battle-cell-height)) / 1280px 720px no-repeat,
+    #050406;
+}
+.battle::before,
+.battle::after,
+.battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .val-float) { transition: opacity 0.15s linear; }
+.screen-root:is(.cue-showing, .outcome-clearing) .battle::before,
+.screen-root:is(.cue-showing, .outcome-clearing) .battle::after { opacity: 1; }
+.screen-root:is(.cue-showing, .outcome-clearing) .battle :is(.timeline-host, .stamps, .plate, .ground, .dock-slot, .blist, .why, .footer-strip, .val-float) { opacity: 0; }
+
+/* [M-UI-HUD]「決着の提示」戦闘の UI は上の .outcome-clearing で消し、勝敗の文を足元より下の中央に現す。 */
+.outcome {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  padding-top: 372px;
+  text-align: center;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  text-shadow: 0 2px 8px #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s linear;
+  --outcome-line: var(--ember);
+}
+.outcome-lose { --outcome-line: #8a7cb0; }
+.screen-root.outcome-text .outcome { opacity: 1; pointer-events: auto; }
+.outcome-title { font-size: 26px; font-weight: 500; letter-spacing: 0.14em; text-indent: 0.14em; line-height: 1.3; }
+.outcome-title::before,
+.outcome-title::after {
+  content: '';
+  display: block;
+  width: 205px;
+  height: 1px;
+  margin: 9px auto;
+  background: linear-gradient(90deg, transparent, var(--outcome-line), transparent);
+}
+.outcome-note { font-size: 16px; margin: 14px 0 18px; color: #b9b2a6; }
+.outcome-actions { display: flex; gap: 14px; justify-content: center; }
+.outcome-action {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 8px 20px;
+  color: var(--ink);
+  background: rgba(12, 10, 16, 0.8);
+  border: 1px solid var(--ember-dim);
+  cursor: pointer;
+}
+/* 「ボタン」▾ は ⟲ 取消 の右に付ける（並びの間隔 14px と枠の 1px を詰める）。 */
+.outcome-undo-points { margin-left: -15px; padding: 8px 11px; }
+.outcome-action:hover { color: #fff; border-color: var(--ember); background: #3a2410; }
+.outcome-action:disabled { opacity: 0.4; cursor: default; }
+.screen-root.outcome-clearing .battle .bcol-empty .figure:not(.figure-downed) { opacity: 0; transition: opacity 0.15s linear; }
+/* 「敗北の案内」戦闘背景と敵を暗く沈め、倒れたセインを残す。 */
+.screen-root.outcome-clearing .battle::before,
+.screen-root.outcome-clearing .battle::after { transition: opacity 0.15s linear, filter 0.4s linear; }
+.screen-root.outcome-dark .battle::before,
+.screen-root.outcome-dark .battle::after,
+.screen-root.outcome-dark .battle :is(.field-bg, .column-bg),
+.screen-root.outcome-dark .battle .bcol-foe .shot { filter: grayscale(0.75) brightness(0.45); transition: opacity 0.15s linear, filter 0.4s linear; }
+/* 「残すHP」勝利では、主人公のHPの数値と帯だけを元の位置へ残す。 */
+.battle .bcol-mine.master .plate :is(.pname, .chips) { transition: opacity 0.15s linear; }
+.screen-root.outcome-keep-hp .battle .bcol-mine.master .plate { opacity: 1; background: none; border-bottom-color: transparent; }
+.screen-root.outcome-keep-hp .battle .bcol-mine.master .plate :is(.pname, .chips) { opacity: 0; }
+.screen-root.outcome-keep-hp .battle .bcol-mine.master .hp-bar { background: rgba(70, 48, 58, 0.9); }
+/* 続くつなぎでは、撃破後の脚本の本文と重ならないよう、文を先に消す。 */
+.bridge-board .battle .bcol-mine.master .plate,
+.bridge-board .outcome { animation: script-bridge-text 0.15s linear forwards; }
+
+/* [M-UI-SCROLL]「スクロールバーの見た目」細く、暗い色に合わせる。 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3a3444; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #564d66; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* [M-UI-SCREENS]［常の動き］灰と火の粉の置き場。常置のキャンバス（dom/ambient.ts）を付け替える。背景の上、人物の後ろ。 */
+.ambient-slot { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ambient-slot > .ambient { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.screen.screen-title,
+.screen.screen-ending { position: relative; isolation: isolate; }
+.screen > .ambient-slot { z-index: -1; }
+.refill-field { isolation: isolate; }
+.refill-field > .ambient-slot { z-index: -1; }
+/* 「立ち姿の呼吸」脚本と継承の場の立ち絵。盤面のマスターと同じ倍率で、腰の高さで分ける。 */
+.idle-shot { position: relative; }
+.idle-shot > * {
+  --breath-cut: calc(round(down, var(--figure-dots, 96) - var(--figure-body, var(--figure-dots, 96)) * 0.55, 1) * var(--master-dot));
+}
+/* 「燈の揺らぎ」光の滲みと燈火の明暗。明るさだけの変化であり、演出の簡略化でも行う。 */
+@keyframes lantern-flicker {
+  0%, 100% { opacity: 1; }
+  35% { opacity: 0.72; }
+  60% { opacity: 0.9; }
+  80% { opacity: 0.78; }
+}
+.im-lantern .lantern-halo,
+.im-lantern .lantern-light,
+.im-lantern .lantern-flame { animation: lantern-flicker 2.4s ease-in-out var(--flicker-delay, 0ms) infinite; }
+/* 「バトルの静止中」実行を指示できる自軍のアクションの縁を明滅させ、手を待っていることを示す。 */
+@keyframes ready-card {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0) inset; }
+  50% { box-shadow: 0 0 0 1px rgba(255, 138, 43, 0.6) inset, 0 0 8px -2px rgba(255, 138, 43, 0.55); }
+}
+.screen-root.time-stopped .bcol-mine .action-card:not(.dim):not(.in-use):not(.pause-focus):not(.waiting-thought):not(.idle-mind) {
+  animation: ready-card 2.4s ease-in-out infinite;
+}
+
+/* [M-UI-TIMELINE]「顔の印」基準の立ち絵から切り抜いた頭（16 ドット四方を 16px）。縁は系統の色、系統の無い手は陣の色。 */
+.tl-face {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background-repeat: no-repeat;
+  background-color: #120e16;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgb(var(--side-rgb));
+  transform: translateX(calc(var(--face-shift, 0) * 8px));
+}
+.tl-face.mind { box-shadow: 0 0 0 1px var(--vp); }
+.tl-face.martial { box-shadow: 0 0 0 1px var(--hp); }
+.tl-face.stance { box-shadow: 0 0 0 1px var(--ap); }
+.tl-face.summon { box-shadow: 0 0 0 1px var(--miasma); }
+.tl-face.swap { box-shadow: 0 0 0 1px var(--pp); }
+.tl-mark.faced { overflow: visible; }
+.tl-mark.faced:not(.beyond) .tl-face { margin-left: 2px; } /* 縦線の右に置く */
+.tl-mark.beyond.faced { justify-content: flex-end; }
+.tl-mark.beyond .tl-face { opacity: 0.75; margin-right: 11px; } /* 右に「»」を置く */
+.tl-mark.beyond.faced::after { right: 2px; }
+.tl-mark.hl .tl-face { outline: 1px solid #fff; outline-offset: 1px; }
+.tl-mark.tl-new .tl-face { outline: 1px solid var(--ember); outline-offset: 1px; filter: drop-shadow(0 0 4px var(--ember)); }
+/* 打ち消した印：色を抜き、斜線で打ち消す。 */
+.tl-mark.tl-gone .tl-face { opacity: 1; filter: grayscale(1) brightness(0.75); outline: 1px dashed rgb(var(--side-rgb)); outline-offset: 1px; }
+.tl-mark.tl-gone .tl-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent calc(50% - 1px), rgb(var(--side-rgb)) calc(50% - 1px), rgb(var(--side-rgb)) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+/* [M-UI-INTERMISSION]「資質の詳細」系統の印（アクションカードと同じ色と形）と、乗せている手の説明の帯。 */
+.sys-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  border-radius: 2px;
+  color: #0b0a0e;
+  vertical-align: -2px;
+  flex: none;
+}
+.sys-mark .sys-icon { width: 11px; height: 11px; }
+.sys-mark.mind { background: var(--vp); }
+.sys-mark.martial { background: var(--hp); }
+.sys-mark.stance { background: var(--ap); }
+.sys-mark.summon { background: var(--miasma); }
+.sys-mark.swap { background: var(--pp); }
+.im-detail {
+  position: sticky;
+  bottom: -12px; /* 欄の下の余白まで貼り付け、資質の一覧が長くても見える所に置く */
+  margin-top: 10px;
+  padding: 7px 10px;
+  min-height: 72px; /* 説明2行と効き目1行。乗せる手で高さを変えず、下のカードを隠さない */
+  border: 1px solid var(--line);
+  background: #120f16;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+/* 「カードの高さ」3段の一覧と帯を、欄の高さにちょうど収める。 */
+.imcol[data-scroll-keep] { padding-bottom: 0; }
+.imcol[data-scroll-keep] .im-detail { bottom: 0; margin-top: 2px; }
+/* 「続きの印」 */
+.pool-more {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  box-sizing: border-box;
+  font-size: 12px;
+  color: var(--ember);
+  background: linear-gradient(transparent, var(--bg-deep) 82%);
+  pointer-events: none;
+}
+.pool-more:empty { display: none; }
+/* 溶けきらない資質の文字と重ならないよう、文字の下に地の色の札を敷く */
+.pool-more > span { padding: 1px 10px 2px; border: 1px solid rgba(255, 138, 43, 0.45); border-radius: 3px; background: var(--bg-deep); }
+.im-detail.shown { color: var(--ink); border-color: rgba(255, 138, 43, 0.45); }
+.im-detail-text { white-space: pre-line; }
+.im-detail-name { margin-right: 10px; color: var(--ember); font-weight: 700; }
+.im-detail-name:empty { display: none; }
+
+/* ── [M-UI-GUIDE] 初めての操作の誘導 ── */
+.guide-layer { position: absolute; inset: 0; z-index: 19; overflow: hidden; pointer-events: none; }
+.guide-layer > * { position: absolute; box-sizing: border-box; pointer-events: none; }
+/* 待つ：指すカードだけを残して暗くする */
+.guide-hole { border: 1px solid var(--ember); box-shadow: 0 0 0 2000px rgba(5, 4, 8, 0.55); animation: guide-in 0.4s linear; }
+.guide-ring { border: 2px solid var(--ember); box-shadow: 0 0 14px 2px rgba(255, 138, 43, 0.65); animation: guide-pulse 1.2s ease-in-out infinite; }
+/* 見送り：使える手を淡く囲み、タイムラインに時の進む向きの光を走らせる */
+.guide-choice { border: 1px solid #ffd08a; animation: guide-pulse 2.4s ease-in-out infinite; }
+.guide-flow { background: linear-gradient(90deg, transparent, rgba(255, 138, 43, 0.3) 40%, rgba(255, 208, 138, 0.6) 55%, transparent) no-repeat; background-size: 320px 100%; animation: guide-flow 1.5s ease-in-out 0.3s both; }
+.guide-press { width: 33px; height: 48px; color: var(--ink); filter: drop-shadow(0 0 5px #000); animation: guide-press 1.2s ease-in-out infinite; }
+.guide-mouse { display: block; width: 33px; height: 48px; }
+.guide-spark { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #ffd08a; box-shadow: 0 0 12px 4px rgba(255, 138, 43, 0.9); animation: guide-spark 1.6s ease-in-out infinite; }
+/* 取消：HPから画面の隅のボタンまで視線を運ぶ、大きな光 */
+.guide-spark-far { width: 16px; height: 16px; margin: -8px 0 0 -8px; box-shadow: 0 0 26px 10px rgba(255, 138, 43, 0.9); animation-duration: 1.8s; }
+@keyframes guide-in { from { opacity: 0; } }
+@keyframes guide-flow { from { background-position: -320px 0; } to { background-position: 1280px 0; } }
+@keyframes guide-pulse { 50% { opacity: 0.35; } }
+@keyframes guide-press {
+  0%, 100% { transform: none; --mouse-press: #5a3a1c; }
+  45%, 65% { transform: translateY(4px); --mouse-press: #ff8a2b; }
+}
+@keyframes guide-spark {
+  0% { transform: none; opacity: 0; }
+  15% { opacity: 1; }
+  80%, 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+.simplify-effects .guide-flow,
+.simplify-effects .guide-spark { display: none; }
+.simplify-effects .guide-press { animation: guide-press-still 1.2s ease-in-out infinite; }
+@keyframes guide-press-still { 0%, 100% { --mouse-press: #5a3a1c; } 45%, 65% { --mouse-press: #ff8a2b; } }
+
+/* ── [M-REWIND-UNDO]「巻き戻しの示し方」 ── */
+.undo-layer { position: absolute; inset: 0; z-index: 18; overflow: hidden; pointer-events: none; }
+.undo-layer * { pointer-events: none !important; }
+/* 残像：適用の直前の画面の写しのうち、立ち絵だけを見せる */
+.undo-ghost { position: absolute; inset: 0; visibility: hidden; filter: grayscale(1) brightness(1.7); animation: undo-ghost 0.6s ease-out both; }
+.undo-ghost * { visibility: hidden !important; }
+.undo-ghost .pose,
+.undo-ghost .pose * { visibility: visible !important; }
+.undo-sweep {
+  position: absolute;
+  background: linear-gradient(270deg, transparent, rgba(255, 208, 138, 0.75) 45%, rgba(255, 138, 43, 0.35) 60%, transparent) no-repeat;
+  background-size: 320px 100%;
+  animation: undo-sweep 0.6s ease-in-out both;
+}
+.undo-value { position: absolute; border: 1px solid #ffd08a; background: rgba(255, 208, 138, 0.35); box-shadow: 0 0 12px 3px rgba(255, 170, 80, 0.7); animation: undo-value 0.9s ease-out both; }
+/* 前に選んだ手：「取消」のボタンと同じ記号を、表示名の後ろに小さく添える */
+.action-card.undone .nm::after { content: '⟲'; margin-left: 7px; font-family: var(--font-ui); font-size: 12px; font-weight: 400; color: #b07a4c; }
+/* [M-UI-HUD]「取消から届く光」長さは REWIND_FLIGHT_MS */
+.rewind-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(3px + 4px * var(--spark));
+  height: calc(3px + 4px * var(--spark));
+  border-radius: 50%;
+  background: #ff9d45;
+  box-shadow: 0 0 8px 2px rgba(255, 138, 43, 0.8);
+  opacity: 0;
+  animation: rewind-spark 600ms ease-in both;
+}
+.rewind-spark.head { background: #fff0cf; box-shadow: 0 0 14px 5px rgba(255, 176, 96, 0.95); }
+@keyframes rewind-spark {
+  0% { offset-distance: 0%; opacity: var(--spark); }
+  95% { opacity: var(--spark); }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes undo-ghost { from { opacity: 0.8; } to { opacity: 0; transform: translateX(28px); } }
+@keyframes undo-sweep { from { background-position: 1280px 0; } to { background-position: -320px 0; } }
+@keyframes undo-value { from { opacity: 1; } to { opacity: 0; } }
+.simplify-effects .undo-ghost { animation-name: undo-value; }
+.simplify-effects .undo-sweep { display: none; }
+
+/* [M-UI-PLAYBACK]「余白の印」 */
+.resume-mark { display: none; position: absolute; z-index: 19; pointer-events: none; font-size: 13px; line-height: 1; color: #ffd08a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.screen-root.time-stopped ~ .resume-mark.on { display: block; }
+/* 「待てるカードの印」待てるカードの右下に置く。乗せている間は明るくする。 */
+.await-mark { display: none; position: absolute; z-index: 1; right: 5px; bottom: 2px; padding: 0 6px; border: 1px solid var(--ember-dim); border-radius: 3px; font-size: 11px; line-height: 13px; color: var(--ember); }
+.screen-root.time-stopped .action-card.awaitable .await-mark { display: block; }
+.action-card.awaitable:hover .await-mark { border-color: var(--ember); background: rgba(255, 138, 43, 0.22); color: #ffd08a; }
+
+/* [M-INHERIT-POOL]［継承の予定とまとめての確定］ */
+.plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; min-height: 30px; }
+.plan-bar h3 { margin: 0; }
+.plan-commit { flex-shrink: 0; }
+.inherit-card.planned { border-color: var(--ember); border-left-color: var(--ember); background: #1b1309; }
+.inherit-outcome .plan-mark { color: var(--ember); font-weight: 700; white-space: nowrap; }
+.implates .pms { max-width: 190px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
+.implates-party.tight .pms { max-width: 108px; }
+.implates .pms.planned { color: #ffd08a; }
+
+/* [M-UI-HUD]「回帰の数を示す画面」画面の上端の帯では、上へ浮かべると切れるため、「+1」を印の左に浮かべる */
+.imhead .rewind-core { margin-left: 20px; } /* 「+1」が隣のボタンに重ならない幅 */
+.imhead .rewind-plus { right: 100%; top: 0; margin-right: 6px; animation-name: rewind-plus-side; }
+@keyframes rewind-plus-side {
+  0% { opacity: 0; transform: translateX(6px); }
+  15%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(-4px); }
+}

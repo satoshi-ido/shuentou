@@ -5,8 +5,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACTION_DESCRIPTIONS, KIND_DESCRIPTIONS } from './authoring/action-descriptions.js';
 import { ATTENDANTS } from './authoring/attendants.js';
+import { CREATURE_FORMS, CREATURE_OVERRIDES } from './authoring/creatures.js';
 import { BOOKS } from './authoring/books.js';
+import { ECHOES } from './authoring/echoes.js';
 import { ENEMIES } from './authoring/enemies.js';
 import { AI_PROFILES } from './authoring/profiles.js';
 import { ASSETS } from './authoring/assets.js';
@@ -15,17 +18,21 @@ import { STRINGS } from './authoring/strings.js';
 import { SCENES } from './authoring/scenes.js';
 import { SCRIPTS } from './authoring/scripts.js';
 import {
+  applyActionDescriptions,
   buildAttendantRecords,
   buildAiProfileRecords,
   buildAssetRecords,
   buildBookRecord,
+  buildEchoRecords,
   buildHelpRecords,
   buildScriptRecords,
+  checkScriptFigures,
   buildStringRecords,
+  creatureMaxHp,
   buildSceneRecords,
-  formatArSuffix,
   generateHeroInitActions,
   mergeActionRecords,
+  VARIANT_DISPLAY,
 } from './lib.js';
 import { expandCreature, expandEnemyTemplate } from './templates.js';
 
@@ -55,11 +62,15 @@ function serializeRecordMap(constName, typeName, record) {
   );
 }
 
-function serializeHeroInit(order) {
+function serializeHeroInit(order, uses) {
   // [M-DATA-HERO-INIT]［ユニット定義］表示名・役割名・最大HP。
-  const unit = { display_name: 'セイン', role_name: 'マスター', max_hp: 60 };
+  const unit = { display_name: 'セイン', role_name: null, max_hp: 60 };
   return (
     `export const HERO_INIT_ACTIONS = ${JSON.stringify(order, null, 2)} as const satisfies readonly string[];
+
+` +
+    // [M-DATA-HERO-INIT]［初期使用回数の上書き］
+    `export const HERO_INIT_USES = ${JSON.stringify(uses, null, 2)} as const satisfies Readonly<Record<string, number>>;
 
 ` +
     `export const HERO_INIT_UNIT = ${JSON.stringify(unit, null, 2)} as const;
@@ -75,10 +86,25 @@ function sceneById(sceneId) {
   return scene;
 }
 
-// [M-DATA-CREATUREID] 接頭辞 CREATURE_。召喚アクションの ar_summon 帯ごとに造形〈眷属〉を作り分け、
-// 同一レコードを複数の召喚アクションから参照する。
-function creatureIdOf(arSummonTenths) {
-  return `CREATURE_THRALL_${formatArSuffix(arSummonTenths)}`;
+// [M-DATA-CREATUREID]【レコード一覧】敵マスターの召喚の帯（ARの昇順）に、シーンの造形の creature_id を割り当てる。
+// 帯の数と造形の数が一致しない入力を棄却する。
+function creatureFormsOf(entry, level) {
+  const bands = [];
+  expandEnemyTemplate(entry, level, (arTenths) => {
+    if (!bands.includes(arTenths)) {
+      bands.push(arTenths);
+    }
+    return 'CREATURE_PENDING';
+  });
+  if (bands.length === 0) {
+    return [];
+  }
+  const forms = CREATURE_FORMS[entry.scene_id];
+  bands.sort((left, right) => left - right);
+  if (forms === undefined || forms.ids.length !== bands.length) {
+    throw new Error(`クリーチャーの造形の数が召喚の帯の数と一致しない: ${entry.scene_id}（帯 ${bands.length}）`);
+  }
+  return bands.map((arTenths, index) => ({ arTenths, creatureId: forms.ids[index], displayName: forms.names[index], material: forms.material }));
 }
 
 function main() {
@@ -86,19 +112,23 @@ function main() {
   const enemyMasters = {};
   const creatureMasters = {};
   const templatesByEnemy = {};
-  // 召喚アクションが参照する ar_summon 帯。決定論のため昇順の一意集合として扱う（[I-STATE-JSON]）。
-  const summonBands = [];
-
-  const summonIdOf = (arTenths) => {
-    if (!summonBands.includes(arTenths)) {
-      summonBands.push(arTenths);
-    }
-    return creatureIdOf(arTenths);
-  };
+  // 召喚が呼ぶクリーチャー（シーンの造形と ar_summon）。シーンの順に並ぶ。
+  const creatures = [];
 
   for (const entry of ENEMIES) {
     const scene = sceneById(entry.scene_id);
-    const { rows, records, acts } = expandEnemyTemplate(entry, scene.level, summonIdOf);
+    // [M-DATA-ENEMYMASTER]［テンプレートとレコードの関係］アクションの基準レベル。別に定めない限りシーンのレベル。
+    const arLevel = entry.ar_level ?? scene.level;
+    const forms = creatureFormsOf(entry, arLevel);
+    creatures.push(...forms);
+    const summonIdOf = (arTenths) => {
+      const form = forms.find((candidate) => candidate.arTenths === arTenths);
+      if (form === undefined) {
+        throw new Error(`召喚の帯に造形が無い: ${entry.scene_id} AR ${arTenths}`);
+      }
+      return form.creatureId;
+    };
+    const { rows, records, acts } = expandEnemyTemplate(entry, arLevel, summonIdOf);
     actionGroups.push(records);
     templatesByEnemy[entry.enemy_id] = rows;
     enemyMasters[entry.enemy_id] = {
@@ -115,16 +145,43 @@ function main() {
     };
   }
 
-  for (const arTenths of [...summonBands].sort((left, right) => left - right)) {
-    const creature = expandCreature(creatureIdOf(arTenths), '眷属', arTenths);
-    creatureMasters[creature.record.creature_id] = creature.record;
+  for (const form of creatures) {
+    // [M-DATA-CREATUREID]【個別の上書き】所持アクションの AR と最大HPを、基準式に代えて上書きする。
+    const override = CREATURE_OVERRIDES[form.creatureId] ?? {};
+    const actArTenths = override.act_ar_summon === undefined ? form.arTenths : override.act_ar_summon * 10;
+    const creature = expandCreature(form.creatureId, form.displayName, actArTenths, override.special ?? null, override.systems ?? null, override.strip ?? null, override.heavy ?? null, override.variant ?? null);
+    creature.record.max_hp = override.max_hp ?? creatureMaxHp(form.arTenths);
+    // [M-DATA-CREATUREMASTER] 材（material）は表示名の次に置く
+    const { creature_id, display_name, ...rest } = creature.record;
+    creatureMasters[creature_id] = { creature_id, display_name, material: form.material, ...rest };
     actionGroups.push(creature.records);
+  }
+  // [M-DATA-CREATUREID]【レコード一覧】クリーチャーの表示名はマスター全体で重ねない。
+  const creatureNames = {};
+  for (const record of Object.values(creatureMasters)) {
+    const other = creatureNames[record.display_name];
+    if (other !== undefined) {
+      throw new Error(`クリーチャーの表示名「${record.display_name}」が ${other} と ${record.creature_id} で重なっている`);
+    }
+    creatureNames[record.display_name] = record.creature_id;
   }
 
   const heroInit = generateHeroInitActions();
   actionGroups.push(heroInit.records);
 
-  writeGenerated('action-masters.ts', serializeRecordMap('ACTION_MASTERS', 'ActionMasterRecord', mergeActionRecords(actionGroups)));
+  const actionMasters = applyActionDescriptions(mergeActionRecords(actionGroups), KIND_DESCRIPTIONS, ACTION_DESCRIPTIONS);
+  // [M-STATE-ACTIONMASTER]［表示名の付け方］未命名のレコードを残さず、共有のレコードの変種の名を他のレコードに使わない。
+  const variantNames = Object.values(VARIANT_DISPLAY);
+  for (const record of Object.values(actionMasters)) {
+    if (record.display_name.startsWith('[')) {
+      throw new Error(`アクションの表示名が未命名：${record.class_id}`);
+    }
+    const stem = record.display_name.replace(/・[一二三四五六七八九]$/, '');
+    if (variantNames.includes(stem) && record.display_name === stem) {
+      throw new Error(`アクションの表示名「${record.display_name}」が共有のレコードの変種の名と重なる：${record.class_id}`);
+    }
+  }
+  writeGenerated('action-masters.ts', serializeRecordMap('ACTION_MASTERS', 'ActionMasterRecord', actionMasters));
   writeGenerated('enemy-masters.ts', serializeRecordMap('ENEMY_MASTERS', 'EnemyMasterRecord', enemyMasters));
   writeGenerated('creature-masters.ts', serializeRecordMap('CREATURE_MASTERS', 'CreatureMasterRecord', creatureMasters));
   writeGenerated('scene-masters.ts', serializeRecordMap('SCENE_MASTERS', 'SceneMasterRecord', buildSceneRecords(SCENES)));
@@ -132,7 +189,7 @@ function main() {
     'attendant-masters.ts',
     serializeRecordMap('ATTENDANT_MASTERS', 'AttendantMasterRecord', buildAttendantRecords(ATTENDANTS)),
   );
-  writeGenerated('hero-init.ts', serializeHeroInit(heroInit.order));
+  writeGenerated('hero-init.ts', serializeHeroInit(heroInit.order, heroInit.uses));
 
   // [M-INHERIT-POOL]［壁割り手段の常設］担当表は authoring の breaker 枠から導く。
   const breakers = [];
@@ -164,13 +221,16 @@ function main() {
   // [M-DATA-STRINGMASTER]・[M-DATA-HELPMASTER]・[M-DATA-ASSETMASTER]。本文は [I-PLAN-TEXT] のプレースホルダ。
   writeGenerated('string-masters.ts', serializeRecordMap('STRING_MASTERS', 'StringMasterRecord', buildStringRecords(STRINGS)));
   writeGenerated('help-masters.ts', serializeRecordMap('HELP_MASTERS', 'HelpMasterRecord', buildHelpRecords(HELPS)));
-  writeGenerated('asset-masters.ts', serializeRecordMap('ASSET_MASTERS', 'AssetMasterRecord', buildAssetRecords(ASSETS)));
+  const assetRecords = buildAssetRecords(ASSETS);
+  writeGenerated('asset-masters.ts', serializeRecordMap('ASSET_MASTERS', 'AssetMasterRecord', assetRecords));
 
   // [S-SCRIPT-SCHEMA]・[S-SCRIPT-RECORDS]。本文は [I-PLAN-TEXT] のプレースホルダ。
-  writeGenerated(
-    'script-masters.ts',
-    serializeRecordMap('SCRIPT_MASTERS', 'ScriptMasterRecord', buildScriptRecords(SCRIPTS, SCENES)),
-  );
+  const scriptRecords = buildScriptRecords(SCRIPTS, SCENES);
+  checkScriptFigures(scriptRecords, assetRecords);
+  writeGenerated('script-masters.ts', serializeRecordMap('SCRIPT_MASTERS', 'ScriptMasterRecord', scriptRecords));
+
+  // [S-ECHO-SCHEMA] 残響マスタ。
+  writeGenerated('echo-masters.ts', serializeRecordMap('ECHO_MASTERS', 'EchoMasterRecord', buildEchoRecords(ECHOES, scriptRecords)));
 
   // [A-PROFILE-SCHEMA] AIプロファイルマスタ。
   writeGenerated(

@@ -28,6 +28,11 @@ export interface StepDeps {
   readonly onCue?: CueSink;
 }
 
+// [M-DATA-AUDIO-CUE] ステートの写しを進めるときの依存。発火契機の受け口を外す（写しの遷移では発火しない）。
+export function silentDeps(deps: StepDeps): StepDeps {
+  return { createCreature: deps.createCreature };
+}
+
 export interface StepResult {
   readonly outcome: BattleOutcome;
 }
@@ -47,7 +52,7 @@ export function runPreDecision(state: BattleState, deps: StepDeps): BattleOutcom
   const outcome = runP5Discard(state);
   if (outcome === 'NONE') {
     runP6Advance(state);
-    runP7Landing(state, recoveryCompleteIds);
+    runP7Landing(state, recoveryCompleteIds, deps.onCue);
   }
   return outcome;
 }

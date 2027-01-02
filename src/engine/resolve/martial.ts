@@ -14,18 +14,19 @@ import {
   effectiveRange,
 } from '../effective.js';
 import type { InterferePos } from '../../data/types.js';
+import type { StunnedState } from '../cue.js';
 import { hasFlag } from '../flags.js';
 import { allocateInstanceId, type InstanceIdCounter } from '../instantiate.js';
 import type { ActionInstance, Side, Unit } from '../types.js';
 
-function opposingUnits(units: readonly (Unit | null)[], side: Side): Unit[] {
+export function opposingUnits(units: readonly (Unit | null)[], side: Side): Unit[] {
   const opposing = side === 'MINE' ? [2, 3] : [0, 1];
   return opposing
     .map((idx) => units[idx])
     .filter((unit): unit is Unit => unit !== null);
 }
 
-function distance(a: number, b: number): number {
+export function distance(a: number, b: number): number {
   return Math.abs(a - b);
 }
 
@@ -34,11 +35,19 @@ export interface InterferenceRequest {
   readonly pos: InterferePos;
 }
 
+export interface MissValues {
+  readonly atk: number;
+  readonly defense: number;
+}
+
 export interface MartialOutcome {
   readonly interferenceRequest: InterferenceRequest | null;
   readonly hitUnitIds: readonly string[]; // 命中した対象すべて（位置干渉の発火判定に用いる）
-  readonly missUnitIds: readonly string[]; // 射程内で回避した対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
+  readonly missUnitIds: readonly string[]; // 射程内で防壁の殻に受け止めた対象（[M-DATA-AUDIO-CUE] MISS の通知に用いる）
+  readonly missValues: Readonly<Record<string, MissValues>>; // 受け止めた対象ごとの、判定で比べた値（[M-UI-HUD]「防がれた理由」の通知に用いる）
   readonly stunHitUnitIds: readonly string[]; // うち stun 付き技が命中した対象（[M-PIPE-P2-APPLY]#4）
+  readonly stunnedStates: Readonly<Record<string, StunnedState>>; // スタンが効く対象の、命中した時点の状態（[M-UI-HUD]「被弾のやられ」）
+  readonly hpDamageByUnit: Readonly<Record<string, number>>; // 命中した対象ごとのHPダメージ（[M-UI-HUD]「命中の示し方」の通知に用いる）
 }
 
 function findActiveInstance(unit: Unit, instanceId: string): ActionInstance | undefined {
@@ -119,7 +128,7 @@ export interface MartialContext {
 // [M-RESOLVE-MARTIAL] Step 4 本体。
 export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionInstance): MartialOutcome {
   if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
-    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], stunHitUnitIds: [] };
+    return { interferenceRequest: null, hitUnitIds: [], missUnitIds: [], missValues: {}, stunHitUnitIds: [], stunnedStates: {}, hpDamageByUnit: {} };
   }
   const effRange = effectiveRange(actor, action);
   const effAtk = effectiveAtk(actor, action);
@@ -129,11 +138,15 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
 
   const hitUnitIds: string[] = [];
   const missUnitIds: string[] = [];
+  const missValues: Record<string, MissValues> = {};
   const stunHitUnitIds: string[] = [];
+  const stunnedStates: Record<string, StunnedState> = {};
+  const hpDamageByUnit: Record<string, number> = {};
   for (const target of targets) {
     const targetDefense = ctx.defenseOf(target);
     if (effAtk < targetDefense) {
-      missUnitIds.push(target.unit_id); // 回避
+      missUnitIds.push(target.unit_id); // 受け止め（実効攻撃力 < 実効防御力）
+      missValues[target.unit_id] = { atk: effAtk, defense: targetDefense };
       continue;
     }
     hitUnitIds.push(target.unit_id);
@@ -145,6 +158,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
     const dmgVp = levelVpDamage(effectiveDmgVpCenti(actor, action));
     const dmgPp = levelPpDamage(effectiveDmgPpCenti(actor, action), ctx.level);
     const dmgAp = levelApDamage(effectiveDmgApCenti(actor, action));
+    hpDamageByUnit[target.unit_id] = dmgHp;
     target.hp = target.hp - dmgHp;
     target.vp = Math.max(target.vp - dmgVp, 0);
     target.pp = Math.max(target.pp - dmgPp, 0);
@@ -153,6 +167,13 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
     // マス占有を維持する。即時型アクションでは [M-PIPE-INSTANT]#3 の即時破棄が続けて撤去する。
     if (target.hp <= 0) {
       target.state = 'PENDING_DISCARD';
+    }
+    if (action.base_params.stun) {
+      if (target.state === 'STARTUP') {
+        stunnedStates[target.unit_id] = 'STARTUP';
+      } else if (target.state === 'THOUGHT' && target.elapsed_thought > 0) {
+        stunnedStates[target.unit_id] = 'THOUGHT';
+      }
     }
 
     applySeal(target, action.base_params.give_seal);
@@ -168,7 +189,7 @@ export function resolveMartial(ctx: MartialContext, actor: Unit, action: ActionI
   }
 
   const interferenceRequest = resolveInterferenceRequest(action, targets, hitUnitIds, actor.side);
-  return { interferenceRequest, hitUnitIds, missUnitIds, stunHitUnitIds };
+  return { interferenceRequest, hitUnitIds, missUnitIds, missValues, stunHitUnitIds, stunnedStates, hpDamageByUnit };
 }
 
 function resolveInterferenceRequest(

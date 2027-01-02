@@ -57,6 +57,7 @@ export const AI_PROFILE_MASTERS = {
       "board": 200
     },
     "action_bonus": {
+      "SPECIAL": 900,
       "SUMMON": 800
     },
     "dynamic_weight": null
@@ -69,6 +70,7 @@ export const AI_PROFILE_MASTERS = {
     },
     "action_bonus": {
       "MIND": 300,
+      "SPECIAL": 900,
       "SUMMON": 600
     },
     "dynamic_weight": null
@@ -114,6 +116,8 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 130
     },
     "action_bonus": {
+      "SPECIAL": 900,
+      "STANCE": 1000,
       "STRIP_PP": 900
     },
     "dynamic_weight": null
@@ -123,7 +127,10 @@ export const AI_PROFILE_MASTERS = {
     "display_name": "枯渇（VP）",
     "weight_mult": {},
     "action_bonus": {
-      "STRIP_VP": 900
+      "DEBUFF": 900,
+      "SPECIAL": 900,
+      "STANCE": 1000,
+      "STRIP_VP": 2000
     },
     "dynamic_weight": null
   },
@@ -147,7 +154,8 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 200
     },
     "action_bonus": {
-      "HEAVY": 600
+      "HEAVY": 600,
+      "SPECIAL": 900
     },
     "dynamic_weight": null
   },
@@ -159,7 +167,7 @@ export const AI_PROFILE_MASTERS = {
       "pp": 50
     },
     "action_bonus": {
-      "PASS": -800
+      "PASS": 0
     },
     "dynamic_weight": null
   },
@@ -206,7 +214,8 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 200
     },
     "action_bonus": {
-      "PASS": -700
+      "PASS": -700,
+      "SPECIAL": 900
     },
     "dynamic_weight": null
   },
@@ -227,6 +236,11 @@ export const AI_PROFILE_MASTERS = {
       "impatience": 150
     },
     "action_bonus": {
+      "INTERFERE": 900,
+      "SPECIAL": 900,
+      "STRIP_AP": 900,
+      "STRIP_PP": 900,
+      "STRIP_VP": 2000,
       "SUMMON": 500
     },
     "dynamic_weight": null
@@ -238,7 +252,8 @@ export const AI_PROFILE_MASTERS = {
       "pp": 150
     },
     "action_bonus": {
-      "SELF_HARM": 700
+      "SELF_HARM": 700,
+      "SPECIAL": 900
     },
     "dynamic_weight": null
   },
@@ -257,7 +272,8 @@ export const AI_PROFILE_MASTERS = {
       "tempo": 120
     },
     "action_bonus": {
-      "INTERFERE": 900
+      "INTERFERE": 900,
+      "SPECIAL": 900
     },
     "dynamic_weight": null
   },
@@ -266,6 +282,7 @@ export const AI_PROFILE_MASTERS = {
     "display_name": "破壁",
     "weight_mult": {},
     "action_bonus": {
+      "SPECIAL": 900,
       "STRIP_AP": 1200
     },
     "dynamic_weight": null

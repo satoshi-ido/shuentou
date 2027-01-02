@@ -2,10 +2,11 @@
 // 時間停止中（《処理8》）のステートを起点に advance_one_step(no_new_actions=true) を反復し、
 // 各ユニットの発生中・硬直中・思考中の区間を表示枠の中に並べる。表示枠と区間は BattleState に含まれない。
 
+import { cloneBattleState } from './clone.js';
 import type { DecisionProvider } from './decision.js';
 import { effectiveStepRecovery, effectiveStepStartup } from './effective.js';
 import { executeAction } from './pipeline/p8-decision.js';
-import { runStepBody, type StepDeps } from './pipeline/step.js';
+import { runStepBody, silentDeps, type StepDeps } from './pipeline/step.js';
 import { runStepEnd } from './pipeline/stepend.js';
 import type { ActionInstance, BattleState, Side, Unit } from './types.js';
 import { roundDiv } from '../num/helpers.js';
@@ -128,8 +129,9 @@ export interface TimelinePlan {
 
 // [M-UI-TIMELINE] state は変更しない。plan を与えた場合は、当該アクションの指示確定を仮定して展開する。
 
-export function simulateTimeline(state: BattleState, span: number, deps: StepDeps, plan: TimelinePlan | null = null): Timeline {
-  const sim = structuredClone(state);
+export function simulateTimeline(state: BattleState, span: number, rawDeps: StepDeps, plan: TimelinePlan | null = null): Timeline {
+  const deps = silentDeps(rawDeps); // [M-DATA-AUDIO-CUE] 写しの遷移では発火しない
+  const sim = cloneBattleState(state);
   if (plan !== null) {
     // [M-PIPE-P8-ORDER]#3 当該ユニットが当該アクションを指示確定したものとして適用する。
     const unit = sim.units.find((candidate): candidate is Unit => candidate !== null && candidate.unit_id === plan.unitId);

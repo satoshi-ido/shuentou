@@ -15,6 +15,9 @@ export interface MetaCounters {
   obsolete_name_revealed: boolean;
   help_seen: Record<string, boolean>;
   enshrine_anchor: Record<string, EnshrineAnchor | null>;
+  furthest_order: number;
+  furthest_cleared_order: number;
+  close_5_10_heard: boolean; // 5-10決裂の既聴（SCRIPT_DIALOG_5_10_CLOSE_RIM の再生完了時に True。審査範囲の外であり、立てる処理は未実装）
 }
 
 export type RewindPendingType = 'NONE' | 'UNDO' | 'ROLLBACK_BATTLE' | 'ROLLBACK_INTERMISSION';

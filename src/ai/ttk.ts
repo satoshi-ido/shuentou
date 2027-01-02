@@ -25,8 +25,9 @@ import { hasFlag } from '../engine/flags.js';
 import { defenseFromApAndEfficiency } from '../engine/calc.js';
 import { INFINITE_USES } from '../engine/params.js';
 import type { ActionInstance, Unit } from '../engine/types.js';
-import { roundDiv } from '../num/helpers.js';
-import { PURIFY_ITER_MAX, TIE_BONUS, TTK_MAX } from './constants.js';
+import { floorDiv, roundDiv } from '../num/helpers.js';
+import { PURIFY_ITER_MAX, ROOT_COUNTER_ID, TTK_MAX } from './constants.js';
+import { isRootAction } from './movegen.js';
 import { signedRoundDiv } from './fixed.js';
 import { sampleAt, type QuiesceTrace } from './quiesce.js';
 
@@ -95,10 +96,12 @@ export function planContext(unit: Unit, level: number): PlanContext {
     if (hasFlag(action.sys_flags, 'FLAG_PURIFY') && (purify === null || metricAt(action).cycle < metricAt(purify).cycle)) {
       purify = action;
     }
-    // 心気は実効HPコストが現在HP未満のもの（[M-PIPE-SUICIDE] により実行できるもの）に限る。
+    // 心気は実効HPコストが現在HP未満のもの（[M-PIPE-SUICIDE] により実行できるもの）で、
+    // 実効PP充填効率が0より大きいもの（PPを上げない祈りを補充に用いない）に限る。
     if (
       hasFlag(action.sys_flags, 'FLAG_MIND') &&
       metricAt(action).costHp < unit.hp &&
+      metricAt(action).chargePp > 0 &&
       (mind === null || metricAt(action).cycle < metricAt(mind).cycle)
     ) {
       mind = action;
@@ -345,12 +348,20 @@ function pickSubstitute(
   return best === null ? null : best.action;
 }
 
+// [A-EVAL-TTK]［予測損耗］予測与ダメージの集計先。葉ノード基準で horizon 以前に着弾する射撃の実効HPダメージを
+// dealt に加え、horizon より後の射撃で計画を打ち切る。
+interface DamageSink {
+  readonly horizon: number;
+  dealt: number;
+}
+
 function buildPlan(
   ctx: PlanContext,
   act: ActionInstance,
   defender: Unit,
   inputs: TtkInputs,
   tDeny: number,
+  sink?: DamageSink,
 ): AttackPlan | null {
   const attacker = ctx.unit;
   const res: PlanState = { hp: attacker.hp, vp: attacker.vp, pp: attacker.pp, ap: attacker.ap, uses: {} };
@@ -482,6 +493,12 @@ function buildPlan(
     } else if (kind === 'REFILL_STANCE') {
       res.ap = cycleMetrics.deployAp;
     } else {
+      if (sink !== undefined) {
+        if (inputs.offset + fire > sink.horizon) {
+          return null;
+        }
+        sink.dealt += shotMetrics.damage;
+      }
       res.hp -= costHp;
       res.vp = Math.max(res.vp - costVp, 0);
       res.pp = Math.max(res.pp - costPp, 0);
@@ -526,6 +543,9 @@ export interface TtkInputs {
   // ［延長中の決定点からの計画］延長中の妨害：計画の起点から、攻撃側のマスターが延長中に経過思考を失った
   // 最初の添字までのステップ数。t_deny との小さい方を妨害補正に用いる。
   readonly traceDeny?: number;
+  // [A-EVAL-TTK]［妨害補正］根源武技の計画に対する拍止め：各陣営のクリーチャー（静止局面）。待機を要する拍止めを、
+  // 攻撃側のクリーチャーのスタンが先に断つかの判定に用いる。省略時は判定しない。
+  readonly creatures?: { readonly MINE: readonly Unit[]; readonly FOE: readonly Unit[] };
 }
 
 type Guard = { readonly at: number; readonly defense: number } | null;
@@ -667,7 +687,8 @@ function earliestHit(
 export function denyTime(defender: Unit, attacker: Unit, inputs: TtkInputs): number {
   let best = TTK_MAX;
   for (const action of defender.acts) {
-    if (!action.base_params.stun || !hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
+    // 拍止めは根源武技の計画に限って数える（counterDenyTime）。
+    if (!action.base_params.stun || !hasFlag(action.sys_flags, 'FLAG_MARTIAL') || action.master_ref === ROOT_COUNTER_ID) {
       continue;
     }
     const landing = inFlightLanding(defender, action) ?? readyLanding(defender, action, inputs.thoughtDeny === true);
@@ -676,6 +697,74 @@ export function denyTime(defender: Unit, attacker: Unit, inputs: TtkInputs): num
     }
     if (hitsAt(inputs, defender, action, attacker, landing)) {
       best = landing;
+    }
+  }
+  return best;
+}
+
+// [A-EVAL-TTK]［妨害補正］根源武技の計画に対する拍止め：防御側の拍止めのうち、発生中のもの、または思考の待機のみを
+// 要するもの（今すぐ実行できるものを含む）の着弾で、攻撃側へ命中するものの最速。存在しなければ TTK_MAX。
+function counterDenyTime(defender: Unit, attacker: Unit, inputs: TtkInputs): number {
+  let best = TTK_MAX;
+  for (const action of defender.acts) {
+    if (action.master_ref !== ROOT_COUNTER_ID) {
+      continue;
+    }
+    const inFlight = inFlightLanding(defender, action);
+    const landing = inFlight ?? readyLanding(defender, action, true);
+    if (landing === null || landing >= best || !hitsAt(inputs, defender, action, attacker, landing)) {
+      continue;
+    }
+    // 待機を要する拍止めは、攻撃側のクリーチャーのスタンが着弾より前に防御側へ当たるなら、思考・発生を断たれて数えない。
+    if (inFlight === null && (inputs.creatures?.[attacker.side] ?? []).some((c) => denyTime(c, defender, inputs) < landing || refillStunLanding(c, defender, inputs) < landing)) {
+      continue;
+    }
+    best = landing;
+  }
+  return best;
+}
+
+// [A-EVAL-TTK]［妨害補正］クリーチャーが心気1回で PP を補ってから撃てるスタン付き武技の最速の着弾（防御側のクリーチャーのスタン、
+// 攻撃側のクリーチャーが断つ拍止めの待ち）。心気は思考中または硬直明けから数え、心気の思考・発生・硬直の後に武技の思考・発生を要する。
+function refillStunLanding(unit: Unit, target: Unit, inputs: TtkInputs): number {
+  const current = unit.acts.find((owned) => owned.instance_id === unit.last_act?.instance_id);
+  // 発生中・硬直中は、実行中のアクションを終えてから数える。発生中の心気は、その着地で得る PP から数える。
+  let lead = 0;
+  let elapsed = unit.elapsed_thought;
+  let landingMind: ActionInstance | null = null;
+  if (unit.state === 'STARTUP' && current !== undefined) {
+    lead = Math.max(effectiveStepStartup(unit, current) - unit.elapsed_startup, 0) + effectiveStepRecovery(unit, current);
+    elapsed = 0;
+    landingMind = hasFlag(current.sys_flags, 'FLAG_MIND') ? current : null;
+  } else if (unit.state === 'RECOVERY' && current !== undefined) {
+    lead = Math.max(effectiveStepRecovery(unit, current) - unit.elapsed_recovery, 0);
+    elapsed = 0;
+  } else if (unit.state !== 'THOUGHT') {
+    return TTK_MAX;
+  }
+  const minds: (ActionInstance | null)[] = landingMind !== null ? [landingMind] : [null, ...unit.acts.filter((mind) => hasFlag(mind.sys_flags, 'FLAG_MIND'))];
+  let best = TTK_MAX;
+  for (const mind of minds) {
+    let pp = unit.pp;
+    let after = lead;
+    if (mind !== null) {
+      pp = Math.max(unit.pp, floorDiv((unit.vp + effectiveGainVp(unit, mind)) * effectiveChargePpCenti(unit, mind), 100));
+      if (mind !== landingMind) {
+        if (mind.uses_left === 0 || mind.seal_accum >= SEAL_LIMIT_CENTI || unit.vp < effectiveCostVp(unit, mind) || unit.pp < effectiveCostPp(unit, mind) || unit.hp <= effectiveCostHp(unit, mind)) {
+          continue;
+        }
+        after += Math.max(effectiveStepThought(unit, mind) - elapsed, 0) + effectiveStepStartup(unit, mind) + effectiveStepRecovery(unit, mind);
+      }
+    }
+    for (const action of unit.acts) {
+      if (!action.base_params.stun || !hasFlag(action.sys_flags, 'FLAG_MARTIAL') || action.uses_left === 0 || pp < effectiveCostPp(unit, action)) {
+        continue;
+      }
+      const thought = mind === null && lead === 0 ? Math.max(effectiveStepThought(unit, action) - elapsed, 0) : effectiveStepThought(unit, action);
+      const landing = after + thought + effectiveStepStartup(unit, action);
+      if (landing < best && hitsAt(inputs, unit, action, target, landing)) {
+        best = landing;
+      }
     }
   }
   return best;
@@ -693,8 +782,20 @@ function inFlightLanding(unit: Unit, action: ActionInstance): number | null {
 // [A-SEARCH-MOVEGEN] の対象ユニット・対象アクションに従う（防御側はマスターであり、HPコストの自滅は選べない）。
 // thoughtDeny のときは経過思考の条件を除き、着弾を残りの必要思考＋必要発生実効値とする（思考の待機のみを要する）。
 function readyLanding(unit: Unit, action: ActionInstance, thoughtDeny: boolean): number | null {
+  // [A-EVAL-TTK]［妨害補正］硬直中の防御側は、残り硬直の後に思考を初めから数えて撃てる時機を数える。
+  let lead = 0;
+  let elapsed = unit.elapsed_thought;
+  if (unit.state === 'RECOVERY') {
+    const recovering = unit.acts.find((owned) => owned.instance_id === unit.last_act?.instance_id);
+    if (recovering === undefined) {
+      return null;
+    }
+    lead = Math.max(effectiveStepRecovery(unit, recovering) - unit.elapsed_recovery, 0);
+    elapsed = 0;
+  } else if (unit.state !== 'THOUGHT') {
+    return null;
+  }
   const ready =
-    unit.state === 'THOUGHT' &&
     action.uses_left !== 0 &&
     action.seal_accum < SEAL_LIMIT_CENTI &&
     unit.vp >= effectiveCostVp(unit, action) &&
@@ -704,20 +805,43 @@ function readyLanding(unit: Unit, action: ActionInstance, thoughtDeny: boolean):
   if (!ready) {
     return null;
   }
-  const thoughtLeft = Math.max(effectiveStepThought(unit, action) - unit.elapsed_thought, 0);
-  if (thoughtLeft > 0 && !thoughtDeny) {
+  const thoughtLeft = Math.max(effectiveStepThought(unit, action) - elapsed, 0);
+  if ((thoughtLeft > 0 || lead > 0) && !thoughtDeny) {
     return null;
   }
-  return thoughtLeft + effectiveStepStartup(unit, action);
+  return lead + thoughtLeft + effectiveStepStartup(unit, action);
 }
 
 // TTK(atk_side -> def_side) を、攻撃側マスターの全武技の攻撃計画の最小値として求める。
 // 有効HP(d) は対象マスターのHPのみ（[A-EVAL-TTK]）。返り値は葉ノード基準であり、静止局面を基準とする
 // 最終着弾ステップに q を加えてからクランプする（[A-EVAL-TTK]「同着の非対称性」）。
 export function ttk(attacker: Unit, defenderMaster: Unit, inputs: TtkInputs): number {
-  const tDeny = Math.min(denyTime(defenderMaster, attacker, inputs), inputs.traceDeny ?? TTK_MAX);
-  const ctx = contextOf(inputs, attacker);
   let best = TTK_MAX;
+  forEachPlan(attacker, defenderMaster, inputs, (build) => {
+    const plan = build();
+    if (plan !== null) {
+      best = Math.min(best, Math.min(Math.max(inputs.offset + plan.finalLanding, 1), TTK_MAX));
+    }
+  });
+  return best;
+}
+
+// 攻撃側マスターの各武技について、妨害補正を定めた攻撃計画の構成を visit へ渡す。
+function forEachPlan(
+  attacker: Unit,
+  defenderMaster: Unit,
+  inputs: TtkInputs,
+  visit: (build: (sink?: DamageSink) => AttackPlan | null) => void,
+): void {
+  // [A-EVAL-TTK]［妨害補正］防御側のクリーチャーのスタン：発生中・思考の待機・硬直明け・心気1回の補充を経るものも数える。
+  let creatureDeny = TTK_MAX;
+  for (const creature of inputs.creatures?.[defenderMaster.side] ?? []) {
+    creatureDeny = Math.min(creatureDeny, denyTime(creature, attacker, inputs), refillStunLanding(creature, attacker, inputs));
+  }
+  const tDeny = Math.min(denyTime(defenderMaster, attacker, inputs), inputs.traceDeny ?? TTK_MAX, creatureDeny);
+  const ctx = contextOf(inputs, attacker);
+  // 根源武技で決着させる計画に限り、防御側の拍止めを数える。
+  const rootDeny = Math.min(tDeny, counterDenyTime(defenderMaster, attacker, inputs));
   for (const action of attacker.acts) {
     if (!hasFlag(action.sys_flags, 'FLAG_MARTIAL')) {
       continue;
@@ -729,17 +853,46 @@ export function ttk(attacker: Unit, defenderMaster: Unit, inputs: TtkInputs): nu
     // ［除外条件］命中・射程は妨害補正を含まない計画の初弾着弾時点で判定する。
     // ［射撃アクション］単独計画で削り切れない場合も、代替武技へ引き継ぐ計画として構成する。
     // 命中・射程は各アクションの初弾着弾時点で判定する（buildPlan 内）。
-    const plan = buildPlan(ctx, action, defenderMaster, inputs, tDeny);
-    if (plan === null) {
-      continue;
-    }
-    best = Math.min(best, Math.min(Math.max(inputs.offset + plan.finalLanding, 1), TTK_MAX));
+    visit((sink) => buildPlan(ctx, action, defenderMaster, inputs, isRootAction(action) ? rootDeny : tDeny, sink));
   }
-  return best;
 }
 
-// [A-EVAL-TTK]「同着の非対称性」。tp = TTK(player -> enemy)、te = TTK(enemy -> player)。
-export function xSurvival(tp: number, te: number, scale: number): number {
-  const raw = signedRoundDiv((tp - te) * scale, tp + te);
-  return tp >= te ? raw + TIE_BONUS : raw;
+// [A-EVAL-TTK]［予測損耗］予測与ダメージ D(a → d, horizon)：攻撃計画のうち、葉ノード基準で horizon 以前に
+// 着弾する射撃の実効HPダメージの合計の最大値。防御側の現在HPを上限とする。
+export function damageBy(attacker: Unit, defenderMaster: Unit, inputs: TtkInputs, horizon: number): number {
+  let best = 0;
+  forEachPlan(attacker, defenderMaster, inputs, (build) => {
+    const sink: DamageSink = { horizon, dealt: 0 };
+    build(sink);
+    best = Math.max(best, sink.dealt);
+  });
+  return Math.min(best, defenderMaster.hp);
+}
+
+// [A-EVAL-TTK]［予測損耗］決着までの時間。tp = TTK(player -> enemy)、te = TTK(enemy -> player)。
+// 同着は敵の勝ち。双方とも TTK_MAX のときは決着しない。
+export interface Settlement {
+  readonly enemyWins: boolean;
+  readonly playerWins: boolean;
+  // 予測与ダメージを数える上限（葉ノード基準）。主人公が勝つときは tp、敵が勝つときは同着を敵の勝ちとして te − 1、
+  // 決着しないときは TTK_MAX。
+  readonly horizon: number;
+}
+
+export function settlementOf(tp: number, te: number): Settlement {
+  const enemyWins = te <= tp && te < TTK_MAX;
+  const playerWins = tp < te;
+  return { enemyWins, playerWins, horizon: enemyWins ? te - 1 : playerWins ? tp : TTK_MAX };
+}
+
+// [A-EVAL-TTK]［予測損耗］予測損耗率：(最大HP − 予測残りHP) / 最大HP（SCALE 倍）。lost は決着で消滅するか。
+export function projectedLoss(unit: Unit, dealt: number, lost: boolean, scale: number): number {
+  const remaining = lost ? 0 : Math.max(unit.hp - dealt, 0);
+  const maxHp = Math.max(unit.max_hp, 1);
+  return signedRoundDiv((maxHp - remaining) * scale, maxHp);
+}
+
+// x_survival = 主人公の予測損耗率 − 敵マスターの予測損耗率（AI側視点）。
+export function xSurvival(playerLoss: number, enemyLoss: number): number {
+  return playerLoss - enemyLoss;
 }

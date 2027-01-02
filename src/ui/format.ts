@@ -20,7 +20,24 @@ export const SYMBOL = {
   range: '射',
 } as const;
 
-export const WATCH_SYMBOL = { READY: '可', STUN: '止', HIT_FRONT: '中前', HIT_BACK: '中後', EVADE: '避' } as const;
+export const WATCH_SYMBOL = { STUN: '止', HIT_FRONT: '中前', HIT_BACK: '中後', EVADE_FRONT: '避前', EVADE_BACK: '避後' } as const;
+
+// [M-UI-HUD]「監視トグルの見出しの印」
+export const WATCH_MARK_HINT = '時間を止める条件：枠の灯った条件が成り立つと、時間が止まる';
+
+// [M-UI-HUD]「監視トグルの説明」各条件が何を待つか。
+const WATCH_WAIT = {
+  STUN: '中断されずに発動できる',
+  HIT_FRONT: '前列の敵に当たる',
+  HIT_BACK: '後列の敵に当たる',
+  EVADE_FRONT: '前列の敵の攻撃を免れる',
+  EVADE_BACK: '後列の敵の攻撃を免れる',
+} as const;
+
+export function watchHint(kind: keyof typeof WATCH_WAIT, on: boolean, applicable: boolean): string {
+  const state = `いま${on ? 'ON' : 'OFF'}。押すと切り替え${applicable ? '' : '。いまは対象外'}`;
+  return `${WATCH_SYMBOL[kind]}：この手をいま出せば${WATCH_WAIT[kind]}ようになったとき、時間を止める（${state}）`;
+}
 
 // [M-STATE-PARAMIDS]「表示名」列。
 export const PARAM_LABEL: Readonly<Record<string, string>> = {
@@ -41,27 +58,35 @@ export const PARAM_LABEL: Readonly<Record<string, string>> = {
   dmg_ap: 'APダメージ',
   gain_vp: '加算VP',
   charge_pp: 'PP充填効率',
+  purify_rate: '浄化率',
+  strip_rate: '剥奪率',
+  give_buff: '付与する強化',
+  give_debuff: '付与する弱化',
+  give_slip: '灼け',
+  give_seal: '封印',
 };
 
-// [M-DATA-COEFFKEYS] 従者特性係数キーの表示名。乗算先のパラメータ名に合わせる。
-export const COEFF_LABEL: Readonly<Record<string, string>> = {
-  thRate: '必要思考',
-  stRate: '発生',
-  rcRate: '硬直',
-  costRate: 'コスト',
-  decayApRate: 'AP減衰率',
-  deployRate: '展開AP',
-  rangeRate: '射程',
-  atkRate: '攻撃力',
-  dmgRate: 'ダメージ',
-  gainVpRate: '加算VP',
-  chargePpRate: 'PP充填効率',
-  purifyRate: '浄化率',
-  stripRate: '剥離率',
-  giveBuffRate: '付与する強化',
-  giveDebuffRate: '付与する弱化',
-  usesRate: '使用回数',
-  hpAddRate: '最大HP加算',
+// [M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」係数が改善する項目を、数値でなく語で示す。
+export const COEFF_GAIN_TEXT: Readonly<Record<string, string>> = {
+  thRate: '必要思考が短くなる',
+  stRate: '発生が短くなる',
+  rcRate: '硬直が短くなる',
+  costRate: 'コストが軽くなる',
+  decayApRate: 'APが減りにくくなる',
+  deployRate: '展開APが増える',
+  rangeRate: '射程が伸びる',
+  atkRate: '攻撃力が上がる',
+  dmgRate: 'ダメージが増える',
+  gainVpRate: '加算VPが増える',
+  chargePpRate: 'PP充填効率が上がる',
+  purifyRate: '浄化率が上がる',
+  stripRate: '剥奪率が上がる',
+  giveBuffRate: '与える強化が強まる',
+  giveDebuffRate: '与える弱化が強まる',
+  giveSlipRate: '灼けが強まる',
+  giveSealRate: '封印が強まる',
+  usesRate: '使用回数が増える',
+  hpAddRate: '最大HP加算が増える',
 };
 
 // [M-DATA-COEFFKEYS]「向き」列。減少は 1.00 未満が、増加は 1.00 を超える値が改善である。
@@ -70,6 +95,15 @@ const DECREASING_COEFFS: readonly string[] = ['thRate', 'stRate', 'rcRate', 'cos
 // 係数が改善（従者の強み）であるか。
 export function isCoeffGain(key: string, centi: number): boolean {
   return DECREASING_COEFFS.includes(key) ? centi < 100 : centi > 100;
+}
+
+// 従者の強みを語で示す（[M-DATA-COEFFKEYS]「係数の値を画面に出さないこと」）。使用回数は、それだけを持つ従者（リナ）に限って示す。
+export function attendantStrengths(coeffs: Readonly<Record<string, number>>): string[] {
+  const gains = Object.entries(coeffs)
+    .filter(([key, centi]) => isCoeffGain(key, centi))
+    .map(([key]) => key);
+  const shown = gains.length > 1 ? gains.filter((key) => key !== 'usesRate') : gains;
+  return shown.map((key) => COEFF_GAIN_TEXT[key] ?? key);
 }
 
 // [M-CALC-EFFECTIVE] 減少型のパラメータ（符号の向きの決定に用いる）。
@@ -96,6 +130,11 @@ export function formatCenti(centi: number): string {
 // 6. 補正率はパーセント表記とし、値 × 100 を四捨五入して整数で表示する（内部は centi のため値そのもの）。
 export function formatPercent(centi: number): string {
   return `${Math.round(centi)}%`;
+}
+
+// [M-UI-HUD]「コストの書き方」払う値は負号を付けて示す。
+export function formatCost(cost: { readonly label: string; readonly value: number }): string {
+  return `${cost.label} −${cost.value}`;
 }
 
 // 3. 無限は ∞ の1文字。4. 使用回数は 残り / 実効初期使用回数 の分数形。
@@ -128,4 +167,9 @@ export function isDefaultValue(centi: number): boolean {
 // 9. 現在HPはクランプ後の値を表示する（負数を表示しない）。
 export function formatHp(hp: number, maxHp: number): string {
   return `${Math.max(hp, 0)} / ${maxHp}`;
+}
+
+// 掛ける数・効率を小数第2位までで示し、末尾の0を省く（0.5・0.67・2・0）。
+export function formatFactor(factor: number): string {
+  return String(Math.round(factor * 100) / 100);
 }
