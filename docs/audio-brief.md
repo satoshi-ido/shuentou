@@ -1,6 +1,6 @@
-# 音声の生成の指示書（審査範囲とアクト3）
+# 音声の生成の指示書（審査範囲・アクト3・アクト4）
 
-[I-PLAN-ASSETS]【実体の投入】に従い、審査範囲（アクト1・2、1-01〜2-04）で鳴る音声の実体を生成AIで制作するための指示書である。アクト3で新しく要る音は、3-06 の旋律のオルガン2件だけで、ほかは審査範囲の音を用いる（2026-12-25）。合本には含めない。発火の契機は [M-DATA-AUDIO-CUE]、資産の割り当ては表示アセットマスタ（`tools/genmaster/authoring/assets.js`）に従う。画像の指示書（`docs/asset-brief.md`）と同じ手順で取り込む。
+[I-PLAN-ASSETS]【実体の投入】に従い、審査範囲（アクト1・2、1-01〜2-04）で鳴る音声の実体を生成AIで制作するための指示書である。アクト3で新しく要る音は、3-06 の旋律のオルガン2件だけで、ほかは審査範囲の音を用いる（2026-12-25）。アクト4で新しく要る音は、戦闘の合奏の4件だけである（2027-01-02。本書 3 の「アクト4の4件」）。合本には含めない。発火の契機は [M-DATA-AUDIO-CUE]、資産の割り当ては表示アセットマスタ（`tools/genmaster/authoring/assets.js`）に従う。画像の指示書（`docs/asset-brief.md`）と同じ手順で取り込む。
 
 ## 1. ツールの選び方
 
@@ -33,7 +33,7 @@
 - **保存**：リポジトリの中の `art-src\` に、`asset_id` に `.mp3` を付けた名前で置く（例：`ASSET_BGM_PULSE.mp3`）。
 - **記録**：生成した日付・ツール・依頼文を `art-src\log.txt` に1行ずつ残す。
 
-## 3. BGM（重低音1件・層2件・戦闘の合奏17件。アクト3で3件を加える）
+## 3. BGM（重低音1件・層2件・戦闘の合奏17件。アクト3で3件、アクト4で4件を加える）
 
 BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする（[M-DATA-AUDIO-CUE]【BGM の構成】）。重低音は曲ではなく一打の音とし、プログラムが 1.6 秒ごとに鳴らす。バトル中は、フレームドラム・大太鼓・鳴子・拍子木・低い撥弦・ハンマーダルシマー・ショーム・ナチュラルトランペット・リコーダー・低い弦・聖堂の大鐘の一打を、プログラムが重低音の拍に合わせて譜どおりに鳴らす（【戦闘の合奏】）。バトル以外の画面では、打楽器を持たない持続音の層を重ねる。
 
@@ -68,10 +68,17 @@ BGM は、一定の間隔で鳴り続ける重低音の一打を土台とする�
 | `ASSET_BGM_ENSEMBLE_ORGAN` | バトル中、戦闘の合奏の譜どおり（3-06 の旋律） | 小型のパイプオルガンの一音。**D（D4）** の高さ。硬く冷たい澄んだ音。頭から音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る。設定する長さは3秒。石の広間の短い響き |
 | `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | 同上 | 同じくパイプオルガンの高い一音。**D（D5）** の高さ。澄んで耳に刺さらない音。ほかは低い一音と同じ。設定する長さは3秒 |
 | `ASSET_BGM_ENSEMBLE_HANDBELL` | バトル中、戦闘の合奏の譜どおり（3-03 から 3-06） | 聖堂の祭壇で鳴らす、小さな真鍮の手鐘の一打。**D（D6）** の高さ。冷たく澄み、耳に刺さらない音。振り鳴らさず一度だけ打ち、1秒ほどで自然に消える。設定する長さは2秒 |
+| `ASSET_BGM_ENSEMBLE_STONE` | バトル中、戦闘の合奏の譜どおり（アクト4の中盤から。4-04 の見込み） | 石工の鑿で、墓石を一度だけ打った音。硬く乾いて冷たく、金物の響きを長く残さない。拍子木（木の板）より重く、手鐘のような音の高さを持たない。0.2秒ほどで消える。設定する長さは1秒 |
+| `ASSET_BGM_ENSEMBLE_DRUM_MUFFLED` | バトル中、戦闘の合奏の譜どおり（4-05 から 4-08） | 黒い布で覆った、葬列の低い太鼓の一打。柔らかくこもり、重く沈む。皮の張った高い響きを持たない。0.25秒ほどで消える。細かく続けて打つため、余韻を残さない。小さなスピーカーでも聞こえるよう、打った瞬間の鈍い当たりを含める。設定する長さは1秒 |
+| `ASSET_BGM_ENSEMBLE_CHOIR` | バトル中、戦闘の合奏の譜どおり（4-08 ゾル＝ヴォドの旋律） | 言葉のない低い合唱の一音。**D（D3）** の高さ。核に溜まった五百年分の魂の声。大勢が口を丸く開き、静かに「オー」と延ばす。歌い上げず、脅かさない。頭から音量が満ち、同じ強さのまま約2.5秒延ばして自然に切る。設定する長さは3秒。石の広間の短い響き |
+| `ASSET_BGM_ENSEMBLE_CHOIR_HIGH` | バトル中、戦闘の合奏の譜どおり（4-08 ゾル＝ヴォドの旋律） | 同じく言葉のない合唱の高い一音。**D（D4）** の高さ。男女の低い声が同じ高さで重なる。澄んで耳に刺さらない。ほかは低い一音と同じ。設定する長さは3秒 |
 
 - **手鐘**（2026-12-25 に受け取り済み）：測ると、求めた D6 より高い約 3560Hz で鳴る。澄んだ一打で、約0.5秒で大きく引くため作り直さず、再生のときに D7 まで下げる。
 - **オルガンの2件**（2026-12-25 に受け取り済み）：測ると、求めた高さより1オクターブ低い。`ORGAN` は D3（147Hz）に D4 が重なり、`ORGAN_HIGH` は D4（294Hz）に D3・D2 の低い管が重なる。高さのずれは数セントで、頭から約0.1秒で音量が満ち、約1.9秒まで同じ強さを保つ。低い管の重なる厚い音は聖堂の権威に合うため作り直さず、旋律を1オクターブ低い音域で書く。3-06 の旋律は `ORGAN_HIGH` だけで弾き、`ORGAN` はいまはどの譜でも鳴らさない。
 
+- **アクト4の4件**（2027-01-02 に依頼。未着）：ほかの声部（太鼓・大鐘・低い弦・低い撥弦）と SE、バトル以外の層は、今の音を用いる。
+  - **布太鼓と合唱**：[M-DATA-AUDIO-CUE]「打楽器とアクトの主題」の「act 4 の布太鼓」と、「主導する声部」の「act 4 以降の候補」による。合唱は候補であり、旋律を作るときに、弦の和音と低音に埋もれないかを測って確かめる。
+  - **石を打つ音**：合本は act 3 以降の中盤のシーンに小さな打楽器を足すと定めるが、act 4 の楽器は定めていない。act 4 の主題（五百年分の死者の墓標）に合わせ、本書で仮に決めた。鳴らす譜を作るときに、始まるシーンとともに合本へ書き戻す。
 - エンディングの曲（`ASSET_BGM_ENDING`）は審査範囲の外であり、本書の対象としない。
 
 ## 4. SE（22件）
@@ -159,6 +166,10 @@ Stable Audio には、次の英語の依頼文をそのまま送る。楽器・�
 | `ASSET_BGM_ENSEMBLE_ORGAN` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D4, clear cold solemn tone, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_ORGAN_HIGH` | Single sustained note on a small medieval pipe organ, one principal pipe, pitch D5, clear cold solemn tone that is not shrill, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell, no tremolo and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no pedal bass, no melody, no music |
 | `ASSET_BGM_ENSEMBLE_HANDBELL` | Single strike of a small medieval brass altar hand bell, one clear pure ding, pitch D6, cold and solemn, not shrill, starts immediately with no silence, natural decay fading out within about one second, short stone hall reverb, one hit only, no shaking, no repeated ringing, no jingles, no melody, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_STONE` | Single strike of a stonemason's iron chisel on a thick gravestone, one hard dry stony chip with a faint short grit of stone dust, cold and heavy, middle frequencies, no clear pitch, no metallic ringing, no wood, about 0.2 seconds, starts immediately with no silence, very short stone hall reverb, one hit only, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_DRUM_MUFFLED` | Single hit on a low funeral procession drum covered with thick black cloth, soft muffled heavy thud, dark and mournful, a dull felt-like attack with low-mid harmonics so it is heard on small speakers, no bright skin tone, no snare rattle, very short tight decay of about 0.25 seconds, starts immediately with no silence, dry, no reverb, one hit only, no music, sound effect |
+| `ASSET_BGM_ENSEMBLE_CHOIR` | Single sustained note sung by a large low male choir, wordless dark open "oh" vowel, pitch D3, all voices in unison, many distant weary souls singing together, solemn and hollow, not operatic, no lyrics, no words, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no harmony, no instruments, no melody |
+| `ASSET_BGM_ENSEMBLE_CHOIR_HIGH` | Single sustained note sung by a large mixed choir of tenors and low altos, wordless dark open "oh" vowel, pitch D4, all voices in unison, many distant weary souls singing together, solemn and hollow, not shrill, not operatic, no lyrics, no words, one long held note, starts immediately with no silence and reaches full volume quickly, held at the same loudness for the full two and a half seconds with no fading, no swell and no vibrato, then a short natural release, short stone hall reverb, one note only, no chord, no harmony, no instruments, no melody |
 
 ### SE
 
